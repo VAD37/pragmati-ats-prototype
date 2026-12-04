@@ -17,7 +17,7 @@ What needs you. Write under "Your answer". If you skip an item, the default stay
 5. **The Week 3 page (5 Dec, 01:20).** A delivery owner is building Artifacts 10 to 12 as one page in the course site's v2 layout, at `.agents/docs/delivery/site/index.html`, with a ledger of what is still missing beside it. Default: no new layout gate, and nothing is published; it stays a local file until you have read it. Say "publish" and it goes up as an Artifact; the sources are shaped so you can add them to the course site.
    Your answer:
 
-6. **Three judgements on the delivery (5 Dec, 02:10).** (a) Employer names reach the AI with the CV text; names, contacts and ids do not. Default: not a leak, the page states it as a fact. (b) Events have no screen-action field (the brief's `ui_trigger`) and there is no collision-block event. Default: shown as missing on the page, not built. (c) The bench and payroll simulators and bench data are left out with the flows that need them. Default: stay out.
+6. **Three judgements on the delivery (5 Dec, 01:41).** (a) Employer names reach the AI with the CV text; names, contacts and ids do not. Default: not a leak, the page states it as a fact. (b) Events have no screen-action field (the brief's `ui_trigger`) and there is no collision-block event. Default: shown as missing on the page, not built. (c) The bench and payroll simulators and bench data are left out with the flows that need them. Default: stay out.
    Your answer:
 
 ## Answered
