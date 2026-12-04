@@ -6,3 +6,6 @@ Docs written by agents. They rank with the rest of `.agents/`: below the owner's
 - [decisions/CLAUDE.md](decisions/CLAUDE.md): one note per choice that differs from the data-room design.
 - [product/CLAUDE.md](product/CLAUDE.md): selection sheet, 3 flow sheets, 23 criteria, number check.
 - [ai/CLAUDE.md](ai/CLAUDE.md): the AI contract: calls, profile, criteria, scoring rule, cost design.
+- [telemetry/CLAUDE.md](telemetry/CLAUDE.md): the trace table: each Impact Statement number to its step, events, formula, route and value, measured or projected; the cost per evaluation.
+- [validation/CLAUDE.md](validation/CLAUDE.md): the validation plan, the two clinic sheets, the Clinic Change Log.
+- [demo/CLAUDE.md](demo/CLAUDE.md): the demo sheet.
