@@ -45,3 +45,17 @@ def set_limit(cur, facts: dict, value: object) -> float:
         cur.execute("rollback to savepoint b")
         raise CAPPED from None
     return old
+
+
+def spend(cur) -> dict:
+    """The two figures every page shows for AI money, one query for all of them (Operations and the cost page read this):
+    `own_usd` is what this client's own calls cost; `outside_product_usd` is the site's spend that belongs to no client
+    (the evaluation ledger and checks made outside the product), counted apart and the same number for every client."""
+    cur.execute("""select count(*) filter (where status = 'ok') as calls, count(*) filter (where status = 'reused') as reused,
+                          count(*) filter (where status = 'refused') as refused, count(*) filter (where status = 'failed') as failed,
+                          coalesce(sum(cost_usd), 0) as own from keep.ai_usage where client_id = ctx_client()""")
+    own = cur.fetchone()
+    cur.execute("select coalesce(sum(cost_usd), 0) as outside from keep.ai_usage where client_id is null")
+    outside = cur.fetchone()["outside"]
+    return {"calls": own["calls"], "reused": own["reused"], "refused": own["refused"], "failed": own["failed"],
+            "own_usd": float(own["own"]), "outside_product_usd": float(outside)}

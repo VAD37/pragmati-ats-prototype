@@ -55,6 +55,7 @@ test('step 65 AI telemetry', async (check) => {
   const cost = await si.ok('GET', '/api/cost');
   check(Math.abs(ops.ai.cost_usd - all.totals.cost_usd) < 1e-9, `ops.ai.cost_usd is this client's own spend ($${ops.ai.cost_usd}, the calls list says $${all.totals.cost_usd})`);
   check(Math.abs(ops.ai.outside_product_usd - cost.outside_product_usd) < 1e-9, `the outside-product spend is its own field ($${ops.ai.outside_product_usd}, the cost page says $${cost.outside_product_usd})`);
+  check(Math.abs(ops.ai.own_usd - cost.own_usd) < 1e-9 && ops.ai.own_usd === ops.ai.cost_usd, `Operations and the cost page give the same own spend under the same name ($${ops.ai.own_usd}, $${cost.own_usd})`);
   check(ops.ai.mode === run.ai.mode && ops.ai.model === run.ai.model, `ops says the AI mode and model (${ops.ai.mode}, ${ops.ai.model})`);
   check(ops.ai.calls + ops.ai.failed + ops.ai.refused === all.totals.calls, `ops calls ${ops.ai.calls} + failed ${ops.ai.failed} + refused ${ops.ai.refused} are the ${all.totals.calls} calls made in the list`);
   const cbOps = await cb.ok('GET', '/api/ops');

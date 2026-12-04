@@ -576,19 +576,20 @@ def _cost(cur) -> dict:
     runs = [{"run_id": r["run_id"], "job_title": r["job_title"] or "", "cvs": r["cvs"], "ai_calls": r["ai_calls"],
              "cost_usd": float(r["cost_usd"]), "per_cv_usd": float(r["cost_usd"]) / r["cvs"] if r["cvs"] else 0}
             for r in cur.fetchall()]
-    cur.execute("""select count(*) filter (where status = 'ok') as calls, coalesce(sum(cost_usd), 0) as usd,
-                          coalesce(sum(cost_usd) filter (where origin = 'evals_ledger'), 0) as outside
-                   from keep.ai_usage u where run_id is null or not exists (select 1 from runs r where r.id = u.run_id)""")
+    cur.execute("""select count(*) filter (where status = 'ok') as calls, coalesce(sum(cost_usd), 0) as usd
+                   from keep.ai_usage u where client_id = ctx_client()
+                     and (run_id is null or not exists (select 1 from runs r where r.id = u.run_id))""")
     other = cur.fetchone()
+    money = budget_ops.spend(cur)
     cvs = sum(r["cvs"] for r in runs)
     shown = sum(r["cost_usd"] for r in runs)
     # limit_usd is this client's own limit; hard_cap_usd is the site's stop, which no screen raises
     cap = min(budget_ops.cap_usd(), float(b.get("site_limit_usd") or budget_ops.cap_usd()))
     return {"limit_usd": float(b.get("limit_usd") or 0), "warn_usd": float(b.get("warn_usd") or 0),
             "spent_usd": float(b.get("spent_usd") or 0), "held_usd": float(b.get("held_usd") or 0),
-            "hard_cap_usd": cap, "outside_product_usd": float(other["outside"]),
+            "hard_cap_usd": cap, "own_usd": money["own_usd"], "outside_product_usd": money["outside_product_usd"],
             "per_cv_usd": shown / cvs if cvs else 0, "runs": runs,
-            "other_runs": {"ai_calls": other["calls"], "cost_usd": float(other["usd"]) - float(other["outside"])},
+            "other_runs": {"ai_calls": other["calls"], "cost_usd": float(other["usd"])},
             "quoted_old_system": QUOTED_OLD}
 
 

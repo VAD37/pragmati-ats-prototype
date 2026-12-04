@@ -19,6 +19,7 @@ from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core import config
 from app.core.ops import admin as ops
+from app.core.ops import budget as budget_ops
 from app.core.ops import library, numbers
 
 router = APIRouter()
@@ -286,16 +287,7 @@ def ops_page(facts: dict = Depends(current)):
                                   (select coalesce(sum(u.cost_usd), 0) from keep.ai_usage u where u.run_id = r.id) as cost
                            from runs r where r.status <> 'running' order by r.created_at desc limit 1""")
             lr = cur.fetchone()
-            cur.execute("""select count(*) filter (where status = 'ok') as calls,
-                                  count(*) filter (where status = 'reused') as reused,
-                                  count(*) filter (where status = 'refused') as refused,
-                                  count(*) filter (where status = 'failed') as failed,
-                                  coalesce(sum(cost_usd), 0) as cost from keep.ai_usage
-                           where client_id = ctx_client()""")
-            ai = cur.fetchone()
-            # Spend outside the product (the evaluation ledger and runs of the AI role): rows with no client.
-            cur.execute("select coalesce(sum(cost_usd), 0) as cost from keep.ai_usage where client_id is null")
-            outside = cur.fetchone()["cost"]
+            ai = budget_ops.spend(cur)
             cur.execute("select count(*) as n from run_items where outcome in ('failed', 'refused')")
             failed_items = cur.fetchone()["n"]
             cur.execute("select * from outbox_set_aside()")
@@ -336,8 +328,9 @@ def ops_page(facts: dict = Depends(current)):
             "reused": ai["reused"],
             "refused": ai["refused"],
             "failed": ai["failed"],
-            "cost_usd": float(ai["cost"]),  # this client's own spend only
-            "outside_product_usd": float(outside),  # the site's spend outside any client (evaluation ledger)
+            "cost_usd": ai["own_usd"],  # this client's own spend only
+            "own_usd": ai["own_usd"],  # the same figure under the name the cost page uses
+            "outside_product_usd": ai["outside_product_usd"],  # the site's spend outside any client, counted apart
             **current_ai(),  # mode (mock | real) and model
         },
         "outbox": {"set_aside": aside, "total": len(aside)},

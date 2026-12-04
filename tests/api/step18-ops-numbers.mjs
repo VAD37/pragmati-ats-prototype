@@ -38,6 +38,12 @@ test('step 18 ops, numbers, activity, recent', async (check) => {
   check(nums.items.every((/** @type {any} */ n) => n.today.label === 'quoted' && n.target.label === 'target' && n.measured.label === 'measured'), 'every figure is labelled');
   const t = nums.items.find((/** @type {any} */ n) => n.id === 'si_screening_time');
   check(t.measured.value !== null && t.projection.label === 'projection' && t.projection.value === 10.25, `screening time is measured and its saving is a projection (${t.measured.value}, ${t.projection?.value})`);
+  // Row 34: the measured screening time is a recount of the run's own events, first run.received to run.finished.
+  const rEv = (await si.ok('GET', `/api/events?run_id=${run.id}&limit=500`)).items;
+  const recvAt = Math.min(...rEv.filter((/** @type {any} */ e) => e.name === 'run.received').map((/** @type {any} */ e) => Date.parse(e.at)));
+  const finAt = Math.max(...rEv.filter((/** @type {any} */ e) => e.name === 'run.finished').map((/** @type {any} */ e) => Date.parse(e.at)));
+  const recount = (finAt - recvAt) / 1000 / 3600;
+  check(Number.isFinite(recount) && Math.abs(t.measured.value - recount) <= Math.max(2 / 3600, recount * 0.001) + 0.00006, `screening time (${t.measured.value} h) equals a recount from the run's events (${recount.toFixed(5)} h)`);
   check(!nums.items.some((/** @type {any} */ n) => n.measured.value !== null && n.measured.basis === ''), 'a measured figure says what it is from');
   const cb = await Client.as(LEAD.carbon);
   const cbn = await cb.ok('GET', '/api/numbers');
