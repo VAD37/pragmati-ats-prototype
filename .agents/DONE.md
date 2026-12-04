@@ -110,10 +110,10 @@ All 20 flows are scored in [runs/000-flow-triage/review-report.md](runs/000-flow
 
 | Pick | Carbon Bank | Silico |
 |---|---|---|
-| Anchor | Screening: 6 days to 2. Upload fails above 25 CVs | 11.5 hours a batch to 1.25. Long CVs cut at 4,096 characters |
+| Anchor | Screening: 6 days to 2. Upload fails above 25 CVs. Long CVs cut at 4,096 characters | 11.5 hours a batch to 1.25. Upload fails above 25 CVs. Long CVs cut at 4,096 characters |
 | Anchor, cost | Old system: $4.12 a run (handout). Ours: measured per CV | Same |
 | Carbon Bank | Intake from job boards: 2 to 4 days of lag, duplicates found by eye in Excel. Shortlist review: 7 days to 3 | |
-| Silico | | Redaction: 5.5 hours a batch to 0.25. Client packet: 7.5 hours to 1.25 |
+| Silico | | Redaction: 5.5 hours a batch to 0.25. Client packet: 4 hours a shortlist; with redaction, 9.5 hours to 0.25 a shortlist (deck page 10). The 7.5 hours in the handout includes pod locks, which this set gives up |
 
 **What this set gives up.** Said on the demo sheet.
 
@@ -212,7 +212,7 @@ Each open choice has a default here. Agents use the default and do not ask. The 
 | 20 | Stack | The data-room stack. The whole stack stays inside 3 GB of memory. The architecture owner may differ with a decision note | Data room 5.1. Owner, 4 Dec |
 | 21 | Hand-in form | The live site, the repo, the written parts, the recording | `docs/deploy.md` |
 | 22 | Team or solo, time zone | Solo. Vietnam time | Not stated in the course files |
-| 23 | Short link and password | The server makes a random link code and a random password. The password is shown once and sent apart from the link. Both are stored as hashes. 5 wrong tries lock the link. It ends at 72 hours. The recruiter can take it back. Every open is logged. The link holds no personal detail | Owner, 4 Dec. Data room 5.4, section 2 |
+| 23 | Short link and password | The server makes a random link code and a random password. The password is shown once and sent apart from the link. Both are stored as hashes. 5 wrong tries lock the link. It ends at 72 hours. The recruiter can take it back. Every open is logged. The link holds no personal detail | Owner, 4 Dec (password, 5 tries, take back). Data room 5.4, section 2 (72 hours only) |
 | 24 | What a link may show | One shortlist, at one level the recruiter sets. Silico client: the anonymous version only. Bank manager: the masked version. An original CV needs the recruiter's approval each time (should step 1) | Owner, 4 Dec. The levels are an agent default |
 | 25 | Real CVs | Used as they are, so the anonymizer is tested on real data. Only CVs their authors posted in public: GitHub résumé repos, Reddit, blogs. Each is listed with its link. The files stay in a folder outside git and enter the product through the upload screen. Nothing unmasked goes into events, logs, metrics or the recording | Owner's inbox answer, 4 Dec. Keeping them out of git is an agent default |
 | 26 | Golden set | 60 pairs of one CV and one job, spread over roles, bands and long CVs. The best model reads the whole CV against the confirmed criteria, once, in one half-price batch, for $2 at most. Stored and reused. Run again only when the CV set or the criteria change. The cheap model is measured against it: same band, and within one band. Pass line: 60% same band (line 44). The improvement loop aims at 85% and 97%. Agreement is also counted per criterion, about 600 verdicts, because 60 bands are too few to show a small gain | Owner, 4 Dec. Size, cost cap and targets are agent defaults. `docs/ai-model-budget.md` says 30 cases at most; the owner's later message widens it to mock data |

@@ -26,3 +26,5 @@ Last reviewed: round 001, plan step, 4 Dec. Rewritten for the fourth `DONE.md` (
 - Features nobody asked for. Every feature needs a `DONE.md` line.
 - The criteria headings and field names are read by the check command. Copy them exactly from `runs/001-contract/plan.md`, hand-off 1.
 - Every file under `docs/` starts with the line `Agent draft.`
+- "What fails and how it recovers" rows slip in features nobody listed (a preview before sending). Each recovery names its must or should step.
+- Numbers on the "today" side (ZIP expiry, chunk sizes, pod counts) need number-check rows too. Cite each as a row id (N1, N2...) so a script can find rows with no match.
