@@ -1,0 +1,6 @@
+/* Upload: the files on the left, the import modules beside them. One column under 900 px. */
+.upload-grid { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+@media (max-width: 900px) { .upload-grid { grid-template-columns: minmax(0, 1fr); } }
+.import-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.import-row:first-of-type { border-top: 0; padding-top: 0; }
+.import-row .grow { flex: 1 1 100%; }

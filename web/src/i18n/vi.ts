@@ -4,6 +4,7 @@ import { modulesVi } from './modules.vi';
 import type { Dict } from './index';
 import { shareVi } from './share.vi';
 import { adminVi } from './admin.vi';
+import { pagesVi } from './pages.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -403,6 +404,7 @@ export const vi: Dict = {
   'boundary.title': 'Không hiển thị được phần này của trang.',
   'boundary.reload': 'Tải lại',
   ...adminVi,
+  ...pagesVi,
   ...shareVi,
   ...modulesVi,
 };

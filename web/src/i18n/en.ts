@@ -2,6 +2,7 @@
 import { modulesEn } from './modules.en';
 // Every key here must also be in vi.ts (the type check says which one is missing).
 import { adminEn } from './admin.en';
+import { pagesEn } from './pages.en';
 import { shareEn } from './share.en';
 
 export const en = {
@@ -402,6 +403,7 @@ export const en = {
   'boundary.title': 'This part of the page could not be shown.',
   'boundary.reload': 'Reload',
   ...adminEn,
+  ...pagesEn,
   ...shareEn,
   ...modulesEn,
 } as const;
