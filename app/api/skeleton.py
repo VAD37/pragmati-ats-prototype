@@ -19,12 +19,6 @@ GET /api/jobs/{id}
 PATCH /api/jobs/{id}
 PUT /api/jobs/{id}/criteria
 POST /api/jobs/{id}/confirm
-POST /api/runs
-PUT /api/runs/{id}/files
-POST /api/runs/{id}/close
-GET /api/runs
-GET /api/runs/{id}
-GET /api/runs/{id}/items
 GET /api/persons/{id}
 POST /api/persons/{id}/split
 GET /api/events

@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import session, skeleton
+from app.api import runs, session, skeleton
 from app.api.errors import ApiError, error
 from app.core import config, db
 from app.core.metrics import REQUESTS, LATENCY, metrics_app
@@ -78,6 +78,7 @@ def health():
 
 
 app.include_router(session.router)
+app.include_router(runs.router)
 # Built routes are included above this line. Everything else in api.md answers 501 not_built.
 app.include_router(skeleton.router(set()))
 app.mount("/metrics", metrics_app())
