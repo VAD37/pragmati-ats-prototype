@@ -1,0 +1,154 @@
+{
+ "pair": "P08",
+ "cv": "cb-023",
+ "job": "cb_risk",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 2571,
+  "out": 674,
+  "cache_read": 0,
+  "cache_write": 5252
+ },
+ "cost_usd": 0.001251,
+ "ms": 4513,
+ "call_key": "fc27fca806b3b620a7af7c2e33bad3d078ac21ca44091e40bf50289b7ed2ea28",
+ "reply": {
+  "facts": [
+   {
+    "tag": "frm",
+    "kind": "certificate",
+    "level": "2023",
+    "lines": [
+     "p2.24"
+    ]
+   },
+   {
+    "tag": "cfa",
+    "kind": "certificate",
+    "level": "2019",
+    "lines": [
+     "p2.25"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "fluent",
+    "lines": [
+     "p2.27"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p2.28"
+    ]
+   },
+   {
+    "tag": "basel",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "regulatory-capital",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "credit-risk",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.17",
+     "p1.02"
+    ]
+   },
+   {
+    "tag": "python-sql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p2.05"
+    ]
+   },
+   {
+    "tag": "market-risk",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p2.30"
+    ]
+   },
+   {
+    "tag": "commercial-banking",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.11"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "credit-risk",
+     "commercial-banking",
+     "basel",
+     "regulatory-capital"
+    ],
+    "lines": [
+     "p1.13",
+     "p1.14",
+     "p1.16",
+     "p1.17"
+    ],
+    "start": "2023-10",
+    "title": "Senior Risk Analyst",
+    "employer_kind": "commercial bank"
+   },
+   {
+    "end": "2023-10",
+    "tags": [
+     "credit-risk",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.32",
+     "p1.33"
+    ],
+    "start": "2020-12",
+    "title": "Credit Risk Analyst",
+    "employer_kind": "commercial bank"
+   },
+   {
+    "end": "2020-12",
+    "tags": [
+     "credit-risk",
+     "python-sql"
+    ],
+    "lines": [
+     "p2.02",
+     "p2.03",
+     "p2.05"
+    ],
+    "start": "2018-05",
+    "title": "Risk Analyst",
+    "employer_kind": "commercial bank"
+   }
+  ],
+  "short_line": "Senior Risk Analyst, 8 years in credit and risk; Basel reporting, credit risk, Python and SQL.",
+  "instruction_lines": []
+ }
+}

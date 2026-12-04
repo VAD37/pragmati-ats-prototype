@@ -1,0 +1,223 @@
+{
+ "at": "2026-12-04T15:07:15.551Z",
+ "per_client": {
+  "bank": {
+   "user": "Khanh Bui",
+   "runs": [
+    {
+     "run": "f5ab6b91",
+     "job": "Chuyên viên Quản trị Rủi ro Tín dụng",
+     "page_ai_calls": 3,
+     "page_cost": 0.002866,
+     "ledger_calls": 3,
+     "ledger_usd": 0.002866,
+     "same": true
+    },
+    {
+     "run": "b3ad67b4",
+     "job": "Payment Operations Specialist",
+     "page_ai_calls": 2,
+     "page_cost": 0.001327,
+     "ledger_calls": 2,
+     "ledger_usd": 0.001327,
+     "same": true
+    }
+   ],
+   "cost_page": {
+    "spent_usd": 0.015239,
+    "limit_usd": 0.3,
+    "hard_cap_usd": 10,
+    "outside_product_usd": 0.007364,
+    "held_usd": 0,
+    "runs_listed": 4,
+    "runs_sum_usd": 0.004193,
+    "other_runs": {
+     "ai_calls": 16,
+     "cost_usd": 0
+    },
+    "per_cv_usd": 0.00041930000000000005,
+    "ledger_all_usd": 0.015239,
+    "ledger_product_usd": 0.007875,
+    "ledger_evals_usd": 0.007364,
+    "equal": true
+   },
+   "ai_check": {
+    "pass_line_pct": 60,
+    "golden": null,
+    "rounds": 0
+   },
+   "events": {
+    "run.finished|system|-": 2,
+    "run.stage_changed|system|-": 8,
+    "cv.scored|system|-": 5,
+    "cv.identity_hidden|system|-": 5,
+    "cv.read|system|-": 5,
+    "run.received|system|-": 5,
+    "criteria.confirmed|user|Khanh Bui": 2,
+    "job.made|user|Khanh Bui": 2,
+    "cv.instruction_flagged|system|-": 1
+   },
+   "ops": {
+    "ai": {
+     "calls": 21,
+     "reused": 10,
+     "refused": 1,
+     "cost_usd": 0.011557
+    },
+    "errors": {
+     "failed_items": 0,
+     "failed_work": 0,
+     "outbox_set_aside": 0,
+     "http_5xx": 0
+    },
+    "last_run": {
+     "id": "71a11a41-342a-4afc-814c-20897f5a4e34",
+     "kind": "rescreen",
+     "status": "done",
+     "total": 2,
+     "ok": 2,
+     "skipped": 0,
+     "failed": 0,
+     "seconds": 0.3,
+     "ai_calls": 0,
+     "cost_usd": 0
+    },
+    "ledger_client": {
+     "ok": 5,
+     "reused": 10,
+     "refused": 1,
+     "usd": 0.004193
+    },
+    "services": "api:true jobs:true ai:true mocks:true"
+   }
+  },
+  "silico": {
+   "user": "Huy Tran",
+   "runs": [
+    {
+     "run": "579d8807",
+     "job": "Backend Engineer (Go, PostgreSQL)",
+     "page_ai_calls": 3,
+     "page_cost": 0.002735,
+     "ledger_calls": 3,
+     "ledger_usd": 0.002735,
+     "same": true
+    },
+    {
+     "run": "51220c9c",
+     "job": "Senior Frontend Engineer (React)",
+     "page_ai_calls": 2,
+     "page_cost": 0.000947,
+     "ledger_calls": 2,
+     "ledger_usd": 0.000947,
+     "same": true
+    }
+   ],
+   "cost_page": {
+    "spent_usd": 0.015239,
+    "limit_usd": 0.3,
+    "hard_cap_usd": 10,
+    "outside_product_usd": 0.007364,
+    "held_usd": 0,
+    "runs_listed": 4,
+    "runs_sum_usd": 0.003682,
+    "other_runs": {
+     "ai_calls": 20,
+     "cost_usd": 0
+    },
+    "per_cv_usd": 0.0003682,
+    "ledger_all_usd": 0.015239,
+    "ledger_product_usd": 0.007875,
+    "ledger_evals_usd": 0.007364,
+    "equal": true
+   },
+   "ai_check": {
+    "pass_line_pct": 60,
+    "golden": null,
+    "rounds": 0
+   },
+   "events": {
+    "run.finished|system|-": 2,
+    "run.stage_changed|system|-": 8,
+    "cv.scored|system|-": 5,
+    "cv.identity_hidden|system|-": 5,
+    "cv.read|system|-": 5,
+    "cv.instruction_flagged|system|-": 1,
+    "run.received|system|-": 5,
+    "criteria.confirmed|user|Huy Tran": 2,
+    "job.made|user|Huy Tran": 2
+   },
+   "ops": {
+    "ai": {
+     "calls": 25,
+     "reused": 10,
+     "refused": 0,
+     "cost_usd": 0.011046
+    },
+    "errors": {
+     "failed_items": 0,
+     "failed_work": 0,
+     "outbox_set_aside": 0,
+     "http_5xx": 0
+    },
+    "last_run": {
+     "id": "bd8e2147-60a1-4eda-8d27-76ed07577ae0",
+     "kind": "rescreen",
+     "status": "done",
+     "total": 2,
+     "ok": 2,
+     "skipped": 0,
+     "failed": 0,
+     "seconds": 0.3,
+     "ai_calls": 0,
+     "cost_usd": 0
+    },
+    "ledger_client": {
+     "ok": 5,
+     "reused": 10,
+     "refused": 0,
+     "usd": 0.003682
+    },
+    "services": "api:true jobs:true ai:true mocks:true"
+   }
+  }
+ },
+ "repeat": [
+  {
+   "side": "bank",
+   "job": "Chuyên viên Quản trị Rủi ro Tín dụng",
+   "kind": "rescreen",
+   "status": "done",
+   "total": 3,
+   "ai_calls": 0,
+   "cost_usd": 0
+  },
+  {
+   "side": "bank",
+   "job": "Payment Operations Specialist",
+   "kind": "rescreen",
+   "status": "done",
+   "total": 2,
+   "ai_calls": 0,
+   "cost_usd": 0
+  },
+  {
+   "side": "silico",
+   "job": "Backend Engineer (Go, PostgreSQL)",
+   "kind": "rescreen",
+   "status": "done",
+   "total": 3,
+   "ai_calls": 0,
+   "cost_usd": 0
+  },
+  {
+   "side": "silico",
+   "job": "Senior Frontend Engineer (React)",
+   "kind": "rescreen",
+   "status": "done",
+   "total": 2,
+   "ai_calls": 0,
+   "cost_usd": 0
+  }
+ ]
+}

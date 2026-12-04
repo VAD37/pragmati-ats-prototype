@@ -1,0 +1,132 @@
+{
+ "pair": "P39",
+ "cv": "si-019",
+ "job": "si_frontend_react",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 1504,
+  "out": 540,
+  "cache_read": 4707,
+  "cache_write": 0
+ },
+ "cost_usd": 0.000468,
+ "ms": 2871,
+ "call_key": "3eef9e093838f7c4ecf71589b7de5805d6ca7a719f232542d911fe74cc31e48c",
+ "reply": {
+  "facts": [
+   {
+    "tag": "frontend",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.08",
+     "p1.11"
+    ]
+   },
+   {
+    "tag": "react",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.13",
+     "p1.18"
+    ]
+   },
+   {
+    "tag": "typescript",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "tag": "css",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.14"
+    ]
+   },
+   {
+    "tag": "nextjs",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "tag": "testing-js",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.20"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "fluent",
+    "lines": [
+     "p1.28"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.29"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "frontend",
+     "react",
+     "css",
+     "typescript",
+     "nextjs"
+    ],
+    "lines": [
+     "p1.11",
+     "p1.13",
+     "p1.14",
+     "p1.15",
+     "p1.16"
+    ],
+    "start": "2024-04",
+    "title": "Senior Frontend Engineer",
+    "employer_kind": "organisation in Đà Nẵng"
+   },
+   {
+    "end": "2024-04",
+    "tags": [
+     "frontend",
+     "react",
+     "testing-js",
+     "nextjs",
+     "fintech"
+    ],
+    "lines": [
+     "p1.18",
+     "p1.20",
+     "p1.21",
+     "p1.22"
+    ],
+    "start": "2020-11",
+    "title": "Frontend Developer",
+    "employer_kind": "fintech company"
+   }
+  ],
+  "short_line": "Senior Frontend Engineer, 6 years; React, TypeScript, Next.js; based in Cần Thơ.",
+  "instruction_lines": []
+ }
+}

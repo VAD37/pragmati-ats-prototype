@@ -1,0 +1,158 @@
+{
+ "pair": "P34",
+ "cv": "si-002",
+ "job": "si_backend_go",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 682,
+  "out": 1397,
+  "cache_read": 4707,
+  "cache_write": 0
+ },
+ "cost_usd": 0.000814,
+ "ms": 6003,
+ "call_key": "ddd74992f7c0a1260725b4f3824c4245042ae5a18b33d4be19a1bc5b15b85c69",
+ "reply": {
+  "facts": [
+   {
+    "tag": "backend",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.11",
+     "p1.14"
+    ]
+   },
+   {
+    "tag": "golang",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.22"
+    ]
+   },
+   {
+    "tag": "docker",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "aws",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "tag": "sql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.18"
+    ]
+   },
+   {
+    "tag": "postgresql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "tag": "rest-api",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.20"
+    ]
+   },
+   {
+    "tag": "test-automation",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "tag": "ci-cd",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "tag": "redis",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.33"
+    ]
+   },
+   {
+    "tag": "grpc",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.34"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p1.29"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.30"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "backend",
+     "docker",
+     "aws",
+     "sql",
+     "postgresql",
+     "rest-api",
+     "test-automation",
+     "golang"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19",
+     "p1.20",
+     "p1.21",
+     "p1.22",
+     "p1.23"
+    ],
+    "start": "2023",
+    "title": "Junior Backend Engineer",
+    "employer_kind": "software company"
+   }
+  ],
+  "short_line": "Junior backend engineer, 3 years; Go, PostgreSQL, AWS, Docker, REST APIs; learning CI/CD, Redis",
+  "instruction_lines": []
+ }
+}

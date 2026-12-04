@@ -4,6 +4,8 @@ Guidelines drafted by agents. They are not rules and they are expected to shift.
 
 Last reviewed: round 002 (4 Dec), against the code in `app/ai/` and `evals/`. No check text changed. Scripts: `tests/checks/scripts/ai/<n>.mjs`; they read `evals/runs/latest-mock.json` (`python evals/run.py`) and `evals/runs/e2e-latest.json` (`python evals/e2e.py`), so rerun those after a change to `app/ai/`. Each check ends with "Guards:" and the must step ids from `DONE.md` section 3 it guards, or "none".
 
+Pilot (4 Dec): first real run, 10 pairs through the product, `claude-haiku-5-5`: same band 10 of 10, $0.007875 ($0.000788 a CV measured, 77 of 77 quotes on real lines, 0 identity leaks in the sent text). Evidence `evals/runs/pilot-summary-real-001.json`. Check 4 can read it (measured, 10 calls); check 1 and 14 still wait for the golden set.
+
 ## Checks
 
 | # | Check | How it is measured | From |

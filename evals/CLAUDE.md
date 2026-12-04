@@ -7,6 +7,8 @@ Owned by the AI evaluation owner. The contract these serve: [.agents/docs/ai/ai-
 - `run.py`: the evaluation over the 60 pairs in `fixtures/` on the mock; prints same-band and within-one rates, writes `runs/<run id>.json` and `runs/latest-mock.json`. `--store` saves to `keep.eval_runs`. `--real` prints the estimate and refuses without `--yes` (cap `--max-usd`, 0.50); real replies go to `replies/`. `--golden` prints the golden-set estimate. Run: `docker run --rm --entrypoint python -v <repo>:/repo -w /repo pragmati-app:local evals/run.py`.
 - `e2e.py`: the ai part end to end on a throwaway database (read, draft, judge, score, repeat, budget $0, mock switches); writes `runs/e2e-latest.json`. Its docstring gives the env it needs.
 - `runs/`: evaluation and end-to-end evidence; the AI check scripts read the two `latest` files.
+- `pilot/`: the real pilot through the product (`pilot.mjs` run, `telemetry.mjs` pages against ledger, `summary.mjs` tokens, quotes and the sent-text identity scan, `namecheck.mjs`, `live-mock.mjs` live mock path). Usage in each file's first lines. Result: `runs/pilot-*.json`; report `.agents/runs/003-build-all/ai-pilot-report.md`.
+- `replies/`: recorded real replies of product runs (`pilot-001/`: 10 reads, claude-haiku-5-5, $0.007875). The ledger holds their cost (run `pilot-003`).
 - `tags/`: `extra.json` (tags and spellings added to the seed's lists) and `make-tags.mjs` (writes `db/seed/040_skill_tags.sql` and `skill-tags.json`).
 - `spike/`: round 001 spike. `spike.py`, `tags.json`, `cvs/`, `jobs/`, `out/` (recorded real replies).
 

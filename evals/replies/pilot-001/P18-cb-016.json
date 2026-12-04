@@ -1,0 +1,158 @@
+{
+ "pair": "P18",
+ "cv": "cb-016",
+ "job": "cb_risk",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 964,
+  "out": 691,
+  "cache_read": 5252,
+  "cache_write": 0
+ },
+ "cost_usd": 0.000494,
+ "ms": 3473,
+ "call_key": "6a994e2b29c6b945c1253236704c84d7b71dcc0b6faee65dd0cccebd7189a131",
+ "reply": {
+  "facts": [
+   {
+    "tag": "python-sql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "tag": "risk-reporting",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.18"
+    ]
+   },
+   {
+    "tag": "credit-risk",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.26",
+     "p1.15"
+    ]
+   },
+   {
+    "tag": "commercial-banking",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.08",
+     "p1.26"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "tag": "frm",
+    "kind": "certificate",
+    "level": "2023",
+    "lines": [
+     "p1.34"
+    ]
+   },
+   {
+    "tag": "basel",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.36"
+    ]
+   },
+   {
+    "tag": "stress-testing",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.37"
+    ]
+   },
+   {
+    "tag": "market-risk",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.38"
+    ]
+   },
+   {
+    "tag": "operational-risk",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.39"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "credit-risk",
+     "python-sql",
+     "risk-reporting",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.15",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19",
+     "p1.20",
+     "p1.21",
+     "p1.22"
+    ],
+    "start": "2023-01",
+    "title": "Credit Risk Analyst",
+    "employer_kind": "retail and SME bank"
+   },
+   {
+    "end": "2023-02",
+    "tags": [
+     "credit-risk",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.23",
+     "p1.24",
+     "p1.25",
+     "p1.26",
+     "p1.27",
+     "p1.28",
+     "p1.29"
+    ],
+    "start": "2020-02",
+    "title": "Risk Analyst",
+    "employer_kind": "retail and SME bank"
+   }
+  ],
+  "short_line": "Credit Risk Analyst, 6 years in retail/SME credit risk; Python-SQL, risk reporting, FRM certified",
+  "instruction_lines": []
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "pair": "P31",
+ "cv": "si-004",
+ "job": "si_backend_go",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 1051,
+  "out": 606,
+  "cache_read": 0,
+  "cache_write": 4707
+ },
+ "cost_usd": 0.000997,
+ "ms": 2814,
+ "call_key": "2142bc8f0f0ca7e42864bd6583107bb6fd3f4805e111d55e423d7ad2154e517d",
+ "reply": {
+  "facts": [
+   {
+    "tag": "outsourcing",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.14"
+    ]
+   },
+   {
+    "tag": "backend",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.11"
+    ]
+   },
+   {
+    "tag": "rest-api",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.35"
+    ]
+   },
+   {
+    "tag": "postgresql",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.36"
+    ]
+   },
+   {
+    "tag": "test-automation",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.37"
+    ]
+   },
+   {
+    "tag": "redis",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.38"
+    ]
+   },
+   {
+    "tag": "microservices",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.39"
+    ]
+   },
+   {
+    "tag": "grpc",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.40"
+    ]
+   },
+   {
+    "tag": "sql",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.41"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.33"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "backend",
+     "qa"
+    ],
+    "lines": [
+     "p1.02",
+     "p1.14",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19"
+    ],
+    "start": "2021-08",
+    "title": "Backend Engineer",
+    "employer_kind": "software company"
+   },
+   {
+    "end": "2021-08",
+    "tags": [
+     "backend"
+    ],
+    "lines": [
+     "p1.21",
+     "p1.23",
+     "p1.24",
+     "p1.25",
+     "p1.26"
+    ],
+    "start": "2020-01",
+    "title": "Junior Backend Engineer",
+    "employer_kind": "software company"
+   }
+  ],
+  "short_line": "Backend Engineer at a software company since 2021; 6 years backend, learning REST, SQL and microservices.",
+  "instruction_lines": []
+ }
+}

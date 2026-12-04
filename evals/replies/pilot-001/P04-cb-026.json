@@ -1,0 +1,187 @@
+{
+ "pair": "P04",
+ "cv": "cb-026",
+ "job": "cb_ops",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 3980,
+  "out": 852,
+  "cache_read": 5252,
+  "cache_write": 0
+ },
+ "cost_usd": 0.000877,
+ "ms": 3679,
+ "call_key": "0c355b51da4ff9d4688017604db18ddad72318222c55930ecea4c28de38bdc80",
+ "reply": {
+  "facts": [
+   {
+    "tag": "ops",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.09",
+     "p1.15"
+    ]
+   },
+   {
+    "tag": "payments-ops",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.15",
+     "p1.17"
+    ]
+   },
+   {
+    "tag": "excel-advanced",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "reconciliation",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "tag": "sql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p2.10"
+    ]
+   },
+   {
+    "tag": "commercial-banking",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.14"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p2.26"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p2.27"
+    ]
+   },
+   {
+    "tag": "trade-finance",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p2.29"
+    ]
+   },
+   {
+    "tag": "aml-kyc",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p2.30"
+    ]
+   },
+   {
+    "tag": "core-banking",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p2.31"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "ops",
+     "payments-ops",
+     "excel-advanced",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.13",
+     "p1.14",
+     "p1.15",
+     "p1.16",
+     "p1.17"
+    ],
+    "start": "2024",
+    "title": "Chuyên viên chính vận hành",
+    "employer_kind": "retail and SME commercial bank"
+   },
+   {
+    "end": "2024",
+    "tags": [
+     "ops",
+     "reconciliation",
+     "payments-ops",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.30",
+     "p1.31",
+     "p1.32",
+     "p1.34"
+    ],
+    "start": "2022",
+    "title": "Chuyên viên vận hành thanh toán",
+    "employer_kind": "retail and SME commercial bank"
+   },
+   {
+    "end": "2022-04",
+    "tags": [
+     "ops",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.45",
+     "p1.46",
+     "p1.47"
+    ],
+    "start": "2020-05",
+    "title": "Nhân viên vận hành",
+    "employer_kind": "retail and SME commercial bank"
+   },
+   {
+    "end": "2020",
+    "tags": [
+     "ops",
+     "sql",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.08",
+     "p2.09",
+     "p2.10"
+    ],
+    "start": "2017",
+    "title": "Nhân viên vận hành",
+    "employer_kind": "commercial bank"
+   }
+  ],
+  "short_line": "Current senior operations specialist at a retail/SME bank; 8 years in banking ops; payments, reconciliation, Excel.",
+  "instruction_lines": []
+ }
+}

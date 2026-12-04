@@ -1,0 +1,142 @@
+{
+ "pair": "P14",
+ "cv": "cb-017",
+ "job": "cb_risk",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 1502,
+  "out": 628,
+  "cache_read": 0,
+  "cache_write": 5252
+ },
+ "cost_usd": 0.001121,
+ "ms": 4584,
+ "call_key": "4f1f74b89e20bcab297142dc4e238c2e4bed97c5e26e80acc89b9f5b96dbc31a",
+ "reply": {
+  "facts": [
+   {
+    "tag": "credit-risk",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.13",
+     "p1.15",
+     "p1.09"
+    ]
+   },
+   {
+    "tag": "python-sql",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "risk-reporting",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.25",
+     "p1.16"
+    ]
+   },
+   {
+    "tag": "basel",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.26"
+    ]
+   },
+   {
+    "tag": "model-validation",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.39"
+    ]
+   },
+   {
+    "tag": "market-risk",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.40"
+    ]
+   },
+   {
+    "tag": "commercial-banking",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.10"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p1.36"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.37"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "credit-risk",
+     "commercial-banking",
+     "python-sql",
+     "sql",
+     "risk-reporting",
+     "credit-approval"
+    ],
+    "lines": [
+     "p1.13",
+     "p1.14",
+     "p1.15",
+     "p1.16",
+     "p1.17",
+     "p1.18"
+    ],
+    "start": "2024-2026",
+    "title": "Chuyên viên rủi ro tín dụng",
+    "employer_kind": "commercial bank"
+   },
+   {
+    "end": "2024-04",
+    "tags": [
+     "risk-reporting",
+     "basel",
+     "regulatory-capital",
+     "credit-risk"
+    ],
+    "lines": [
+     "p1.23",
+     "p1.24",
+     "p1.25",
+     "p1.26",
+     "p1.27"
+    ],
+    "start": "2020-06",
+    "title": "Chuyên viên quản trị rủi ro",
+    "employer_kind": "commercial bank"
+   }
+  ],
+  "short_line": "Credit risk specialist, 6 years in commercial banking; credit risk, risk reporting, Basel, Python and SQL",
+  "instruction_lines": []
+ }
+}

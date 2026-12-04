@@ -1,0 +1,139 @@
+{
+ "pair": "P01",
+ "cv": "cb-029",
+ "job": "cb_ops",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "read-cv.v2",
+ "masking_version": "mask.v2",
+ "tag_list_version": 1,
+ "tokens": {
+  "in": 1010,
+  "out": 592,
+  "cache_read": 5252,
+  "cache_write": 0
+ },
+ "cost_usd": 0.00045,
+ "ms": 2897,
+ "call_key": "9e85fa85f492579dba6776f8423520c2ba25c9517a0925cf52052b50553292dc",
+ "reply": {
+  "facts": [
+   {
+    "tag": "commercial-banking",
+    "kind": "field",
+    "level": "",
+    "lines": [
+     "p1.10"
+    ]
+   },
+   {
+    "tag": "ops",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.09",
+     "p1.22"
+    ]
+   },
+   {
+    "tag": "payments-ops",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.24"
+    ]
+   },
+   {
+    "tag": "process-improvement",
+    "kind": "skill",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "tag": "english",
+    "kind": "language",
+    "level": "working",
+    "lines": [
+     "p1.27"
+    ]
+   },
+   {
+    "tag": "vietnamese",
+    "kind": "language",
+    "level": "native",
+    "lines": [
+     "p1.28"
+    ]
+   },
+   {
+    "tag": "excel-advanced",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "tag": "trade-finance",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "tag": "aml-kyc",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "tag": "core-banking",
+    "kind": "skill",
+    "level": "partial",
+    "lines": [
+     "p1.33"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "end": "present",
+    "tags": [
+     "ops",
+     "payments-ops"
+    ],
+    "lines": [
+     "p1.17",
+     "p1.18",
+     "p1.19",
+     "p1.20"
+    ],
+    "start": "2024-08",
+    "title": "Chuyên viên chính vận hành",
+    "employer_kind": "commercial bank"
+   },
+   {
+    "end": "2024",
+    "tags": [
+     "ops",
+     "payments-ops"
+    ],
+    "lines": [
+     "p1.22",
+     "p1.23",
+     "p1.24",
+     "p1.25"
+    ],
+    "start": "2020",
+    "title": "Chuyên viên vận hành thanh toán",
+    "employer_kind": "commercial bank"
+   }
+  ],
+  "short_line": "Current senior operations officer at a commercial bank since 2024; 5 years in banking ops, payments and SWIFT.",
+  "instruction_lines": []
+ }
+}
