@@ -5,7 +5,7 @@
 // those jobs, waits for every run to end, and prints one line per step: counts, time, failures. Exit 1 on the first
 // failure, 2 on bad usage or missing files.
 //
-//   node scripts/seed-volume.ts [base URL] [--client carbon|silico|all] [--count N] [--set volume|quarter]
+//   node scripts/seed-volume.ts [base URL] [--client carbon|silico|northwind|all] [--count N] [--set volume|quarter]
 //                               [--folder <path>] [--zip N] [--parallel N] [--probe-every S] [--wait-min M]
 //
 //   (no --set)      volume: Carbon Bank 210 CVs (120 on the junior teller job, 60 and 30 on two others), Silico 130 CVs
@@ -50,7 +50,7 @@ const usage = (msg: string): never => {
   process.exit(2);
 };
 if (!['volume', 'quarter'].includes(SET)) usage(`--set is volume or quarter, not ${SET}`);
-if (!['all', 'carbon', 'silico'].includes(ONLY)) usage(`--client is carbon, silico or all, not ${ONLY}`);
+if (!['all', 'carbon', 'silico', 'northwind'].includes(ONLY)) usage(`--client is carbon, silico, northwind or all, not ${ONLY}`);
 if (SET === 'quarter' && ONLY === 'carbon') usage('the quarter set is Silico\'s: use --client silico');
 if (FOLDER && (!existsSync(FOLDER) || !statSync(FOLDER).isDirectory())) usage(`--folder ${FOLDER} is not a folder`);
 
@@ -63,7 +63,7 @@ const md5id = (s: string): string => {
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 // ---- what each client gets (job keys are the ids of fixtures/jobs/jobs.json) -----------------------------------------
-const CLIENTS: { code: string; name: string; tenant: string; sets: Planned[]; quarterJob: string }[] = [
+const CLIENTS: { code: string; name: string; tenant: string; sets: Planned[]; quarterJob: string; lead?: string }[] = [
   {
     code: 'carbon', name: 'Carbon Bank', tenant: 'ten_carbon_bank', quarterJob: 'cb_teller',
     sets: [
@@ -77,6 +77,13 @@ const CLIENTS: { code: string; name: string; tenant: string; sets: Planned[]; qu
     sets: [
       { key: 'si_frontend_react', set: 'silicovol', role: 'frontend', count: 70, source: 'board_a' },
       { key: 'si_devops', set: 'silicovol', role: 'devops', count: 60, source: 'board_b' },
+    ],
+  },
+  {
+    // the plain third client: rows and settings only (fixtures/seed/third_client.json); its jobs come from scripts/seed-demo.mjs
+    code: 'northwind', name: 'Northwind', tenant: 'northwind', quarterJob: 'si_frontend_react', lead: 'u_nw_recruiter',
+    sets: [
+      { key: 'si_frontend_react', set: 'silicovol', role: 'frontend', count: 50, source: 'careers_page' },
     ],
   },
 ];
@@ -357,7 +364,7 @@ for (const c of CLIENTS) {
   CLIENT_CODE = c.code;
   jar.clear();
   try {
-    const lead = users.find((u) => u['client'] === c.tenant && u['sign_in']);
+    const lead = c.lead ? { id: c.lead } : users.find((u) => u['client'] === c.tenant && u['sign_in']);
     if (!lead) throw new Error(`fixtures/seed/users.json has no sign_in user for ${c.tenant}`);
     const s = await call('POST', '/api/session', { user_code: lead['id'] });
     line(c.name, 'sign in', `ok as ${s['user'].name} (${s['user'].role})`);
