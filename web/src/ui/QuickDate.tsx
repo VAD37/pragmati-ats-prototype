@@ -18,6 +18,7 @@ export function QuickDate({
   choices = [3, 7, 14],
   label,
   min,
+  max,
   disabled,
 }: {
   value: string;
@@ -25,6 +26,7 @@ export function QuickDate({
   choices?: number[];
   label?: string;
   min?: string;
+  max?: string;
   disabled?: boolean;
 }) {
   const id = useId();
@@ -43,7 +45,7 @@ export function QuickDate({
             </button>
           ))}
         </div>
-        <input id={id} className="input quickdate-input" type="date" value={value} min={min ?? dateIn(0)} disabled={disabled} aria-label={label ? undefined : t('qd.date')} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} className="input quickdate-input" type="date" value={value} min={min ?? dateIn(0)} max={max} disabled={disabled} aria-label={label ? undefined : t('qd.date')} onChange={(e) => onChange(e.target.value)} />
       </div>
     </div>
   );

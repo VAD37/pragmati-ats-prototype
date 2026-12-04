@@ -54,6 +54,8 @@ export function NewJob() {
   });
   const [pos, setPos] = useState('');
   const [refText, setRefText] = useState('');
+  // A client with a list may still type a reference by hand (the contract allows any text; its module may ask about it).
+  const [byHand, setByHand] = useState(false);
   const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
   const [title, setTitle] = useState('');
   const [titleEdited, setTitleEdited] = useState(false);
@@ -72,9 +74,9 @@ export function NewJob() {
   }, [noTemplates]);
   const posList = refItems.data?.items || [];
   // A reference picked from the client's list: the unit comes with it.
-  const fromList = refList && (refRequired || posList.length > 0);
+  const fromList = refList && !byHand && (refRequired || posList.length > 0);
   // A reference typed as the client's system writes it; the unit is picked as usual.
-  const typedRef = !!ref && !refList;
+  const typedRef = !!ref && (!refList || byHand);
   const label = ref?.label || '';
   const picked = fromList ? posList.find((p) => p.id === pos) : undefined;
   const unitId = picked ? picked.unit_id : unit;
@@ -224,6 +226,24 @@ export function NewJob() {
 
         {fromList && from !== 'hr' && positionSelect}
         {typedRef && refInput}
+        {refList && (
+          <p className="hint" style={{ marginTop: -8 }}>
+            <button
+              type="button"
+              className="linkbtn"
+              aria-pressed={byHand}
+              onClick={() => {
+                setByHand(!byHand);
+                setPos('');
+                setRefText('');
+                setFrom((f) => (f === 'hr' ? 'template' : f));
+                setError(null);
+              }}
+            >
+              {byHand ? t('nj.refFromList', { label }) : t('nj.refByHand', { label })}
+            </button>
+          </p>
+        )}
         {!fromList && me.units.length > 1 && (
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>

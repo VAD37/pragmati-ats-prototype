@@ -398,6 +398,8 @@ export const vi: Dict = {
   'nj.refOptional': '{label} (nếu có)',
   'nj.refMissing': '{label}: bạn nhập đúng như trong hệ thống của mình nhé.',
   'nj.refHint': 'Ghi đúng như trong hệ thống của bạn.',
+  'nj.refByHand': 'Nhập {label} bằng tay',
+  'nj.refFromList': 'Chọn {label} từ danh sách',
   'common.and': 'và',
   'common.or': 'hoặc',
   'signin.ended': 'Phiên làm việc đã kết thúc. Bạn mở lại khách hàng của mình để tiếp tục từ chỗ đang làm.',
