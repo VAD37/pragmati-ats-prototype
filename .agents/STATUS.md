@@ -21,10 +21,14 @@ Fix wave, by the builders' own reports, **not yet re-gated**:
 - `ai-pilot` (`ai-pilot-report.md`, done): the first real run, 10 pairs on `claude-haiku-5-5`, $0.007875, 10 of 10 same band, on a local stack. The node stays on mock (inbox item 4).
 - Live site: a34d92e at 00:20, healthy.
 
+The story (`stories-report.md`, done 00:30): must steps passing for both clients: 15 of 23 on a local stack (commit a9cad9f, mock AI, clean reset), 12 of 23 on live (a34d92e; that count holds P5 as a fail and P4 as a skip). Fails are rows 27 to 39 of `issues.md`: an employer name left in Silico's anonymous view (31), Silico's erase leaving rows (36), the plain client unable to make a job (35), the api at its memory limit on the node (33, 38; 403 of 448 MiB at 00:28), no AI check round in the seed (28), a fenced person on the wrong job in the seed (30), two numbers that differ from a recount (34, 37), tags and a note on a job (29, 39; reported fixed by e69dba8, not rerun). Recording: `.agents/local/stories/video-carbon/presenter-walk-carbon.webm`, 160 s.
+
 Running now:
-- `stories`: the scripted demo story on the real screens; fails go to `issues.md`; count due.
-- `wire-2`: the screens after the server's changes: the AI calls page, notes on a CV and a job, tags on a job, split a wrong merge (0e5dfda, 412c84d, e69dba8, e19db26).
-- Gate 4 runner (Sonnet).
+- `server-fix-3` (from 00:32, 90 minutes): rows 31, 36, 35 first, then the api's memory, 28, 30, 34, 37 and the scoring setting.
+- `wire-2`: told at 00:27 to hand back within 20 minutes.
+- Gate 4 runner (Sonnet): the story from a clean reset on the current build, on its own stack.
+- `written`: the validation plan, clinic sheets, change log, trace table and demo sheet under `.agents/docs/`.
+- A session job checks every 20 minutes for agents with no sign of life.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
@@ -32,7 +36,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: not counted yet (the story run exists; `stories` and gate 4 each report a count). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
