@@ -49,8 +49,9 @@ def _key_hash(salt: str, kind: str, value: str) -> str:
 CV_TABLES = ("cv_files", "cv_pages", "cv_text", "person_sources", "mask_spans", "cv_masked", "cv_masked_lines")
 
 
-def _merge(cur, cv: dict, client: str) -> tuple[str, str | None]:
-    """The same person by email or phone: move this CV to the person already held. -> (person_id, matched_on)."""
+def _merge(cur, cv: dict, client: str) -> tuple[str, str | None, dict]:
+    """The same person by email or phone: move this CV to the person already held.
+    -> (person_id, matched_on, the email and phone read from this CV)."""
     pid = str(cv["person_id"])
     cur.execute("select key_salt from clients where id = %s", (client,))
     salt = (cur.fetchone() or {}).get("key_salt") or client
@@ -70,11 +71,11 @@ def _merge(cur, cv: dict, client: str) -> tuple[str, str | None]:
         cur.execute("select count(*) as n from cvs where person_id = %s", (pid,))
         if cur.fetchone()["n"] == 0:
             cur.execute("delete from persons where id = %s", (pid,))
-        return target, kind
+        return target, kind, me
     for kind, h in keys:
         cur.execute("""insert into person_keys (client_id, person_id, kind, key_hash) values (%s, %s, %s, %s)
                        on conflict (person_id, kind, key_hash) do nothing""", (client, pid, kind, h))
-    return pid, None
+    return pid, None, me
 
 
 def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
@@ -91,7 +92,7 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
             cur.execute("select status from runs where id = %s", (rid,))
             if (cur.fetchone() or {}).get("status") == "stopped":
                 return
-        person_id, matched = _merge(cur, cv, client)
+        person_id, matched, own = _merge(cur, cv, client)
         if matched:
             cur.execute("select count(*) as n from person_sources where person_id = %s", (person_id,))
             event(cur, "person.merged", {"matched_on": matched, "sources": cur.fetchone()["n"]}, job_id=job_id,
@@ -102,9 +103,13 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
         cur.execute("select page, line, text from cv_text where cv_id = %s order by page, line", (cv_id,))
         for r in cur.fetchall():
             by_page.setdefault(r["page"], {"page": r["page"], "lines": []})["lines"].append(r["text"])
-        cur.execute("select name from persons where id = %s", (person_id,))
-        known = [(cur.fetchone() or {}).get("name")]
-        m = M.mask_cv(sorted(by_page.values(), key=lambda x: x["page"]), [n for n in known if n])
+        cur.execute("select name, email, phone from persons where id = %s", (person_id,))
+        held = cur.fetchone() or {}
+        # The person's own stored email and phone (this CV's and, after a merge, the held person's) are hidden as
+        # exact values, whatever their format, and the last scan fails if one is left (gate 3, fix now 1).
+        values = {k: [v for v in (held.get(k), own.get(k)) if v] for k in ("email", "phone")}
+        m = M.mask_cv(sorted(by_page.values(), key=lambda x: x["page"]), [n for n in [held.get("name")] if n],
+                      known_values=values)
         for t in ("mask_spans", "cv_masked_lines", "cv_masked"):
             cur.execute(f"delete from {t} where cv_id = %s", (cv_id,))
         if not m["name"]:

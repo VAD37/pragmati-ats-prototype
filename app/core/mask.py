@@ -1,11 +1,16 @@
 """The mask step, pure (security design question 3: four layers, no AI call; question 7: instruction lines).
 
-    m = mask_cv(pages, known_names, extra_tokens)
+    m = mask_cv(pages, known_names, extra_tokens, known_values)
+        known_values  {"email": [...], "phone": [...]}: the person's own stored email and phone. Each is hidden as
+                      an exact value, however it is written, and the last scan fails if one is left.
     m["lines"]   [{page, line, line_id, text, held_back}]  masked text, what the AI may see
     m["spans"]   [{page, line, start, len, kind}]          what was replaced, on the original line
     m["counts"]  {kind: n}                                  for the cv.identity_hidden event
     m["name"]    the name found, or None (then the CV stops with no_name_found)
     m["scan_ok"] the last scan found nothing of the person's values and no layer 1 hit the AI part blocks on
+
+A name in a script the name finder does not read (Chinese, Japanese, Korean) gives no name: the CV stops with
+no_name_found until a person types it. Nothing goes to the AI in between.
 """
 from __future__ import annotations
 
@@ -13,7 +18,7 @@ import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v1"
+VERSION = "mask.v2"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
 MARK = {"name": "[NAME]", "email": "[EMAIL]", "phone": "[PHONE]", "id_number": "[ID]", "link": "[LINK]",
         "address": "[ADDRESS]", "birth_date": "[BIRTH DATE]", "pay": "[PAY]", "employer": "[EMPLOYER]"}
@@ -22,7 +27,11 @@ HEADINGS = {
     "work experience", "thông tin cá nhân", "sơ yếu lý lịch", "hồ sơ", "kinh nghiệm", "học vấn", "kỹ năng",
     "personal details", "objective", "mục tiêu", "references", "certificates", "languages",
 }
-WORD = re.compile(r"^[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.-]*$")
+# One word of a name: "Nguyễn", "O'Brien", "Jean-Luc", "McDonald", "García". Then the small words inside a name.
+WORD = re.compile(r"^(?:Mc|Mac|[A-ZĐÀ-Ỹ]['’])?[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*(?:-[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*)*$")
+PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "di", "da", "dos", "du", "la", "le", "bin", "binti",
+             "ibn", "al", "el", "ter", "ten"}
+SEP = r"(?:[^\w\n]|_){0,3}"  # what may stand between two digits of a phone or two parts of an email
 
 
 def line_id(page: int, line: int) -> str:
@@ -44,7 +53,8 @@ def find_name(pages: list[dict]) -> str | None:
             if any(c.isdigit() for c in t) or len(t) > 50 or t.lower() in HEADINGS:
                 continue
             words = t.split(" ")
-            if 2 <= len(words) <= 5 and all(WORD.match(w) for w in words) and not t.isupper():
+            if (2 <= len(words) <= 5 and WORD.match(words[0]) and WORD.match(words[-1]) and not t.isupper()
+                    and all(WORD.match(w) or w in PARTICLES for w in words[1:-1])):
                 return t
             if 2 <= len(words) <= 5 and t.isupper() and all(w.isalpha() for w in words) and t.lower() not in HEADINGS:
                 return t.title()
@@ -66,7 +76,34 @@ def _name_tokens(names: list[str], extra: list[str]) -> list[str]:
     return sorted(toks, key=len, reverse=True)
 
 
-def _spans(text: str, tokens: list[str]) -> list[tuple[int, int, str]]:
+Values = list[tuple[str, re.Pattern[str]]]
+
+
+def value_patterns(values: dict[str, list[str]] | None) -> Values:
+    """The person's own stored email and phone as exact values, however they are written in the CV.
+
+    An email also matches with "(at)" and "(dot)" or spaces around its marks. A phone is matched on its last nine
+    digits with up to three marks between any two (so 0912.345.678, 0 9 1 2 ... and +84 912 345 678 are one
+    number), together with the country or trunk digits before them."""
+    out: Values = []
+    for v in (values or {}).get("email") or []:
+        v = (v or "").strip()
+        if "@" not in v or len(v) < 5:
+            continue
+        local, _, domain = v.partition("@")
+        dom = rf"{SEP}(?:\.|dot){SEP}".join(re.escape(x) for x in domain.split(".") if x)
+        out.append(("email", re.compile(rf"(?<![\w.+-]){re.escape(local)}{SEP}(?:@|at){SEP}{dom}(?![\w-])",
+                                        re.IGNORECASE)))
+    for v in (values or {}).get("phone") or []:
+        digits = re.sub(r"\D", "", v or "")
+        if len(digits) < 7:
+            continue
+        tail = SEP.join(digits[-9:])
+        out.append(("phone", re.compile(rf"(?<![\w])(?:[+(]{{0,2}}\d{{1,4}}{SEP})?{tail}(?!\d)")))
+    return out
+
+
+def _spans(text: str, tokens: list[str], values: Values | None = None) -> list[tuple[int, int, str]]:
     found: list[tuple[int, int, str]] = []
     if P.BIRTH.search(text):
         return [(0, len(text), "birth_date")]
@@ -74,7 +111,9 @@ def _spans(text: str, tokens: list[str]) -> list[tuple[int, int, str]]:
         return [(0, len(text), "pay")]
     if P.ADDRESS.search(text):
         return [(0, len(text), "address")]
-    for kind, rx in (("email", P.EMAIL), ("link", P.LINK), ("phone", P.PHONE), ("id_number", P.ID_NUMBER)):
+    # In this order: of two finds on the same characters the first kind wins (12 digits in a row: an id number).
+    for kind, rx in (*(values or []), ("email", P.EMAIL), ("link", P.LINK), ("id_number", P.ID_NUMBER),
+                     ("phone", P.PHONE)):
         found += [(m.start(), m.end(), kind) for m in rx.finditer(text)]
     folded = P.fold(text)
     for tok in tokens:
@@ -104,23 +143,25 @@ def _apply(text: str, spans: list[tuple[int, int, str]]) -> str:
     return "".join(out)
 
 
-def scan(text: str, tokens: list[str]) -> bool:
+def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
     """True when the masked text holds none of the person's values and no layer 1 hit the AI part blocks on."""
-    if P.layer1_hits(text, P.LAST_SCAN):
+    if P.layer1_hits(text, P.LAST_SCAN) or any(rx.search(text) for _, rx in values or []):
         return False
     folded = P.fold(text)
     return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
 
 
-def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_tokens: list[str] | None = None) -> dict:
+def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_tokens: list[str] | None = None,
+            known_values: dict[str, list[str]] | None = None) -> dict:
     name = next((n for n in (known_names or []) if n), None) or find_name(pages)
     names = [n for n in [name, *(known_names or [])] if n]
     tokens = _name_tokens(names, extra_tokens or []) if names else []
+    values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
     all_text = []
     for p in pages:
         for n, raw in enumerate(p.get("lines") or [], start=1):
-            sp = _spans(raw, tokens)
+            sp = _spans(raw, tokens, values)
             masked = _apply(raw, sp)
             hb = P.is_instruction(raw)
             held += hb
@@ -131,6 +172,6 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
                           "held_back": hb})
             if not hb:
                 all_text.append(masked)
-    ok = bool(name) and scan("\n".join(all_text), tokens)
+    ok = bool(name) and scan("\n".join(all_text), tokens, values)
     return {"lines": lines, "spans": spans, "counts": counts, "name": name, "scan_ok": ok, "held_back": held,
             "version": VERSION}

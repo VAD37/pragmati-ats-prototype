@@ -22,7 +22,7 @@ dependencies = [
 
 [dependency-groups]
 # Dev machine and CI only. pyright runs from the root package.json (npm), with this project's .venv.
-dev = ["ruff==0.15.15"]
+dev = ["ruff==0.15.15", "pytest==9.2.0"]
 
 [tool.uv]
 package = false
@@ -50,3 +50,9 @@ pythonVersion = "3.11"
 typeCheckingMode = "basic"
 venvPath = "."
 venv = ".venv"
+
+[tool.pytest.ini_options]
+# Unit tests: pure functions, no database, no Docker. `uv run pytest` from the repo root.
+testpaths = ["tests/unit"]
+pythonpath = ["."]
+addopts = "-q"

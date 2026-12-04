@@ -14,6 +14,7 @@ Last reviewed: round 002, by the backend owner. Check 2 measured on slice A: slo
 | 4 | Every endpoint has one passing test and one failure test. Errors carry a plain message and a next step, never a stack trace | Count endpoints missing either test. Target 0 | general |
 | 5 | Each mock can be switched to fail. After the failure, data is still correct and the user can retry | One test per mock | `docs/working-agreements.md` |
 | 6 | The same file uploaded again is not stored or paid for twice. The same person, by email or phone, becomes one record with every source kept, and the recruiter can split it. Nothing is dropped | Load the duplicate sets. Result matches the expected-result files | owner. `DONE.md` section 5, line 3 |
+| 7 | The unit tests pass: the mask step on phones, emails and names from three or more countries, opening a ZIP, the score rule, months, the AI reply checker | `uv run pytest`: 0 failed (`tests/checks/scripts/api/7.ts`) | gate 3, 4 Dec (fix now 1, review B6) |
 
 ## Watch for
 
@@ -31,3 +32,7 @@ Last reviewed: round 002, by the backend owner. Check 2 measured on slice A: slo
 - `ai_calls` that counts reused stored replies: only `keep.ai_usage.status = 'ok'` is a call.
 - A mock that only ever succeeds.
 - Dropping a record, or a merge the recruiter cannot split.
+- A route that was never called by a test: `PUT /api/budget` answered 500 for both of its paths until 4 Dec (float arguments with no cast; the wrong error class for `slow_down`). Check 4 counts these.
+- A pattern kept in two files. There is one list, `app/core/patterns.py`; `app/ai/patterns.py` imports it.
+- Reading a whole upload into memory. Open a ZIP from the file on disk, one member at a time (`app/core/zips.py`).
+- A test that changes the AI limit must set it back, and waits out the one-a-minute rule (`tests/api/step06-cost.mjs`).

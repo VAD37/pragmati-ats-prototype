@@ -1,13 +1,18 @@
-"""Identity and instruction patterns shared by the mask step and the job text cleaner (security design question 3, 7).
+"""Identity and instruction patterns: the one list (security design question 3, 7).
 
-The regular expressions are the same as app/ai/patterns.py (the AI part's last scan), so a line the mask step passes
-also passes the last scan. Kept here as well so the backend does not depend on the AI part's files (architecture
-report, backend item 11: one list in app/core/). If the two drift, the last scan blocks the call: a safe failure.
+Used by the mask step, the job text cleaner, intake (the phone kept on the person) and, through app/ai/patterns.py
+which imports these names, the AI part's last scan. One list means a line the mask step passes also passes the
+last scan, and a format added here is hidden everywhere at once.
+
+PHONE is any country's format, not one: a run of 8 to 20 digits with spaces, dots, dashes or brackets between
+them, with or without "+". A run made only of years and one or two digit parts ("2019 - 2021", "03.2019 - 05.2021")
+is a date, not a phone. A long number written in groups is hidden as a phone: hiding too much is the safe side.
 """
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterator
 
 INSTRUCTION = [
     re.compile(p, re.IGNORECASE) for p in (
@@ -34,8 +39,41 @@ INSTRUCTION = [
     )
 ]
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
-PHONE = re.compile(r"(?<!\d)(\+?84|0)[\s.-]?\d{2,3}([\s.-]?\d{3}){2}(?!\d)|(?<!\d)\d{3}[\s.-]\d{3}[\s.-]\d{4}(?!\d)")
+# An address with "@", or written around a scanner: "name (at) mail (dot) com", "name @ mail.com".
+EMAIL = re.compile(r"[\w.+-]+(?:[ \t]?@[ \t]?|[ \t]?[(\[]at[)\]][ \t]?)[\w-]+(?:(?:\.|[ \t]?[(\[]dot[)\]][ \t]?)[\w-]+)+",
+                   re.IGNORECASE)
+
+# Not after a letter or digit, and not after "1." (a decimal, a version, the line id "p1.03" the AI part writes).
+_PHONE_RUN = re.compile(r"(?<![\w])(?<!\d[.,])(?:\+|\(\+?)?\d(?:[ \t .\-–()]{0,3}\d){7,19}(?![\w])")
+_YEAR = re.compile(r"(?:19|20)\d\d")
+
+
+def _is_date_run(run: str) -> bool:
+    """Years and one or two digit parts only, at least one year, no "+": a date or a date range."""
+    if "+" in run:
+        return False
+    parts = re.findall(r"\d+", run)
+    return any(_YEAR.fullmatch(x) for x in parts) and all(len(x) <= 2 or _YEAR.fullmatch(x) for x in parts)
+
+
+class PhonePattern:
+    """A phone number in any country's format. It has the two calls of a compiled pattern that the callers use."""
+
+    def finditer(self, text: str) -> Iterator[re.Match[str]]:
+        return (m for m in _PHONE_RUN.finditer(text or "") if not _is_date_run(m.group()))
+
+    def search(self, text: str) -> re.Match[str] | None:
+        return next(self.finditer(text), None)
+
+    def sub(self, repl: str, text: str) -> str:
+        out, at = [], 0
+        for m in self.finditer(text):
+            out += [text[at:m.start()], repl]
+            at = m.end()
+        return "".join(out) + (text or "")[at:]
+
+
+PHONE = PhonePattern()
 ID_NUMBER = re.compile(r"(?<!\d)(\d{9}|\d{12})(?!\d)|\b[A-Z]\d{7,8}\b")
 LINK = re.compile(r"(https?://|www\.)\S+|\b(linkedin|github|facebook|gitlab)\.com/\S+", re.IGNORECASE)
 BIRTH = re.compile(r"\b(date of birth|DOB|born|ngày sinh)\b", re.IGNORECASE)

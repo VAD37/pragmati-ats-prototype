@@ -88,6 +88,7 @@
     "tests/*.mjs": "row 2, 7 (checkJs ceiling, wiring)",
     "tests/*.ts": "row 2, 7 (0 errors, wiring)",
     "tests/*.js": "row 2 (checkJs, ceiling)",
+    "tests/unit/*.py": "row 7 (run by uv run pytest: API check 7 and CI job health)",
     "tests/*.json": "exempt: check inputs (guards.json, this baseline: row 14) and ux walk paths",
     "tests/ux/*.html": "exempt: page fixtures for the ux walks",
     "web/src/*.ts": "row 1, 6, 12 (tsc strict, counts, core words)",
