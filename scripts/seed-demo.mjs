@@ -30,10 +30,12 @@ const WAIT_RUN_S = 600;
 // The two jobs per client: text files, so the job is made from pasted text (step 1).
 const CLIENTS = [
   { code: 'carbon', fixture: 'bank', lead: 'u_cb_recruiter', name: 'Carbon Bank', jobs: ['cb_ops', 'cb_branch_mgr'] },
-  { code: 'silico', fixture: 'silico', lead: 'u_si_recruiter', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'] },
+  // fence: one person of the 20 CVs is kept to a pod the job is not in (scenario S11-N-SI: the EU recruiter finds 0 rows).
+  { code: 'silico', fixture: 'silico', lead: 'u_si_recruiter', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'],
+    fence: { cv: 'si-002', unit: 'pod_us_core' } },
   // The plain client (no module): its own units, its own rank, its own source; the same job texts and CV files as Silico.
   { code: 'northwind', fixture: 'silico', lead: 'u_nw_recruiter', name: 'Northwind', jobs: ['si_frontend_react', 'si_devops'],
-    units: ['nw_store_harbour', 'nw_store_mill'], pay_band: 'nw_rank_store', source: 'careers_page' },
+    units: ['nw_store_harbour', 'nw_store_mill'], pay_band: 'nw_rank_store', source: 'careers_page', apart_from: 'silico' },
 ];
 
 const jobsFx = json('fixtures/jobs/jobs.json');
@@ -132,7 +134,19 @@ async function seedClient(c) {
   // CVs for the job's role first (fixtures/jobs/jobs.json role_family), then others, as a real batch would be.
   const family = jobList.find((j) => j.id === c.jobs[0]).role_family;
   const mine = cvList.filter((x) => x.client === c.fixture && !(x.flags || []).includes('bad_file'));
-  const picked = [...mine.filter((x) => x.role === family), ...mine.filter((x) => x.role !== family)].slice(0, RUN_CVS);
+  let picked = [...mine.filter((x) => x.role === family), ...mine.filter((x) => x.role !== family)].slice(0, RUN_CVS);
+  if (c.apart_from) {
+    // Another client holds its own copies of the same fixture people: an erase of one person for one client would leave
+    // a person of that name in the other. This client takes other people (the end of the list), never the same names.
+    /** @type {any} */
+    const other = CLIENTS.find((x) => x.code === c.apart_from);
+    /** @type {any[]} */
+    const all = cvList || [];
+    const otherFamily = jobList.find((/** @type {any} */ j) => j.id === other.jobs[0]).role_family;
+    const theirs = all.filter((x) => x.client === other.fixture && !(x.flags || []).includes('bad_file'));
+    const used = new Set([...theirs.filter((x) => x.role === otherFamily), ...theirs.filter((x) => x.role !== otherFamily)].slice(0, RUN_CVS).map((x) => x.id));
+    picked = [...mine].reverse().filter((x) => !used.has(x.id)).slice(0, RUN_CVS);
+  }
   const counts = {};
   for (const x of picked) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
   const [sourceKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
@@ -187,14 +201,36 @@ async function seedClient(c) {
   if (!byTag.total) throw new Error(`no screened CV carries the tag "${tags[0].name}" after tagging ${rows.length}`);
   line(c.name, 'tags', `${tags.length} tags on ${rows.length} screened CVs; the list filtered by "${tags[0].name}" shows ${byTag.total}`);
 
-  await shareStory(c, job, list);
+  await shareStory(c, job, list, c.fence ? fenceName(c) : null);
+  if (c.fence) await fencePerson(c);
+}
+
+/** The name written in the fixture CV that is kept to one pod. @param {any} c */
+function fenceName(c) {
+  const row = (cvList || []).find((/** @type {any} */ x) => x.id === c.fence.cv);
+  const p = row && row.planted.find((/** @type {any} */ x) => x.kind === 'name');
+  if (!p) throw new Error(`${c.fence.cv} has no planted name in the manifest`);
+  return p.value;
+}
+
+/** Keeps the person to the pod, through the product's own route (PUT /api/persons/{id}/units), as the lead who sees that
+ * pod. Done last: a placed-person module moves a kept person to the pod of a job when the end client accepts them, so the
+ * shortlist story leaves this person out (see shareStory) and nothing after this line changes the scope. @param {any} c */
+async function fencePerson(c) {
+  const name = fenceName(c);
+  const found = (await call('GET', `/api/cvs?q=${encodeURIComponent(name)}&limit=50`)).items.filter((/** @type {any} */ x) => x.name === name);
+  if (!found.length) throw new Error(`${name} is not among the CVs of ${c.name}`);
+  const pod = md5id(`unit:${c.code}:${c.fence.unit}`);
+  const ids = [...new Set(found.map((/** @type {any} */ x) => x.person_id))];
+  for (const id of ids) await call('PUT', `/api/persons/${id}/units`, { unit_ids: [pod], reason: 'client_exclusive' });
+  line(c.name, 'fence', `${name} kept to ${c.fence.unit} (${ids.length} person record${ids.length > 1 ? 's' : ''}): other pods find nobody by that name`);
 }
 
 // Slice B (DONE steps 12 to 16): a shortlist of 5 with identity hidden, one link to the people the unit names, the
 // reviewer's answers on the page with no sign-in, and the recruiter's confirm. Everything through the product's routes.
 const SHORTLIST = 5;
-/** @param {any} c @param {any} job @param {any} list */
-async function shareStory(c, job, list) {
+/** @param {any} c @param {any} job @param {any} list @param {string | null} skipName */
+async function shareStory(c, job, list, skipName) {
   const sentBefore = (await call('GET', `/api/links?job_id=${job.id}`)).items.filter((/** @type {any} */ l) => l.state !== 'taken_back');
   if (sentBefore.length) { line(c.name, 'link', `already sent for this job (${sentBefore.length}): the shortlist story is kept`); return; }
   const lvl = (await call('GET', `/api/jobs/${job.id}/recipients`));
@@ -203,6 +239,7 @@ async function shareStory(c, job, list) {
   const on = [];
   for (const row of list.items.slice(0, 14)) {
     if (made.length >= SHORTLIST) break;
+    if (skipName && row.card.name === skipName) continue;   // the fenced person is never sent out for a review
     await call('PUT', `/api/applications/${row.id}/shortlist`, { on: true });
     on.push(row.id);
     const hide = await call('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, { level });
