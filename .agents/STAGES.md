@@ -51,7 +51,7 @@ A stage is passed when every exit line is true in check output. No person approv
 
 ## 2b. Gates on every piece of work (owner, 4 Dec)
 
-Three cold checks run on every role's report before the orchestrator commits it, and on everything built in a stage before its exit: the **source drift check**, the **validator check** and the **production review**. Their lines, and when each runs, are in [checks/gates.md](checks/gates.md). A stage exit line counts as true only when every gate that applies passes on it. A role's work that fails a gate goes back to that role; it is not committed.
+Three cold checks run on every role's report before the orchestrator commits it, and on everything built in a stage before its exit: the **source drift check**, the **validator check** and the **production review**. A fourth, the **assignment check** (owner, 5 Dec), runs at a stage exit, before the clinic and before the submission: what Artifacts 10 to 12 ask for, proved by runs and examples. Their lines, and when each runs, are in [checks/gates.md](checks/gates.md). A stage exit line counts as true only when every gate that applies passes on it. A role's work that fails a gate goes back to that role; it is not committed.
 
 The drift check is what keeps the build on the case: every screen, user, role, permission, setting and service must trace to a source line (`.agents/case-brief.md` gives the lines), and silent areas stay out. The validator check reruns what the report claims. The production review asks whether a careful engineer would keep, extend and deploy the work for years: types, lint, tests, locks, a general core, boundaries, deploy safety.
 

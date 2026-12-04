@@ -1,34 +1,38 @@
 # Status
 
-Updated: 4 Dec 2026, about 22:00, by the orchestrator. Round: 003 (`runs/003-build-all/plan.md`): build wave done, gates 1 and 3 in, fix wave landed, gate 2 and the AI pilot running.
+Updated: 5 Dec 2026, about 00:40, by the orchestrator. Round: 003 (`runs/003-build-all/plan.md`): build wave done, gates 1 to 3 in, fix wave landed, gate 4 (new) running.
 
 ## Now
 
-Mode (owner, 4 Dec): build everything left today, all builders at once on Sonnet, gates after the wave (Sonnet for gates 1 and 2, Opus for gate 3). The usage pause line is lifted for this run (global 90% holds). Builders write in caveman mode (rule 11 of the plan). No generated PDF in git.
+Mode (owner, 4 Dec): build everything left, all builders at once on Sonnet, gates after the wave (Sonnet for gates 1, 2 and 4, Opus for gate 3). The usage pause line is lifted for this run (global 90% holds). Builders write in caveman mode (rule 11 of the plan). No generated PDF in git.
 
 **The owner's Focus (unsaved lines in `docs/guide.md`, ranks first):** "Finish fixing workflows from assignment 6: SI F4+F5, CB F4+F3: can upload CV; there is log; there is telemetry to check AI agents run; CV can score by AI." Fixes and proof go to those first; sharing by link stays as built (decision row of 4 Dec).
 
+**Gate 4, the assignment check (owner, 5 Dec):** added to `checks/gates.md` (efead90): 18 lines from the Week 3 brief, the workspace files and the Focus; proof is a run and an example. First run started 00:35 on its own stack (`gate4`, port 8097) -> `runs/003-build-all/gate4.md`. Known before it reports: no validation plan, clinic sheets, change log or Impact Statement trace table exists as a file yet (`DONE.md` lines 181 to 184 put them in `docs/`, which is the owner's folder).
+
 Gates on the wave (all in `runs/003-build-all/`):
-- Gate 1 (`gate1.md`): FAIL on checks 1 to 5. Core rule itself holds (no client name or branch in the core; modules 3.7% of the Python code). Fails: HCM refused instead of asking; LinkedIn capped at 25; module words hard-coded in the web; 17 unlogged limits.
-- Gate 3 server (`gate3-server.md`): FAIL, 3 fix-now: a guest could take the api down with 20 link opens at once; any user could switch identity hiding off; an invented consent time. The 4 fix-now items of round 002 hold.
-- Gate 3 screens (`gate3-web.md`): FAIL, 2 fix-now: a template edit moved it to another unit on the real server; module words hard-coded. The 3 fix-now items of round 002 hold; the reviewer page leaks nothing; no CV download anywhere.
+- Gate 1 (`gate1.md`): FAIL on checks 1 to 5. Core rule itself holds (no client name or branch in the core; modules 3.7% of the Python code).
+- Gate 2 (`gate2.md`, pinned eb46697): checks 2 to 5 PASS; check 1 failed on 4 claims (HCM with no position reported done and was not; take-back and the sample import failing on the node only).
+- Gate 3 server (`gate3-server.md`): FAIL, 3 fix-now. Gate 3 screens (`gate3-web.md`): FAIL, 2 fix-now. The fix-now items of round 002 hold.
 
 Fix wave, by the builders' own reports, **not yet re-gated**:
-- `server-fix-2` (`server-fix-2-report.md`; 87fdd32, a4d6800, ed37ba1): all 13 items plus a deadlock between closing a run and an upload in flight (it broke the plain client's seed on live). 381 SQL tests on a clean clone. Still running on five shape needs from the screens.
-- `wire` (`wire-report.md`): every new screen walked on the real server for three clients, light and dark, both languages: sharing walk 528 ok local and 488 of 489 live; the rest 291 of 292 local and 296 live. Both gate 3 web fix-now items fixed.
-- Live site: bd3071a, seeded for both pilots (Carbon Bank 187 CVs held, Silico 451).
+- `server-fix-2` (`server-fix-2-report.md`, done; last commit a34d92e): the three server fix-now items, the gate 1 fails, a deadlock on closing a run, HCM asks instead of refusing (b8186d0, asserted in `tests/api/step01-jobs.mjs`), AI telemetry (who started a run, a list of AI calls with model, mock or real, tokens, cost, duration; mode and model on operations), api memory 448 MB after 17 out-of-memory kills on the node. Live after its seed: 32 of 37 API test files.
+- `wire` (`wire-report.md`, done): both gate 3 web fix-now items; every new screen walked on the real server for three clients.
+- `ai-pilot` (`ai-pilot-report.md`, done): the first real run, 10 pairs on `claude-haiku-5-5`, $0.007875, 10 of 10 same band, on a local stack. The node stays on mock (inbox item 4).
+- Live site: a34d92e at 00:20, healthy.
 
-Running now (started about 21:55):
-- `stories`: the scripted demo story on the real screens, wired into the check command (877aee8, bd3071a); fails go to `issues.md`.
-- `wire-2`: the screens after the server's changes (consent not stated, held people, limits), the story's screen fails.
-- Gate 2 (Sonnet): reruns the claims of all ten reports on its own stack at a pinned commit -> `gate2.md`.
-- `ai-pilot`: preconditions, then the first real run: 10 pairs on `claude-haiku-5-5`, at most $0.50, through the product's own path; telemetry proof -> `ai-pilot-report.md`.
+Running now:
+- `stories`: the scripted demo story on the real screens; fails go to `issues.md`; count due.
+- `wire-2`: the screens after the server's changes: the AI calls page, notes on a CV and a job, tags on a job, split a wrong merge (0e5dfda, 412c84d, e69dba8, e19db26).
+- Gate 4 runner (Sonnet).
 
-Then: fix what gate 2 and the story leave open; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
+Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
+
+Open and known: a send or take-back made while the node builds can fail (load 7 to 8); the AI scoring path cannot read one job setting and uses 0.5; the manager's "Everyone who applied" tab (default 69) is not built; users and what each may see are not editable in Settings.
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10 (first real run: 10 pairs, 10 of 10 same band, local stack; live stays on mock). Usage: 53% at 21:55.
+Must steps passing for both clients: not counted yet (the story run exists; `stories` and gate 4 each report a count). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
