@@ -10,6 +10,8 @@ Public URL: https://pragmati-demo.vad37.com. Only Cloudflare and Docker are used
 
 No inbound ports, no GitHub Actions minutes, no image registry. Builds run on the node.
 
+**Check a deploy.** After a push, run `node scripts/deploy-check.mjs`. It waits until https://pragmati-demo.vad37.com/deploy-version shows the pushed commit, then checks the site answers. The proxy image is rebuilt on every commit with the commit id inside, so the id only changes when the whole build passed. If the check fails, `node scripts/deploy-node.mjs` shows the containers, the deployer's log and memory on the node, and changes nothing. A failed build leaves the old version running.
+
 ```
 browser --HTTPS--> Cloudflare --tunnel--> cloudflared --> proxy (Caddy) --> app services
 GitHub <--git fetch (read-only key)-- deployer --> docker compose up --build

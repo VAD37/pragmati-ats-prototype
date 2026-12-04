@@ -8,7 +8,7 @@ Last reviewed: round 0, at setup. Not yet tested against the real work.
 
 | # | Check | How it is measured | From |
 |---|---|---|---|
-| 1 | A push to `main` reaches the live site with no manual step | Push, then read the version on the site. Record the time taken | `docs/deploy.md` |
+| 1 | A push to `main` reaches the live site with no manual step | Push, then run `node scripts/deploy-check.mjs`. Exit 0 means the pushed commit is live. Record the time taken | `docs/deploy.md` |
 | 2 | The whole deployment stays within 3 GB of memory. The app alone (API, database, cache) aims at 1 GB, as a guide | Measure on the deploy node | owner, 4 Dec |
 | 3 | A failed deploy leaves the old version running | Push a broken build on purpose. The site still answers | general |
 | 4 | One command goes back to the previous version | Run it. The site shows the old version | general |
