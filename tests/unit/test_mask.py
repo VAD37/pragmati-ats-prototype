@@ -261,3 +261,14 @@ def test_a_date_range_the_vietnamese_way_marks_the_entry() -> None:
     m = M.mask_cv(cv("Tháng 11/2023 - Tháng 6/2025", "Junior Frontend Developer - Tidepool VN", "Cần Thơ",
                      "Tháng 8/2021 - nay", "Backend Engineer - Kyoto-Saigon Systems"))
     assert "Tidepool" not in text_of(m) and "Kyoto" not in text_of(m)
+
+
+@pytest.mark.parametrize("title", ["Senior Software Engineer", "AWS Certified Solutions Architect", "Technologies Lead"])
+def test_a_job_title_with_an_employer_word_is_not_an_employer(title: str) -> None:
+    m = M.mask_cv(cv(title))
+    assert m["lines"][1]["text"] == title and m["counts"]["employer"] == 0
+
+
+def test_an_employer_with_a_suffix_word_is_still_hidden() -> None:
+    m = M.mask_cv(cv("Worked for Bluelotus Technologies and Greenfield Tech JSC"))
+    assert "Bluelotus" not in text_of(m) and "JSC" not in text_of(m)

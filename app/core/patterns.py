@@ -90,7 +90,9 @@ _CAP = r"[A-ZĐÀ-Ỹ][\w&.'’-]*"
 EMPLOYER = [
     re.compile(rf"\b(?:Ngân hàng|Công ty|Tập đoàn|NH)(?:\s+(?:TNHH|CP|TMCP|Cổ phần|MTV))*(?:\s+{_CAP}){{1,5}}"),
     re.compile(rf"(?:\b{_CAP}\s+){{1,4}}(?:Bank|JSC|Ltd\.?|LLC|Inc\.?|Group|Corporation|Corp\.?|Company|Outsourcing|"
-               rf"Solutions|Technologies|Software|Labs|Studio|Consulting|Securities|Holdings|Partners)\b"),
+               rf"Solutions|Technologies|Software|Labs|Studio|Consulting|Securities|Holdings|Partners)\b"
+               rf"(?![ \t]+(?:Engineer|Architect|Developer|Manager|Analyst|Tester|Consultant|Specialist|Officer|Director|"
+               rf"Administrator|Designer|Lead|Associate|Foundation|Professional|Expert))"),   # "Senior Software Engineer" is a title
 ]
 
 
@@ -119,6 +121,7 @@ _NOT_EMPLOYER = {
     "kỹ", "tiến", "education", "experience", "skills", "projects", "summary", "profile", "languages", "the", "a", "an",
     "this", "our", "my", "your", "home", "work", "scale",
 }
+_CERT_WORDS = {"certified", "certificate", "certification", "associate", "professional", "foundation", "specialty", "level"}
 _ABBREV = {"co", "inc", "ltd", "corp", "jsc", "llc"}
 
 
@@ -135,7 +138,7 @@ def employer_spans(text: str, dated: bool = False) -> list[tuple[int, int]]:
             if text[a:b].endswith(".") and text[a:b].rstrip(".").split()[-1].lower() not in _ABBREV:
                 b -= 1
             name = text[a:b].strip()
-            if len(name) < 3 or name.split()[0].lower() in _NOT_EMPLOYER:
+            if len(name) < 3 or name.split()[0].lower() in _NOT_EMPLOYER or _CERT_WORDS & {w.lower() for w in name.split()}:
                 continue
             if rx is not _AFTER_AT and re.match(r"[ 	]+[a-zà-ỹđ]", text[b:]):
                 continue   # "Ngân hàng X": the run stopped inside a name that goes on in lower case (the word lists catch it)
