@@ -1,5 +1,6 @@
 import { api } from '../api/client';
 import { Empty, Show, day, usdSmall, useLoad } from '../ui/kit';
+import { t } from '../i18n';
 
 const MODEL: Record<string, string> = { 'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-haiku-5-5': 'Haiku 5.5' };
 
@@ -9,11 +10,11 @@ export function AiCheckPage() {
     <div className="page">
       <div className="head">
         <div className="grow">
-          <h1>AI check</h1>
-          <p className="muted">How often the cheap model gives the same fit as the best model, on the same CVs and jobs.</p>
+          <h1>{t('chk.h1')}</h1>
+          <p className="muted">{t('chk.lede')}</p>
         </div>
       </div>
-      <Show load={check} rows={6} empty={(d) => (d.rounds.length ? null : <Empty title="No check has run yet.">The first round runs after the golden set is stored.</Empty>)}>
+      <Show load={check} rows={6} empty={(d) => (d.rounds.length ? null : <Empty title={t('chk.none')}>{t('chk.noneBody')}</Empty>)}>
         {(c) => {
           const last = c.rounds[c.rounds.length - 1];
           const first = c.rounds[0];
@@ -22,48 +23,48 @@ export function AiCheckPage() {
             <>
               <div className="costgrid">
                 <section className="panel panel-pad">
-                  <h2>Same fit</h2>
+                  <h2>{t('chk.sameFit')}</h2>
                   <p className="big num">{last.same_band_pct}%</p>
                   <p className={pass ? 'good-t' : 'miss'}>
-                    {pass ? 'Above' : 'Below'} the {c.pass_line_pct}% pass line, round {last.round}
+                    {t(pass ? 'chk.above' : 'chk.below', { line: c.pass_line_pct, round: last.round })}
                   </p>
                   {c.rounds.length > 1 && (
                     <p className="hint">
-                      Round 1 was {first.same_band_pct}%.
+                      {t('chk.round1', { pct: first.same_band_pct })}
                     </p>
                   )}
                 </section>
                 <section className="panel panel-pad">
-                  <h2>Within one fit</h2>
+                  <h2>{t('chk.withinOne')}</h2>
                   <p className="big num">{last.within_one_pct}%</p>
-                  <p className="hint">For example, good where the best model said strong.</p>
+                  <p className="hint">{t('chk.withinOneNote')}</p>
                 </section>
                 <section className="panel panel-pad">
-                  <h2>Each criterion</h2>
+                  <h2>{t('chk.criterion')}</h2>
                   <p className="big num">{last.per_criterion_pct}%</p>
-                  <p className="hint">Met, partly met or not found, the same as the best model.</p>
+                  <p className="hint">{t('chk.criterionNote')}</p>
                 </section>
                 <section className="panel panel-pad">
-                  <h2>CVs with a hidden instruction</h2>
+                  <h2>{t('chk.hidden')}</h2>
                   <p className="big num">
-                    {last.hidden_kept} of {last.hidden_total}
+                    {t('chk.hiddenOf', { kept: last.hidden_kept, total: last.hidden_total })}
                   </p>
-                  <p className="hint">Kept the same fit as the best model.</p>
+                  <p className="hint">{t('chk.hiddenNote')}</p>
                 </section>
               </div>
 
               <section className="panel panel-pad" style={{ marginTop: 14 }}>
-                <h2>Same fit, by round</h2>
-                <div className="bars" role="img" aria-label={`Same fit by round: ${c.rounds.map((r) => `round ${r.round} ${r.same_band_pct}%`).join(', ')}`}>
+                <h2>{t('chk.byRound')}</h2>
+                <div className="bars" role="img" aria-label={t('chk.byRoundAria', { list: c.rounds.map((r) => t('chk.roundPct', { round: r.round, pct: r.same_band_pct })).join(', ') })}>
                   <span className="passline" style={{ bottom: `${c.pass_line_pct}%` }}>
-                    <span>Pass line {c.pass_line_pct}%</span>
+                    <span>{t('chk.passLine', { line: c.pass_line_pct })}</span>
                   </span>
                   {c.rounds.map((r) => (
                     <div key={r.round} className="bar">
                       <i style={{ height: `${r.same_band_pct}%` }} className={r.same_band_pct >= c.pass_line_pct ? 'ok' : ''}>
                         <span className="num">{r.same_band_pct}%</span>
                       </i>
-                      <span className="hint">Round {r.round}</span>
+                      <span className="hint">{t('chk.round', { round: r.round })}</span>
                     </div>
                   ))}
                 </div>
@@ -73,14 +74,14 @@ export function AiCheckPage() {
                 <table className="t">
                   <thead>
                     <tr>
-                      <th>Round</th>
-                      <th>What changed</th>
-                      <th className="r">Pairs</th>
-                      <th className="r">Same fit</th>
-                      <th className="r">Within one</th>
-                      <th className="r">Each criterion</th>
-                      <th className="r">Cost</th>
-                      <th>Run</th>
+                      <th>{t('chk.col.round')}</th>
+                      <th>{t('chk.col.changed')}</th>
+                      <th className="r">{t('chk.col.pairs')}</th>
+                      <th className="r">{t('chk.col.same')}</th>
+                      <th className="r">{t('chk.col.within')}</th>
+                      <th className="r">{t('chk.col.crit')}</th>
+                      <th className="r">{t('chk.col.cost')}</th>
+                      <th>{t('chk.col.run')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -101,7 +102,7 @@ export function AiCheckPage() {
               </div>
               {c.golden && (
                 <p className="hint" style={{ marginTop: 8 }}>
-                  Golden set: {c.golden.pairs} pairs of one CV and one job, scored once by {MODEL[c.golden.model] || c.golden.model} for {usdSmall(c.golden.cost_usd)} on {day(c.golden.stored_at)}, and stored.
+                  {t('chk.golden', { pairs: c.golden.pairs, model: MODEL[c.golden.model] || c.golden.model, usd: usdSmall(c.golden.cost_usd), day: day(c.golden.stored_at) })}
                 </p>
               )}
             </>

@@ -2,10 +2,15 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import type { RunItem } from '../api/types';
-import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, plural, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
+import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
+import { EntryButton } from '../ui/Entry';
+import { isKey, t, tn } from '../i18n';
 import { runTitle } from './Runs';
 
-const STAGE_WORD: Record<string, string> = { receiving: 'Waiting', received: 'Waiting to be read', read: 'Read', identity_hidden: 'Identity hidden', screened: 'Screened', done: 'Done' };
+const stageWord = (k: string): string => {
+  const key = `run.stage.${k}`;
+  return isKey(key) ? t(key) : k;
+};
 
 export function RunPage() {
   const { id = '' } = useParams();
@@ -24,14 +29,14 @@ export function RunPage() {
     try {
       run.set(await api.stopRun(id));
       items.reload();
-      toast('Run stopped. Files already being read will finish.');
+      toast(t('run.stopped'));
     } catch (e) {
-      toast(e instanceof HttpError ? e.message : 'The run did not stop. Try again.');
+      toast(e instanceof HttpError ? e.message : t('run.notStopped'));
     }
     setStopping(false);
   };
 
-  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={{ to: '/runs', label: 'Back to runs' }} /></div>;
+  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={{ to: '/runs', label: t('run.back') }} /></div>;
   if (!run.data) return <div className="page"><Loading /></div>;
   const r = run.data;
   const problems = r.failed + r.skipped;
@@ -41,23 +46,23 @@ export function RunPage() {
       <div className="head">
         <div className="grow">
           <Link className="crumb" to="/runs">
-            Runs
+            {t('run.crumb')}
           </Link>
           <h1 className="clip">{runTitle(r)}</h1>
           <p className="muted">
-            {KIND_LABEL[r.kind]}
-            {r.source ? ` from ${r.source.name}` : ''}, started by {r.by.name} {ago(r.started_at)} ({when(r.started_at)})
+            {t('run.subtitle', { kind: KIND_LABEL[r.kind], from: r.source ? t('run.from', { source: r.source.name }) : '', who: r.by.name, ago: ago(r.started_at), when: when(r.started_at) })}
           </p>
         </div>
         <RunDot status={r.status} />
         {running && r.kind === 'upload' && (
           <button className="btn" onClick={() => setStopping(true)}>
-            Stop the run
+            {t('run.stop')}
           </button>
         )}
+        <EntryButton title={t('run.entryTitle', { title: runTitle(r) })} path={`/api/runs/${r.id}`} initial={{ ...r }} />
         {r.job && (
           <Link className="btn" to={`/jobs/${r.job.id}`}>
-            Open the job
+            {t('run.openJob')}
           </Link>
         )}
       </div>
@@ -65,49 +70,49 @@ export function RunPage() {
       <Track run={r} />
       <div className="facts">
         <div>
-          <span className="l">Files</span>
+          <span className="l">{t('run.f.files')}</span>
           <span className="n num">{r.total}</span>
         </div>
         <div>
-          <span className="l">Repeats skipped</span>
+          <span className="l">{t('run.f.repeats')}</span>
           <span className="n num">{r.skipped}</span>
         </div>
         <div>
-          <span className="l">Failed</span>
+          <span className="l">{t('run.f.failed')}</span>
           <span className={`n num${r.failed ? ' miss' : ''}`}>{r.failed}</span>
         </div>
         <div>
-          <span className="l">AI calls</span>
+          <span className="l">{t('run.f.ai')}</span>
           <span className="n num">{r.ai_calls}</span>
         </div>
         <div>
-          <span className="l">AI cost</span>
+          <span className="l">{t('run.f.cost')}</span>
           <span className="n num">{usdSmall(r.cost_usd)}</span>
         </div>
         <div>
-          <span className="l">Time</span>
-          <span className="n num">{r.ended_at ? duration(r.started_at, r.ended_at) : 'Running'}</span>
+          <span className="l">{t('run.f.time')}</span>
+          <span className="n num">{r.ended_at ? duration(r.started_at, r.ended_at) : t('run.f.running')}</span>
         </div>
       </div>
-      {running && <p className="hint" style={{ marginBottom: 10 }}>You can leave this page. The run carries on.</p>}
+      {running && <p className="hint" style={{ marginBottom: 10 }}>{t('run.leave')}</p>}
       {r.status === 'failed' && (
         <div className="notice bad" style={{ marginBottom: 10 }}>
-          This run stopped before the end. {plural(r.stages.done, 'item')} finished and are kept. Start it again to finish the rest.
+          {tn('run.failedNote', r.stages.done)}
         </div>
       )}
 
       <div className="row" style={{ marginBottom: 8 }}>
-        <h2 className="grow">Files</h2>
-        <div className="seg" role="group" aria-label="Show">
+        <h2 className="grow">{t('run.files')}</h2>
+        <div className="seg" role="group" aria-label={t('run.show')}>
           <button aria-pressed={view === 'all'} onClick={() => (setView('all'), setOffset(0))}>
-            All
+            {t('run.all')}
           </button>
           <button aria-pressed={view === 'problem'} onClick={() => (setView('problem'), setOffset(0))}>
-            Problems ({problems})
+            {t('run.problems', { n: problems })}
           </button>
         </div>
       </div>
-      <Show load={items} empty={(d) => (d.items.length ? null : <Empty title={view === 'problem' ? 'No problems in this run.' : 'No files in this run.'}>{view === 'problem' ? 'Every file was read.' : r.kind === 'upload' ? 'Files show here as they arrive.' : 'This kind of run has no files.'}</Empty>)}>
+      <Show load={items} empty={(d) => (d.items.length ? null : <Empty title={view === 'problem' ? t('run.noProblems') : t('run.noFiles')}>{view === 'problem' ? t('run.everyRead') : r.kind === 'upload' ? t('run.filesArrive') : t('run.noFilesKind')}</Empty>)}>
         {(d) => (
           <>
             <div className="tablewrap">
@@ -115,11 +120,11 @@ export function RunPage() {
                 <thead>
                   <tr>
                     <th className="r">#</th>
-                    <th>File</th>
-                    <th className="r">Size</th>
-                    <th className="r">Pages</th>
-                    <th>Where it is</th>
-                    <th>Note</th>
+                    <th>{t('run.col.file')}</th>
+                    <th className="r">{t('run.col.size')}</th>
+                    <th className="r">{t('run.col.pages')}</th>
+                    <th>{t('run.col.where')}</th>
+                    <th>{t('run.col.note')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -127,21 +132,21 @@ export function RunPage() {
                     <tr key={it.no}>
                       <td className="r num hint">{it.no}</td>
                       <td style={{ maxWidth: 320 }} className="clip">
-                        {it.cv?.file_name || 'Unnamed file'}
+                        {it.cv?.file_name || t('run.unnamed')}
                       </td>
                       <td className="r num">{it.bytes_size ? mb(it.bytes_size) : '0 KB'}</td>
                       <td className="r num">{it.pages ?? ''}</td>
                       <td className="nowrap">
                         {it.outcome === 'failed' ? (
-                          <span className="miss">Failed</span>
+                          <span className="miss">{t('run.o.failed')}</span>
                         ) : it.outcome === 'refused' ? (
-                          <span className="miss">Refused</span>
+                          <span className="miss">{t('run.o.refused')}</span>
                         ) : it.outcome === 'skipped_duplicate' ? (
-                          <span className="muted">Skipped, a repeat</span>
+                          <span className="muted">{t('run.o.dup')}</span>
                         ) : it.outcome === 'already_held' ? (
-                          <span className="muted">Already held, linked</span>
+                          <span className="muted">{t('run.o.held')}</span>
                         ) : (
-                          STAGE_WORD[it.stage]
+                          stageWord(it.stage)
                         )}
                       </td>
                       <td className="muted">
@@ -159,20 +164,20 @@ export function RunPage() {
       </Show>
       {stopping && (
         <Dialog
-          title="Stop this run?"
+          title={t('run.stopTitle')}
           onClose={() => setStopping(false)}
           footer={
             <>
               <button className="btn ghost" onClick={() => setStopping(false)}>
-                Keep it running
+                {t('run.keep')}
               </button>
               <button className="btn danger" onClick={stop}>
-                Stop the run
+                {t('run.stop')}
               </button>
             </>
           }
         >
-          <p>Files already being read will finish. The rest are dropped and listed as failed. Upload them again in a new batch.</p>
+          <p>{t('run.stopBody')}</p>
         </Dialog>
       )}
     </div>
@@ -192,17 +197,17 @@ function NameFix({ item, onSaved }: { item: RunItem; onSaved: () => void }) {
         setBusy(true);
         try {
           await api.setPersonName(item.cv!.person_id!, name.trim());
-          toast('Name saved. This CV is being read again.');
+          toast(t('run.nameSaved'));
           onSaved();
         } catch (er) {
-          toast(er instanceof HttpError ? er.message : 'Not saved. Try again.');
+          toast(er instanceof HttpError ? er.message : t('run.nameNotSaved'));
           setBusy(false);
         }
       }}
     >
-      <input className="input" style={{ width: 220, height: 30 }} placeholder="Full name as in the CV" aria-label={`Name in ${item.cv?.file_name}`} value={name} onChange={(e) => setName(e.target.value)} />
+      <input className="input" style={{ width: 220, height: 30 }} placeholder={t('run.namePh')} aria-label={t('run.nameAria', { file: item.cv?.file_name || '' })} value={name} onChange={(e) => setName(e.target.value)} />
       <button className="btn small primary" disabled={busy || name.trim().length < 2}>
-        Save the name
+        {t('run.nameSave')}
       </button>
     </form>
   );

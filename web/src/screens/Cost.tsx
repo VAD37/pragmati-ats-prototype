@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import { useMe } from '../session';
 import { Show, toast, usd, usdSmall, useLoad } from '../ui/kit';
+import { t } from '../i18n';
 
 export function CostPage() {
   const me = useMe();
@@ -14,8 +15,8 @@ export function CostPage() {
     <div className="page">
       <div className="head">
         <div className="grow">
-          <h1>AI cost</h1>
-          <p className="muted">Measured from every AI call this product made for {me.client.name}.</p>
+          <h1>{t('cost.h1')}</h1>
+          <p className="muted">{t('cost.lede', { client: me.client.name })}</p>
         </div>
       </div>
       <Show load={cost} rows={6}>
@@ -28,50 +29,50 @@ export function CostPage() {
             <>
               <div className="costgrid">
                 <section className="panel panel-pad">
-                  <h2>Spent</h2>
+                  <h2>{t('cost.spent')}</h2>
                   <p className="big num">
-                    {usd(c.spent_usd, 2)} <span className="muted">of {usd(c.limit_usd, 2)}</span>
+                    {usd(c.spent_usd, 2)} <span className="muted">{t('cost.of', { limit: usd(c.limit_usd, 2) })}</span>
                   </p>
-                  <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={c.limit_usd} aria-valuenow={c.spent_usd} aria-label="AI spend against the limit">
+                  <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={c.limit_usd} aria-valuenow={c.spent_usd} aria-label={t('cost.meterAria')}>
                     <i style={{ width: `${pct}%` }} />
-                    <b style={{ left: `${warnPct}%` }} title={`Warning at ${usd(c.warn_usd)}`} />
+                    <b style={{ left: `${warnPct}%` }} title={t('cost.warnAt', { usd: usd(c.warn_usd) })} />
                   </div>
                   <p className="hint" style={{ marginTop: 6 }}>
-                    {usdSmall(c.held_usd)} held for calls running now. A warning shows at {usd(c.warn_usd)}. At the limit, AI calls stop and you carry on by hand.
+                    {t('cost.held', { held: usdSmall(c.held_usd), warn: usd(c.warn_usd) })}
                   </p>
                   {atLimit && (
                     <div className="notice bad" style={{ marginTop: 8 }}>
-                      The limit is reached. New CVs wait unscreened. You can still open and act on every list.
+                      {t('cost.limitReached')}
                     </div>
                   )}
                 </section>
                 <section className="panel panel-pad">
-                  <h2>Per CV</h2>
+                  <h2>{t('cost.perCv')}</h2>
                   <p className="big num">{usdSmall(c.per_cv_usd)}</p>
-                  <p className="hint">Measured, over {c.runs.reduce((s, r) => s + r.cvs, 0)} CVs screened.</p>
+                  <p className="hint">{t('cost.perCvNote', { n: c.runs.reduce((s, r) => s + r.cvs, 0) })}</p>
                 </section>
                 <section className="panel panel-pad">
-                  <h2>Per run</h2>
+                  <h2>{t('cost.perRun')}</h2>
                   <p className="big num">{usdSmall(perRun)}</p>
                   <p className="hint">
-                    Measured. The old system: {usd(c.quoted_old_system.usd_per_run)} a run, {c.quoted_old_system.label} from the handout, not measured here.
+                    {t('cost.perRunNote', { usd: usd(c.quoted_old_system.usd_per_run), label: c.quoted_old_system.label })}
                   </p>
                 </section>
               </div>
 
-              <h2 style={{ margin: '18px 0 8px' }}>By run</h2>
+              <h2 style={{ margin: '18px 0 8px' }}>{t('cost.byRun')}</h2>
               {c.runs.length === 0 ? (
-                <p className="muted">No screening runs yet.</p>
+                <p className="muted">{t('cost.noRuns')}</p>
               ) : (
                 <div className="tablewrap">
                   <table className="t">
                     <thead>
                       <tr>
-                        <th>Job</th>
-                        <th className="r">CVs</th>
-                        <th className="r">AI calls</th>
-                        <th className="r">Cost</th>
-                        <th className="r">Per CV</th>
+                        <th>{t('cost.col.job')}</th>
+                        <th className="r">{t('cost.col.cvs')}</th>
+                        <th className="r">{t('cost.col.calls')}</th>
+                        <th className="r">{t('cost.col.cost')}</th>
+                        <th className="r">{t('cost.col.perCv')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -91,8 +92,8 @@ export function CostPage() {
                 </div>
               )}
               <p className="hint" style={{ marginTop: 8 }}>
-                A run of 0 AI calls reused stored results.
-                {c.other_runs && c.other_runs.cost_usd > 0 && ` Runs you cannot see: ${c.other_runs.ai_calls} AI calls, ${usdSmall(c.other_runs.cost_usd)}.`} AI checks outside the product cost {usdSmall(c.outside_product_usd)} so far, counted apart.
+                {t('cost.zeroCalls')}
+                {c.other_runs && c.other_runs.cost_usd > 0 && ` ${t('cost.other', { calls: c.other_runs.ai_calls, usd: usdSmall(c.other_runs.cost_usd) })}`} {t('cost.outside', { usd: usdSmall(c.outside_product_usd) })}
               </p>
 
               {(
@@ -103,22 +104,22 @@ export function CostPage() {
                     e.preventDefault();
                     setError(null);
                     const v = Number(limit);
-                    if (!limit || Number.isNaN(v) || v < 0) return setError('Enter an amount in dollars, for example 5.');
+                    if (!limit || Number.isNaN(v) || v < 0) return setError(t('cost.enter'));
                     try {
                       cost.set(await api.setBudget(v));
                       setLimit('');
-                      toast(`Limit set to ${usd(v)}.`);
+                      toast(t('cost.limitSet', { usd: usd(v) }));
                     } catch (e) {
-                      setError(e instanceof HttpError ? e.message : 'Not saved. Try again.');
+                      setError(e instanceof HttpError ? e.message : t('common.notSaved'));
                     }
                   }}
                 >
                   <label className="field">
-                    <span>New limit, in dollars ({usd(c.hard_cap_usd)} at most)</span>
+                    <span>{t('cost.newLimit', { max: usd(c.hard_cap_usd) })}</span>
                     <input className={`input${error ? ' bad' : ''}`} style={{ width: 160 }} inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} />
                   </label>
                   <button className="btn" style={{ alignSelf: 'flex-end' }}>
-                    Set the limit
+                    {t('cost.setLimit')}
                   </button>
                   {error && (
                     <span className="field-msg bad" style={{ alignSelf: 'flex-end' }} role="alert">

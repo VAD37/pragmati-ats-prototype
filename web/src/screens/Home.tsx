@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Home as HomeData, Job, Run } from '../api/types';
 import { useMe } from '../session';
-import { Failed, Loading, Track, ago, plural, useLoad } from '../ui/kit';
+import { BAND_LABEL, Failed, Loading, Track, ago, useLoad } from '../ui/kit';
+import { locale, t, tn } from '../i18n';
 import { jobState } from './Jobs';
 import { Logo, unitsLine } from '../ui/brand';
 import { GlowGroup, Num as Count } from '../ui/motion';
@@ -30,41 +31,41 @@ export function Home() {
           <p className="muted">{unitsLine(me.units)}</p>
         </div>
         <Link className="btn primary" to="/jobs/new">
-          New job
+          {t('home.newJob')}
         </Link>
       </div>
 
       <GlowGroup className="ledger stagger" style={{}}>
-        <Num label="CVs held" n={h.cvs_held} to="/cvs" />
-        <Num label="Jobs open" n={h.jobs_open} to="/jobs" />
-        <Num label="Runs in progress" n={h.runs_running} to="/runs" />
-        <Num label="Links waiting" n={h.links_waiting} to="/links" later="Comes with sharing" />
-        <Num label="Answers for you" n={h.answers_waiting} to="/links" later="Comes with sharing" />
+        <Num label={t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
+        <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
+        <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />
+        <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />
+        <Num label={t('home.answers')} n={h.answers_waiting} to="/links" later={t('home.later')} />
       </GlowGroup>
 
       <AnswersPanel />
 
       <div className="homegrid">
         <section className="panel">
-          <h2 className="panel-title">Needs you</h2>
+          <h2 className="panel-title">{t('home.needs')}</h2>
           {todo.length === 0 ? (
             <p className="muted" style={{ padding: '0 16px 16px' }}>
-              Nothing waits for you. New CVs show on their job when they are screened.
+              {t('home.nothing')}
             </p>
           ) : (
             <ul className="todo stagger">
-              {todo.map((t, i) => (
+              {todo.map((x, i) => (
                 <li key={i}>
-                  <Link to={t.to}>
+                  <Link to={x.to}>
                     <span className="grow">
                       <b className="clip" style={{ display: 'block' }}>
-                        {t.what}
+                        {x.what}
                       </b>
                       <span className="hint clip" style={{ display: 'block' }}>
-                        {t.sub}
+                        {x.sub}
                       </span>
                     </span>
-                    <span className="btn small">{t.act}</span>
+                    <span className="btn small">{x.act}</span>
                   </Link>
                 </li>
               ))}
@@ -73,17 +74,17 @@ export function Home() {
           {live.length > 0 && (
             <>
               <h2 className="panel-title" style={{ paddingTop: 4 }}>
-                Running now
+                {t('home.running')}
               </h2>
               <ul className="todo">
                 {live.slice(0, 3).map((r) => (
                   <li key={r.id} style={{ padding: '6px 16px 10px' }}>
                     <div className="row" style={{ marginBottom: 6 }}>
                       <Link to={`/runs/${r.id}`} className="clip grow">
-                        <b>{r.job?.title || 'Run'}</b>
+                        <b>{r.job?.title || t('home.run')}</b>
                       </Link>
                       <span className="hint nowrap">
-                        {r.source?.name}, started {ago(r.started_at)}
+                        {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
                       </span>
                     </div>
                     <Track run={r} small />
@@ -123,16 +124,16 @@ function needs(jobs: Job[], runs: Run[]): Todo[] {
   for (const j of jobs) {
     if (j.status !== 'draft') continue;
     const s = jobState(j);
-    if (s.tone === 'todo') out.push({ what: j.title, sub: 'Criteria drafted by the AI. Nothing is screened until you confirm.', act: 'Check criteria', to: `/jobs/${j.id}` });
-    if (s.tone === 'bad') out.push({ what: j.title, sub: 'The AI could not draft criteria. Write them by hand.', act: 'Write criteria', to: `/jobs/${j.id}` });
+    if (s.tone === 'todo') out.push({ what: j.title, sub: t('home.todo.drafted'), act: t('home.todo.check'), to: `/jobs/${j.id}` });
+    if (s.tone === 'bad') out.push({ what: j.title, sub: t('home.todo.failed'), act: t('home.todo.write'), to: `/jobs/${j.id}` });
   }
   for (const r of runs) {
     if (!['upload', 'rescreen', 'reapply'].includes(r.kind)) continue;
-    if (r.kind === 'upload' && r.failed > 0) out.push({ what: `${plural(r.failed, 'file')} not read: ${r.job?.title || ''}`, sub: `${r.source?.name || 'Upload'}, ${ago(r.started_at)}. Ask for these files again.`, act: 'See files', to: `/runs/${r.id}` });
-    if (r.status === 'failed') out.push({ what: `A run stopped: ${r.job?.title || 'run'}`, sub: `${r.stages.done} of ${r.total} finished, ${ago(r.started_at)}.`, act: 'Open', to: `/runs/${r.id}` });
+    if (r.kind === 'upload' && r.failed > 0) out.push({ what: tn('home.todo.notRead', r.failed, { job: r.job?.title || '' }), sub: t('home.todo.askAgain', { source: r.source?.name || t('home.todo.upload'), ago: ago(r.started_at) }), act: t('home.todo.seeFiles'), to: `/runs/${r.id}` });
+    if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.open'), to: `/runs/${r.id}` });
   }
   for (const j of jobs) {
-    if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: `${plural(j.counts.by_band.strong, 'strong fit')} of ${plural(j.counts.cvs, 'CV')}.`, act: 'Review', to: `/jobs/${j.id}` });
+    if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: tn('home.todo.strong', j.counts.by_band.strong, { cvs: tn('home.cvsN', j.counts.cvs) }), act: t('home.todo.review'), to: `/jobs/${j.id}` });
   }
   return out.slice(0, 6);
 }
@@ -142,12 +143,12 @@ function DayChart({ days }: { days: HomeData['cvs_by_day'] }) {
   const max = Math.max(1, ...days.map((d) => d.count));
   const total = days.reduce((s, d) => s + d.count, 0);
   const W = 100 / days.length;
-  const label = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const label = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   return (
     <section className="panel panel-pad">
       <div className="row" style={{ marginBottom: 8 }}>
-        <h2 className="grow">CVs received, last 14 days</h2>
-        <span className="muted num">{plural(total, 'CV')}</span>
+        <h2 className="grow">{t('home.chart.h')}</h2>
+        <span className="muted num">{tn('home.cvsN', total)}</span>
       </div>
       <div className="daychart" role="img" aria-label={days.map((d) => `${label(d.day)}: ${d.count}`).join(', ')} onMouseLeave={() => setHover(null)}>
         <span className="gl" style={{ bottom: '100%' }}>
@@ -161,7 +162,7 @@ function DayChart({ days }: { days: HomeData['cvs_by_day'] }) {
             {d.count > 0 && <i style={{ height: `${(d.count / max) * 100}%` }} className={hover === i ? 'on' : ''} />}
             {hover === i && (
               <span className="tip" style={{ bottom: `${(d.count / max) * 100}%` }}>
-                {label(d.day)}: {plural(d.count, 'CV')}
+                {label(d.day)}: {tn('home.cvsN', d.count)}
               </span>
             )}
           </div>
@@ -169,37 +170,37 @@ function DayChart({ days }: { days: HomeData['cvs_by_day'] }) {
       </div>
       <div className="row hint" style={{ justifyContent: 'space-between', marginTop: 4 }}>
         <span>{label(days[0].day)}</span>
-        <span>Today</span>
+        <span>{t('home.chart.today')}</span>
       </div>
     </section>
   );
 }
 
 function FitBar({ b }: { b: HomeData['bands'] }) {
-  const t = b.strong + b.good + b.partial + b.low;
+  const total = b.strong + b.good + b.partial + b.low;
   const parts = [
-    { k: 'strong', label: 'Strong', n: b.strong },
-    { k: 'good', label: 'Good', n: b.good },
-    { k: 'partial', label: 'Partial', n: b.partial },
-    { k: 'low', label: 'Low', n: b.low },
+    { k: 'strong', label: t('home.fit.short.strong'), full: BAND_LABEL.strong, n: b.strong },
+    { k: 'good', label: t('home.fit.short.good'), full: BAND_LABEL.good, n: b.good },
+    { k: 'partial', label: t('home.fit.short.partial'), full: BAND_LABEL.partial, n: b.partial },
+    { k: 'low', label: t('home.fit.short.low'), full: BAND_LABEL.low, n: b.low },
   ];
   return (
     <section className="panel panel-pad">
       <div className="row" style={{ marginBottom: 8 }}>
-        <h2 className="grow">Fit across your jobs</h2>
-        <span className="muted num">{plural(t, 'CV')} screened</span>
+        <h2 className="grow">{t('home.fit.h')}</h2>
+        <span className="muted num">{tn('home.fit.screened', total)}</span>
       </div>
-      {t === 0 ? (
-        <p className="muted">No CV screened yet.</p>
+      {total === 0 ? (
+        <p className="muted">{t('home.fit.none')}</p>
       ) : (
         <>
           <div className="fitbar" role="img" aria-label={parts.map((p) => `${p.label} ${p.n}`).join(', ')}>
-            {parts.map((p) => (p.n ? <i key={p.k} className={p.k} style={{ width: `${(p.n / t) * 100}%` }} title={`${p.label} fit: ${p.n}`} /> : null))}
+            {parts.map((p) => (p.n ? <i key={p.k} className={p.k} style={{ width: `${(p.n / total) * 100}%` }} title={`${p.full}: ${p.n}`} /> : null))}
           </div>
           <div className="legend">
             {parts.map((p) => (
               <span key={p.k}>
-                <i className={p.k} /> {p.label} fit <b className="num">{p.n}</b>
+                <i className={p.k} /> {p.full} <b className="num">{p.n}</b>
               </span>
             ))}
           </div>

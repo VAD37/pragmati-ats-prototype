@@ -76,7 +76,7 @@ export function Bell({ userCode }: { userCode: string }) {
     const down = (e: MouseEvent) => {
       if (e.target instanceof Node && !ref.current?.contains(e.target)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && (setOpen(false), ref.current?.querySelector<HTMLElement>('.bell-btn')?.focus()); // focus goes back to the bell
     window.addEventListener('mousedown', down);
     window.addEventListener('keydown', esc);
     return () => {
@@ -85,9 +85,12 @@ export function Bell({ userCode }: { userCode: string }) {
     };
   }, [open]);
   useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    if (open) ref.current?.querySelector<HTMLElement>('.recent')?.focus(); // the panel takes the keyboard when it opens
+  }, [open]);
 
   return (
-    <div className="bell" ref={ref}>
+    <div className="bell" ref={ref} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <button className="bell-btn" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} aria-label={fresh ? tn('recent.new', fresh) : t('recent.title')}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.3 15.5a2.5 2.5 0 0 0 4.6 0Z" fill="currentColor" />
@@ -95,7 +98,7 @@ export function Bell({ userCode }: { userCode: string }) {
         {fresh > 0 && <span className="bell-n num">{fresh > 9 ? '9+' : fresh}</span>}
       </button>
       {open && (
-        <div className="recent" role="dialog" aria-label={t('recent.title')}>
+        <div className="recent" role="dialog" tabIndex={-1} aria-label={t('recent.title')}>
           <header>
             <h2>{t('recent.title')}</h2>
             <Link to="/activity" className="hint">

@@ -37,7 +37,10 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   const lastDone = useRef<number>(-1);
   usePoll(!!liveRun, 5000, () => api.runs({ job_id: job.id, status: 'running', limit: 5 }).then(running.set, () => {}));
   useEffect(() => {
-    if (!liveRun) return;
+    if (!liveRun) {
+      if (lastDone.current !== -1) (lastDone.current = -1, setN((x) => x + 1)); // the run ended: read the list again
+      return;
+    }
     if (lastDone.current !== -1 && liveRun.stages.done !== lastDone.current) setN((x) => x + 1);
     lastDone.current = liveRun.stages.done;
   }, [liveRun]);
@@ -65,7 +68,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
     setF((x) => ({ ...x, ...p }));
   };
   const crit = useMemo(() => new Map(job.criteria.map((c) => [c.id!, c])), [job.criteria]);
-  const saved = (r: ApplicationRow) => setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x)));
+  const saved = (r: ApplicationRow) => (setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x))), setN((x) => x + 1)); // and again after a decision
   // Step 12: one person on the shortlist or off it; the job's count is read again.
   const toggleShortlist = async (r: ApplicationRow) => {
     try {

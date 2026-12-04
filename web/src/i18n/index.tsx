@@ -1,7 +1,8 @@
 // Screen words in two languages (DONE 77). Every word on a translated screen comes from `en.ts` or `vi.ts`;
 // data from the server is shown unchanged. The choice is kept in the browser (`lang`).
 // Each language is its own chunk, loaded before the first render (English) or on first use.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { restore, snapshot, type Snap } from './keep';
 import type { Key } from './en';
 
 export type Lang = 'en' | 'vi';
@@ -52,7 +53,14 @@ export function setLang(l: Lang) {
 /** Holds the language. A change remounts the app under it, so every word is read again. */
 export function LangProvider({ children }: { children: ReactNode }) {
   const [cur, setCur] = useState<Lang>(lang);
+  const root = useRef<HTMLDivElement>(null);
+  const kept = useRef<Snap>([]);
+  useEffect(() => {
+    restore(root.current, kept.current);
+    kept.current = [];
+  }, [cur]);
   change = (l: Lang) => {
+    kept.current = snapshot(root.current);
     void load(l).then((d) => {
       dict = d;
       lang = l;
@@ -61,5 +69,5 @@ export function LangProvider({ children }: { children: ReactNode }) {
       setCur(l);
     });
   };
-  return <div key={cur} className="lang-root">{children}</div>;
+  return <div key={cur} ref={root} className="lang-root">{children}</div>;
 }
