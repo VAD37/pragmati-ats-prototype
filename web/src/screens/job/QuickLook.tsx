@@ -34,7 +34,7 @@ export function useQuickLook(cvId: string) {
       live = false;
     };
   }, [cvId, n]);
-  return { data, error, reload: () => setN((x) => x + 1) };
+  return { data, error, reload: () => (cache.clear(), setN((x) => x + 1)) };
 }
 
 export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; onMenu: (x: number, y: number) => void; onClose: () => void; onShortlist?: () => void }) {

@@ -399,6 +399,42 @@ async function flow(card, theme, lang) {
         await dlg.locator('.notes-list li', { hasText: mark }).waitFor({ timeout: 8000 });
         await p.keyboard.press('Escape');
       });
+      // a person with two CVs: two CV files with one name and one address, sent as two uploads, are one person
+      const twin = `Twin ${String(Date.now() % 100000).replace(/\d/g, (d) => 'abcdefghij'[+d]).replace(/^./, (c) => c.toUpperCase())} Walker`;
+      await need('two files of one person: one person with two CVs on the real server', async () => {
+        for (const role of ['Senior Backend Developer', 'Backend Engineer, payments']) {
+          await goto(`/jobs/${jobForUpload}/upload`);
+          await p.waitForSelector('#cvfiles', { state: 'attached', timeout: 10000 });
+          await p.locator('#cvfiles').setInputFiles({ name: `${twin} ${role.length}.pdf`, mimeType: 'application/pdf', buffer: pdf([twin, role, `${role.length} years of Python`, 'Ho Chi Minh City', `${twin.toLowerCase().replace(/\s/g, '.')}@example.com`]) });
+          await p.locator('button.btn.primary', { hasText: re('Send|Upload|Gửi|Tải', 'Send') }).last().click();
+          await p.getByRole('link', { name: re('Watch|See|Xem|Theo dõi', 'Watch') }).first().waitFor({ timeout: 20000 });
+          for (let i = 0; i < 30; i++) {
+            const r = items(await api('GET', `/api/runs?job_id=${jobForUpload}&limit=1`))[0];
+            if (r && r.status !== 'running') break;
+            await sleep(1500);
+          }
+        }
+        const got = items(await api('GET', `/api/cvs?q=${encodeURIComponent(twin)}&limit=10`));
+        if (got.length !== 2) throw new Error(`${got.length} CVs found for the pair`);
+        const d = (await api('GET', `/api/cvs/${got[0].cv_id}`)).body;
+        if (d.person.cv_count !== 2) throw new Error(`the person holds ${d.person.cv_count} CVs, not 2`);
+      });
+      await goto('/cvs');
+      await p.getByRole('searchbox').fill(twin);
+      await p.getByRole('button', { name: re('Search', 'Tìm'), exact: false }).first().click();
+      await p.locator('.cvcard').first().waitFor({ timeout: 10000 });
+      await need('the pair splits: the offer goes, the server holds two persons', async () => {
+        await p.locator('.cvcard').first().click();
+        const offer = p.getByRole('button', { name: re('Split from the other CVs', 'Tách khỏi các CV khác') });
+        await offer.waitFor({ timeout: 8000 });
+        await offer.click();
+        await offer.waitFor({ state: 'detached', timeout: 8000 });
+        const got = items(await api('GET', `/api/cvs?q=${encodeURIComponent(twin)}&limit=10`));
+        const ids = new Set(got.map((/** @type {{person_id?: string}} */ x) => x.person_id));
+        const d = (await api('GET', `/api/cvs/${got[0].cv_id}`)).body;
+        if (d.person.cv_count !== 1) throw new Error(`the person still holds ${d.person.cv_count} CVs`);
+        void ids;
+      });
       // a person with two CVs offers "Split from the other CVs" in the library
       await goto('/cvs');
       await p.waitForSelector('.cards', { timeout: 10000 });
