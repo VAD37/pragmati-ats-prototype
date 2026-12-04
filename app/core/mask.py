@@ -18,10 +18,13 @@ import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v3"
+VERSION = "mask.v4"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
 MARK = {"name": "[NAME]", "email": "[EMAIL]", "phone": "[PHONE]", "id_number": "[ID]", "link": "[LINK]",
         "address": "[ADDRESS]", "birth_date": "[BIRTH DATE]", "pay": "[PAY]", "employer": "[EMPLOYER]"}
+# What the AI is not shown: the person's identity. The employer is not in it (a guest at the anonymous level does not
+# see it, `floors.py`; the scoring does, it needs the roles). The one place this is set (decision of 5 Dec, gate 4).
+AI_KINDS = tuple(k for k in KINDS if k != "employer")
 HEADINGS = {
     "curriculum vitae", "resume", "résumé", "cv", "contact", "profile", "summary", "experience", "education", "skills",
     "work experience", "thông tin cá nhân", "sơ yếu lý lịch", "hồ sơ", "kinh nghiệm", "học vấn", "kỹ năng",
@@ -131,16 +134,17 @@ def _spans(text: str, tokens: list[str], values: Values | None = None,
     for emp in learned or []:   # an employer found on one line is hidden wherever else this CV writes it
         found += [(m.start(), m.end(), "employer")
                   for m in re.finditer(rf"(?<![\w]){re.escape(P.fold(emp))}(?![\w])", folded)]
-    # Keep the earliest, then the longest; drop what overlaps a kept span.
+    # Keep the earliest, then the longest; drop what overlaps a kept span. An employer span gives way to any other
+    # kind on the same characters (a name inside "Nguyen Group" stays a name).
     found.sort(key=lambda s: (s[0], -(s[1] - s[0])))
     kept: list[tuple[int, int, str]] = []
-    for s in found:
+    for s in [f for f in found if f[2] != "employer"] + [f for f in found if f[2] == "employer"]:
         if s[1] <= s[0]:
             continue
-        if kept and s[0] < kept[-1][1]:
+        if any(s[0] < k[1] and k[0] < s[1] for k in kept):
             continue
         kept.append(s)
-    return kept
+    return sorted(kept)
 
 
 def _apply(text: str, spans: list[tuple[int, int, str]]) -> str:
@@ -162,19 +166,20 @@ def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
 
 
 def _learn_employers(pages: list[dict]) -> list[str]:
-    """The employer names this CV writes where only the position tells (after a dash, after "at", on a dated line).
-    Only those: a name found by a suffix word ("Senior Software", "AWS Certified Solutions") is not carried to other lines."""
+    """The employer names this CV writes where only the position tells (after a dash, on a dated line).
+    Only those: a name found by a suffix word ("Senior Software", "AWS Certified Solutions") or after a bare "at"
+    ("Good at English") is not carried to other lines."""
     out: dict[str, str] = {}
     for p in pages:
         ls = p.get("lines") or []
         for n, raw in enumerate(ls):
-            for a, b in P.employer_spans(raw, _dated(ls, n)):
+            for a, b in P.employer_spans(raw, _dated(ls, n), at=False):
                 out.setdefault(P.fold(raw[a:b]), raw[a:b])
     return sorted(out.values(), key=len, reverse=True)
 
 
 def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_tokens: list[str] | None = None,
-            known_values: dict[str, list[str]] | None = None) -> dict:
+            known_values: dict[str, list[str]] | None = None, kinds: tuple[str, ...] = AI_KINDS) -> dict:
     name = next((n for n in (known_names or []) if n), None) or find_name(pages)
     names = [n for n in [name, *(known_names or [])] if n]
     tokens = _name_tokens(names, extra_tokens or []) if names else []
@@ -186,7 +191,7 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
         plines = p.get("lines") or []
         for n, raw in enumerate(plines, start=1):
             sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1))
-            masked = _apply(raw, sp)
+            masked = _apply(raw, [s for s in sp if s[2] in kinds])
             hb = P.is_instruction(raw)
             held += hb
             for a, b, kind in sp:

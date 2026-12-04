@@ -216,8 +216,9 @@ def test_other_kinds_and_the_spans() -> None:
     kinds = [ln["text"] for ln in m["lines"][1:]]
     assert kinds[:2] == ["[BIRTH DATE]", "[ADDRESS]"]
     assert kinds[2] == "CCCD [ID]" and kinds[3] == "[LINK]" and kinds[4] == "[PAY]"
-    assert "[EMPLOYER]" in kinds[5]
-    assert m["version"] == M.VERSION == "mask.v3"
+    assert "[EMPLOYER]" not in kinds[5] and "Á Châu" in kinds[5]   # the AI reads employers; a guest does not
+    assert M.mask_cv(cv("Teller at Ngân hàng TMCP Á Châu"), kinds=M.KINDS)["counts"]["employer"] == 1
+    assert m["version"] == M.VERSION == "mask.v4"
     for s in m["spans"]:
         assert s["len"] > 0 and s["kind"] in M.KINDS
     assert sum(m["counts"].values()) == len(m["spans"])
@@ -246,29 +247,88 @@ EMPLOYER_CVS = [
 
 @pytest.mark.parametrize("how,lines,employer", EMPLOYER_CVS, ids=[c[0] for c in EMPLOYER_CVS])
 def test_an_employer_is_hidden_by_where_it_stands(how: str, lines: list[str], employer: str) -> None:
-    m = M.mask_cv(cv(*lines))
+    m = M.mask_cv(cv(*lines), kinds=M.KINDS)
     assert employer not in " ".join(ln["text"] for ln in m["lines"]), how
     assert m["counts"]["employer"] >= 1
 
 
 def test_a_dash_outside_a_dated_entry_is_not_an_employer() -> None:
-    m = M.mask_cv(cv("Python - Advanced", "Bachelor, Computer Science 2018", "Đại học Tài chính - Marketing"))
+    m = M.mask_cv(cv("Python - Advanced", "Bachelor, Computer Science 2018", "Đại học Tài chính - Marketing"),
+                  kinds=M.KINDS)
     assert [ln["text"] for ln in m["lines"][1:]] == ["Python - Advanced", "Bachelor, Computer Science 2018",
                                                      "Đại học Tài chính - Marketing"]
 
 
 def test_a_date_range_the_vietnamese_way_marks_the_entry() -> None:
     m = M.mask_cv(cv("Tháng 11/2023 - Tháng 6/2025", "Junior Frontend Developer - Tidepool VN", "Cần Thơ",
-                     "Tháng 8/2021 - nay", "Backend Engineer - Kyoto-Saigon Systems"))
+                     "Tháng 8/2021 - nay", "Backend Engineer - Kyoto-Saigon Systems"), kinds=M.KINDS)
     assert "Tidepool" not in text_of(m) and "Kyoto" not in text_of(m)
 
 
 @pytest.mark.parametrize("title", ["Senior Software Engineer", "AWS Certified Solutions Architect", "Technologies Lead"])
 def test_a_job_title_with_an_employer_word_is_not_an_employer(title: str) -> None:
-    m = M.mask_cv(cv(title))
+    m = M.mask_cv(cv(title), kinds=M.KINDS)
     assert m["lines"][1]["text"] == title and m["counts"]["employer"] == 0
 
 
 def test_an_employer_with_a_suffix_word_is_still_hidden() -> None:
-    m = M.mask_cv(cv("Worked for Bluelotus Technologies and Greenfield Tech JSC"))
+    m = M.mask_cv(cv("Worked for Bluelotus Technologies and Greenfield Tech JSC"), kinds=M.KINDS)
     assert "Bluelotus" not in text_of(m) and "JSC" not in text_of(m)
+
+
+# Gate 3 r2, N1 (row 45): a word after a bare "at" is not an employer to carry to other lines, and the AI keeps employers.
+def test_a_language_after_at_is_not_hidden_elsewhere() -> None:
+    m = M.mask_cv(cv("Good at English and Excel.", "English: IELTS 7.0", "Writes English reports"), kinds=M.KINDS)
+    assert [ln["text"] for ln in m["lines"][2:]] == ["English: IELTS 7.0", "Writes English reports"]
+
+
+def test_a_skill_after_at_stays_for_the_ai() -> None:
+    m = M.mask_cv(cv("Skilled at Python and React.", "Python developer with React experience 2019 - 2021"))
+    assert "Python developer with React experience" in text_of(m) and "[EMPLOYER]" not in text_of(m)
+
+
+def test_the_ai_text_keeps_employers_and_hides_the_person() -> None:
+    lines = ["Email an.nguyen@fpt.com.vn, tel 0912 345 678", "09/2024 - nay", "Backend Engineer - Tidepool VN",
+             "Built the billing at Kestrel Commerce", "Nguyễn Văn An led the team at Tidepool VN"]
+    m = M.mask_cv(cv(*lines), known_values={"email": ["an.nguyen@fpt.com.vn"], "phone": ["0912345678"]})
+    text = text_of(m)
+    assert "Tidepool VN" in text and "Kestrel Commerce" in text and "[EMPLOYER]" not in text
+    for gone in ("Nguyễn", "Văn An", "an.nguyen", "0912"):
+        assert gone not in text
+    assert m["scan_ok"] is True
+    assert M.AI_KINDS == ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay")
+    assert m["counts"]["employer"] >= 2   # still found: the shared views hide it by level
+
+
+def test_spans_carry_employers_for_the_shared_views() -> None:
+    m = M.mask_cv(cv("Backend Engineer - Tidepool VN   Mar 2020 - Jan 2022"))
+    assert any(s["kind"] == "employer" for s in m["spans"])
+    assert "Tidepool VN" in text_of(m)
+    assert "Tidepool" not in text_of(M.mask_cv(cv("Backend Engineer - Tidepool VN   Mar 2020 - Jan 2022"), kinds=M.KINDS))
+
+
+def test_the_anonymous_shared_view_has_no_employer() -> None:
+    from app.core.ops import share
+
+    lines = ["Backend Engineer - Tidepool VN   Mar 2020 - Jan 2022", "Led the Tidepool VN billing team"]
+    m = M.mask_cv(cv(*lines))
+    spans = [s for s in m["spans"] if s["line"] > 1]
+
+    class Cur:
+        n = 0
+
+        def execute(self, sql, args=None):
+            Cur.n += 1
+            self.q = sql
+
+        def fetchall(self):
+            if "from cv_text" in self.q:
+                return [{"page": 1, "line": i + 2, "text": t} for i, t in enumerate(lines)]
+            if "from mask_spans" in self.q:
+                return [{"page": 1, "line": s["line"], "start": s["start"], "len": s["len"], "kind": s["kind"]} for s in spans]
+            return []
+
+    hidden = share.hides({}, "anonymous")
+    assert "employer" in hidden
+    out, _ = share.lines_at(Cur(), "cv", hidden)
+    assert "Tidepool" not in " ".join(x["text"] for x in out)

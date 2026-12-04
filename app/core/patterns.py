@@ -125,12 +125,13 @@ _CERT_WORDS = {"certified", "certificate", "certification", "associate", "profes
 _ABBREV = {"co", "inc", "ltd", "corp", "jsc", "llc"}
 
 
-def employer_spans(text: str, dated: bool = False) -> list[tuple[int, int]]:
+def employer_spans(text: str, dated: bool = False, at: bool = True) -> list[tuple[int, int]]:
     """Where an employer is written by position, not by a suffix word: [(start, end), ...] on the line. The dash form
     ("Title - Name") counts only on a line of a dated entry (`dated`: this line or a next to it holds a date range),
-    so "Python - Advanced" and "Cử nhân - Marketing" are left alone."""
+    so "Python - Advanced" and "Cử nhân - Marketing" are left alone. The "at" form ("Good at English") is bare
+    words: `at=False` leaves it out, for the names carried to other lines."""
     out: list[tuple[int, int]] = []
-    for rx in (_AFTER_DASH if dated else None, _AFTER_AT, _DATED_HEAD):
+    for rx in (_AFTER_DASH if dated else None, _AFTER_AT if at else None, _DATED_HEAD):
         if rx is None:
             continue
         for m in rx.finditer(text or ""):
