@@ -24,7 +24,8 @@
 	}
 }
 
-http://{$PUBLIC_HOST} {
+# The live host, plus localhost for the local start (compose.yml publishes 127.0.0.1:8080 there only).
+http://{$PUBLIC_HOST}, http://localhost, http://127.0.0.1 {
 	import common
 	# The commit this proxy image was built from. scripts/deploy-check.mjs polls it after a push. Keep this block.
 	handle /deploy-version {
@@ -34,9 +35,28 @@ http://{$PUBLIC_HOST} {
 		rewrite * /version
 		file_server
 	}
-	# Placeholder until the app exists. Then: reverse_proxy /api/* api:8000 and file_server for the built front end.
+	handle /api/* {
+		reverse_proxy api:8000 {
+			# Uploads stream through; nothing is held in the proxy's memory.
+			flush_interval -1
+		}
+	}
+	# The mock message box is public, read only (mocks.md). Every other /mock/ path stays inside the Docker network.
+	@messages {
+		method GET
+		path /mock/messages
+	}
+	handle @messages {
+		reverse_proxy mocks:8001
+	}
+	# The built front end (web/dist), or the placeholder page. Unknown paths load the app, which routes them.
 	handle {
-		respond "Pragmati ATS demo: not deployed yet" 200
+		root * /srv/web
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
 	}
 }
 

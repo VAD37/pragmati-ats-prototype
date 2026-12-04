@@ -1,0 +1,215 @@
+# The stack (docs/architecture/system-map.md, section 2). One command on a machine with only Docker:
+#   docker compose -p pragmati-dev up --build -d        -> http://localhost:8080
+#   docker compose -p pragmati-dev run --rm init reset  -> empty the demo data, load the seed again
+# No .env needed: every value has a local-only default, and AI_MODE defaults to mock.
+# The live node runs this same file through deploy/compose.yml (include), which adds the tunnel and the deployer
+# and removes the local port.
+#
+# Memory: mem_limit = memswap_limit (no swap). Running parts 1,920 MB at most:
+#   proxy 64, api 320, jobs 512, ai 160, db 448, metrics 128, mocks 96, init 128 (only while it runs).
+# Hardening on every part (docs/deploy.md): no open port but the local proxy one, all capabilities dropped,
+# read-only file system, no new privileges, pinned image, oom_score_adj 500.
+
+name: pragmati-dev
+
+x-base: &base
+  restart: unless-stopped
+  oom_score_adj: 500            # on a host memory shortage, the kernel kills this demo first
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  read_only: true
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+# The back-end image, built once (by api) and started five ways.
+x-app: &app
+  <<: *base
+  image: pragmati-app:local
+  pull_policy: never
+  tmpfs: [/tmp]
+  networks: [internal]
+
+x-db-env: &db-env
+  DB_HOST: db
+  POSTGRES_DB: ${POSTGRES_DB:-ats}
+
+services:
+  db:
+    <<: *base
+    image: pgvector/pgvector:0.8.0-pg15
+    user: postgres
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=40, -c, work_mem=4MB,
+              -c, maintenance_work_mem=32MB, -c, effective_cache_size=128MB]
+    mem_limit: 448m
+    memswap_limit: 448m
+    shm_size: 64m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ats}
+      POSTGRES_DB: ${POSTGRES_DB:-ats}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-db-pass}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    tmpfs: [/tmp, /var/run/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [internal]
+
+  # Runs once at each start, then exits: tables if db/schema.sql changed, seed, passwords, the AI ledger.
+  # A failure exits 1: the parts that wait on it are not replaced, so the old version keeps running.
+  init:
+    <<: *app
+    restart: "no"
+    command: [init]
+    mem_limit: 128m
+    memswap_limit: 128m
+    environment:
+      <<: *db-env
+      APP_PART: init
+      POSTGRES_USER: ${POSTGRES_USER:-ats}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-db-pass}
+      DB_PASS_APP: ${DB_PASS_APP:-${APP_SECRET_KEY:-local-only-app-pass}}
+      DB_PASS_AI: ${DB_PASS_AI:-${REDIS_PASSWORD:-local-only-ai-pass}}
+      MOCKS_URL: http://mocks:8001
+    volumes:
+      - spool:/spool
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    build: { context: ., dockerfile: Dockerfile }
+    pull_policy: build
+    command: [api]
+    mem_limit: 320m
+    memswap_limit: 320m
+    environment:
+      <<: *db-env
+      APP_PART: api
+      DB_LOGIN: app_login
+      DB_PASS_APP: ${DB_PASS_APP:-${APP_SECRET_KEY:-local-only-app-pass}}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-local-only-secret}
+      MOCKS_URL: http://mocks:8001
+      API_WORKERS: "2"
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prom
+    volumes:
+      - spool:/spool
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      db: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+      mocks: { condition: service_started }
+
+  jobs:
+    <<: *app
+    command: [jobs]
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      <<: *db-env
+      APP_PART: jobs
+      DB_LOGIN: app_login
+      DB_PASS_APP: ${DB_PASS_APP:-${APP_SECRET_KEY:-local-only-app-pass}}
+      MOCKS_URL: http://mocks:8001
+      JOBS_THREADS: "2"
+    volumes:
+      - spool:/spool
+    depends_on:
+      db: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+
+  # The only part that calls the AI, and the only app part with a way out (egress). In mock mode it needs none.
+  ai:
+    <<: *app
+    command: [ai]
+    mem_limit: 160m
+    memswap_limit: 160m
+    environment:
+      <<: *db-env
+      APP_PART: ai
+      PORT: "9102"
+      DB_LOGIN: ai_login
+      DB_PASS_AI: ${DB_PASS_AI:-${REDIS_PASSWORD:-local-only-ai-pass}}
+      AI_MODE: ${AI_MODE:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_BUDGET_USD: ${AI_BUDGET_USD:-10}
+      AI_BUDGET_WARN_USD: ${AI_BUDGET_WARN_USD:-8}
+      AI_LEDGER_DIR: /data/ai
+      MOCKS_URL: http://mocks:8001
+      AI_MOCK_FAIL: ${AI_MOCK_FAIL:-none}
+    volumes:
+      - ai-ledger:/data/ai
+    networks: [internal, egress]
+    depends_on:
+      db: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+
+  mocks:
+    <<: *app
+    command: [mocks]
+    mem_limit: 96m
+    memswap_limit: 96m
+    environment:
+      APP_PART: mocks
+      PORT: "8001"
+      MOCK_SIGNIN_FAIL: ${MOCK_SIGNIN_FAIL:-none}
+      MOCK_HR_FAIL: ${MOCK_HR_FAIL:-none}
+      MOCK_MESSAGES_FAIL: ${MOCK_MESSAGES_FAIL:-none}
+      AI_MOCK_FAIL: ${AI_MOCK_FAIL:-none}
+
+  metrics:
+    <<: *base
+    image: prom/prometheus:v3.5.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+              --storage.tsdb.retention.time=48h]
+    mem_limit: 128m
+    memswap_limit: 128m
+    volumes:
+      - ./metrics/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    tmpfs: [/tmp]
+    networks: [internal]
+
+  # Caddy: the built front end, /deploy-version, /api/* to api, GET /mock/messages to mocks.
+  proxy:
+    <<: *base
+    build:
+      context: .
+      dockerfile: deploy/proxy.Dockerfile
+      args:
+        WEB_BUILD: ${WEB_BUILD:-auto}   # skip: serve the placeholder page even when web/ is there
+    image: pragmati-proxy:local
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 64m
+    memswap_limit: 64m
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-pragmati-demo.vad37.com}
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - caddy-data:/data
+    tmpfs: [/config, /tmp]
+    networks: [edge, internal]
+    depends_on:
+      api: { condition: service_started }
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+  egress: {}
+
+volumes:
+  db-data:
+  spool:
+  ai-ledger:
+  prom-data:
+  caddy-data:

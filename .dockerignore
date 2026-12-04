@@ -1,0 +1,13 @@
+# Build context for the root Dockerfile (the back-end image). Allow-list: everything else stays out.
+*
+!app/
+!db/
+!evals/ledger.jsonl
+!evals/prompts/
+!evals/spike/out/
+!fixtures/seed/
+!.git/HEAD
+!.git/refs/
+!.git/packed-refs
+**/__pycache__
+**/*.pyc

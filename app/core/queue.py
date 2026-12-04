@@ -1,0 +1,47 @@
+"""The queue: rows in `work`, reached only through the schema's functions (db/schema.sql, "Queue").
+
+    add(cur, kind, key, payload, run_id=None)  -> work id. Runs in the caller's transaction, whose app.client_id
+                                                  names the client. The same (kind, key) twice is one row.
+    claim(kinds, worker)                       -> one row (dict, with client_id and payload) or None.
+                                                  Skips rows another worker holds; a lease that ran out is taken again.
+    done(work_id)
+    fail(work_id, code, retry=True)            -> 'ready' (tried again later) or 'failed' (after 3 tries, or retry=False)
+
+Payload holds ids only. claim/done/fail run as r_jobs; the ai part passes role="r_ai".
+"""
+from __future__ import annotations
+
+import json
+
+from app.core import db
+
+LEASE_SECONDS = 120
+
+
+def add(cur, kind: str, key: str, payload: dict | None = None, run_id: str | None = None) -> int | None:
+    cur.execute("select work_add(%s, %s, %s::jsonb, %s::uuid) as id", (kind, key, json.dumps(payload or {}), run_id))
+    row = cur.fetchone()
+    return row["id"] if row else None
+
+
+def claim(kinds: list[str], worker: str, role: str = "r_jobs") -> dict | None:
+    with db.tx(role) as cur:
+        cur.execute("select * from work_claim(%s::text[], %s, %s)", (kinds, worker, LEASE_SECONDS))
+        row = cur.fetchone()
+    if not row or row.get("id") is None:
+        return None
+    if isinstance(row.get("payload"), str):
+        row["payload"] = json.loads(row["payload"])
+    return row
+
+
+def done(work_id: int, role: str = "r_jobs") -> None:
+    with db.tx(role) as cur:
+        cur.execute("select work_done(%s)", (work_id,))
+
+
+def fail(work_id: int, code: str, retry: bool = True, role: str = "r_jobs") -> str | None:
+    with db.tx(role) as cur:
+        cur.execute("select work_fail(%s, %s, %s) as state", (work_id, code, retry))
+        row = cur.fetchone()
+    return row["state"] if row else None

@@ -1,0 +1,12 @@
+# Installed with --only-binary=:all: (Dockerfile): a package with no arm64 wheel fails the build at once
+# instead of compiling on the Raspberry Pi. Pin every version; bump in a commit.
+fastapi==0.115.6
+starlette==0.41.3
+pydantic==2.10.4
+pydantic-core==2.27.2
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+psycopg-pool==3.2.4
+httpx==0.28.1
+prometheus-client==0.21.1
+pymupdf==1.25.1

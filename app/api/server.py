@@ -1,0 +1,94 @@
+"""api: FastAPI, 2 processes (system-map.md section 2). Sessions, every screen's data, upload intake.
+Never opens a file, never calls the AI. Start: python -m app api.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import time
+
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.api import session, skeleton
+from app.api.errors import ApiError, error
+from app.core import config, db
+from app.core.metrics import REQUESTS, LATENCY, metrics_app
+
+log = logging.getLogger("api")
+CHANGES = {"POST", "PUT", "PATCH", "DELETE"}
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def rules(request: Request, call_next):
+    t = time.perf_counter()
+    path = request.url.path
+    if path.startswith("/api/") and request.method in CHANGES and request.headers.get("x-requested-with") != "app":
+        resp = error(403, "bad_request", "This request is missing the app header. Reload the page and try again.")
+    else:
+        resp = await call_next(request)
+    resp.headers["Cache-Control"] = "no-store"
+    route = request.scope.get("route")
+    stage = getattr(route, "path", "other") if route else "other"
+    outcome = f"{resp.status_code // 100}xx"
+    REQUESTS.labels("api", stage, outcome).inc()
+    LATENCY.labels("api", stage).observe(time.perf_counter() - t)
+    return resp
+
+
+@app.exception_handler(ApiError)
+async def api_error(_: Request, e: ApiError):
+    return error(e.status, e.code, e.message)
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_request(_: Request, e: RequestValidationError):
+    first = e.errors()[0] if e.errors() else {}
+    field = ".".join(str(x) for x in first.get("loc", [])[1:]) or "the request"
+    return error(422, "bad_request", f"Check {field}: {first.get('msg', 'wrong shape')}.")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_: Request, e: StarletteHTTPException):
+    if e.status_code == 404:
+        return error(404, "not_found", "Nothing found.")
+    if e.status_code == 405:
+        return error(405, "bad_request", "This action is not allowed here.")
+    return error(e.status_code, "bad_request", "The request could not be handled.")
+
+
+@app.exception_handler(Exception)
+async def crash(_: Request, e: Exception):
+    log.exception("unhandled error")
+    return error(500, "server_error", "Something went wrong on our side. Try again in a minute.")
+
+
+@app.get("/api/health")
+def health():
+    """{ok, commit} (api.md). ok means the database answers. 503 when it does not."""
+    state = db.ping()
+    ok = state["db"] == "up"
+    body = {"ok": ok, "commit": config.commit(), "db": state["db"], "schema": state["schema"]}
+    return body if ok else JSONResponse(body, status_code=503)
+
+
+app.include_router(session.router)
+# Built routes are included above this line. Everything else in api.md answers 501 not_built.
+app.include_router(skeleton.router(set()))
+app.mount("/metrics", metrics_app())
+
+
+def run(args: list[str]) -> int:
+    prom = os.environ.get("PROMETHEUS_MULTIPROC_DIR")
+    if prom:  # counters of an earlier start would be summed in: clear them
+        for name in os.listdir(prom):
+            os.remove(os.path.join(prom, name))
+    uvicorn.run("app.api.server:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")),
+                workers=int(os.environ.get("API_WORKERS", "2")), log_level="warning",
+                proxy_headers=True, forwarded_allow_ips="*")
+    return 0

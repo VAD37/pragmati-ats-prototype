@@ -1,0 +1,7 @@
+# On top of the root compose.yml on the deploy node only (included by deploy/compose.yml).
+# The node opens no port: the tunnel is the only way in. PUBLIC_HOST must come from the node's .env.
+services:
+  proxy:
+    ports: !reset []
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
