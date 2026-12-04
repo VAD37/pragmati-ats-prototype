@@ -49,11 +49,12 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 **Gate 1, second run** (`gate1-r2.md`, 887795c; two Sonnet attempts were stopped for writing nothing, the claims step was done by an Opus checker in 6 minutes): the four fails of the first run are closed (HCM asks, LinkedIn has no cap, no module words in the web core, the limits are logged); core rule: client names in the core 0, shared share 95.9% (411 of 10,139 lines in modules). 12 claims of the delivery page against their sources: 11 same, 1 stale (the page says 95.8%, right at efead90). Open, minor: a core message says "Sample CVs". Step 3 (what is new and visible) not run.
 
-Running now:
-- **Gate 4, second run** (Sonnet, from 03:37, 90 minutes) -> `gate4-r2.md`: on the live site from a clean reset: the full story for three clients, the checks that failed or were not run (8, 9, 13), one example each for the rest; leaves live reset, seeded and with AI limits above 0 for the clinic.
-- A session job checks every 20 minutes for agents with no sign of life.
+**Gate 4, second run, the final flow gate** (`gate4-r2.md`, 76901b0; on the live site at 6572cf6 from a clean reset): **must steps passing for both pilots: 22 of 23** (Carbon Bank and Silico: no failing step; P4, the volume run, is skipped on live by rule). First run: 14. Verdicts: pass 9 (1 for the two pilots, 2, 4, 5, 7, 11, 12, 14, 17), pass with limits 4 (6, 9, 13, 16), fail 2 (8 and 15, on one hit: a referee's name unmasked in one stored AI request, row 53), not rerun 3 (3, 10, 18). The plain client: 14 pass, 7 fail, 2 skip (no golden set; 502s; row 54). 502s from the proxy under load ("dial api:8000 i/o timeout"; no restart, no memory kill; the api at 224 of 448 MiB), and the first seed after a reset fails for about a minute (row 55). "English" and "Python" stay in the AI text on live. Clinic tasks: the recruiter halves end in 5 to 7 clicks, 3 to 17 s. Live is left reset, seeded, both pilots' AI limit $10.
 
-Next: the delivery owner fills the re-proved rows from `gate4-r2.md`; open small items: `evals/prompts/read-cv.v*.md` still say employers arrive hidden; the bell on the notifications route; the web prints "$0.00" for a site round.
+Running now (from 05:00):
+- `server-fix-7` (Sonnet, 45 minutes): referee names masked before the AI (row 53), the 502s under load and the seed's wait (row 55), a golden set for the plain client (row 54). No schema or `db/seed/` change, so live keeps its data.
+- `delivery` (Opus, resumed, 30 minutes): the ledger and the page from the second run.
+- A session job checks every 20 minutes for agents with no sign of life.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
@@ -61,7 +62,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 18 of 23 on a local stack at 05cf497 (`stories-2-report.md`); 14 of 23 at efead90 (gate 4); live not counted since 12 of 23 at a34d92e. Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 22 of 23 on the live site at 6572cf6 (`gate4-r2.md`; P4 skipped on live by rule). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
