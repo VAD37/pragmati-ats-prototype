@@ -73,12 +73,19 @@ Contact hr@example.com`;
     `bank: the description of a confirmed job is locked, and the refusal names the field (${lockedText.status} ${lockedText.body?.error?.field})`);
   check((await cb.ok('GET', `/api/jobs/${job.id}`)).description === patched.description, 'bank: and the stored description is unchanged');
 
+  // Row 51: a job with no band named is stored at its maker's own band, not the lowest, which every rank of the unit sees.
+  const tr = await Client.as('u_cb_recruiter_khanh');
+  const trSession = await tr.ok('GET', '/api/session');
+  const noBand = await tr.ok('POST', '/api/jobs', { made_from: 'text', text: read(`fixtures/jobs/${jobFixture('si_devops').file}`).toString('utf8'), unit_id: trSession.units[0].id, title: 'No band named', confirmed: true });
+  check(trSession.pay_top === 'cb_band_manager' && noBand.pay_band === trSession.pay_top, `bank: a job with no band named is made at the maker's own band, not the lowest (${noBand.pay_band}; maker's top ${trSession.pay_top})`);
+
   const si = await Client.as(LEAD.silico);
   const sfx = jobFixture('si_devops');
   const text = read(`fixtures/jobs/${sfx.file}`).toString('utf8');
   const unit_id = md5id(`unit:silico:${sfx.pod}`);
   let a = await draftWait(si, await si.ok('POST', '/api/jobs', { made_from: 'text', text, unit_id, title: sfx.title }));
   check(a.criteria_state === 'drafted' && a.criteria.length > 0 && a.external_ref === null, `silico: from text, no outside id, drafted ${a.criteria.length} criteria`);
+  check(a.pay_band === null, `silico: a client with no pay ladder still makes the job, with no band (${a.pay_band})`);
   const noRefs = await si.ok('GET', '/api/job-refs');
   check(noRefs.total === 0, 'silico: GET /api/job-refs is empty for a client with no connector');
   let b = await draftWait(si, await si.ok('POST', '/api/jobs', { made_from: 'text', text, unit_id, title: sfx.title }));

@@ -49,9 +49,10 @@ test('plain client', async (check) => {
     `a store's shortlists go to its store manager, then the regional director (${route.items.map((r) => r.reviewer.label).join(' / ')})`);
 
   // Step 1: a job from pasted text, with the client's own reference and rank.
-  // Row 35: no band named (no module, no form field): the job takes the lowest rank of the client's own ladder.
+  // Row 51: no band named (no module, no form field): the job takes the maker's own band, never the lowest of the ladder
+  // (the recruiter's top rank is 2: management; the lowest, store, would open the job to every rank of the unit).
   const noBand = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'Store Operations Analyst', external_ref: 'REQ-1042' });
-  check(noBand.status === 201 && noBand.body.pay_band === 'nw_rank_store', `step 1: a job with no pay band is made at the lowest rank of the ladder (${noBand.status} ${noBand.body?.pay_band ?? noBand.body?.error?.message})`);
+  check(noBand.status === 201 && noBand.body.pay_band === 'nw_rank_management' && noBand.body.pay_band === s.pay_top, `step 1: a job with no pay band is made at its maker's own band (${noBand.status} ${noBand.body?.pay_band ?? noBand.body?.error?.message})`);
   const badBand = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'x', pay_band: 'no_such_rank' });
   check(badBand.status === 422 && badBand.body.error.field === 'pay_band', `step 1: a rank that is not on the ladder is still refused (${badBand.status} ${badBand.body?.error?.field})`);
   const noUnit = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, title: 'x', pay_band: 'nw_rank_store' });
