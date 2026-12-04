@@ -131,6 +131,11 @@ def make_job(cur, facts: dict, body: dict) -> str:
     if rule.get("required") and not ref and not answered:
         raise _bad(f"{rule.get('label') or 'The reference'} is missing. Pick one from the list.", "external_ref")
     pay_band = values.get("pay_band") or body.get("pay_band") or (tpl or {}).get("pay_band")
+    if not pay_band:
+        # Nothing named a band (no module, no form field, no saved job): the lowest of the client's own ladder, if it
+        # has one, so the job is open to everyone who sees its unit. A client with no ladder stores none.
+        cur.execute("select code from pay_bands order by rank limit 1")
+        pay_band = (cur.fetchone() or {}).get("code")
     # A title the person typed is refused when too long; one taken from the pasted text is cut to fit.
     title = (_title(body["title"]) if body.get("title")
              else ((tpl or {}).get("title") or (jobtext.title_of(text) if text else "") or "New job")[:TITLE_MAX])

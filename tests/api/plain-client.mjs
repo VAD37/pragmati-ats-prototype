@@ -50,15 +50,18 @@ test('plain client', async (check) => {
     `a store's shortlists go to its store manager, then the regional director (${route.items.map((r) => r.reviewer.label).join(' / ')})`);
 
   // Step 1: a job from pasted text, with the client's own reference and rank.
-  const noBand = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'Store Operations Analyst' });
-  check(noBand.status === 422 && noBand.body.error.field === 'pay_band', `step 1: a client with a rank ladder needs the rank on a job (${noBand.status} ${noBand.body?.error?.field})`);
+  // Row 35: no band named (no module, no form field): the job takes the lowest rank of the client's own ladder.
+  const noBand = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'Store Operations Analyst', external_ref: 'REQ-1042' });
+  check(noBand.status === 201 && noBand.body.pay_band === 'nw_rank_store', `step 1: a job with no pay band is made at the lowest rank of the ladder (${noBand.status} ${noBand.body?.pay_band ?? noBand.body?.error?.message})`);
+  const badBand = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'x', pay_band: 'no_such_rank' });
+  check(badBand.status === 422 && badBand.body.error.field === 'pay_band', `step 1: a rank that is not on the ladder is still refused (${badBand.status} ${badBand.body?.error?.field})`);
   const noUnit = await c.call('POST', '/api/jobs', { made_from: 'text', text: TEXT, title: 'x', pay_band: 'nw_rank_store' });
   check(noUnit.status === 422 && /region or store/.test(noUnit.body.error.message), `step 1: a refusal uses its unit words (${noUnit.body?.error?.message})`);
-  let job = await c.ok('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'Store Operations Analyst', pay_band: 'nw_rank_store', external_ref: 'REQ-1042' });
+  let job = await c.ok('POST', '/api/jobs', { made_from: 'text', text: TEXT, unit_id: store, title: 'Store Operations Analyst 2', external_ref: 'REQ-1043' });
   const t = Date.now();
   while (job.criteria_state === 'drafting' && Date.now() - t < 120000) { await sleep(1000); job = await c.ok('GET', `/api/jobs/${job.id}`); }
   check(job.criteria_state === 'drafted' && job.criteria.length > 0, `step 1: criteria drafted from the text (${job.criteria.length})`);
-  check(job.external_ref === 'REQ-1042' && job.unit.id === store, `step 1: the job keeps its reference (${job.external_ref})`);
+  check(job.external_ref === 'REQ-1043' && job.unit.id === store, `step 1: the job keeps its reference (${job.external_ref})`);
   let n = 0;
   const checked = job.criteria.map((x) => ({ ...x, must: x.must && !String(x.tag).startsWith('new:') && ++n <= 8 }));
   job = await c.ok('PUT', `/api/jobs/${job.id}/criteria`, { criteria: checked });
