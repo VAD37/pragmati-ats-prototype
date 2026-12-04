@@ -15,9 +15,18 @@ Homepage dashboard show metric of project. whatever meaningful. Make it simple a
 -  do we have a quick preview of CV, even browser cache when clicking on it without get all original CV
 -  do we have short version of CV so anyone can read it quickly
 -  do we convert original CV into smaller size to keep space and memory
--  
+- can we see where CV source coming from or mass edit CV, add tags.
+- can we simply mechanism to manage comment, tags, hidden metadata, hidden tags
+- user tags vs system tags known to everyone
 
 ## technical
 
 A job queue like job shortlist or even bulk new JD and then reapply a bunch of old CV filter again should really show job progress. 
 Is it possible to see all job progress, job status, history of jobs on webapp itself? (not just notification popup)
+
+- I consider seed DB going through user flow and not code flow as end-to-end test
+- AI full runs should be rare to prevent cost overflow (mock system work best)
+- AI fun run, just run mock data one then cache result for future db, or future agents.
+
+## deployment
+- we have macbook 16gb RAM, PC 32 gb RAM. so prefer whole system under 4GB pack to fit rpi5 or rpi4 for demo a few days. if not backup plan is run host demo a few hours under strong machine instead 24/24
