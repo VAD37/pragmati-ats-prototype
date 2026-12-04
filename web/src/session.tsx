@@ -11,6 +11,8 @@ type Ctx = {
   ended: boolean;
   signIn: (code: string) => Promise<Session>;
   signOut: () => Promise<void>;
+  /** Reads the session again: after Settings changed the client's words, colour or units. */
+  refresh: () => Promise<void>;
 };
 const C = createContext<Ctx>(null as unknown as Ctx);
 export const useSession = () => useContext(C);
@@ -56,7 +58,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     forgetAll();
     setSession(null);
   }, []);
-  return <C.Provider value={{ session, checked, ended, signIn, signOut }}>{children}</C.Provider>;
+  const refresh = useCallback(async () => {
+    try {
+      setSession(await api.session());
+    } catch {
+      /* a 401 is handled by the one handler; any other failure keeps what is shown */
+    }
+  }, []);
+  return <C.Provider value={{ session, checked, ended, signIn, signOut, refresh }}>{children}</C.Provider>;
 }
 
 export function RequireSession({ children }: { children: ReactNode }) {

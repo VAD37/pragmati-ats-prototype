@@ -13,18 +13,22 @@ import { Home } from './screens/Home';
 import { Jobs } from './screens/Jobs';
 import { NewJob } from './screens/NewJob';
 import { JobPage } from './screens/JobPage';
-import { Upload } from './screens/Upload';
-import { Runs } from './screens/Runs';
-import { RunPage } from './screens/RunPage';
-import { Library } from './screens/Library';
-import { CostPage } from './screens/Cost';
-import { AiCheckPage } from './screens/AiCheck';
-import { Activity } from './screens/Activity';
-import { Settings } from './screens/Settings';
+const Upload = lazyPage(() => import('./screens/Upload'), 'Upload');
+const Runs = lazyPage(() => import('./screens/Runs'), 'Runs');
+const RunPage = lazyPage(() => import('./screens/RunPage'), 'RunPage');
+const Library = lazyPage(() => import('./screens/Library'), 'Library');
+const CostPage = lazyPage(() => import('./screens/Cost'), 'CostPage');
+const AiCheckPage = lazyPage(() => import('./screens/AiCheck'), 'AiCheckPage');
+const Activity = lazyPage(() => import('./screens/Activity'), 'Activity');
+const Settings = lazyPage(() => import('./screens/Settings'), 'Settings');
+const OpsPage = lazyPage(() => import('./screens/admin/pages'), 'OpsPage');
+const NumbersPage = lazyPage(() => import('./screens/admin/pages'), 'NumbersPage');
+const ErasuresPage = lazyPage(() => import('./screens/admin/pages'), 'ErasuresPage');
 import { Toaster } from './ui/kit';
 import { LangProvider, startLang } from './i18n';
 import { startTheme } from './ui/prefs';
 import { Boundary } from './ui/Boundary';
+import { lazyPage } from './ui/lazy';
 
 function App() {
   return (
@@ -53,6 +57,9 @@ function App() {
             <Route path="cost" element={<CostPage />} />
             <Route path="ai-check" element={<AiCheckPage />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="ops" element={<OpsPage />} />
+            <Route path="numbers" element={<NumbersPage />} />
+            <Route path="erasures" element={<ErasuresPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

@@ -2,6 +2,7 @@
 // State lives in memory for the tab; the signed-in user is kept in sessionStorage.
 import raw from './data.json';
 import type { ApplicationRow, Band, Criterion, Job, Run, RunItem, Session } from '../api/types';
+import { adminRoute, ageFilter } from './admin';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D: any = structuredClone(raw);
@@ -157,6 +158,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     return ok(undefined, 204);
   }
   const ck = user.client_key;
+  const adm = adminRoute({ D, user, ck, method, p, q, body, live, tick, cvVisible, jobVisible }); // ui-c: settings, people, erase, ops, library
+  if (adm) return adm;
 
   if (p === '/units') return ok({ items: user.session.units, total: user.session.units.length });
   if (p === '/sources') return ok({ items: D.sources[ck].map(strip), total: D.sources[ck].length });
@@ -465,7 +468,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     const all = cs.filter(match);
     cs = all.filter((c: any) => cvVisible(user, c));
     if (all.length > cs.length && s) logBlocked(user, 'cv');
-    return ok(page(cs.map(strip), q));
+    const aged = ageFilter(cs, q, ck); // ui-c: age, and the old CVs hidden by the client's setting
+    return ok({ ...page(aged.cards.map(strip), q), hidden_old: aged.hidden, max_age_months: aged.max });
   }
   mm = m(/^\/cvs\/([^/]+)\/tags$/);
   if (mm && method === 'PUT') {

@@ -1,6 +1,7 @@
 // Vietnamese screen words: plain, the way a recruiter in Vietnam says them. The keys of en.ts.
 // "CV", "AI" and "shortlist" stay in English, the way recruiters here say them; data from the server is shown unchanged.
 import type { Dict } from './index';
+import { adminVi } from './admin.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -399,4 +400,5 @@ export const vi: Dict = {
   'signin.ended': 'Phiên làm việc đã kết thúc. Bạn mở lại khách hàng của mình để tiếp tục từ chỗ đang làm.',
   'boundary.title': 'Không hiển thị được phần này của trang.',
   'boundary.reload': 'Tải lại',
+  ...adminVi,
 };

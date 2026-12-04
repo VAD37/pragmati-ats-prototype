@@ -7,12 +7,37 @@ import { t } from '../i18n';
 const FALLBACK = '#2A4D8F';
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** CSS variables for one client's accent. Put the result on a wrapper element. */
-export function brandVars(b: Brand | null | undefined): CSSProperties {
-  const a = b?.accent && HEX.test(b.accent) ? b.accent : FALLBACK;
-  return { ['--brand' as string]: a } as CSSProperties;
+const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const toHex = (c: number[]) => `#${c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('')}`;
+/** Relative luminance of a #rrggbb colour (WCAG 2). */
+export function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** Contrast ratio of two #rrggbb colours, 1 to 21. */
+export function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+/** Text colour on a fill of this accent: black or white, whichever reads better. Always at least 4.5 to 1. */
+export const onAccent = (hex: string) => (contrast(hex, '#000000') >= contrast(hex, '#ffffff') ? '#000000' : '#ffffff');
+/** The accent made darker, only as far as needed, so text in it holds `min` to 1 on white. A dark accent comes back as it is. */
+export function accentText(hex: string, min = 5) {
+  let c: number[] = rgb(hex);
+  for (let i = 0; i < 40 && contrast(toHex(c), '#ffffff') < min; i++) c = c.map((x) => x * 0.93);
+  return toHex(c);
 }
 
+/** CSS variables for one client's accent. Put the result on a wrapper element. Text on the accent and accent text on the page are chosen by luminance, so any colour holds 4.5 to 1. */
+export function brandVars(b: Brand | null | undefined): CSSProperties {
+  const a = b?.accent && HEX.test(b.accent) ? b.accent : FALLBACK;
+  return { ['--brand' as string]: a, ['--on-brand' as string]: onAccent(a), ['--brand-text' as string]: accentText(a) } as CSSProperties;
+}
+
+/** The mark for a client with no logo file: the first letters of its first two words ("Northwind Retail Group" gives "NR"). */
 /** The made-up logo: web/public/brands/<logo>.svg. With no logo key, a tile with the first letter. */
 export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: string; size?: number }) {
   const [broken, setBroken] = useState(false);

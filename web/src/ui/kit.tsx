@@ -287,21 +287,47 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
   );
 }
 
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+/** A dialog keeps focus inside while it is open (Tab and Shift+Tab wrap), closes on Escape, and gives focus back to what opened it. */
 export function Dialog({ title, children, onClose, footer }: { title: string; children: ReactNode; onClose: () => void; footer: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose; // a new onClose each render must not move focus again
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    (ref.current?.querySelector('textarea, input, select, button') as HTMLElement | null)?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('keydown', key);
-      prev?.focus?.();
+    const box = ref.current;
+    (box?.querySelector('textarea, input, select') as HTMLElement | null ?? (box?.querySelector('footer button') as HTMLElement | null) ?? box)?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        close.current();
+      }
+      if (e.key !== 'Tab' || !box) return;
+      const els = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null || x === document.activeElement);
+      if (!els.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = els[0];
+      const last = els[els.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || !box.contains(at))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (at === last || !box.contains(at))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-  }, [onClose]);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      if (prev && document.contains(prev)) prev.focus();
+    };
+  }, []);
   return createPortal(
-    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref}>
+    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && close.current()}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref} tabIndex={-1}>
         <header>
           <h2 id="dlg-title">{title}</h2>
         </header>

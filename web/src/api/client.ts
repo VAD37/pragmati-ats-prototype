@@ -32,6 +32,10 @@ export function inBackground<T>(fn: () => T): T {
   }
 }
 
+/** True while a timed refresh runs (read by calls.ts). */
+export const backgroundNow = () => background;
+
+
 async function request<T>(method: Method, path: string, body?: unknown, raw?: { data: Blob; headers: Record<string, string> }): Promise<T> {
   const isBackground = background; // read before the first await
   if (FAKE) {

@@ -1,69 +1,56 @@
-import { api } from '../api/client';
+import { useSearchParams } from 'react-router-dom';
 import { useMe } from '../session';
-import { plural, useLoad } from '../ui/kit';
-import { unitLabel, unitsTitle } from '../ui/brand';
-import { GlowGroup } from '../ui/motion';
+import { unitsTitle } from '../ui/brand';
+import { t, type Key } from '../i18n';
+import { Units } from './settings/Units';
+import { Reviewers, Sources, Tags } from './settings/Lists';
+import { SettingsProvider } from './settings/ctx';
+import { Templates } from './settings/Templates';
+import { Brand, LinkLevels, Rules, Words } from './settings/Look';
+import './admin/admin.css';
 
-// DONE 63 and 68: one Settings page, open to every signed-in user. Editing comes in a later slice;
-// for now the page lists what will be editable here, with what is set today.
+// DONE 63 and 68: one Settings page, open to every signed-in user. Every list on it is edited where it stands and saved at once;
+// the other screens read the change on their next load (the units, words and colour at once).
 
-const LEVEL: Record<string, string> = { masked: 'Masked: no ID number, phone or pay', anonymous: 'Anonymous: no name or contact details', full: 'Full CV' };
+const SECTIONS: { id: string; label: Key | null; view: () => JSX.Element }[] = [
+  { id: 'units', label: null, view: Units },
+  { id: 'people', label: 'set.people', view: Reviewers },
+  { id: 'templates', label: 'set.templates', view: Templates },
+  { id: 'sources', label: 'set.sources', view: Sources },
+  { id: 'tags', label: 'set.tags', view: Tags },
+  { id: 'words', label: 'set.words', view: Words },
+  { id: 'links', label: 'set.links', view: LinkLevels },
+  { id: 'rules', label: 'set.rules', view: Rules },
+  { id: 'brand', label: 'set.brand', view: Brand },
+];
 
 export function Settings() {
   const me = useMe();
-  const templates = useLoad(() => api.templates(), []);
-  const sources = useLoad(() => api.sources(), []);
-  const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
-
+  const [sp, setSp] = useSearchParams();
+  const cur = SECTIONS.find((s) => s.id === sp.get('s')) || SECTIONS[0];
+  const View = cur.view;
   return (
-    <div className="page" style={{ maxWidth: 1000 }}>
+    <div className="page" style={{ maxWidth: 1180 }}>
       <div className="head">
         <div className="grow">
-          <h1>Settings</h1>
-          <p className="muted">What {me.client.name} sets for itself, with no call to support. Editing opens here in the next version; today the page shows what is set.</p>
+          <h1>{t('set.h1')}</h1>
+          <p className="muted">{t('set.lede', { client: me.client.name })}</p>
         </div>
       </div>
-      <GlowGroup className="setgrid stagger">
-        <Card title={unitsTitle(me.units)} what={`Each ${unitLabel(me.units).toLowerCase()} with its manager and the people who check its shortlists.`}>
-          {me.units.slice(0, 6).map((u) => (
-            <li key={u.id}>{u.name}</li>
+      <div className="set-wrap">
+        <nav className="set-nav" aria-label={t('set.h1')}>
+          {SECTIONS.map((s) => (
+            <button key={s.id} aria-current={s.id === cur.id ? 'page' : undefined} onClick={() => setSp({ s: s.id }, { replace: true })}>
+              {s.label ? t(s.label) : unitsTitle(me.units)}
+            </button>
           ))}
-          {me.units.length > 6 && <li className="muted">and {me.units.length - 6} more</li>}
-        </Card>
-        <Card title="Users" what="Who signs in, and which units and pay bands each one sees.">
-          <li className="muted">You: {me.user.name}</li>
-        </Card>
-        <Card title="Job templates" what="Saved jobs to start a new job from, with their criteria.">
-          {(templates.data?.items || []).slice(0, 5).map((t) => (
-            <li key={t.id}>{t.title}</li>
-          ))}
-          {templates.data && <li className="muted">{plural(templates.data.items.length, 'template')} in all</li>}
-        </Card>
-        <Card title="Sources" what="Where CVs come from: job boards, referrals, agencies.">
-          {(sources.data?.items || []).slice(0, 5).map((s) => (
-            <li key={s.id}>{s.name}</li>
-          ))}
-        </Card>
-        <Card title="Tags" what="The shared tags everyone at this client filters by.">
-          {tags.data && <li>{plural(tags.data.items.length, 'tag')}</li>}
-        </Card>
-        <Card title="Link settings" what="What an outside reviewer sees when a shortlist is shared.">
-          {me.client.link_levels.map((l) => (
-            <li key={l}>{LEVEL[l] || l}</li>
-          ))}
-        </Card>
-      </GlowGroup>
+        </nav>
+        <div className="set-body">
+          <SettingsProvider>
+            <View key={cur.id} />
+          </SettingsProvider>
+        </div>
+      </div>
     </div>
-  );
-}
-
-
-function Card({ title, what, children }: { title: string; what: string; children: React.ReactNode }) {
-  return (
-    <section className="panel panel-pad glow setcard">
-      <h2>{title}</h2>
-      <p className="muted">{what}</p>
-      <ul className="plain">{children}</ul>
-    </section>
   );
 }

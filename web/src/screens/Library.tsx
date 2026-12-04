@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Card } from '../api/types';
+import { admin, type AgedCard } from '../api/admin';
+import { HeldCheck } from './library/HeldCheck';
+import { Fits } from './library/Fits';
+import { EraseButton } from './admin/Erase';
+import './admin/admin.css';
 import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, useLoad } from '../ui/kit';
 import { useQuickLook } from './job/QuickLook';
 import { CvReader } from './job/CvReader';
@@ -9,14 +13,24 @@ import { TagFilter } from '../ui/TagPicker';
 import { ref, tellApart } from '../ui/sameName';
 import { t, tn } from '../i18n';
 
+/** How long ago a CV arrived, in the screen's words: days under two months, months after that, years after 24. */
+export const ageText = (days: number) => (days < 60 ? tn('lib.ageDays', Math.max(1, days)) : days < 730 ? tn('lib.ageMonths', Math.round(days / 30.4375)) : tn('lib.ageYears', Math.round(days / 365)));
+const AGES = ['', '3', '6', '12', '24', 'all'] as const;
+
 export function Library() {
+  const [sp, setSp] = useSearchParams();
+  const held = sp.get('tab') === 'held';
+  const [age, setAge] = useState<(typeof AGES)[number]>('');
   const [q, setQ] = useState('');
   const [typed, setTyped] = useState('');
   const [tag, setTag] = useState('');
   const [offset, setOffset] = useState(0);
-  const [sel, setSel] = useState<Card | null>(null);
+  const [sel, setSel] = useState<AgedCard | null>(null);
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
-  const cvs = useLoad(() => api.cvs({ q, tag: tag || undefined, limit: 50, offset }), [q, tag, offset]);
+  const cvs = useLoad(
+    () => admin.cvs({ q, tag: tag || undefined, older: age === 'all' ? 'show' : undefined, max_age_months: age && age !== 'all' ? Number(age) : undefined, limit: 50, offset }),
+    [q, tag, offset, age],
+  );
   const apart = useMemo(() => tellApart((cvs.data?.items || []).map((card) => ({ card }))), [cvs.data]);
 
   useEffect(() => {
@@ -35,6 +49,21 @@ export function Library() {
           <p className="muted">{t('lib.lede')}</p>
         </div>
       </div>
+      <div className="seg libtabs" role="group" aria-label={t('lib.tabs')}>
+        <button aria-pressed={!held} onClick={() => setSp({}, { replace: true })}>
+          {t('lib.tabCvs')}
+        </button>
+        <button aria-pressed={held} onClick={() => setSp({ tab: 'held' }, { replace: true })}>
+          {t('lib.tabHeld')}
+        </button>
+      </div>
+      {held ? (
+        <div className="panel panel-pad">
+          <h2>{t('held.title')}</h2>
+          <HeldCheck />
+        </div>
+      ) : (
+      <>
       <form
         className="row"
         style={{ marginBottom: 12 }}
@@ -46,6 +75,15 @@ export function Library() {
       >
         <input className="input" style={{ width: 380 }} type="search" placeholder={t('lib.searchPh')} aria-label={t('lib.search')} value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus />
         <TagFilter tags={tags.data?.items || []} value={tag || undefined} onChange={(x) => (setTag(x || ''), setOffset(0))} />
+        <label className="sr" htmlFor="lib-age">{t('lib.ageFilter')}</label>
+        <select id="lib-age" className="sel" value={age} onChange={(e) => (setAge(e.target.value as (typeof AGES)[number]), setOffset(0))}>
+          <option value="">{t('lib.ageDefault', { n: cvs.data?.max_age_months ?? 0 })}</option>
+          {AGES.filter(Boolean).map((a) => (
+            <option key={a} value={a}>
+              {a === 'all' ? t('lib.ageAll') : t('lib.ageOlder', { n: a })}
+            </option>
+          ))}
+        </select>
         <button className="btn primary">{t('lib.searchBtn')}</button>
       </form>
       <div className="split">
@@ -62,6 +100,15 @@ export function Library() {
               <>
                 <p className="hint" style={{ marginBottom: 6 }}>
                   {q ? tn('lib.found', d.total) : tn('lib.count', d.total)}
+                  {(d.hidden_old ?? 0) > 0 && (
+                    <>
+                      {' · '}
+                      {tn('lib.hiddenOld', d.hidden_old!)}{' '}
+                      <button className="linkbtn" onClick={() => (setAge('all'), setOffset(0))}>
+                        {t('lib.showThem')}
+                      </button>
+                    </>
+                  )}
                 </p>
                 <ul className="cards">
                   {d.items.map((c) => (
@@ -74,6 +121,9 @@ export function Library() {
                         </span>
                         {apart.get(c.cv_id) && <span className="cv-apart clip">{apart.get(c.cv_id)}</span>}
                         {c.short_line && <span className="cv-l2 clip">{c.short_line}</span>}
+                        {c.age_days !== undefined && (
+                          <span className={`age${cvs.data?.max_age_months && c.age_days > cvs.data.max_age_months * 30.4375 ? ' old' : ''}`}>{t('lib.arrived', { age: ageText(c.age_days) })}</span>
+                        )}
                         {c.tags.length > 0 && (
                           <span className="row wrap" style={{ gap: 4 }}>
                             {c.tags.map((t) => (
@@ -93,14 +143,16 @@ export function Library() {
           </Show>
         </div>
         <aside className="split-side" aria-label={t('ql.label')}>
-          {sel ? <CvLook key={sel.cv_id} card={sel} onClose={() => setSel(null)} /> : <div className="panel panel-pad hint">{t('lib.pick')}</div>}
+          {sel ? <CvLook key={sel.cv_id} card={sel} onClose={() => setSel(null)} onErased={() => (setSel(null), cvs.reload())} /> : <div className="panel panel-pad hint">{t('lib.pick')}</div>}
         </aside>
       </div>
+      </>
+      )}
     </div>
   );
 }
 
-function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
+function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => void; onErased: () => void }) {
   const ql = useQuickLook(card.cv_id);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   return (
@@ -113,6 +165,7 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
             {card.years != null ? `, ${tn('cv.years', card.years)}` : ''}
             {' · '}
             {t('cv.ref', { ref: ref(card.cv_id) })}
+            {card.age_days !== undefined && ` · ${t('lib.arrived', { age: ageText(card.age_days) })}`}
           </p>
         </div>
         <button className="btn small ghost" onClick={onClose} aria-label={t('ql.close')}>
@@ -149,6 +202,7 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
                 </li>
               ))}
             </ul>
+            <Fits cvId={card.cv_id} />
             <h3 className="ql-sub">{t('lib.found.title')}</h3>
             <ul className="facts-list">
               {ql.data.facts.slice(0, 10).map((f, i) => (
@@ -177,6 +231,9 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
             <button className="linkbtn" style={{ marginTop: 10 }} onClick={() => setTab('cv')}>
               {tn('ql.readCvPages', ql.data.pages_total)}
             </button>
+            <div style={{ marginTop: 14 }}>
+              <EraseButton personId={ql.data.person.id} name={ql.data.person.name} onDone={onErased} />
+            </div>
           </>
         )}
       </div>

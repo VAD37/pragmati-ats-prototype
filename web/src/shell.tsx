@@ -37,6 +37,7 @@ export function Shell() {
           <NavLink to="/activity">{t('nav.activity')}</NavLink>
           <NavLink to="/cost">{t('nav.cost')}</NavLink>
           <NavLink to="/ai-check">{t('nav.aiCheck')}</NavLink>
+          <NavLink to="/ops">{t('nav.ops')}</NavLink>
           <NavLink to="/settings">{t('nav.settings')}</NavLink>
         </nav>
         <div className="me">

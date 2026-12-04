@@ -1,6 +1,6 @@
 // Calls the UI needs that `client.ts` (the back end owner's file) does not have yet, and calls whose
 // error must keep the server's `field`. Same headers and fake-mode path as `client.ts`.
-import { FAKE, HttpError } from './client';
+import { FAKE, HttpError, backgroundNow } from './client';
 import { reportStatus } from './signout';
 import type { CvText, Job, JobRefItem, List, Named, NewJob } from './types';
 
@@ -14,7 +14,7 @@ export class FieldError extends HttpError {
 }
 
 /** The error body's code, message and field, read without trusting its shape. */
-function errorOf(body: unknown): { code?: string; message?: string; field?: string } {
+export function errorOf(body: unknown): { code?: string; message?: string; field?: string } {
   const e = body && typeof body === 'object' && 'error' in body ? body.error : null;
   if (!e || typeof e !== 'object') return {};
   const m = new Map<string, unknown>(Object.entries(e));
@@ -25,7 +25,7 @@ function errorOf(body: unknown): { code?: string; message?: string; field?: stri
   return { code: str('code'), message: str('message'), field: str('field') };
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
+export async function send(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
   if (FAKE) {
     const fake = await import('../fake/server');
     return fake.handle(method, path, body);
@@ -33,6 +33,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ sta
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') headers['X-Requested-With'] = 'app';
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (backgroundNow()) headers['X-Background'] = '1';
   let res: Response;
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin' });
@@ -49,7 +50,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ sta
   return { status: res.status, body: json };
 }
 
-async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, body?: unknown): Promise<T> {
+export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const r = await send(method, path, body);
   if (r.status >= 400) {
     reportStatus(r.status, path);
