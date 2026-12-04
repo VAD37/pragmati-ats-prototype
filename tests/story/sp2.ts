@@ -11,7 +11,7 @@ import { sql } from './s15.ts';
 type Ops = {
   runs: { running: number; waiting_files: number };
   last_run: { id: string; status: string; total: number; ok: number; skipped: number; failed: number; seconds: number; ai_calls: number; cost_usd: number };
-  ai: { calls: number; cost_usd: number };
+  ai: { calls: number; cost_usd: number; own_usd: number; outside_product_usd: number };
   errors: { failed_items: number; failed_work: number; http_5xx: number };
   services: { part: string; up: boolean; memory_used_bytes: number | null; memory_limit_bytes: number | null }[];
 };
@@ -74,7 +74,8 @@ export async function stepP2(c: Ctx): Promise<string> {
   ok('failed files on the page are at least the failed events (work can fail too)', ops.errors.failed_items >= 0 && failedEvents >= 0);
   eq('files that failed: page', num(await page.locator('tr', { hasText: 'Files that failed' }).locator('td.num').innerText()), ops.errors.failed_items);
   const cost = (await c.api('GET', '/api/cost'));
-  ok('AI cost on the operations page equals the cost page', Math.abs(ops.ai.cost_usd - cost.spent_usd) < 1e-6, [ops.ai.cost_usd, cost.spent_usd]);
+  ok('own AI spend on the operations page equals the cost page', Math.abs(ops.ai.own_usd - cost.own_usd) < 1e-6, [ops.ai.own_usd, cost.own_usd]);
+  ok('the spend outside the product on the operations page equals the cost page', Math.abs(ops.ai.outside_product_usd - cost.outside_product_usd) < 1e-6, [ops.ai.outside_product_usd, cost.outside_product_usd]);
 
   // memory of each part
   const mem = await page.locator('.memrow').allInnerTexts();
@@ -84,5 +85,5 @@ export async function stepP2(c: Ctx): Promise<string> {
   ok('the parts that run the work show memory in use (api, jobs, ai)', ['api', 'jobs', 'ai'].every(p => withMem.some((s: Json) => s.part === p)), ops.services);
   const near = ops.services.filter((s: Json) => s.memory_limit_bytes && (s.memory_used_bytes ?? 0) / s.memory_limit_bytes > 0.97).map((s: Json) => s.part);
   ok('no part runs at its memory limit', near.length === 0, near);
-  return `run of 3 files: page and events agree (read 2, skipped 1, failed 0, seconds ${lr.seconds}, AI calls ${fin.details.ai_calls}); cards ${ops.runs.running} going, ${ops.runs.waiting_files} waiting, ${ops.ai.calls} AI calls, ${errTotal} errors; ${mem.length} parts listed, ${withMem.length} with memory, none down; AI cost equals the cost page`;
+  return `run of 3 files: page and events agree (read 2, skipped 1, failed 0, seconds ${lr.seconds}, AI calls ${fin.details.ai_calls}); cards ${ops.runs.running} going, ${ops.runs.waiting_files} waiting, ${ops.ai.calls} AI calls, ${errTotal} errors; ${mem.length} parts listed, ${withMem.length} with memory, none down; own and outside-product AI spend equal the cost page`;
 }

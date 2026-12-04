@@ -9,11 +9,11 @@ import type { Sent } from './s13.ts';
 type App = { id: string; card: { name: string; cv_id: string; person_id: string } };
 type Answer = { name: string; value: string };
 
-/** Rows of every table that hold any of these words (case ignored, accents kept): "table:n" per hit. */
+/** Rows of every table that hold any of these words (case ignored, accents kept): "table:n" per hit. Only the client under test: a table with a client_id column is read for that client's rows; the few tables with none are read whole. */
 export function scan(c: Ctx, words: string[], only?: string): string[] {
   const BS = String.fromCharCode(92);
   const arr = '{' + words.map(w => `"%${w.split(BS).join(BS + BS).split('"').join(BS + '"')}%"`).join(',') + '}';
-  const q = `select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) AS c from %I t where t::text ilike any (%L::text[])', table_name, '${arr.replace(/'/g, "''")}'), false, true, '')))[1]::text from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'${only ? ` and table_name = '${only}'` : ''} order by 1`;
+  const q = `select it.table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) AS c from %I t where t::text ilike any (%L::text[])%s', table_name, '${arr.replace(/'/g, "''")}', case when exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = it.table_name and k.column_name = 'client_id') then ' and t.client_id = (select id from clients where code = ''${c.client.code}'')' else '' end), false, true, '')))[1]::text from information_schema.tables it where table_schema = 'public' and table_type = 'BASE TABLE'${only ? ` and it.table_name = '${only}'` : ''} order by 1`;
   return sql(c, q).split(/\r?\n/).map(l => l.split('|')).filter(p => p.length === 2 && Number(p[1]) > 0).map(p => `${p[0]}:${p[1]}`);
 }
 

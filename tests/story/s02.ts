@@ -66,39 +66,44 @@ export async function step2(c: Ctx): Promise<string> {
   const open = Date.now() - t0;
   ok('another page opens within 2 seconds during the run', open <= 2000, open);
 
-  // batch 2: LinkedIn, one click; batch 3: sample CVs, five clicks of ten
+  // batch 2: LinkedIn, one click; batch 3: sample CVs, five clicks of ten. The plain client has no module: no import row, one run.
+  const plain = c.client.code === 'northwind';
   await waitRuns(c, 600000, 1);
   await openUpload(c);
   const importRow = (name: string) => page.locator('.import-row').filter({ hasText: name });
-  const waiting = num(/(\d+) new CVs? waits?/.exec(await importRow('LinkedIn').innerText())?.[1]);
-  ok('LinkedIn says how many CVs wait', waiting > 0, waiting);
-  await page.getByRole('button', { name: /Import from LinkedIn/ }).click();
-  const li = await waitText(page, /CVs? (is|are) on their way in from LinkedIn/, 30000, 'LinkedIn import');
-  const linkedIn = num(/(\d+) CVs? (?:is|are) on their way in from LinkedIn/.exec(li)?.[1]);
-  eq('LinkedIn batch size: the CVs it said were waiting', linkedIn, waiting);
-  let sample = 0; let repeatsAnnounced = 0;
-  for (let i = 0; i < 5; i++) {
-    await waitRuns(c, 600000, 1);
-    await importRow('Sample CVs').getByRole('button').click();
-    const s = await waitText(page, /on their way in from Sample CVs/, 30000, `sample import ${i + 1}`);
-    const m = /(\d+) CVs? (?:is|are) on their way in from Sample CVs/.exec(s);
-    sample += num(m?.[1]);
-    repeatsAnnounced += num(/(\d+) of them (?:is|are) (?:one|ones) we hold already/.exec(s)?.[1] ?? '0') || 0;
-    await sleep(500);
+  let linkedIn = 0; let sample = 0; let repeatsAnnounced = 0;
+  if (plain) {
+    eq('import rows on the upload page of a client with no module', await page.locator('.import-row').count(), 0);
+  } else {
+    const waiting = num(/(\d+) new CVs? waits?/.exec(await importRow('LinkedIn').innerText())?.[1]);
+    ok('LinkedIn says how many CVs wait', waiting > 0, waiting);
+    await page.getByRole('button', { name: /Import from LinkedIn/ }).click();
+    const li = await waitText(page, /CVs? (is|are) on their way in from LinkedIn/, 30000, 'LinkedIn import');
+    linkedIn = num(/(\d+) CVs? (?:is|are) on their way in from LinkedIn/.exec(li)?.[1]);
+    eq('LinkedIn batch size: the CVs it said were waiting', linkedIn, waiting);
+    for (let i = 0; i < 5; i++) {
+      await waitRuns(c, 600000, 1);
+      await importRow('Sample CVs').getByRole('button').click();
+      const s = await waitText(page, /on their way in from Sample CVs/, 30000, `sample import ${i + 1}`);
+      const m = /(\d+) CVs? (?:is|are) on their way in from Sample CVs/.exec(s);
+      sample += num(m?.[1]);
+      repeatsAnnounced += num(/(\d+) of them (?:is|are) (?:one|ones) we hold already/.exec(s)?.[1] ?? '0') || 0;
+      await sleep(500);
+    }
   }
   await waitRuns(c, 900000, 0);
   const runs = await jobRuns(c, j.id);
-  eq('runs on the job (three batches, sample in five clicks)', runs.length, 7);
+  eq('runs on the job (three batches, sample in five clicks)', runs.length, plain ? 1 : 7);
   const by = (name: string): number => runs.filter(r => r.source?.name === name).reduce((a, r) => a + r.total, 0);
   eq('hand batch total (49 files and one byte copy)', by('Uploaded by hand'), 50);
   eq('LinkedIn batch total', by('LinkedIn'), linkedIn);
   eq('sample batch total: what the five clicks announced', by('Sample CVs'), sample);
   const all = runs.reduce((a, r) => a + r.total, 0);
   eq('all three batches', all, 50 + linkedIn + sample);
-  ok('the three batches hold the 125 CVs of the story or more', all >= 125, all);
+  ok('the three batches hold the 125 CVs of the story or more', plain ? all === 50 : all >= 125, all);
   ok('every run finished', runs.every(r => r.status === 'done'), runs.map(r => r.status));
   c.state.runIds = runs.map(r => r.id);
-  c.state.announcedSampleRepeats = repeatsAnnounced; void sample;
+  c.state.announcedSampleRepeats = repeatsAnnounced;
 
   // every CV: pages read + image pages + unreadable-font pages = pages in the file
   let checked = 0; let flagged = 0; const flaggedCvs: string[] = [];
@@ -124,7 +129,7 @@ export async function step2(c: Ctx): Promise<string> {
   // the job shows a count per source
   const jobs = await c.api('GET', `/api/jobs/${j.id}`);
   const bySource = jobs.counts.by_source;
-  ok('job has CVs from three or more sources', bySource.length >= 3, bySource);
+  ok('job has CVs from three or more sources', bySource.length >= (plain ? 1 : 3), bySource);
   await menu(page, 'Jobs').click();
   await jobRow(page, j.title).getByRole('link').first().click();
   await page.waitForURL(/\/jobs\//);

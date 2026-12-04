@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { CLIENTS, OUT, VIEW, loadPlaywright, makeApi, saveRow, sleep, Skip, ROOT, msgOf } from './lib.ts';
-import type { Client, ClientCode, Ctx, Row } from './lib.ts';
+import type { Client, ClientCode, Ctx, Json, Row } from './lib.ts';
 import { STEPS } from './steps.ts';
 
 const argv = process.argv.slice(2);
@@ -43,6 +43,13 @@ fs.mkdirSync(dir, { recursive: true });
 const pw = await loadPlaywright();
 const rel = (p: string): string => path.relative(ROOT, p).replaceAll(path.sep, '/');
 let failedMust = 0; let any = 0;
+// What a step leaves for the next (the story job, the links sent, the answers) is kept per client and stack, so one step can be run alone after an earlier run.
+const stateFile = (client: Client): string => path.join(OUT, `state-${client.code}-${base.replace(/[^a-z0-9]+/gi, '_')}.json`);
+function loadState(client: Client): Record<string, Json> {
+  if (!step || wanted.has('1')) return {};
+  try { return JSON.parse(fs.readFileSync(stateFile(client), 'utf8')); } catch { return {}; }
+}
+function saveState(client: Client, state: Record<string, Json>): void { fs.writeFileSync(stateFile(client), JSON.stringify(state)); }
 
 for (const client of clients) {
   const browser = await pw.chromium.launch({ headless: !headed });
@@ -52,7 +59,7 @@ for (const client of clients) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(String(e).slice(0, 160)));
   const ctx: Ctx = {
-    base, client, page, bctx, browser, runId, state: {},
+    base, client, page, bctx, browser, runId, state: loadState(client),
     api: makeApi(bctx, base),
     shot: async (label: string) => { const f = path.join(dir, `${client.code}-${label}.png`); await page.screenshot({ path: f }).catch(() => {}); return rel(f); },
     signIn: async () => {
@@ -72,6 +79,7 @@ for (const client of clients) {
     let status: Row['status'] = 'PASS'; let reason = '';
     try { reason = await s.run(ctx); }
     catch (e) { if (e instanceof Skip) { status = 'SKIP'; reason = e.message; } else { status = 'FAIL'; reason = msgOf(e).split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 3).join(' | '); } }
+    saveState(client, ctx.state);
     const shot = await ctx.shot(`${s.id}-${status === 'PASS' ? 'pass' : status.toLowerCase()}`);
     report(client, s.id, status, reason, shot, Date.now() - t0);
     if (status === 'FAIL' && s.must !== false) failedMust++;
