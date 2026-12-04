@@ -73,19 +73,26 @@ def read(cur) -> dict:
     rounds = []
     for r in cur.fetchall():
         pairs = r["pairs"] or 0
+        site = (
+            r.get("client_id") is None
+        )  # a round of the site (evals/run.py --store): every client sees its rates only
+        mode = r["mode"]
+        if site and mode == "mock" and r["model"] not in (None, "mock"):
+            mode = "real"  # stored before the column existed or without it: the model says what answered
         rounds.append(
             {
                 "round": r["round"],
                 "at": r["at"],
-                "what_changed": r["what_changed"] or "",
+                "what_changed": "" if site else r["what_changed"] or "",
                 "pairs": pairs,
                 "same_band_pct": _pct(r["same_band"], pairs),
                 "within_one_pct": _pct(r["within_one"], pairs),
                 "per_criterion_pct": _pct(r["verdicts_same"], r["verdicts_total"]),
                 "hidden_kept": r["hidden_kept"] or 0,
                 "hidden_total": r["hidden_total"] or 0,
-                "cost_usd": float(r["cost_usd"] or 0),
-                "mode": r["mode"],
+                "cost_usd": 0.0 if site else float(r["cost_usd"] or 0),
+                "site": site,
+                "mode": mode,
                 "model": r["model"],
                 "prompt_version": r["prompt_version"],
             }

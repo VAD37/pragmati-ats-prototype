@@ -126,7 +126,20 @@ CREATE TABLE IF NOT EXISTS keep.eval_runs (
   created_at        timestamptz NOT NULL DEFAULT now(),
   mode              text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'))
 );
-ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS mode text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'));
+-- A round stored before this column existed (evals/run.py --store, which could use the real model) gets the mode its
+-- model says, not the column's default: 'mock' only where the model is the mock or unknown.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'keep' AND table_name = 'eval_runs'
+                 AND column_name = 'mode') THEN
+    ALTER TABLE keep.eval_runs ADD COLUMN mode text;
+    UPDATE keep.eval_runs SET mode = CASE WHEN model IS NULL OR model = 'mock' THEN 'mock' ELSE 'real' END;
+    ALTER TABLE keep.eval_runs ALTER COLUMN mode SET DEFAULT 'mock', ALTER COLUMN mode SET NOT NULL,
+      ADD CONSTRAINT eval_runs_mode_check CHECK (mode IN ('mock','real'));
+  END IF;
+END $$;
+-- Rounds the earlier version already marked 'mock' (site rounds only: a round of a client records the mode its stack ran in).
+UPDATE keep.eval_runs SET mode = 'real' WHERE client_id IS NULL AND mode = 'mock' AND model IS NOT NULL AND model <> 'mock';
 -- client_id: the client a round belongs to. Null: a round of the site (evals/run.py --store), shown to every client.
 ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS client_id uuid;
 CREATE INDEX IF NOT EXISTS eval_runs_client ON keep.eval_runs (client_id, round);
