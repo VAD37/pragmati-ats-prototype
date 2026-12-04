@@ -14,7 +14,7 @@ const ROW = /^\s*\(md5\('client:(\w+)'\)::uuid, (\d+), '((?:[^']|'')*)', '(\w+)'
 let version = 1;
 for (const line of sql.split('\n')) {
   const m = line.match(ROW);
-  if (!m) continue;
+  if (!m || (m[1] !== 'carbon' && m[1] !== 'silico')) continue;   // a row of another client (the plain client's) is not read
   version = Number(m[2]);
   lists[m[1]].set(unq(`'${m[3]}'`), { kind: m[4], names: arrOf(m[5]), implies: arrOf(m[6]) });
 }
@@ -42,7 +42,9 @@ fs.writeFileSync('evals/tags/skill-tags.json', JSON.stringify(out, null, 1) + '\
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const arr = (a) => (a.length ? `ARRAY[${a.map(q).join(',')}]::text[]` : `'{}'::text[]`);
-const rows = ['carbon', 'silico'].flatMap((code) => out.clients[code].map((t) =>
+/** @type {[string, any[]][]} */
+const lists3 = [['carbon', out.clients.carbon], ['silico', out.clients.silico], ['northwind', out.clients.silico]];   // the plain client (no module) hires from the same CV pool: the second pilot's list, additions included
+const rows = lists3.flatMap(([code, list]) => list.map((t) =>
   `  (md5('client:${code}')::uuid, ${version}, ${q(t.id)}, ${q(t.kind)}, ${arr(t.names)}, ${arr(t.implies)})`));
 const text = `-- Skill tag lists per client (version ${version}): the spike list, the tags the seeded criteria use, and the AI
 -- owner's additions for the test data's tags (evals/tags/extra.json). Written by evals/tags/make-tags.mjs after

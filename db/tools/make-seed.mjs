@@ -308,12 +308,7 @@ s7 += upsert('settings', ['id', 'client_id', 'key', 'value'],
     .map(([k, v]) => [id(`setting:${T}:${k}`), cid(T), q(k), jsonb(v)]), ['client_id', 'key']);
 s7 += upsert('sources', ['id', 'client_id', 'name', 'kind'], tc.sources.map((x) => [id(`source:${T}:${x.id}`), cid(T), q(x.label), q(SOURCE_KIND[x.kind] ?? 'other')]), ['id']);
 s7 += upsert('tags', ['id', 'client_id', 'name'], tc.tags.map((x) => [id(`tag:${T}:${x.id}`), cid(T), q(x.label)]), ['id']);
-s7 += upsert('skill_tags', ['client_id', 'list_version', 'tag_id', 'kind', 'names', 'implies'],
-  // the spike list plus the tags the pilots' criteria use (css, frontend, ...): the plain client hires from the same CV pool, so the
-  // job texts it takes (and a recruiter's own) can name them; with the spike list alone a must-have such as "3 or more years in
-  // frontend development" is a tag the list lacks and no CV can meet it
-  [...skill.silico].map(([t, v]) => [cid(T), 1, q(t), q(v.kind), arr(v.names), arr(v.implies)]), ['client_id', 'list_version', 'tag_id']);
-
+// the plain client's skill tag list is written with the pilots' by evals/tags/make-tags.mjs (db/seed/040): same list as the second pilot
 // ---------------------------------------------------------------- the modules of each client
 /** @type {Record<string, {module: string, settings: Record<string, any>}[]>} */
 const clientModules = fx('modules').clients;
