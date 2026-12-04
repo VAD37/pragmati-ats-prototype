@@ -41,9 +41,12 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 **Gate 3, second run** (`gate3-r2.md`, 9f1aee5, reviewed 20ba1ef): the five fix-now items of the first run are closed in the code (three with a test that fails without the fix; the template and module-word fixes have no screen test). **Two new fix-now items:** the mask learns a capitalised word after "at" as an employer and hides it in the whole CV, so "Good at English" hides every "English" from the AI and the CV drops a band (row 45); erasing one person wipes name words shared with other people in notes, decision reasons and answers, and add-only tables keep the damage (row 46). Fix soon: 6 (rows 47 to 52): a job with no band opens to every rank; run pages poll the heavy operations route every 5 s; old real rounds marked mock; employer not in the anonymous floor. Row 47 (health row 2 failing) does not reproduce in the tree or in CI: its worktree lacked packages. 221 unit tests, 424 SQL tests. The reviewer emptied the shared tree's `node_modules` when removing its worktree and restored them.
 
+`server-fix-6` (`server-fix-6-report.md`, done 03:15, last push 9710e08; **schema changed**, live not reseeded by it): both new fix-now items of gate 3: the AI text keeps employers and hides only what identifies the person, nothing after a bare "at" is learned (mask.v4, row 45); erase removes the full name as a phrase and a single name word only if no other person of the client carries it (row 46, `db/tests/88_erase_shared.sql`). Also rows 50 (employer in the anonymous floor), 51 (a job with no band takes its maker's band), 52 (a light `GET /api/ai/state`, the run page polls it), 49 (old rounds' mode; a site round shows rates only), 48 (step 12 test). 432 SQL tests, 230 unit tests. One full API run after its last test edit was not made. Left: `evals/prompts/read-cv.v*.md` still say employers arrive hidden; the web prints "$0.00" for a site round; a maker ranked below every band still gets a refusal. Not gated.
+
+CI: the `api` job is red since 02:40 on `step08-aicheck.mjs` (hidden-instruction CVs keep their golden fit: 0 of 1), `server-fix-5`'s; the live site stays on 20ba1ef until it is green.
+
 Running now (from 02:27):
 - `server-fix-5` (Sonnet, 30 minutes): hidden-instruction CVs in the seeded golden set (step 8), a job that spreads the plain client's bands (step 9).
-- `server-fix-6` (Sonnet, from 02:42, 60 minutes): the two new fix-now items of gate 3, then rows 50, 51, 52, 49, 48.
 - Gate 1, second run (Sonnet, 50 minutes) -> `gate1-r2.md`: the old fails, what is new and visible, 20 claims of the written parts against their sources.
 - A session job checks every 20 minutes for agents with no sign of life.
 
