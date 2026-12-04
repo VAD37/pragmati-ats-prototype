@@ -1,0 +1,19 @@
+{
+  "api/1": "none", "api/2": "2, P4", "api/3": "2, 5, P4", "api/4": "none", "api/5": "none", "api/6": "3",
+  "architecture/1": "none", "architecture/2": "none", "architecture/3": "none", "architecture/4": "none", "architecture/5": "1", "architecture/6": "none", "architecture/7": "none", "architecture/8": "16", "architecture/9": "17", "architecture/10": "none", "architecture/11": "11", "architecture/12": "none", "architecture/13": "P4", "architecture/14": "P1, P2",
+  "data/1": "P5", "data/2": "11", "data/3": "18", "data/4": "none", "data/5": "9, 10",
+  "demo/1": "none", "demo/2": "P3", "demo/3": "none", "demo/4": "none", "demo/5": "none",
+  "infra/1": "none", "infra/2": "none", "infra/3": "none", "infra/4": "none", "infra/5": "P5", "infra/6": "none",
+  "orchestrator/1": "none", "orchestrator/2": "none", "orchestrator/3": "none", "orchestrator/4": "none", "orchestrator/5": "none",
+  "orchestrator/6": "none", "orchestrator/7": "none", "orchestrator/8": "none", "orchestrator/9": "none", "orchestrator/10": "none",
+  "reviewer/1": "none", "reviewer/2": "none", "reviewer/3": "none", "reviewer/4": "none", "reviewer/5": "6, P3", "reviewer/6": "none",
+  "reviewer/7": "1 to 18", "reviewer/8": "none", "reviewer/9": "none", "reviewer/10": "none", "reviewer/11": "none",
+  "security/1": "11", "security/2": "13, 14, 15", "security/3": "4", "security/4": "none", "security/5": "15",
+  "security/6": "2", "security/7": "none", "security/8": "none", "security/9": "17", "security/10": "8",
+  "telemetry/1": "P1", "telemetry/2": "P3", "telemetry/3": "P1", "telemetry/4": "P1", "telemetry/5": "9", "telemetry/6": "6",
+  "test-data/1": "none", "test-data/2": "none", "test-data/3": "none", "test-data/4": "none", "test-data/5": "2, P4",
+  "test-data/6": "3", "test-data/7": "none", "test-data/8": "8", "test-data/9": "none", "test-data/10": "5, 8", "test-data/11": "8", "test-data/12": "none", "test-data/13": "none", "test-data/14": "none", "test-data/15": "none",
+  "ui/1": "none", "ui/2": "none", "ui/3": "none", "ui/4": "none", "ui/5": "14", "ui/6": "none", "ui/7": "none", "ui/8": "none", "ui/9": "none", "ui/10": "none",
+  "user-tester/1": "1 to 18", "user-tester/2": "1 to 18", "user-tester/3": "none", "user-tester/4": "none", "user-tester/5": "none",
+  "user-tester/6": "none", "user-tester/7": "none", "user-tester/8": "none", "user-tester/9": "none", "user-tester/10": "none"
+}
