@@ -21,3 +21,10 @@ def on_event(name: str, event: dict, core: Core) -> None:
         return
     for person_id in event.get("accepted_person_ids") or []:
         core.restrict_person(person_id, [job["unit_id"]], "client_exclusive")
+
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "Hạn chế người đã được nhận",
+    "description": "Khi khách hàng cuối nhận một người, giữ người đó trong nhóm của khách hàng để không nhóm nào khác nhìn thấy.",
+}

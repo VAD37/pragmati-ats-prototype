@@ -7,3 +7,9 @@ has and sends the result as `client.ui` on the session; the screens read that an
 NAME = "light_screen"
 TITLE = "Light screens"
 DESCRIPTION = "Turns off motion and glow and packs the screens tighter, for weak machines and small displays."
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "Màn hình nhẹ",
+    "description": "Tắt chuyển động và hiệu ứng sáng, xếp màn hình gọn hơn, cho máy yếu và màn hình nhỏ.",
+}
