@@ -48,6 +48,7 @@ export default function Guest() {
   const read = useCallback(async (): Promise<boolean> => {
     try {
       const l = await guest.shortlist();
+      if (code) window.history.replaceState({ ...window.history.state, gOpened: code }, '');
       setList(l);
       if (l.client) setClient(l.client);
       return true;
@@ -58,8 +59,10 @@ export default function Guest() {
     }
   }, []);
 
-  // A reload keeps the visit (the cookie lasts): read the list once, quietly. A refusal here only means the password is asked.
+  // A reload keeps the visit (the cookie lasts): read the list once, quietly. Only for the link that was opened in this page entry
+  // (the browser keeps the mark in the history entry, not in storage): another link in the same browser asks for its own password.
   useEffect(() => {
+    if (!code || window.history.state?.gOpened !== code) return;
     let live = true;
     guest.shortlist().then(
       (l) => {

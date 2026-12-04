@@ -70,12 +70,15 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   const crit = useMemo(() => new Map(job.criteria.map((c) => [c.id!, c])), [job.criteria]);
   const saved = (r: ApplicationRow) => (setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x))), setN((x) => x + 1)); // and again after a decision
   // Step 12: one person on the shortlist or off it; the job's count is read again.
+  const jobRead = useRef(0);
   const toggleShortlist = async (r: ApplicationRow) => {
     try {
       const u = await setShortlist(r, !r.shortlisted);
       saved(u);
       toast(t(u.shortlisted ? 'sh.added' : 'sh.removed', { name: r.card.name }));
-      void api.job(job.id).then(onChange, () => {});
+      // Only the newest read of the job may set the count: an older answer that arrives late must not undo a newer one.
+      const mine = ++jobRead.current;
+      void api.job(job.id).then((j) => { if (mine === jobRead.current) onChange(j); }, () => {});
     } catch (e) {
       toast(msg(e));
     }

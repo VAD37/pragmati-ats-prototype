@@ -114,7 +114,7 @@ export function AiCallsPage() {
                           </button>
                         </td>
                         <td>
-                          <div>{c.cv ? t('aic.cv', { ref: c.cv.ref.slice(0, 8) }) : <span className="hint">{t('aic.noCv')}</span>}</div>
+                          <div>{c.cv ? t('aic.cv', { ref: c.cv.ref.slice(0, 8) }) : <span className="hint">{t(c.kind === 'draft' ? 'aic.noCv' : 'aic.cvHidden')}</span>}</div>
                           <div className="hint">
                             {title}
                             {c.run_id && (
