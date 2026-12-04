@@ -42,7 +42,7 @@ export async function stepP3(c: Ctx): Promise<string> {
   const { page } = c;
   await menu(page, 'Operations').click();
   await page.getByRole('link', { name: 'Numbers', exact: true }).click();
-  await waitText(page, /What was measured/, 20000, 'numbers panel');
+  await waitText(page, /Quoted: /, 20000, 'numbers panel');
   const items = ((await c.api('GET', '/api/numbers'))).items;
   if (c.client.code === 'northwind') { eq('lines for a client with no module', items.filter((i: Json) => i.pick !== 'anchor').length, 0); }
   ok('the panel has lines', items.length >= 1, items.length);

@@ -30,7 +30,7 @@ export async function step9(c: Ctx): Promise<string> {
   await waitText(page, new RegExp(`${upName} moved to Strong fit`), 10000, 'move toast');
   await bands.getByRole('button', { name: /All CVs/ }).click();
   await sleep(1000);
-  const moved = await page.locator('ul.cvlist li').filter({ hasText: upName }).first().innerText();
+  const moved = await rowText(page, upName);
   ok('both the person\'s fit and the AI fit show', /You\s*\n?\s*Strong fit/.test(moved) && /AI\s*\n?\s*Good fit/.test(moved), moved.replace(/\s+/g, ' ').slice(0, 200));
 
   // reject one with a reason
@@ -44,7 +44,7 @@ export async function step9(c: Ctx): Promise<string> {
   await page.getByRole('dialog').getByRole('button', { name: /^Reject$/ }).click();
   await waitText(page, new RegExp(`${noName} rejected`), 10000, 'reject toast');
   await sleep(800);
-  const rejected = await page.locator('ul.cvlist li').filter({ hasText: noName }).first().innerText();
+  const rejected = await rowText(page, noName);
   ok('the rejection shows next to the AI fit', /Rejected/.test(rejected) && /Low fit/.test(rejected), rejected.replace(/\s+/g, ' ').slice(0, 200));
 
   // stored: a decision event with role, old and new value and no free text; neither can be changed
@@ -65,4 +65,11 @@ export async function step9(c: Ctx): Promise<string> {
   ok('the rejection cannot be made again or changed from the menu', await again.isDisabled(), 'Reject is still offered');
   await page.keyboard.press('Escape');
   return `${upName} moved good to strong, ${noName} rejected, reasons of 20 characters or more only, both fits show, 2 decision events with role, old and new value, no free text, a rejected CV cannot be rejected again`;
+}
+
+/** The text of a CV's row once the list shows it (the list is drawn again after a change). */
+async function rowText(page: Ctx['page'], name: string): Promise<string> {
+  const row = page.locator('ul.cvlist li').filter({ hasText: name }).first();
+  await row.waitFor({ timeout: 20000 });
+  return row.innerText();
 }

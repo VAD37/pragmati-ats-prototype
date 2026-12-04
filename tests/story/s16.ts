@@ -24,7 +24,7 @@ export async function step16(c: Ctx): Promise<string> {
   const movedBefore = await evCount(c, 'application.status_changed', j.id);
   const confirmedBefore = await evCount(c, 'review.confirmed', j.id);
   // Silico: the other pod (EU) can still find the people before the confirm
-  const wall = c.client.code === 'silico' ? await podWall(c, yes) : null;
+  const wall = c.client.code === 'silico' ? await podWall(c, yes.map((n: string) => before.find(a => a.card.name === n)?.card.cv_id ?? '')) : null;
   if (wall) eq('people the other pod finds before the confirm', wall.before, yes.length);
 
   // "Needs you" on the home page
@@ -70,7 +70,7 @@ export async function step16(c: Ctx): Promise<string> {
   // Silico: a module hides each accepted person from the other pods
   let wallNote = '';
   if (wall) {
-    const w = await podWall(c, yes);
+    const w = await podWall(c, yes.map((n: string) => before.find(a => a.card.name === n)?.card.cv_id ?? ''));
     eq('people the other pod finds after the confirm', w.after, 0);
     wallNote = `; the other pod finds ${wall.before} before and 0 after`;
   }
@@ -84,11 +84,11 @@ async function dupEvents(c: Ctx, jobId: string): Promise<number> {
   return a + b;
 }
 
-/** How many of these people a recruiter of the other pod finds by name. Leaves that recruiter's session signed in. */
-async function podWall(c: Ctx, names: string[]): Promise<{ before: number; after: number }> {
+/** How many of these CVs (the ones on this story's job) a recruiter of the other pod can open. The person may also sit on a job of that pod, so the CV itself is asked for, not the name. Leaves that recruiter's session signed in. */
+async function podWall(c: Ctx, cvIds: string[]): Promise<{ before: number; after: number }> {
   await c.api('POST', '/api/session', { user_code: 'u_si_recruiter_eu' });
   let n = 0;
-  for (const name of names) n += ((await c.api('GET', `/api/cvs?q=${encodeURIComponent(name)}&limit=20`)).items).some((x: Json) => x.name === name) ? 1 : 0;
+  for (const id of cvIds) n += await c.api('GET', `/api/cvs/${id}`).then(() => 1, () => 0);
   await c.signIn();
   return { before: n, after: n };
 }

@@ -5,6 +5,8 @@ import type { RunItem } from '../api/types';
 import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
 import { EntryButton } from '../ui/Entry';
 import { consentText } from '../ui/consent';
+import { AiMode } from '../ui/AiMode';
+import { aiRun } from '../api/aicalls';
 import { isKey, t, tn } from '../i18n';
 import { runTitle } from './Runs';
 
@@ -95,6 +97,10 @@ export function RunPage() {
           <span className="n num">{r.ended_at ? duration(r.started_at, r.ended_at) : t('run.f.running')}</span>
         </div>
       </div>
+      <p className="hint row wrap" style={{ marginBottom: 10 }}>
+        <AiMode ai={aiRun(r.ai)} label />
+        <Link to={`/ai-calls?run=${r.id}`}>{t('aic.linkRun')}</Link>
+      </p>
       {r.kind === 'upload' && <p className="hint" style={{ marginBottom: 10 }}>{t('run.consent', { consent: consentText(r.consent_at, r.consent_basis) })}</p>}
       {running && <p className="hint" style={{ marginBottom: 10 }}>{t('run.leave')}</p>}
       {r.status === 'failed' && (

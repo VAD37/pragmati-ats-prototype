@@ -26,6 +26,8 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
   await dlg.getByRole('button', { name: /^Send to \d+ (person|people)$/ }).click();
   await dlg.getByText('Sent. Keep these now.').waitFor({ timeout: 30000 });
   const blocks = dlg.locator('.secret');
+  await blocks.first().waitFor({ timeout: 15000 });
+  await sleep(300);
   const out: Sent[] = [];
   for (let i = 0; i < (await blocks.count()); i++) {
     const b = blocks.nth(i);

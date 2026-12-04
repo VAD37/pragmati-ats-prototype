@@ -9,6 +9,7 @@
 - `brand.tsx`: the client's look from session data: `brandVars` (accent as `--brand`), `Logo` (`/brands/<logo>.svg`, else a letter tile); unit words from data (`unit.kind_label`, `kind_label_plural`; else the kind as sent).
 - `Boundary.tsx`: an error boundary. One around each page (in the shell, keyed by path) and one around the app: a page that cannot be drawn shows one line with Reload; the rest keeps working.
 - `Bell.tsx`: the header bell and its "Recent" panel, from the activity route; count since last opened (browser).
+- `AiMode.tsx`: the "Mock" or "Real" chip with the model. `words.ts`: words for event names and field names of an entry (raw code stays in the raw JSON). `consent.ts`: the phrase for a consent time, or "consent not stated". `store.ts`: browser storage in a try.
 - `prefs.tsx`: theme (light, dark) and language switches; `startTheme`.
 - `TagPicker.tsx`: pick a tag by typing (`TagPicker`, `TagFilter`), with "make" for new text.
 - `sameName.ts`: `tellApart` (a second line for people listed with the same name), `ref` (short CV reference).

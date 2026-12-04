@@ -19,6 +19,7 @@ const RunPage = lazyPage(() => import('./screens/RunPage'), 'RunPage');
 const Library = lazyPage(() => import('./screens/Library'), 'Library');
 const CostPage = lazyPage(() => import('./screens/Cost'), 'CostPage');
 const AiCheckPage = lazyPage(() => import('./screens/AiCheck'), 'AiCheckPage');
+const AiCallsPage = lazyPage(() => import('./screens/AiCalls'), 'AiCallsPage');
 const Activity = lazyPage(() => import('./screens/Activity'), 'Activity');
 const Settings = lazyPage(() => import('./screens/Settings'), 'Settings');
 const ModulesPage = lazyPage(() => import('./screens/modules/ModulesPage'), 'ModulesPage');
@@ -63,6 +64,7 @@ function App() {
             <Route path="activity" element={<Activity />} />
             <Route path="cost" element={<CostPage />} />
             <Route path="ai-check" element={<AiCheckPage />} />
+            <Route path="ai-calls" element={<AiCallsPage />} />
             <Route path="modules" element={<ModulesPage />} />
             <Route path="settings" element={<Settings />} />
             <Route path="ops" element={<OpsPage />} />

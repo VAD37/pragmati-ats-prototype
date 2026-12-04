@@ -103,6 +103,8 @@ const runVisible = (u: any, r: any) => r._client === u.client_key && (!r._unit |
 const live: Record<string, { started: number; files: number }> = {};
 // The client's upload sizes in megabytes, the way the real session sends them. One place in the fake.
 const LIMITS = { file_mb: 10, request_mb: 95, zip_mb: 95 };
+// The fake AI is always the mock: ready-made replies, so the screens show "Mock".
+export const FAKE_AI = { mode: 'mock', model: 'mock-model' };
 const LINKS = { hours_min: 1, hours_max: 1440, days_min: 1, days_max: 60 };
 const withLimits = (s: Session): Session => ({ ...s, client: { ...s.client, upload_limits: LIMITS, link_limits: LINKS } });
 // Test hook: sessionStorage `fakeBusy` set makes uploads and closes answer 503 busy, like the real server after two lost deadlocks.
@@ -377,14 +379,14 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
       if (v) rs = rs.filter((r: any) => (k === 'job_id' ? r.job?.id === v : r[k] === v));
     }
     rs.forEach(tick);
-    return ok(page(rs.map(strip), q));
+    return ok(page(rs.map((x: any) => ({ ...strip(x), ai: FAKE_AI })), q));
   }
   mm = m(/^\/runs\/([^/]+)$/);
   if (mm) {
     const r = D.runs.find((x: any) => x.id === mm![1] && runVisible(user, x));
     if (!r) return notFound();
     tick(r);
-    return ok(strip(r));
+    return ok({ ...strip(r), ai: FAKE_AI });
   }
   mm = m(/^\/runs\/([^/]+)\/items$/);
   if (mm) {

@@ -899,3 +899,8 @@ table.t td.actions { white-space: nowrap; }
 /* ui-m end */
 
 .held-list { margin: var(--sp-2) 0 0; padding-left: 20px; }
+
+.aimode { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aimode .chip { font-weight: 600; }
+.aimode-mock { background: var(--partial-soft); color: var(--partial-ink); box-shadow: inset 0 0 0 1px var(--partial-line); }
+.aimode-real { background: var(--strong-soft); color: var(--strong-ink); box-shadow: inset 0 0 0 1px var(--good-line); }
