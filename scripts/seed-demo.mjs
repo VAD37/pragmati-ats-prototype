@@ -145,7 +145,7 @@ async function seedClient(c) {
     const otherFamily = jobList.find((/** @type {any} */ j) => j.id === other.jobs[0]).role_family;
     const theirs = all.filter((x) => x.client === other.fixture && !(x.flags || []).includes('bad_file'));
     const used = new Set([...theirs.filter((x) => x.role === otherFamily), ...theirs.filter((x) => x.role !== otherFamily)].slice(0, RUN_CVS).map((x) => x.id));
-    picked = [...mine].reverse().filter((x) => !used.has(x.id)).slice(0, RUN_CVS);
+    picked = [...mine].reverse().filter((x) => !used.has(x.id) && x.role !== 'data').slice(0, RUN_CVS);   // the data role stays free: the API tests upload those files as new
   }
   const counts = {};
   for (const x of picked) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
