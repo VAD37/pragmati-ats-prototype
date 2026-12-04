@@ -36,6 +36,7 @@ export async function stepP1(c: Ctx): Promise<string> {
   const missing: string[] = [];
   let lines = 0;
   for (const [step, names] of LEFT) {
+    if (step === '11' && c.client.code === 'northwind') continue; // step 11 is skipped for the plain client
     for (const n of names) {
       const first = ((await c.api('GET', `/api/events?name=${n}&limit=1`)).items)[0];
       if (!first || Date.parse(first.at) < from) missing.push(`${step}:${n}`); else lines++;
