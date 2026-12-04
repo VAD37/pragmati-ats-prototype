@@ -1,6 +1,6 @@
 # Guide for every agent
 
-Read this, then `docs/case-brief.md` (what the case, the assignment and the sources say matters, with a source line for each), `docs/platform-core.md`, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
+Read this, then `case-brief.md` in this folder (what the case, the assignment and the sources say matters, with a source line for each), `platform-core.md` in this folder, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
 
 Every role's work passes two gates before it is committed: the source drift check and the validator check (`checks/gates.md`, `STAGES.md` section 2b). Build only what traces to a source line. Where the sources are silent, leave the feature out.
 

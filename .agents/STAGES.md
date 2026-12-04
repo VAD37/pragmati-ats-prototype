@@ -49,6 +49,12 @@ A stage is passed when every exit line is true in check output. No person approv
 
 **Stage 6 input.** The owner's clinic notes are the one thing only a person can give. Until they arrive, work goes on with the should steps and the open issues. The feedback log then holds simulated lines only, and says so.
 
+## 2b. Gates on every piece of work (owner, 4 Dec)
+
+Two cold checks run on every role's report before the orchestrator commits it, and on everything built in a stage before its exit: the **source drift check** and the **validator check**. Their lines are in [checks/gates.md](checks/gates.md). A stage exit line counts as true only when both gates pass on it. A role's work that fails a gate goes back to that role; it is not committed.
+
+The drift check is what keeps the build on the case: every screen, user, role, permission, setting and service must trace to a source line (`.agents/case-brief.md` gives the lines), and silent areas stay out. The validator check reruns what the report claims.
+
 ## 3. When a stage is stuck
 
 A stage is stuck when its exit lines true and the main number are both flat for two rounds. The orchestrator then does these in order and writes each in `decisions.md`. It does not ask.
@@ -97,6 +103,8 @@ Every review is cold. The reviewer sees the output, never the builder's notes or
 | Every round from stage 3 | Reviewer | A screenshot of each screen in the slice, and the user type | Reviewer checks 9 to 11, the screen gate | Issue list, owned by the UI owner |
 | Stage 4 | Security owner | The live site and its API | Security checks | Issue list |
 | Stage 4 | Reviewer, as 4 user types and 4 decision-makers | The live site | Reviewer checks 7 and 8 | Issue list, feedback log as simulated |
+| Every role report, every stage exit | Drift checker (gate 1) | The diff, `.agents/case-brief.md`, owner `docs/`, `sources/` | `checks/gates.md`, gate 1 | Issue list. The work is not committed until it passes |
+| Every role report, every stage exit | Validator (gate 2) | The report, the repo, the running stack, the check command | `checks/gates.md`, gate 2 | Issue list. The work is not committed until it passes |
 | Stage 7 | A reviewer new to the work | The written parts and the live site | A cold reader can say the recommendation, its cost and its biggest risk in 30 seconds. A guess is shown as a guess. The strongest case against is on the page. No codes or file names in the prose | Issue list |
 
 A finding closes only when its check passes. A finding with no check gets one.

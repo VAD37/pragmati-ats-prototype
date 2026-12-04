@@ -1,6 +1,6 @@
 # Platform core and client modules
 
-Owner direction, 4 Dec. Written down by an agent from the owner's message in session; the owner's words, not an agent draft.
+Agent-written record of the owner's direction given in session on 4 Dec. It lives in `.agents/` because `docs/` holds only the owner's own files. If the owner writes this into `docs/`, that version wins.
 
 ## The requirement
 

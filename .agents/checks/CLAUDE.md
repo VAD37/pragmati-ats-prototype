@@ -10,3 +10,4 @@ Each check names where it comes from (a data-room document, the owner, or "gener
 - [telemetry.md](telemetry.md), [infra.md](infra.md)
 - [test.md](test.md), [security.md](security.md), [reviewer.md](reviewer.md), [user-tester.md](user-tester.md)
 - [demo.md](demo.md)
+- [gates.md](gates.md): the source drift check and the validator check, run on every role's work before it is committed. Owner-set; no role rewrites it.
