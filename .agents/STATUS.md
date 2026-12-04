@@ -55,11 +55,13 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 **Gate 4, third run, narrow** (`gate4-r3.md`, 4c31e1c; on live at 891388e after a reset): must steps passing for both pilots: **21 of 23** (Silico no failing step; Carbon Bank fails step 4: 28 identity-hidden events for 29 CVs read, new at this commit, row 56; P4 skipped on live by rule). The plain client: 20 pass, 1 fail (step 8, on the story's own text check; its AI check page shows a golden set and a round; row 57), 2 skip. 502 answers in the three story logs: 0 (row 55 closed on this sample). Scan of 9,364 stored rows (events, AI usage, AI calls) for the fixtures' names, referees included, emails, phones, ids: 0 hits (row 53 closed on live); the referee line of one CV as sent to the AI reads "Referee: [NAME], [PHONE]", employers and skills kept. Live left reset and seeded at 06:18 (seed exit 0, both pilots' AI limit $10, health ok).
 
+`server-fix-8` (`server-fix-8-report.md`, done 06:25, 60ba881): Carbon Bank's step 4 was not a race. On one CV (`cb-012`) a references heading ends a page and the next page opens with a name and a job title; the last scan joined the pages, took the title for a referee name, failed the scan, and the CV stopped as `identity_scan_failed` with no identity-hidden event. The scan now applies the referee rules page by page; a referee name left on the same page still fails it. Story steps 1 to 4 pass for both pilots on its stack; all 37 API files. Not gated.
+
 Running now:
-- `server-fix-8` (Sonnet, from 05:55, 35 minutes, local stack): the cause of Carbon Bank's step 4 on mask.v5; it pushes only after the gate's stories on live have ended.
+- **Gate 4, fourth run, narrow** (Sonnet, from 06:27) -> `gate4-r4.md`: waits for 60ba881 on live, then Carbon Bank's story, the scan, and a final reset and seed for the clinic.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Next: Carbon Bank's story once more on live after that fix deploys; then the delivery owner updates the page from the third run.
+Next: the delivery owner updates the page from the third and fourth runs.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
