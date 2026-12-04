@@ -170,3 +170,48 @@ svg 200 image/svg+xml
 ```
 
 Screenshots: `.agents/local/ui2/live-sign-in.png`, `live-home-0.png`, `live-home-1.png`, `live-new-job-0.png`, `live-new-job-1.png`. Once signed in, each client shows its logo and accent from the real session. The live sign-in cards show first-letter tiles in the default blue, and the real `can` lines and demo-lead titles say "team": both come from the back end (see "Needs").
+
+## After the gates
+
+Gates: `ui2-gate1.md` (fails 1 to 4), `ui2-gate2.md` (fails 1 and 2; fail 3 was the guard mapping, fixed by the orchestrator in `bba2cce`). Fix commit: `168c0ca`, live at `168c0ca8a25c7043bf9c52fc0799a4d2db20d626`.
+
+1. **New job for a client with an HR system** (gate 2, fail 2). The template and pasted-text paths now ask "Which budgeted position does this job fill?", required, and take the unit from it. The rule comes from data: `client.hr_system`, or, while the session does not send it, a non-empty `/api/hr-positions`. No client condition. A 4xx from create shows its message beside the field it names (position, title, template, text, file, unit), and the input is kept. The fake server mirrors the module rule. Live, `node .agents/local/ui2/newjob-paths.mjs https://pragmati-demo.vad37.com`:
+
+```
+Carbon Bank Vietnam                template  position asked: true  -> job page "Teller, District 1 Branch (gate check)"  errors 0
+Carbon Bank Vietnam                text      position asked: true  -> job page "Teller, District 1 Branch (gate check)"  errors 0
+Carbon Bank Vietnam                hr        position asked: true  -> job page "Teller, District 1 Branch (gate check)"  errors 0
+Silico Offshore Engineering Hub    template  position asked: false  -> job page "Backend Engineer (Go, PostgreSQL) (gate check)"  errors 0
+Silico Offshore Engineering Hub    text      position asked: false  -> job page "Payments engineer (gate check)"  errors 0
+Silico Offshore Engineering Hub    hr        no HR position offered (client has no HR system)
+```
+
+The same script in fake mode (`http://localhost:5173`) gives the same six lines with the fake client names. Test data left on live: 5 jobs whose titles end in "(gate check)".
+
+2. **Job title** (gate 2 note). An editable "Job title" field, pre-filled from the position, else the template; once typed, the user's title is kept and sent. The live lines above show the typed titles.
+
+3. **Result marks** (gate 1, fail 2). `.mark` is 22 px with a 14 px glyph, `.marks .mark` 20 px with a 14 px glyph (`styles.css` 230 and 375). `node .agents/local/ui2/shots2.mjs screened-bank`:
+
+```
+screened-bank                min font 14px ("1 running")  min contrast 5.3:1 ("Actions")  icon glyph 14px  sideways false  errors 0
+```
+
+4. **"About a minute"** (gate 1, fail 3). Removed. The draft line reads "The AI is drafting the criteria from the job text. This page updates by itself." The new-job line reads "Next: the AI drafts the criteria from the text, and you check them." `grep -n minute web/src/screens/NewJob.tsx web/src/screens/job/CriteriaReview.tsx | wc -l` gives `0`.
+
+5. **Unit words from data** (gate 1, fail 1). The word list is gone from `web/src/ui/brand.tsx`. The screen word is `unit.kind_label` (and `unit.kind_label_plural`); without them, the kind as sent, with "_" as a space. **Field names for the back end: `units[].kind_label` and `units[].kind_label_plural` in the session (and wherever units are listed).** The fake server sends them. `grep -rnE "'branch'|'department'|'client pod'|branches|departments" web/src --exclude-dir=fake` shows only `types.ts` and two comments in `brand.tsx`.
+
+6. **Motion wording and logging** (gate 2, fail 1; gate 1, fail 4). Check 12 and `ui-style.md` now say: one-shot changes 150 to 400 ms; three ambient loops run longer, only while something runs or loads (running-stage stripes 900 ms, running dot 1.6 s, loading shimmer 1.4 s). Four rows added to `.agents/decisions.md`: the agent-set details (40-character text minimum, 3 must-haves per template card, Settings caps 6 units, 5 templates and 5 sources, 20-job "New" memory, 400 ms flash and 600 ms change flag), the loops, the position rule on the form, and the unit labels. The tagline "Hiring, on Pragmati" is dropped.
+
+Rerun after the fixes:
+
+```
+$ cd web && npx tsc --noEmit -p . && npm run build
+dist/assets/index-CYmV0Z15.css    43.11 kB
+dist/assets/index-vnxT6s_J.js    264.54 kB
+$ grep -rniE "carbon|silico|ten_" web/src --exclude-dir=fake | wc -l
+0
+$ grep -rni "team" web/src --exclude-dir=fake | wc -l
+0
+```
+
+The back end now sends `accent` and `logo` on the sign-in list (`268d570`). Live `/api/session/users` demo leads: `('Carbon Bank Vietnam', '#1F6F5C', 'carbon_bank'), ('Silico Offshore Engineering Hub', '#3B5BDB', 'silico')`, so the live sign-in cards show the logos. Still asked of the back end: `kind_label` / `kind_label_plural` on units, unit-kind words in the `can` line, and `client.hr_system` in the session.

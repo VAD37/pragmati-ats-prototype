@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pre-commit: the fast rows of the code-health command (tests/checks/health.ts --fast --staged), about 10 seconds.
+# A row runs only when the commit stages a file in its scope, so nobody is refused for another agent's open work.
+# Turn on once per clone: git config core.hooksPath .githooks
+# CI runs every row again on each push, so --no-verify skips nothing for long.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! command -v node >/dev/null 2>&1; then echo "pre-commit: node not found; CI will run the checks" >&2; exit 0; fi
+if ! node --no-warnings tests/checks/health.ts --fast --staged; then
+  echo "pre-commit: refused. Fix the FAIL rows above (ceilings: tests/checks/health-baseline.json; how: tests/checks/CLAUDE.md)." >&2
+  exit 1
+fi
