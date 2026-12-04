@@ -5,8 +5,8 @@
 # The live node runs this same file through deploy/compose.yml (include), which adds the tunnel and the deployer
 # and removes the local port.
 #
-# Memory: mem_limit = memswap_limit (no swap). Running parts 1,920 MB at most:
-#   proxy 64, api 320, jobs 512, ai 160, db 448, metrics 128, mocks 96, init 128 (only while it runs).
+# Memory: mem_limit = memswap_limit (no swap). Running parts 2,112 MB at most:
+#   proxy 64, api 448, jobs 512, ai 160, db 448, metrics 192, mocks 96, init 128 (only while it runs).
 # Hardening on every part (docs/deploy.md): no open port but the local proxy one, all capabilities dropped,
 # read-only file system, no new privileges, pinned image, oom_score_adj 500.
 
@@ -86,8 +86,8 @@ services:
     build: { context: ., dockerfile: Dockerfile }
     pull_policy: build
     command: [api]
-    mem_limit: 320m
-    memswap_limit: 320m
+    mem_limit: 448m
+    memswap_limit: 448m
     environment:
       <<: *db-env
       APP_PART: api
@@ -172,8 +172,8 @@ services:
     image: prom/prometheus:v3.5.0
     command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
               --storage.tsdb.retention.time=48h]
-    mem_limit: 128m
-    memswap_limit: 128m
+    mem_limit: 192m
+    memswap_limit: 192m
     volumes:
       - ./metrics/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prom-data:/prometheus

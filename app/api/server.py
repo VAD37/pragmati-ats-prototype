@@ -7,6 +7,7 @@ import logging
 import os
 import time
 
+import psycopg
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -65,15 +66,21 @@ async def http_error(_: Request, e: StarletteHTTPException):
     return error(e.status_code, "bad_request", "The request could not be handled.")
 
 
+# A database function refused: not there or not the caller's (P0002), or the role may not (42501). These are answers,
+# not crashes: they have their own handlers, so nothing is logged as a traceback (a handler for `Exception` is run by
+# the server-error layer, which logs the exception again after answering).
+@app.exception_handler(psycopg.errors.NoDataFound)
+async def db_not_found(_: Request, e: Exception):
+    return error(404, "not_found", NOT_FOUND_TEXT)
+
+
+@app.exception_handler(psycopg.errors.InsufficientPrivilege)
+async def db_not_allowed(_: Request, e: Exception):
+    return error(403, "role_not_allowed", "This action is not open to your role. Ask an admin if you need it.")
+
+
 @app.exception_handler(Exception)
 async def crash(_: Request, e: Exception):
-    import psycopg
-
-    # A database function refused: not there or not the caller's (P0002), or the role may not (42501).
-    if isinstance(e, psycopg.errors.NoDataFound):
-        return error(404, "not_found", NOT_FOUND_TEXT)
-    if isinstance(e, psycopg.errors.InsufficientPrivilege):
-        return error(403, "role_not_allowed", "This action is not open to your role. Ask an admin if you need it.")
     log.exception("unhandled error")
     return error(500, "server_error", "Something went wrong on our side. Try again in a minute.")
 
