@@ -70,3 +70,9 @@ Each dictionary is its own script chunk (about 13 KB), so neither counts against
 A CV is read in the page from the text the server read (`GET /api/cvs/{id}/text`), page by page, with the quoted lines marked. There is no download and no file link (`DONE.md` 80).
 A tag is picked by typing: the box lists at most 8 matches, names that start with the letters first, accents ignored, and offers "Make the tag" for new text (`DONE.md` 72).
 When two listed people share a name, each gets a second line in amber with what differs (title, years, source) and a short reference from the CV id (`DONE.md` 74).
+
+## Round 003 additions (wire-3)
+
+- Durations in the Numbers panel: a measured or projected time shows in the unit that fits its size (seconds under a minute, minutes under an hour, hours under a day, else days). The stored value and the formula text are as the server sent them.
+- AI cost: the cost page and Operations show the same two figures under the same two names ("Spent by this client", "Spent outside the product (tests and checks)").
+- While a run goes and the AI is not answering (Operations says its part is down) or some of the run's calls failed, one plain line shows on the run page, on the job page beside the live run, and in the Note cell of each file still waiting (`ui/aiTrouble.ts`). It clears when the run ends.
