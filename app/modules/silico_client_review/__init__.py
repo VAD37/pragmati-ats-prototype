@@ -9,3 +9,7 @@ the setting it stands for: `level`, the level its links carry.
 NAME = "silico_client_review"
 TITLE = "Anonymous client review"
 DESCRIPTION = "Sends the end client a shortlist with names and contacts hidden, and takes their yes, hold or no."
+LAST = {
+    "link.made": "Sent a shortlist to the end client",
+    "review.confirmed": "The recruiter confirmed what the end client answered",
+}

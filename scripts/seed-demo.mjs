@@ -28,6 +28,9 @@ const WAIT_RUN_S = 600;
 const CLIENTS = [
   { code: 'carbon', fixture: 'bank', lead: 'u_cb_recruiter', name: 'Carbon Bank', jobs: ['cb_ops', 'cb_branch_mgr'] },
   { code: 'silico', fixture: 'silico', lead: 'u_si_recruiter', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'] },
+  // The plain client (no module): its own units, its own rank, its own source; the same job texts and CV files as Silico.
+  { code: 'northwind', fixture: 'silico', lead: 'u_nw_recruiter', name: 'Northwind', jobs: ['si_frontend_react', 'si_devops'],
+    units: ['nw_store_harbour', 'nw_store_mill'], pay_band: 'nw_rank_store', source: 'careers_page' },
 ];
 
 const jobsFx = json('fixtures/jobs/jobs.json');
@@ -85,14 +88,14 @@ async function seedClient(c) {
   line(c.name, 'job refs', ref ? `${ref.label}${ref.required ? ' (required)' : ''}: ${positions.length} to pick from` : 'none kept by this client');
 
   const made = [];
-  for (const key of c.jobs) {
+  for (const [i, key] of c.jobs.entries()) {
     const fx = jobList.find((j) => j.id === key);
     const text = read(`fixtures/jobs/${fx.file}`).toString('utf8');
     const pos = fx.position_id ? positions.find((p) => p.id === fx.position_id) : null;
     if (fx.position_id && !pos) throw new Error(`${fx.position_id} is not in /api/job-refs`);
-    const unit_id = pos ? pos.unit_id : md5id(`unit:${c.code}:${fx.pod}`);
+    const unit_id = pos ? pos.unit_id : md5id(`unit:${c.code}:${c.units ? c.units[i] : fx.pod}`);
     let job = await call('POST', '/api/jobs', {
-      made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { external_ref: pos.id } : {}),
+      made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { external_ref: pos.id } : {}), ...(c.pay_band ? { pay_band: c.pay_band } : {}),
     });
     const t = Date.now();
     while (job.criteria_state === 'drafting' && Date.now() - t < WAIT_DRAFT_S * 1000) {
@@ -124,7 +127,7 @@ async function seedClient(c) {
   for (const x of picked) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
   const [sourceKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const consent_at = picked[0].consent_time;
-  let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${sourceKey}`), consent_at, kind: 'upload' });
+  let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${c.source || sourceKey}`), consent_at, kind: 'upload' });
   let slowest = 0;
   for (const x of picked) {
     const r = await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
