@@ -6,9 +6,12 @@ import { isKey, t, tn } from '../../i18n';
 // and what it last did and when. From GET /api/modules. A client with none runs on the core alone.
 // The words of a module the product knows by code come from the dictionary (both languages); any other shows the server's words.
 
+// A module's code may carry its client's name as a first part ("<client>_pod_wall"): the words are looked up by the full code, then without that part.
 const word = (kind: 'n' | 'd', m: ModuleCard) => {
-  const k = `mod.${kind}.${m.code}`;
-  return isKey(k) ? t(k) : kind === 'n' ? m.name || m.code : m.description;
+  const full = `mod.${kind}.${m.code}`;
+  const short = `mod.${kind}.${m.code.split('_').slice(1).join('_')}`;
+  const k = isKey(full) ? full : isKey(short) ? short : null;
+  return k ? t(k) : kind === 'n' ? m.name || m.code : m.description;
 };
 
 function Card({ m }: { m: ModuleCard }) {

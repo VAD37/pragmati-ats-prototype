@@ -22,10 +22,10 @@ function card(r: Raw): ModuleCard {
   const at = last ? str(last.at ?? last.when ?? last.time) : '';
   const text = last ? str(last.text ?? last.summary ?? last.what ?? last.name ?? last.message) : '';
   return {
-    code: str(r.code ?? r.key ?? r.module),
-    name: str(r.name ?? r.title),
+    code: str(r.name ?? r.code ?? r.module),
+    name: str(r.title ?? r.name),
     description: str(r.description ?? r.does ?? r.about),
-    enabled: typeof r.enabled === 'boolean' ? r.enabled : typeof r.on === 'boolean' ? r.on : str(r.state ?? r.status) !== 'off',
+    enabled: typeof r.on === 'boolean' ? r.on : typeof r.enabled === 'boolean' ? r.enabled : str(r.state ?? r.status) !== 'off',
     last: at || text ? { at, text } : null,
   };
 }
@@ -59,4 +59,17 @@ export async function makeJobAsking(b: NewJob): Promise<{ job: Job } | { ask: Co
   }
   if (!isJob(r.body)) throw new FieldError(r.status, 'server_error', 'The server answered with something the page cannot read. Try again shortly.');
   return { job: r.body };
+}
+
+/** POST /api/jobs/{id}/confirm: the same question can come again here. `confirmed: true` goes on anyway. */
+export async function confirmJobAsking(id: string, confirmed?: boolean): Promise<{ job: Job } | { ask: ConfirmNeeded }> {
+  const r = await send('POST', `/api/jobs/${id}/confirm`, confirmed ? { confirmed: true } : undefined);
+  const e = rec(rec(r.body)?.error);
+  if (e && str(e.code) === 'confirm_needed') return { ask: { question: str(e.question) || str(e.message), field: str(e.field) || undefined } };
+  if (r.status >= 400) {
+    reportStatus(r.status, `/api/jobs/${id}/confirm`);
+    const x = errorOf(r.body);
+    throw new FieldError(r.status, x.code || 'server_error', x.message || 'Something went wrong on the server. Try again shortly.', x.field);
+  }
+  return { job: r.body as Job };
 }

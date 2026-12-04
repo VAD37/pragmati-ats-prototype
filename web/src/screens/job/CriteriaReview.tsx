@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, HttpError } from '../../api/client';
 import type { Criterion, CriterionKind, Job } from '../../api/types';
-import { toast } from '../../ui/kit';
+import { confirmJobAsking } from '../../api/modules';
+import { Dialog, toast } from '../../ui/kit';
 import { JobSteps } from './steps';
 import { JobHead, JobText } from './JobHead';
 import { t, tn, type Key } from '../../i18n';
@@ -24,6 +25,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ask, setAsk] = useState<string | null>(null); // a module asked before confirming (DONE 86)
 
   // When the draft arrives, show it.
   useEffect(() => {
@@ -68,12 +70,18 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
     }
     setBusy(false);
   };
-  const confirm = async () => {
+  const confirm = async (confirmed?: boolean) => {
     setBusy(true);
     setError(null);
     try {
       if (dirty) await api.putCriteria(job.id, payload());
-      const j = await api.confirm(job.id);
+      const r = await confirmJobAsking(job.id, confirmed);
+      if ('ask' in r) {
+        setAsk(r.ask.question);
+        setBusy(false);
+        return;
+      }
+      const j = r.job;
       setDirty(false);
       onChange(j);
       toast(t('crit.confirmedToast'));
@@ -96,7 +104,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
                 {t('crit.saveDraft')}
               </button>
             )}
-            <button className="btn primary" onClick={confirm} disabled={busy || tooMany || blank || !lines.length}>
+            <button className="btn primary" onClick={() => void confirm()} disabled={busy || tooMany || blank || !lines.length}>
               {t('crit.confirm')}
             </button>
           </div>
@@ -147,6 +155,33 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
         </p>
       )}
       {blank && <p className="field-msg bad">{t('crit.blank')}</p>}
+      {ask && (
+        <Dialog
+          title={t('hcm.title')}
+          onClose={() => setAsk(null)}
+          footer={
+            <>
+              <button className="btn" onClick={() => setAsk(null)}>
+                {t('hcm.back')}
+              </button>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  setAsk(null);
+                  void confirm(true);
+                }}
+              >
+                {t('hcm.go')}
+              </button>
+            </>
+          }
+        >
+          <p>{ask}</p>
+          <p className="hint" style={{ marginTop: 8 }}>
+            {t('hcm.note')}
+          </p>
+        </Dialog>
+      )}
     </div>
   );
 }

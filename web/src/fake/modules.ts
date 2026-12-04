@@ -8,18 +8,20 @@ const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 const COMMON = (n: number) => [
   { code: 'linkedin', name: 'LinkedIn import', description: 'Pulls the new CVs that wait on LinkedIn into a run, on one click.', enabled: true, last: { at: ago(95), text: `Imported ${n} CVs from LinkedIn` } },
   { code: 'mock_import', name: 'Sample CV import', description: 'Adds a batch of ready-made sample CVs to a job, safe to click many times.', enabled: true, last: { at: ago(210), text: 'Imported 25 sample CVs, 3 skipped, already seen' } },
-  { code: 'notify', name: 'Email and notifications', description: 'Shows each message on screen and writes a line in the log. Nothing is really sent.', enabled: true, last: { at: ago(12), text: 'Showed the link email for a shortlist' } },
+  { code: 'mock_notify', name: 'Email and notifications', description: 'Shows each message on screen and writes a line in the log. Nothing is really sent.', enabled: true, last: { at: ago(12), text: 'Showed the link email for a shortlist' } },
 ];
 const MODULES: Record<string, any[]> = {
   'carbon-bank': [
     { code: 'hcm', name: 'HCM positions', description: 'Checks that the position of a new job exists in HCM and has a budget; asks before going on if not.', enabled: true, last: { at: ago(38), text: 'Asked about a position with no budget; the recruiter went on' } },
     { code: 'light_screen', name: 'Light screens', description: 'Draws the screens with no animation and tighter spacing, for machines with little memory.', enabled: true, last: { at: ago(600), text: 'Applied to every sign-in' } },
+    { code: 'carbon_numbers', name: 'Numbers lines', description: "Adds this client's own figures to the numbers page.", enabled: true, last: null },
     ...COMMON(14),
   ],
   silico: [
-    { code: 'pod_wall', name: 'Client pod wall', description: 'Keeps each client pod\'s people and jobs apart from the others.', enabled: true, last: { at: ago(20), text: 'Hid 4 CVs from another pod\'s list' } },
-    { code: 'anonymous_review', name: 'Anonymous client review', description: 'Sends a shortlist to the client with names and contact details hidden.', enabled: true, last: { at: ago(75), text: 'Sent an anonymous shortlist of 5 people' } },
-    { code: 'placed_restriction', name: 'Placed-person restriction', description: 'Keeps a person who was accepted to the pod of the job they were accepted for.', enabled: true, last: { at: ago(75), text: 'Kept 2 accepted people to their pod' } },
+    { code: 'silico_pod_wall', name: 'Client pod wall', description: 'Keeps each client pod\'s people and jobs apart from the others.', enabled: true, last: { at: ago(20), text: 'Hid 4 CVs from another pod\'s list' } },
+    { code: 'silico_client_review', name: 'Anonymous client review', description: 'Sends a shortlist to the client with names and contact details hidden.', enabled: true, last: { at: ago(75), text: 'Sent an anonymous shortlist of 5 people' } },
+    { code: 'silico_placed_person', name: 'Placed-person restriction', description: 'Keeps a person who was accepted to the pod of the job they were accepted for.', enabled: true, last: { at: ago(75), text: 'Kept 2 accepted people to their pod' } },
+    { code: 'silico_numbers', name: 'Numbers lines', description: "Adds this client's own figures to the numbers page.", enabled: true, last: null },
     ...COMMON(9),
   ],
   northwind: [],
@@ -98,17 +100,20 @@ export function installModules(D: any) {
 export function modulesRoute(D: any, user: any, method: string, p: string, body: any): Reply | null {
   const code: string = user.session.client.code;
   if (p === '/modules' && method === 'GET') {
-    const items = MODULES[code] || [];
+    // the server's shape: name is the code, title the short name, on the state
+    const items = (MODULES[code] || []).map((m: any, i: number) => ({ name: m.code, title: m.name, description: m.description, on: m.enabled, position: i + 1, last: m.last ? { ...m.last, event: 'module.ran' } : null }));
     return { status: 200, body: { items, total: items.length } };
   }
-  if (p === '/jobs' && method === 'POST' && code === 'carbon-bank' && body?.external_ref && !body.confirmed) {
-    const pos = D.hr_positions.find((h: any) => h.id === body.external_ref);
+  const conf = /^\/jobs\/([^/]+)\/confirm$/.exec(p);
+  const ref = p === '/jobs' ? body?.external_ref : conf ? D.jobs.find((j: any) => j.id === conf[1])?.external_ref : null;
+  if ((p === '/jobs' || conf) && method === 'POST' && code === 'carbon-bank' && ref && !body?.confirmed) {
+    const pos = D.hr_positions.find((h: any) => h.id === ref);
     const question = !pos
-      ? `Position ${body.external_ref} is missing from HCM. Continue anyway?`
+      ? `Position ${ref} is missing from HCM. Continue anyway?`
       : pos.open <= 0
         ? `Position ${pos.id}, ${pos.title}, has no budget in HCM. Continue anyway?`
         : null;
-    if (question) return { status: 409, body: { confirm_needed: { question, field: 'external_ref' } } };
+    if (question) return { status: 409, body: { error: { code: 'confirm_needed', message: question, field: 'external_ref', module: 'hcm', reason: pos ? 'position_no_budget' : 'position_missing' } } };
   }
   return null;
 }
