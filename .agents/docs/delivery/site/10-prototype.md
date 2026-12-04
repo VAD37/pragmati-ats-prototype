@@ -32,7 +32,7 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 | Today, Carbon Bank | Today, Silico |
 |---|---|
 | The AI cuts each CV at [4,096 characters](#ref-SR-10); senior CVs lose pages 2 to 4 | Uploads above [25 CVs](#ref-SR-10) time out |
-| The security chief froze AI screening after pay bands leaked to branch managers | <del>Split uploads across 4 to 5 browser tabs and local folders</del> |
+| The security chief froze AI screening after pay bands leaked to branch managers | <del>Split uploads across [4 to 5 browser tabs](#ref-SR-43) and local folders</del> |
 | <del>Open every PDF one by one</del> | Filter re-runs cost [$4.12 a run](#ref-SR-11); notes leak across pods |
 | <del>Type pass, hold or reject into an Excel sheet</del> | <del>Ignore the scores, read every PDF, rank by hand in Excel</del> |
 
@@ -61,12 +61,12 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 
 | Today |
 |---|
-| <del>Log into each job board daily, download ZIP files that expire in 48 hours</del> |
+| <del>Log into each job board daily, download ZIP files that [expire in 48 hours](#ref-SR-43)</del> |
 | <del>Keep CVs in a local folder on the remote desktop; lost when it resets</del> |
 | <del>Type names, phones and sources into a personal Excel sheet; find duplicates by eye</del> |
-| <del>Upload 10 to 15 at a time, because more than 25 times out</del> |
+| <del>Upload [10 to 15 at a time](#ref-SR-43), because [more than 25](#ref-SR-10) times out</del> |
 | The share link gives the risk committee "access denied": [71% of clicks fail](#ref-SR-15) |
-| <del>Email 5 to 10 unredacted PDFs with ID numbers, phones and pay, plus an Excel shortlist</del> |
+| <del>Email [5 to 10 unredacted PDFs](#ref-SR-43) with ID numbers, phones and pay, plus an Excel shortlist</del> |
 | <del>Copy the answers from separate email threads back into Excel</del> |
 
 **After.** The recruiter uploads batches from two job boards and referrals; each batch carries its source and each CV its consent time. One person from two boards is one record. Notes and tags sit on CVs and jobs, with a filter by tag. The recruiter adds 5 people to the shortlist and hides ID number, phone and pay with one click; the name shows. A masked link goes to the bank manager; the short link and the password go out in two separate messages. The manager answers yes, hold or no per person, with no account. The answer shows in "Needs you"; the recruiter confirms; accepted people move to "Ready for HR", which is named and not built. Outside tools after: 0.
@@ -92,7 +92,7 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 
 | Today |
 |---|
-| <del>Gather 5 to 8 raw finalist PDFs in local files</del> |
+| <del>Gather [5 to 8 raw finalist PDFs](#ref-SR-43) in local files</del> |
 | Public ChatGPT is banned for CVs, and nothing in the product replaces it |
 | <del>Copy skills into a Word template and delete personal details by hand: [20 to 40 minutes a CV, 5.5 hours a batch](#ref-SR-06)</del> |
 | <del>Save the anonymous PDFs locally with no check; phones and GitHub links slip through</del> |
@@ -191,6 +191,20 @@ Each mock has fail switches (down, slow, and for the AI, budget and malformed re
 | Jobs and criteria, upload queue, reading, identity hiding, scoring and bands, stored results, budget guard, decisions, notes and tags, shortlist, protected link, guest page, "Needs you" and "Waiting", erase, activity log | A job is tied to a budgeted HR position. Pay-band fence. Link level: masked. Reviewer: bank manager. Next stage: "Ready for HR" | No HR system. Pod fence. Link level: anonymous only, employers hidden. Reviewer: client manager. Next stage: "Interview". Module hides an accepted person from other pods |
 
 Share of the back-end code in the shared core: [96.3%](#ref-SR-25) (403 of 10,933 lines in modules), against a line of 80%. A third client with no module runs on rows and settings; on screen it cannot yet make a job, because the job form has no pay-band field.
+
+**The screens.** Taken from the live site on 5 Dec at about 01:28 Vietnam time, read only, right after a reset and seed; synthetic data and a mock AI.
+
+![The sign-in page: one card per client, the plain third client included](img/sign-in.jpg)
+
+*Sign-in · three clients on one core, one card each*
+
+![Carbon Bank's home page: counts, answers waiting, fit across jobs](img/carbon-home.jpg)
+
+*Carbon Bank home · the client's own name, units and colour on the shared screens*
+
+![Silico's jobs list: each job tied to a client pod, with its fit bar](img/silico-jobs.jpg)
+
+*Silico jobs · each job belongs to a client pod*
 
 ## End-to-end proof
 

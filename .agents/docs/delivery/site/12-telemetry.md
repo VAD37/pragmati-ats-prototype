@@ -44,6 +44,10 @@ No personal data: an event never holds a name, email, phone, file name, note, re
 
 **Live console.** The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. Gate 4 check 17 times one action to its event: **not yet proved**.
 
+![The activity log on the live site: what happened, who, and the stored fields of each event](img/carbon-log.jpg)
+
+*Activity log, Carbon Bank · live, 5 Dec about 01:28 Vietnam time, synthetic data*
+
 ## Each statement number, traced
 
 Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45, with a mock AI. "Measured beside it" is what the events compute next to a projected number.
@@ -63,6 +67,10 @@ Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45,
 
 No row joins two clients. Gate 4 check 16 runs each formula on the stored events: **not yet proved**.
 
+![The numbers screen for Silico: each figure labelled quoted, target, measured or projection](img/silico-numbers.jpg)
+
+*Numbers, Silico · live, right after a reset, so most rows read "not measured" until a run finishes*
+
 **What would make a number measured:** a recruiter's own clock time on the task, stored (the clinic sheet times tasks by hand; storing them is not built); an event for leaving the product (it cannot exist inside the product); a field for the screen action.
 
 ## Cost and speed per AI call
@@ -75,7 +83,15 @@ No row joins two clients. Gate 4 check 16 runs each formula on the stored events
 | Duration in seconds | Seconds per run, in the run-finished event | Per run, not per call |
 | Collision blocks | **Missing** | Pod locks are not built, so no event exists |
 
-One real call, from the AI spend ledger: model "claude-haiku-5-5", [682 tokens in, 1,397 out, 4,707 read from the cache, $0.000814, 6,003 ms](#ref-SR-41). The live site runs a mock AI: its call rows show model "mock" and $0.
+One real call, from the AI spend ledger: model "claude-haiku-5-5", [682 tokens in, 1,397 out, 4,707 read from the cache, $0.000814, 6,003 ms](#ref-SR-41). The live site runs a mock AI: its call rows show model "mock" and $0, and the page says so.
+
+![The AI calls page on the live site: each call with its purpose, model, tokens, cost, time and outcome; the mock is labelled](img/carbon-calls.jpg)
+
+*AI calls, Carbon Bank · live, mock AI, 5 Dec about 01:28 Vietnam time*
+
+![The AI cost page: spent against the budget, cost per CV and per run, the old system's figure labelled as quoted](img/carbon-cost.jpg)
+
+*AI cost, Carbon Bank · the old figure is labelled quoted, not measured*
 
 ## Cost per evaluation
 

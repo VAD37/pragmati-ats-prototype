@@ -56,6 +56,7 @@
     ".agents/local/.gitignore": "exempt: git settings, no code",
     ".agents/docs/delivery/*.py": "exempt: the Week 3 page builder, a copy of the course site's v2 builder; it prints its own link and prose check",
     ".agents/docs/delivery/*.html": "exempt: the Week 3 page template and the page it builds",
+    ".agents/docs/delivery/*.jpg": "exempt: screenshots of the live site embedded in the Week 3 page",
     ".githooks/pre-commit": "exempt: shell hook that runs this command",
     ".github/*.yml": "exempt: CI definition; a broken file shows as a failed run",
     "app/*.py": "row 3, 4, 5, 6, 12, 13 (ruff, format, pyright, counts, core words, shared share)",
