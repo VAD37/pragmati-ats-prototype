@@ -2,9 +2,9 @@
 
 A short fix round. No plan step, no new choices.
 
-**Read:** `.agents/GUIDE.md` section 7, `.agents/conflicts.md` (ticket 1), `docs/architecture/events.md`, `docs/architecture/api.md` section 4 (error codes), `.agents/DONE.md` steps 2, 9, 14 and lines 47 to 53.
+**Read:** `.agents/GUIDE.md` section 7, `.agents/conflicts.md` (ticket 1), `.agents/docs/architecture/events.md`, `.agents/docs/architecture/api.md` section 4 (error codes), `.agents/DONE.md` steps 2, 9, 14 and lines 47 to 53.
 
-**Your files:** `docs/product/criteria.md`, `docs/product/messages.md` (new; add it to `docs/product/CLAUDE.md`), `.agents/runs/002-skeleton-and-slice-a/product-report.md`.
+**Your files:** `.agents/docs/product/criteria.md`, `.agents/docs/product/messages.md` (new; add it to `.agents/docs/product/CLAUDE.md`), `.agents/runs/002-skeleton-and-slice-a/product-report.md`.
 
 **Do:**
 1. Criteria steps 9 and 14: the event holds role, old value and new value, and no free text. The reason and the comment are stored on rows tied to the person. Reword Proof and Events to say so.

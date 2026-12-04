@@ -34,4 +34,4 @@ Sources that agree: data room 0.1 ("build once, sell everywhere"), 1.4 (no per-c
 
 - Shared share = lines of code in the core / lines in core plus modules plus listeners, counted by a script. Pass line: 80% or more.
 - Places in the core that branch on a client id or client code: 0, found by a pattern scan.
-- `docs/architecture/` maps every current part to a box in `big-picture.png`. A part with no box is either moved or argued for in `docs/decisions/`.
+- `.agents/docs/architecture/` maps every current part to a box in `big-picture.png`. A part with no box is either moved or argued for in `.agents/docs/decisions/`.

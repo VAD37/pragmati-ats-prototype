@@ -10,18 +10,18 @@
 - `sources/data-room/05_tech_sandbox/` and data room 5.1 and 5.4 (stack, security and performance rules; reference where the owner said so)
 
 **Your files:**
-- `docs/architecture/CLAUDE.md` (index of the folder)
-- `docs/architecture/system-map.md`: every part, what it talks to, which parts are mocks, memory per part, the one start command
-- `docs/architecture/tables.md`: the table layout
-- `docs/architecture/mocks.md`: each mock, its contract and its fail switch
-- `docs/architecture/security-design.md`
-- `docs/decisions/CLAUDE.md` and one note per choice that differs from the data-room stack
+- `.agents/docs/architecture/CLAUDE.md` (index of the folder)
+- `.agents/docs/architecture/system-map.md`: every part, what it talks to, which parts are mocks, memory per part, the one start command
+- `.agents/docs/architecture/tables.md`: the table layout
+- `.agents/docs/architecture/mocks.md`: each mock, its contract and its fail switch
+- `.agents/docs/architecture/security-design.md`
+- `.agents/docs/decisions/CLAUDE.md` and one note per choice that differs from the data-room stack
 - `.agents/checks/architecture.md`
 - `.agents/runs/001-contract/architecture-plan.md` and `architecture-report.md`
 
 Every file under `docs/` starts with the line `Agent draft.`
 
-**Do not touch:** `docs/` files the owner wrote, `sources/`, `deploy/` (infra's, round 002 or later), `.agents/DONE.md`, `.agents/decisions.md`, `docs/ai/` (the AI owner's), other roles' files.
+**Do not touch:** `docs/` files the owner wrote, `sources/`, `deploy/` (infra's, round 002 or later), `.agents/DONE.md`, `.agents/decisions.md`, `.agents/docs/ai/` (the AI owner's), other roles' files.
 
 **What changed since your last round:** everything. Your checks date from round 0. Since then the owner set: the architecture rules and the nine security questions in `DONE.md` section 2; memory up to 3 GB for the whole stack; bulk upload of more than 1,000 CVs; a protected link with a password; three views of what is happening (activity log, run inbox, real operations metrics); the live database may be wiped at any time; build and run inside Docker. Bring the checks up to date first.
 

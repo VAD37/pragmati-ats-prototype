@@ -1,4 +1,4 @@
-// One typed client for the routes in docs/architecture/api.md.
+// One typed client for the routes in .agents/docs/architecture/api.md.
 // Real mode calls /api/* on the same origin. Fake mode (VITE_FAKE_API=1) answers from
 // src/fake/data.json with the same shapes, so screens can be built before the back end.
 import type {

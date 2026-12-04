@@ -4,7 +4,7 @@ Build step. Speed mode (owner, 4 Dec): outside questions and the settle step wer
 
 ## Check results
 
-Script: a scan of `docs/product/` (headings, fields, row ids, parts, margin-floor claims). Kept in the session scratchpad, not in the repo. Output:
+Script: a scan of `.agents/docs/product/` (headings, fields, row ids, parts, margin-floor claims). Kept in the session scratchpad, not in the repo. Output:
 
 ```
 files without "Agent draft." first line: 0
@@ -30,11 +30,11 @@ None in this step. The four shifts were made at the plan step (`product-plan.md`
 
 ## What changed
 
-- `docs/product/criteria.md`: 23 step criteria and `## Done line 5`, in the hand-off 1 shape.
-- `docs/product/number-check.md`: 51 rows, data room against session notes, value used.
-- `docs/product/selection-sheet.md`: weights, 20 flows, matrix, 3 picks, runners-up, what the set gives up.
-- `docs/product/flow-1-screening.md`, `flow-2-bank-intake-and-review.md`, `flow-3-silico-anonymous-shortlist.md`: user, today, after, mechanism, failures, parts, events, Impact Statements with step maths.
-- `docs/product/CLAUDE.md`: folder index.
+- `.agents/docs/product/criteria.md`: 23 step criteria and `## Done line 5`, in the hand-off 1 shape.
+- `.agents/docs/product/number-check.md`: 51 rows, data room against session notes, value used.
+- `.agents/docs/product/selection-sheet.md`: weights, 20 flows, matrix, 3 picks, runners-up, what the set gives up.
+- `.agents/docs/product/flow-1-screening.md`, `flow-2-bank-intake-and-review.md`, `flow-3-silico-anonymous-shortlist.md`: user, today, after, mechanism, failures, parts, events, Impact Statements with step maths.
+- `.agents/docs/product/CLAUDE.md`: folder index.
 - `.agents/checks/product.md`: two "Watch for" lines.
 
 ## Decisions I made
@@ -64,7 +64,7 @@ None. One risk to watch, not a clash: step 8 (c) asks that every hidden-instruct
 ## Needs from other roles
 
 - Architecture: final event names for the plain-word events in `criteria.md` (round 002, hand-off 5). The fields and block shape are fixed now.
-- Test: the check command reads `docs/product/criteria.md` by the 8 bold field names, plus the `## Done line 5` block. It keeps the list of which checks guard which must steps (needed for Done line 5).
+- Test: the check command reads `.agents/docs/product/criteria.md` by the 8 bold field names, plus the `## Done line 5` block. It keeps the list of which checks guard which must steps (needed for Done line 5).
 - Test data: plants for steps 3, 4, 12 and P1 (repeated file, one person from two sources, planted names, phones, emails, ID numbers, profile links, employers), one long senior CV with evidence on page 3 or later, hidden-instruction CVs, a pay-band CV for the bank and a US-pod-fenced person for Silico.
 - AI evaluation: the golden set and evaluation runs as stored rows, so step 8 can be read by a script.
 

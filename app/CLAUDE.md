@@ -1,6 +1,6 @@
 # app/ index
 
-The back end: one Python 3.11 image (root `Dockerfile`), started five ways: `python -m app api|jobs|ai|mocks|init`. Map: [../docs/architecture/system-map.md](../docs/architecture/system-map.md).
+The back end: one Python 3.11 image (root `Dockerfile`), started five ways: `python -m app api|jobs|ai|mocks|init`. Map: [.agents/docs/architecture/system-map.md](../.agents/docs/architecture/system-map.md).
 
 - `__main__.py`: picks the part.
 - `requirements.txt`: pinned packages, installed as ready-made wheels only (arm64 node).

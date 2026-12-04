@@ -1,6 +1,6 @@
 # db/ index
 
-The database, built from nothing. Owned by the data role. Contract: `docs/architecture/tables.md`.
+The database, built from nothing. Owned by the data role. Contract: `.agents/docs/architecture/tables.md`.
 
 - `schema.sql`: everything in `public`: roles, tables, row filters, functions. Drops and rebuilds `public`; safe to run again. No passwords.
 - `keep.sql`: the `keep` schema (AI spend, stored AI replies, golden set). Made only if missing; never drops data. Run it after `schema.sql`, every time.

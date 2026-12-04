@@ -141,7 +141,7 @@ export function loadChecks(ids = mustIds()) {
 }
 
 // Criteria file: { id: { fields: { clients, given, ... } } }.
-export function parseCriteria(rel = 'docs/product/criteria.md') {
+export function parseCriteria(rel = '.agents/docs/product/criteria.md') {
   const text = read(rel); const out = {}; let cur = null; let field = null;
   for (const l of text.split('\n')) {
     let m;

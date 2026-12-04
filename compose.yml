@@ -1,4 +1,4 @@
-# The stack (docs/architecture/system-map.md, section 2). One command on a machine with only Docker:
+# The stack (.agents/docs/architecture/system-map.md, section 2). One command on a machine with only Docker:
 #   docker compose -p pragmati-dev up --build -d        -> http://localhost:8080
 #   docker compose -p pragmati-dev run --rm init reset  -> empty the demo data, load the seed again
 # No .env needed: every value has a local-only default, and AI_MODE defaults to mock.

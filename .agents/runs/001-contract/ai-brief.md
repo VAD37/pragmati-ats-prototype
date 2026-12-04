@@ -11,15 +11,15 @@
 - `sources/session6/` for what the course asks of the AI part
 
 **Your files:**
-- `docs/ai/CLAUDE.md` (index of the folder)
-- `docs/ai/ai-contract.md`
+- `.agents/docs/ai/CLAUDE.md` (index of the folder)
+- `.agents/docs/ai/ai-contract.md`
 - `evals/CLAUDE.md`, and under `evals/` any spike script, sample text and the spend ledger `evals/ledger.jsonl`
 - `.agents/checks/ai.md`
 - `.agents/runs/001-contract/ai-plan.md` and `ai-report.md`
 
 Every file under `docs/` starts with the line `Agent draft.`
 
-**Do not touch:** `docs/` files the owner wrote, `sources/`, `.env`, `.agents/DONE.md`, `.agents/decisions.md`, `docs/architecture/` (the architecture owner's), other roles' files.
+**Do not touch:** `docs/` files the owner wrote, `sources/`, `.env`, `.agents/DONE.md`, `.agents/decisions.md`, `.agents/docs/architecture/` (the architecture owner's), other roles' files.
 
 **What changed since your last round:** everything. Your checks were touched on 4 Dec but never tested. The owner set: reuse by fact and criterion, not by job; a CV shows its fit to other jobs with no AI call; the golden set as proof; data-room AI numbers are reference only. Step numbers in `DONE.md` changed. Bring the checks up to date first.
 

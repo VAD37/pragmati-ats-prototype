@@ -1,4 +1,4 @@
-// Builds src/fake/data.json from the test-data fixtures, in the shapes of docs/architecture/api.md.
+// Builds src/fake/data.json from the test-data fixtures, in the shapes of .agents/docs/architecture/api.md.
 // Run by hand when the fixtures change: node scripts/make-fake.mjs
 // The output is committed, so the Docker build never needs ../fixtures.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

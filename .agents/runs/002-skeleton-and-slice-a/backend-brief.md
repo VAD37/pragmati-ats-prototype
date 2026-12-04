@@ -6,19 +6,19 @@ Speed mode (owner, 4 Dec): plan and build in one step, no outside questions, dec
 
 **Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/api.md`, `.agents/checks/api.md`, then:
 - `.agents/runs/002-skeleton-and-slice-a/platform-report.md`: "Needs from other roles: Backend" (how to add a route and a work kind) and "What is stubbed or missing"
-- `docs/architecture/api.md`, `events.md`, `tables.md`, `mocks.md`; `docs/product/criteria.md` (steps 1 to 9, 11) and `docs/product/messages.md` (the error texts)
+- `.agents/docs/architecture/api.md`, `events.md`, `tables.md`, `mocks.md`; `.agents/docs/product/criteria.md` (steps 1 to 9, 11) and `.agents/docs/product/messages.md` (the error texts)
 - `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`: "Change list for backend" (items 3, 5, 6, 8 to 18 and the rest of 9 are yours)
 - `.agents/runs/002-skeleton-and-slice-a/ui-report.md`: "Needs from other roles"; `product-report.md`: "Things in `events.md` and `api.md` that look wrong"
-- `docs/ai/ai-contract.md` and `app/ai/` (the AI owner is finishing it now: `service.py`, `work.py`, `scoring.py`, `mock.py`). Call it the way its contract says. Do not edit `app/ai/`.
+- `.agents/docs/ai/ai-contract.md` and `app/ai/` (the AI owner is finishing it now: `service.py`, `work.py`, `scoring.py`, `mock.py`). Call it the way its contract says. Do not edit `app/ai/`.
 - `web/src/api/types.ts`, `web/src/api/client.ts`, `web/src/fake/`: what the screens already call
 
 **Your files:** `app/api/**`, `app/jobs/**`, `app/core/**` (small additions), `scripts/seed-demo.mjs` (new), `tests/api/**` (new), `.agents/checks/api.md`, `.agents/runs/002-skeleton-and-slice-a/backend-report.md`. You may also make these named changes outside:
-- `docs/architecture/api.md`: add the shapes you settle (list below). Mark each added line "added by backend, round 002".
+- `.agents/docs/architecture/api.md`: add the shapes you settle (list below). Mark each added line "added by backend, round 002".
 - `db/keep.sql`: add missing columns with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` so a `keep` change reaches a database that already has the table (platform's pushback). Never drop `keep.ai_usage` or `keep.budget`.
 - `db/seed/`: make one Silico recruiter able to see and confirm a job in their own pod, so a Silico upload run can start. Keep `sh db/tests/run.sh` passing.
 - `web/src/api/**` and one env switch: only what is needed to turn the fake mode off against the real routes. Screens stay the UI owner's.
 
-**Do not touch:** `app/ai/**`, `evals/`, `fixtures/`, `docs/product/`, `sources/`, owner-written `docs/` files, `.agents/decisions.md`, `.agents/STATUS.md`, `web/src/screens/**`.
+**Do not touch:** `app/ai/**`, `evals/`, `fixtures/`, `.agents/docs/product/`, `sources/`, owner-written `docs/` files, `.agents/decisions.md`, `.agents/STATUS.md`, `web/src/screens/**`.
 
 **Orchestrator decisions for this build** (logged):
 1. Where `api.md` has no shape, the shape in `web/src/api/types.ts` is the contract. Where both exist and differ, `api.md` wins unless listed here; write each difference in your report for the UI owner.
@@ -44,7 +44,7 @@ The remaining 501 routes of slices B and C stay 501.
 - `tests/api/` holds a run-anywhere test per step 1 to 9 and 11 (the seed script may be most of it) and a test that a Carbon Bank session gets 404 or an empty list for every Silico id it tries.
 - `sh db/tests/run.sh` still passes.
 
-**If stuck:** on the AI part's interface, read `app/ai/work.py` and `service.py` as they stand and ask the orchestrator through your report only if they contradict the contract; meanwhile code against `docs/ai/ai-contract.md`. On anything else, take the default nearest `DONE.md`, write it in the report, move on.
+**If stuck:** on the AI part's interface, read `app/ai/work.py` and `service.py` as they stand and ask the orchestrator through your report only if they contradict the contract; meanwhile code against `.agents/docs/ai/ai-contract.md`. On anything else, take the default nearest `DONE.md`, write it in the report, move on.
 
 **Commits:** commit your own paths by name (never `git add -A`; the AI owner has uncommitted files in `app/ai/` and `evals/`), push to `main`, message ends with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. Never commit `.env`.
 

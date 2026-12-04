@@ -1,6 +1,6 @@
 # fixtures/seed/ index
 
-Seed data for both clients, as JSON. Not tied to table names; builders map it to the tables in `docs/architecture/tables.md`. Shape follows the data-room sandbox (tenant ids `ten_carbon_bank` and `ten_silico_vn`, org units, positions). Made by `../cvs/generate.mjs`.
+Seed data for both clients, as JSON. Not tied to table names; builders map it to the tables in `.agents/docs/architecture/tables.md`. Shape follows the data-room sandbox (tenant ids `ten_carbon_bank` and `ten_silico_vn`, org units, positions). Made by `../cvs/generate.mjs`.
 
 - `clients.json`: the two tenants and their settings (link level, 72 hours, 5 tries, pay band or pod filter).
 - `pods.json`: Silico pods (US, US health, EU, SG) and Carbon Bank org units.

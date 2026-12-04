@@ -2,7 +2,7 @@ Agent draft.
 
 # Decision 009: three places where the build differs from the Week 2 pictures
 
-4 Dec, orchestrator, after the owner's review. `.agents/platform-core.md` says a part with no box in `big-picture.png` is moved or argued for here. The map is `docs/architecture/vision.md`. None of the three puts client code in the core, and each can be closed without changing a table.
+4 Dec, orchestrator, after the owner's review. `.agents/platform-core.md` says a part with no box in `big-picture.png` is moved or argued for here. The map is `.agents/docs/architecture/vision.md`. None of the three puts client code in the core, and each can be closed without changing a table.
 
 | Difference | Why it is kept | How to close it |
 |---|---|---|

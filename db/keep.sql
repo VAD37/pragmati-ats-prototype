@@ -1,5 +1,5 @@
 -- db/keep.sql: the keep schema. What was paid for: AI spend, stored AI replies, the golden set.
--- Contract: docs/architecture/tables.md, "Kept across a reset". PostgreSQL 15. Plain SQL.
+-- Contract: .agents/docs/architecture/tables.md, "Kept across a reset". PostgreSQL 15. Plain SQL.
 -- Made only if missing: every statement is safe to run again and never drops data.
 -- Run as the owner login (ats), after db/schema.sql, on every start.
 -- Row filters here read the settings directly (not public.ctx_*), so rebuilding public cannot drop them.

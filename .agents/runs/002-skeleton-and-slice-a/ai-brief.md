@@ -3,16 +3,16 @@
 **Goal:** the `ai` part works end to end on the mock: it reads a CV into a profile, drafts criteria from a job text, judges open criteria, and code works out the band. Every call is stored, paid for once, and held by the budget guard.
 
 **Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/ai.md`, `.agents/checks/ai.md`, `.agents/runs/002-skeleton-and-slice-a/plan.md`, then:
-- `docs/ai/ai-contract.md` (your contract) and `evals/` (prompts, spike, recorded replies)
-- `docs/architecture/system-map.md` sections 4 and 7, `tables.md` (the AI tables, the `keep` schema, the `r_ai` role), `mocks.md` (the AI mock), `security-design.md` questions 3, 4 and 7, and the "for AI" list in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`
+- `.agents/docs/ai/ai-contract.md` (your contract) and `evals/` (prompts, spike, recorded replies)
+- `.agents/docs/architecture/system-map.md` sections 4 and 7, `tables.md` (the AI tables, the `keep` schema, the `r_ai` role), `mocks.md` (the AI mock), `security-design.md` questions 3, 4 and 7, and the "for AI" list in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`
 - `db/schema.sql`, `db/keep.sql`, `db/CLAUDE.md` (what is really built: role `ai_login`, `SET LOCAL ROLE r_ai`)
 - `app/core/` and `app/ai/` as the platform builder left them (the queue: add, claim, finish; the contracts; the stub you fill), `.agents/runs/002-skeleton-and-slice-a/platform-report.md` if it exists
 - `docs/ai-model-budget.md` and `.agents/DONE.md` lines 5, 26, 36, 37, 41 to 44, 47, 57
 - `fixtures/cvs/manifest.json`, `fixtures/jobs/`, `fixtures/expected/pairs.json`, `fixtures/seed/tags.json`
 
-**Your files:** `app/ai/**`, the AI mock inside `app/mocks/` (only the AI mock's own files), `evals/**`, `docs/ai/ai-contract.md`, `db/seed/040_skill_tags.sql` only if the tag ids must change (say so), `.agents/checks/ai.md`, `.agents/runs/002-skeleton-and-slice-a/ai-report.md`, and scripts for your own checks under `tests/checks/scripts/ai/` (how: `tests/checks/CLAUDE.md`).
+**Your files:** `app/ai/**`, the AI mock inside `app/mocks/` (only the AI mock's own files), `evals/**`, `.agents/docs/ai/ai-contract.md`, `db/seed/040_skill_tags.sql` only if the tag ids must change (say so), `.agents/checks/ai.md`, `.agents/runs/002-skeleton-and-slice-a/ai-report.md`, and scripts for your own checks under `tests/checks/scripts/ai/` (how: `tests/checks/CLAUDE.md`).
 
-**Do not touch:** the rest of `app/`, `web/`, `db/schema.sql`, `compose.yml`, `docs/architecture/`, git.
+**Do not touch:** the rest of `app/`, `web/`, `db/schema.sql`, `compose.yml`, `.agents/docs/architecture/`, git.
 
 **Build:**
 1. The work kinds `ai_read`, `ai_draft`, `ai_judge`: claim from the queue as `r_ai`, build the request from masked text only, call the provider or the mock by `AI_MODE`, check the reply against the schema, store the reply under its call key before anything else so a retry never pays twice, write usage to `keep.ai_usage`, then the facts, the card (with the short line of `DONE.md` line 47) and the criteria.

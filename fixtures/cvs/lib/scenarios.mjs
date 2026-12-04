@@ -165,7 +165,7 @@ export function writeScenarios(root, entries, pairs, jobs) {
   // render
   const L = [];
   L.push('# Scenarios: one normal and one failure per must step, per client', '');
-  L.push('Written from `docs/product/criteria.md` and `.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.', '');
+  L.push('Written from `.agents/docs/product/criteria.md` and `.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.', '');
   L.push('**Load.** `node fixtures/cvs/generate.mjs` makes (or remakes, byte-equal) `cvs/files/`, `cvs/manifest.json`, `jobs/`, `expected/`, `seed/` and this file. The reset loads `seed/*.json`. A scenario names the files it needs. "Assumption" marks a rule the criteria do not state.', '');
   L.push(`**Sets.** 100 generated CVs (bank ${cnt('bank')}, Silico ${cnt('silico')}), 3 batches (A ${entries.filter((e) => e.batch === 1).length}, B ${entries.filter((e) => e.batch === 2).length}, Referral ${entries.filter((e) => e.batch === 3).length}). The 25 real CVs join the 125-file load in a later round and stay outside git. The 26-CV set is the first 26 readable files of batch 1 (any client). Variants for P4: \`--variants 1000\`.`, '');
   L.push('| Step | Scenarios |', '|---|---|');

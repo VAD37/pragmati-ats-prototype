@@ -35,7 +35,7 @@ No script is registered for any AI check yet, so all 16 fail by rule. By hand, a
 | 15 | pass on paper | Spike drafts: 2 of 2 fit the form, 8 must-haves each |
 | 16 | pass on paper | Versions on every fact and read (contract 3.3) |
 
-Brief's "done when", by hand on `docs/ai/ai-contract.md`: first line `Agent draft.`; questions answered 11 of 11 (section 5 rows counted); four contracts with fields, types and an example each (3.1 to 3.4); 6 JSON shapes (request and reply for each call) plus the mock table (4.5); numbers measured with ledger lines L1 to L11, or sourced, or "est."; spend $0.007363.
+Brief's "done when", by hand on `.agents/docs/ai/ai-contract.md`: first line `Agent draft.`; questions answered 11 of 11 (section 5 rows counted); four contracts with fields, types and an example each (3.1 to 3.4); 6 JSON shapes (request and reply for each call) plus the mock table (4.5); numbers measured with ledger lines L1 to L11, or sourced, or "est."; spend $0.007363.
 
 ## Checks I shifted
 
@@ -52,8 +52,8 @@ Proposed for the next plan step, if the orchestrator adopts the `DONE.md` line 2
 
 ## What changed
 
-- `docs/ai/ai-contract.md`: the contract (four contracts, three call shapes and the mock, eleven answers, measured cost, step 8, tables needed).
-- `docs/ai/CLAUDE.md`: index.
+- `.agents/docs/ai/ai-contract.md`: the contract (four contracts, three call shapes and the mock, eleven answers, measured cost, step 8, tables needed).
+- `.agents/docs/ai/CLAUDE.md`: index.
 - `evals/CLAUDE.md`: index.
 - `evals/prompts/read-cv.v1.md`, `draft-criteria.v1.md`, `judge.v1.md`: the prompts the spike ran.
 - `evals/spike/spike.py`, `tags.json`, `cvs/` (4 made-up CVs), `jobs/` (2 made-up jobs), `out/` (11 replies, `results.json`).
@@ -89,7 +89,7 @@ None. Nothing in the brief or the rulings breaks an AI check.
 
 - Architecture: the tables in contract section 8 (blocks checks 4, 8, 11, 12, 16); the employer rule (security design question 3; blocks 13 and field criteria); the extractor's page status and line output (blocks 2); memory headroom only if embeddings are ever needed.
 - Test data: the golden set's CVs and jobs as counted in contract section 7, with planted late facts and hidden instructions (blocks 1, 2, 14). Roles for seeding each client's tag list; I seed the lists in round 002.
-- Test: a script per AI check (all 16 report "missing"). Stage 1 exit line 5 can read `docs/ai/ai-contract.md`: 11 rows in section 5, sections 3.1 to 3.4.
+- Test: a script per AI check (all 16 report "missing"). Stage 1 exit line 5 can read `.agents/docs/ai/ai-contract.md`: 11 rows in section 5, sections 3.1 to 3.4.
 - Backend: build from the contract and start from `evals/prompts/` plus the v2 fixes in contract 4.4.
 
 ## For the owner's inbox

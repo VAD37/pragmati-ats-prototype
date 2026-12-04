@@ -2,7 +2,7 @@ Agent draft.
 
 # Stored events
 
-Round 001, 4 Dec. Every stored event: its name, its fields, and which must step writes it. Plain-word names come from `docs/product/criteria.md`. These are the final names. The telemetry owner builds the numbers from them.
+Round 001, 4 Dec. Every stored event: its name, its fields, and which must step writes it. Plain-word names come from `.agents/docs/product/criteria.md`. These are the final names. The telemetry owner builds the numbers from them.
 
 Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one new key (`held_back`), who writes `message.sent`, `cv.instruction_flagged` and `module.failed`, the step of `cv.failed`, the page sum, and who may read an event. Listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 

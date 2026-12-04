@@ -12,13 +12,13 @@
 - The data room, for each number's origin
 
 **Your files:**
-- `docs/product/CLAUDE.md` (index of the folder)
-- `docs/product/selection-sheet.md`
-- `docs/product/flow-1-screening.md` (anchor, CB-F4 + SI-F4)
-- `docs/product/flow-2-bank-intake-and-review.md` (CB-F3 + CB-F5)
-- `docs/product/flow-3-silico-anonymous-shortlist.md` (SI-F5 + SI-F7)
-- `docs/product/criteria.md`
-- `docs/product/number-check.md`
+- `.agents/docs/product/CLAUDE.md` (index of the folder)
+- `.agents/docs/product/selection-sheet.md`
+- `.agents/docs/product/flow-1-screening.md` (anchor, CB-F4 + SI-F4)
+- `.agents/docs/product/flow-2-bank-intake-and-review.md` (CB-F3 + CB-F5)
+- `.agents/docs/product/flow-3-silico-anonymous-shortlist.md` (SI-F5 + SI-F7)
+- `.agents/docs/product/criteria.md`
+- `.agents/docs/product/number-check.md`
 - `.agents/checks/product.md`
 - `.agents/runs/001-contract/product-plan.md` and `product-report.md`
 

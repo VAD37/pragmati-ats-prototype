@@ -1,6 +1,6 @@
 """Database access for the running parts. One pool per process.
 
-Every transaction takes one role and sets its facts (docs/architecture/tables.md, section 2):
+Every transaction takes one role and sets its facts (.agents/docs/architecture/tables.md, section 2):
 
     with tx("r_user", client_id=..., user_id=..., role="recruiter", unit_ids="a,b", pay_rank=6) as cur:
         cur.execute("select ...")

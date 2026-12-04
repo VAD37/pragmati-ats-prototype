@@ -46,4 +46,4 @@ Checks 9, 11 and 13 sit beside the security owner's checks 1 and 9, the data own
 - A secret that has to cross from one part to another through the queue. Let the part that makes it use it. Round 002: the link code and password.
 - A database step that PostgreSQL does not allow where the design puts it. Round 002: a vacuum by a role that does not own the table, and a vacuum inside a function.
 - A refusal a user can read back, in the log or in a counter. It turns a search into a yes-or-no question about hidden data.
-- Another role's contract that landed after the plan. Round 001: the AI contract masks employers before the AI, and the plan did not. Read `docs/ai/` and `docs/product/` fresh at the build step.
+- Another role's contract that landed after the plan. Round 001: the AI contract masks employers before the AI, and the plan did not. Read `.agents/docs/ai/` and `.agents/docs/product/` fresh at the build step.

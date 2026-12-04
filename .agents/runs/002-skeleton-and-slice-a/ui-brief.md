@@ -5,8 +5,8 @@
 **Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/ui.md`, `.agents/checks/ui.md`, `.agents/checks/reviewer.md` (checks 9 to 11, the screen gate) and `.agents/checks/user-tester.md` (check 10 and the click budgets), `.agents/runs/002-skeleton-and-slice-a/plan.md` (hand-offs 3 and 5), then:
 - `.agents/DONE.md`: "What success is" in section 1, section 3 steps 1 to 9, 11, 18, P1 to P3, and section 5 lines 2, 36, 45 to 52
 - `docs/features.md` (the owner's own words on the screens)
-- `docs/product/criteria.md` and the 3 flow sheets (what each step must show), `docs/product/messages.md` if it exists
-- `docs/architecture/api.md` (the shapes you code against) and `docs/ai/ai-contract.md` sections on the profile, the per-criterion result and the bands
+- `.agents/docs/product/criteria.md` and the 3 flow sheets (what each step must show), `.agents/docs/product/messages.md` if it exists
+- `.agents/docs/architecture/api.md` (the shapes you code against) and `.agents/docs/ai/ai-contract.md` sections on the profile, the per-criterion result and the bands
 - Data room 3.3 (colours, fonts) and 4.2 (the user types)
 
 Use the `frontend-design` skill (`frontend-design:frontend-design`) before you design, and build each screen as the user type who will use it (`DONE.md` line 46).

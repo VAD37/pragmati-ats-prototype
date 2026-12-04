@@ -1,8 +1,8 @@
 # Brief: data, round 002
 
-**Goal:** the database of `docs/architecture/tables.md` builds from nothing with one file, keeps clients, pods and pay bands apart inside the database, and loads a seed that reads like real work.
+**Goal:** the database of `.agents/docs/architecture/tables.md` builds from nothing with one file, keeps clients, pods and pay bands apart inside the database, and loads a seed that reads like real work.
 
-**Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/data.md`, `.agents/checks/data.md`, `.agents/runs/002-skeleton-and-slice-a/plan.md` (hand-offs 2 and 5), then `docs/architecture/tables.md` (the contract: build exactly this), `security-design.md` (questions 1, 2, 4, 8, 9), `events.md`, `docs/ai/ai-contract.md` section 8, `docs/product/criteria.md` (steps 11 and 17), `fixtures/seed/` if it exists (the test data designer's seed JSON: use it), `sources/data-room/05_tech_sandbox/sandbox/` (how real seed data looks).
+**Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/data.md`, `.agents/checks/data.md`, `.agents/runs/002-skeleton-and-slice-a/plan.md` (hand-offs 2 and 5), then `.agents/docs/architecture/tables.md` (the contract: build exactly this), `security-design.md` (questions 1, 2, 4, 8, 9), `events.md`, `.agents/docs/ai/ai-contract.md` section 8, `.agents/docs/product/criteria.md` (steps 11 and 17), `fixtures/seed/` if it exists (the test data designer's seed JSON: use it), `sources/data-room/05_tech_sandbox/sandbox/` (how real seed data looks).
 
 **Your files:** `db/**` (`schema.sql`, `keep.sql`, `seed/*.sql`, `tests/*.sql`, a short `README`-free `CLAUDE.md` index), `.agents/checks/data.md` (bring up to date briefly), `.agents/runs/002-skeleton-and-slice-a/data-report.md`.
 

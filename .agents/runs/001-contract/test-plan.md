@@ -63,10 +63,10 @@ Files alone can prove these, and only these. All other lines print `fail | missi
 
 | Line | Script | Passes when |
 |---|---|---|
-| 1 | `stages/1-1.mjs` | `docs/product/criteria.md` has a `## Step <id>` heading for every must step id, and each has non-empty `Clients`, `Given`, `When`, `Then` and `Events`. It also needs a scenario list, which the test data role writes. That role does not start this round, so the line prints fail and says "criteria x of 23 complete, scenarios: none" |
+| 1 | `stages/1-1.mjs` | `.agents/docs/product/criteria.md` has a `## Step <id>` heading for every must step id, and each has non-empty `Clients`, `Given`, `When`, `Then` and `Events`. It also needs a scenario list, which the test data role writes. That role does not start this round, so the line prints fail and says "criteria x of 23 complete, scenarios: none" |
 | 2 | `stages/1-2.mjs` | All 23 steps have non-empty `Proof`, `Pass line` and `Pass line from`. A pass line is a real one: not TBD, todo, n/a or a question mark, and it holds a number or yes, no, all or none |
-| 3 | `stages/1-3.mjs` | `docs/product/selection-sheet.md` and three `docs/product/flow-<n>-*.md` files exist, start with `Agent draft.` and are not stubs (20 or more non-blank lines) |
-| 6 | `stages/1-6.mjs` | The note exists at `docs/architecture/security-design.md`. The line also needs the security owner's paper attack and the step 17 walk, which a file cannot prove, so it passes only when a `security-report.md` in a run folder names the note. Until then: fail, "note exists, attack not on file" |
+| 3 | `stages/1-3.mjs` | `.agents/docs/product/selection-sheet.md` and three `.agents/docs/product/flow-<n>-*.md` files exist, start with `Agent draft.` and are not stubs (20 or more non-blank lines) |
+| 6 | `stages/1-6.mjs` | The note exists at `.agents/docs/architecture/security-design.md`. The line also needs the security owner's paper attack and the step 17 walk, which a file cannot prove, so it passes only when a `security-report.md` in a run folder names the note. Until then: fail, "note exists, attack not on file" |
 | 7 | `stages/1-7.mjs` | Every row of every checks file has its guards resolved, no entry in `guards.json` points at a check that is gone, and the command runs. The check is on the lines the command prints, so it needs no other role's work |
 
 ## What this plan rests on

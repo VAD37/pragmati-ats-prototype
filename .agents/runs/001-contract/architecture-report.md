@@ -16,7 +16,7 @@ limits: tunnel 64, proxy 64, deployer 128, api 320, jobs 512, ai 160, db 448, me
 files under docs/ written: 16, first line "Agent draft." on all
 events: 43      route rows: 63      must steps with no route row: 0
 must steps with no event of their own: 18, P1, P2, P3 (they only read)
-folders to 4 levels: 33, missing CLAUDE.md: 12 (none in docs/architecture or docs/decisions)
+folders to 4 levels: 33, missing CLAUDE.md: 12 (none in .agents/docs/architecture or .agents/docs/decisions)
 ```
 
 | # | Check | On paper | In code |
@@ -27,7 +27,7 @@ folders to 4 levels: 33, missing CLAUDE.md: 12 (none in docs/architecture or doc
 | 4 | Schema check at each hand-off, each CV its own work | pass. Hand-offs with no named schema: 0 of 7 (`system-map.md`, section 4) | waits: the stop-the-worker test |
 | 5 | A person can overrule every AI value | pass. AI-written columns with no person value and no overrule row: 0 (`tables.md`, section 6) | waits |
 | 6 | A note per difference from the data-room design | pass. Differences 8, notes 8 | none |
-| 7 | Index-only `CLAUDE.md` per folder | **fail**. 12 folders have none: `.agents/local`, `.agents/runs/000-flow-triage`, `.agents/runs/001-contract`, `.claude`, `evals/prompts`, `evals/spike` and 3 under it, `fixtures`, `fixtures/cvs`, `fixtures/cvs/lib`. None is mine. `docs/CLAUDE.md` does not list `docs/decisions/` yet (orchestrator, hand-off 3) | same script |
+| 7 | Index-only `CLAUDE.md` per folder | **fail**. 12 folders have none: `.agents/local`, `.agents/runs/000-flow-triage`, `.agents/runs/001-contract`, `.claude`, `evals/prompts`, `evals/spike` and 3 under it, `fixtures`, `fixtures/cvs`, `fixtures/cvs/lib`. None is mine. `docs/CLAUDE.md` does not list `.agents/docs/decisions/` yet (orchestrator, hand-off 3) | same script |
 | 8 | A status change writes one row | pass. One table, `applications`; no copy of a CV per job; the duplicate check is called from upload only | waits |
 | 9 | Personal data on one person record | pass, with one gap said in the note: after a reset, stored AI replies are kept with no person tie until the same CV comes back | waits |
 | 10 | Client behaviour is a module | pass (design) | waits |
@@ -44,7 +44,7 @@ Done-when lines of the brief:
 - Step 17 paper walk names every table and store: 22 rows, 22 of 22 personal tables named, plus the spool, the spend file, Prometheus and the mock message box (section 3).
 - Each `DONE.md` architecture rule and where it is met: `tables.md` section 5, pointed to from the note's section 4.
 - Planned memory: 2,304 MB running, 3 GB or less.
-- A note per difference: 8 of 8 (`docs/decisions/`).
+- A note per difference: 8 of 8 (`.agents/docs/decisions/`).
 
 ## Checks I shifted
 
@@ -54,14 +54,14 @@ For my next plan step: check 13 says "with the build container counted"; the orc
 
 ## What changed
 
-- `docs/architecture/tables.md`: 54 tables in two schemas, database roles and row filters, 11 functions, where each rule is met. AI-result tables fitted to the AI contract and closed.
-- `docs/architecture/security-design.md`: who reads stored data, nine answers, the step 17 walk, three own questions, what is left out.
-- `docs/architecture/system-map.md`: stack, parts and memory, what might not fit on the arm64 node and the way out, how a run moves, modules, views, folders by role, commands, how a commit goes live.
-- `docs/architecture/api.md`: 63 route rows for all 23 must steps, shapes for slice A, error codes.
-- `docs/architecture/events.md`: 43 events with fields and steps, the usage event, four script checks.
-- `docs/architecture/mocks.md`: four mocks, contracts, fail switches, who can reach them.
-- `docs/architecture/CLAUDE.md`, `docs/decisions/CLAUDE.md`: indexes.
-- `docs/decisions/001` to `008`: one note per difference.
+- `.agents/docs/architecture/tables.md`: 54 tables in two schemas, database roles and row filters, 11 functions, where each rule is met. AI-result tables fitted to the AI contract and closed.
+- `.agents/docs/architecture/security-design.md`: who reads stored data, nine answers, the step 17 walk, three own questions, what is left out.
+- `.agents/docs/architecture/system-map.md`: stack, parts and memory, what might not fit on the arm64 node and the way out, how a run moves, modules, views, folders by role, commands, how a commit goes live.
+- `.agents/docs/architecture/api.md`: 63 route rows for all 23 must steps, shapes for slice A, error codes.
+- `.agents/docs/architecture/events.md`: 43 events with fields and steps, the usage event, four script checks.
+- `.agents/docs/architecture/mocks.md`: four mocks, contracts, fail switches, who can reach them.
+- `.agents/docs/architecture/CLAUDE.md`, `.agents/docs/decisions/CLAUDE.md`: indexes.
+- `.agents/docs/decisions/001` to `008`: one note per difference.
 - `.agents/checks/architecture.md`: four lines added to "Watch for".
 
 ## Decisions I made
@@ -102,7 +102,7 @@ Where the build differs from my plan, it is marked "changed".
 
 ## Pushback
 
-- Clash: my check 12 (events hold no personal data, security question 8) against `docs/product/criteria.md`, steps 9 and 14, which list "reason" and the reviewer's comment as event fields.
+- Clash: my check 12 (events hold no personal data, security question 8) against `.agents/docs/product/criteria.md`, steps 9 and 14, which list "reason" and the reviewer's comment as event fields.
 - I need: no free text in an event, because events are kept after an erase (`DONE.md` step 17, step P1). The other side needs: a stored, unchangeable reason and comment (`DONE.md` step 9).
 - I would accept: the criteria say "decision event (role, old value, new value) and a stored reason". `decisions` is add-only, so the reason cannot be changed.
 - Breaks if I lose: a recruiter types a name in a reason, and it stays in the events after that person is erased.
@@ -119,7 +119,7 @@ Where the build differs from my plan, it is marked "changed".
 - **Test**: add architecture checks 8 to 14 to `tests/checks/guards.json` with the steps in my checks file. Contract tests under `tests/api/`, SQL tests under `tests/sql/`.
 - **Product**: the pushback above; the plain messages for the error codes in `api.md`, section 4.
 - **UI**: the guest page at `/r#<code>`; a front-end build that fits a 512 MB Node heap.
-- **Orchestrator**: add `docs/decisions/` to `docs/CLAUDE.md` and fix its line for `docs/architecture/`; copy the plan's check shifts and the decisions above to `decisions.md`.
+- **Orchestrator**: add `.agents/docs/decisions/` to `docs/CLAUDE.md` and fix its line for `.agents/docs/architecture/`; copy the plan's check shifts and the decisions above to `decisions.md`.
 
 ## For the owner's inbox
 

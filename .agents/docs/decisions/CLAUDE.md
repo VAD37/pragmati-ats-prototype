@@ -1,6 +1,6 @@
 Agent draft.
 
-# docs/decisions/ index
+# .agents/docs/decisions/ index
 
 One short note per choice that differs from the data-room design. Each has options, the choice, its cost, and how to undo it. Written by the architecture owner.
 

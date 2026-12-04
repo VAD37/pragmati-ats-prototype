@@ -1,4 +1,4 @@
-// Fake back end for VITE_FAKE_API=1. Same routes and shapes as docs/architecture/api.md.
+// Fake back end for VITE_FAKE_API=1. Same routes and shapes as .agents/docs/architecture/api.md.
 // State lives in memory for the tab; the signed-in user is kept in sessionStorage.
 import raw from './data.json';
 import type { ApplicationRow, Band, Criterion, Job, Run, RunItem, Session } from '../api/types';

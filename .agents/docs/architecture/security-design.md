@@ -198,7 +198,7 @@ The outside-question step was skipped this round (owner, 4 Dec, speed mode). The
 
 ## 6. Left out, and said so
 
-Not built, each with its reason in `docs/decisions/008-data-room-security-items-left-out.md`: real sign-in with a second factor, a chained hash over events, a key per client for stored data, storage pinned to Vietnam, a no-retention contract with the AI provider, seven-year keeping of events.
+Not built, each with its reason in `.agents/docs/decisions/008-data-room-security-items-left-out.md`: real sign-in with a second factor, a chained hash over events, a key per client for stored data, storage pinned to Vietnam, a no-retention contract with the AI provider, seven-year keeping of events.
 
 ## 7. Known and accepted
 

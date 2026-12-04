@@ -6,9 +6,9 @@ Check column: `stage 1 line N` is an exit line in `STAGES.md`. `<role file>/*` i
 
 | # | What fails | How to see it | Check | Owner role | State |
 |---|---|---|---|---|---|
-| 1 | No criterion file with all fields for the 23 must steps, and no scenario list | `node tests/checks/stages/1-1.mjs`. Needs `docs/product/criteria.md` and `docs/test-data/scenarios.md` | stage 1 line 1 | Product, Test data | open |
+| 1 | No criterion file with all fields for the 23 must steps, and no scenario list | `node tests/checks/stages/1-1.mjs`. Needs `.agents/docs/product/criteria.md` and `docs/test-data/scenarios.md` | stage 1 line 1 | Product, Test data | open |
 | 2 | Proof and pass line not readable for each must step | `node tests/checks/stages/1-2.mjs` | stage 1 line 2 | Product | open |
-| 3 | The selection sheet and 3 flow sheets are not in `docs/product/` | `node tests/checks/stages/1-3.mjs` | stage 1 line 3 | Product | open |
+| 3 | The selection sheet and 3 flow sheets are not in `.agents/docs/product/` | `node tests/checks/stages/1-3.mjs` | stage 1 line 3 | Product | open |
 | 4 | API, table and event contracts: no script yet, and files not written | Command prints missing: no script | stage 1 line 4 | Architecture | open |
 | 5 | Job form, criteria list, CV profile, scoring rule and cost design contracts: no script yet | Command prints missing: no script | stage 1 line 5 | AI evaluation | open |
 | 6 | Security design note not written, and no paper attack on file | `node tests/checks/stages/1-6.mjs` | stage 1 line 6 | Architecture, Security | open |

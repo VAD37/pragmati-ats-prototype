@@ -17,7 +17,7 @@ Changed in round 002: the message box is one box per browser session, and `api` 
 | Message box | Mail or text to a person with no account | api | `POST /mock/messages {box, to, kind, body}`, `kind` is `link` or `password`; returns `id`. `GET /mock/messages` lists the messages of one box, newest first: the box named by the caller's `box` cookie | `down`, `slow` | Down: makes no link and says "The message service is not answering. No link was sent. Try again." Slow: the link is made after the wait |
 | AI | The AI provider | ai | `POST /mock/ai/v1/messages`, the same request and reply shape as the real call (AI contract, sections 4 and 4.5). A recorded reply when one matches, else the keyword rules. Usage comes back with model `mock` and cost $0 | `down`, `slow`, `budget`, `malformed` | Down or slow: the run shows "waiting for the AI" and tries again. Budget: the call is refused at $0 and the recruiter carries on by hand. Malformed: that one CV fails with a plain message |
 
-The AI mock's rules and recorded replies are the AI owner's (`docs/ai/ai-contract.md`, section 4.5; `evals/spike/out/`). `AI_MODE=mock` points `ai` at this mock. `AI_MODE=real` points it at the provider. Both replies pass the same schema check.
+The AI mock's rules and recorded replies are the AI owner's (`.agents/docs/ai/ai-contract.md`, section 4.5; `evals/spike/out/`). `AI_MODE=mock` points `ai` at this mock. `AI_MODE=real` points it at the provider. Both replies pass the same schema check.
 
 ## The message box: one box per browser session
 

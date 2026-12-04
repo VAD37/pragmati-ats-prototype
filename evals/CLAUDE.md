@@ -1,6 +1,6 @@
 # evals/ index
 
-Owned by the AI evaluation owner. The contract these serve: [../docs/ai/ai-contract.md](../docs/ai/ai-contract.md).
+Owned by the AI evaluation owner. The contract these serve: [.agents/docs/ai/ai-contract.md](../.agents/docs/ai/ai-contract.md).
 
 - `ledger.jsonl`: one line per real AI call made outside the product (spikes, evaluation runs). The product counts it as money already spent against the $10 budget. Append only.
 - `prompts/`: the prompts the backend starts from. v2 is used by `app/ai/`; v1 is the spike's. The tag list is appended to read and draft at run time.

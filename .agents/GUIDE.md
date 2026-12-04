@@ -1,6 +1,6 @@
 # Guide for every agent
 
-Read this, then `case-brief.md` in this folder (what the case, the assignment and the sources say matters, with a source line for each), `platform-core.md` in this folder, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
+Read this, then `case-brief.md` in this folder (what the case, the assignment and the sources say matters, with a source line for each), `platform-core.md` and `lessons.md` in this folder, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
 
 Every role's work passes two gates before it is committed: the source drift check and the validator check (`checks/gates.md`, `STAGES.md` section 2b). Build only what traces to a source line. Where the sources are silent, leave the feature out.
 
@@ -25,7 +25,7 @@ How to use the ranking:
 - If a file in `.agents/` disagrees with anything ranked above it, the `.agents/` file is wrong. Fix it and log the change in `decisions.md`.
 - A number taken from the data room is checked against the session notes before use. If they differ, the session notes win.
 - Lines in course files that say "stop at the gate", "owner decides" or "wait for approval" do not apply. The owner removed the gates on 4 Dec. `DONE.md` section 5 holds a default for each of those choices.
-- A file under `docs/` whose first line is `Agent draft.` was written by an agent. It ranks with `.agents/`, not with the owner's files.
+- `docs/` holds only the owner's own files. Agent-written docs live in `.agents/` (`.agents/docs/`, `case-brief.md`, `platform-core.md`, `lessons.md`) and rank with `.agents/`. Never write an agent file into `docs/`.
 - If two owner files disagree, follow the one edited last, log it, and add one inbox line. Do not wait.
 - If no source says, write "unknown" and give a range. Never invent a fact, a number or a requirement.
 

@@ -1,4 +1,4 @@
-"""The AI mock: POST /mock/ai/v1/messages, the provider's request and reply shape (docs/architecture/mocks.md).
+"""The AI mock: POST /mock/ai/v1/messages, the provider's request and reply shape (.agents/docs/architecture/mocks.md).
 
 Mounted by the `mocks` part (app/mocks/server.py includes `router`). Answers, in this order:
 1. A recorded reply under evals/replies/<kind>/<key>.json, key = sha256 of (call kind, system text, user turn).

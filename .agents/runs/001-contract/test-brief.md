@@ -23,7 +23,7 @@
 
 1. The command. It reads the check tables in `.agents/checks/*.md`, so a role that adds, drops or rewrites a check changes the output with no edit to the command. For each check it runs the script registered for it, if one exists. No script: the line says fail, missing. Other roles' checks files are read, never written.
 2. One line per check: group, role, check number, pass or fail or parked, the must steps it guards if the checks file says, and a few words of why.
-3. A stage group: one line per exit line of the current stage in `STAGES.md` section 2. This round, write the scripts for the stage 1 lines that files alone can prove: the sheets exist; `docs/product/criteria.md` has 23 steps with every field (shape in `plan.md`, hand-off 1); every proof has a pass line; the security design note exists; each checks file names the must steps it guards or says none. The rest print fail, missing.
+3. A stage group: one line per exit line of the current stage in `STAGES.md` section 2. This round, write the scripts for the stage 1 lines that files alone can prove: the sheets exist; `.agents/docs/product/criteria.md` has 23 steps with every field (shape in `plan.md`, hand-off 1); every proof has a pass line; the security design note exists; each checks file names the must steps it guards or says none. The rest print fail, missing.
 4. A summary that fills the `STATUS.md` scoreboard with no hand editing: checks, pass, fail and parked per role, plus must steps passing and exit lines true.
 5. A place for other roles to register a script for one of their checks, described in `tests/checks/CLAUDE.md` in a few lines.
 6. `issues.md`: one line for each failing stage 1 exit line, with its owner role.

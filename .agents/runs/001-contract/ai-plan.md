@@ -26,8 +26,8 @@ On paper at the build step: 3, 5, 9, 10, 12, 15 and 16 can pass on paper (the co
 
 ## What I will change
 
-- `docs/ai/CLAUDE.md`: index, first line `Agent draft.` Serves AI check 7.
-- `docs/ai/ai-contract.md`: the eleven answers, four contracts, three call shapes and the mock, the cost design, the step 8 targets, the spike's numbers. Serves AI checks 1 to 16.
+- `.agents/docs/ai/CLAUDE.md`: index, first line `Agent draft.` Serves AI check 7.
+- `.agents/docs/ai/ai-contract.md`: the eleven answers, four contracts, three call shapes and the mock, the cost design, the step 8 targets, the spike's numbers. Serves AI checks 1 to 16.
 - `evals/CLAUDE.md`, `evals/spike/` (script, made-up CV and job texts), `evals/ledger.jsonl`. Serves AI checks 4 and 8.
 - `.agents/runs/001-contract/ai-report.md`: decisions, check shifts, `DONE.md` lines to change, needs from other roles, spend.
 

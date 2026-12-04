@@ -83,7 +83,7 @@ Formats skipped: none. The image-only page is a drawn JPEG at 150 dpi with noise
 
 Also for `decisions.md`.
 
-- Expected years follow `docs/ai/ai-contract.md` section 3.4: Y is the sum of role months to 2026-12; met at or above the level, partly when 0 < Y < level. The earlier "half of the level" idea was dropped. Language: partly when below the level. Undo: edit `lib/expected.mjs`.
+- Expected years follow `.agents/docs/ai/ai-contract.md` section 3.4: Y is the sum of role months to 2026-12; met at or above the level, partly when 0 < Y < level. The earlier "half of the level" idea was dropped. Language: partly when below the level. Undo: edit `lib/expected.mjs`.
 - Nice-to-have rule: met count at least half of the nice-to-haves (same as `ceil(0.5 x n)` in the contract). A job with none is strong.
 - Facts use my own tag ids (`go`, `credit_risk`), one per phrase. The AI contract has its own tag list (`evals/spike/tags.json`). Expected verdicts match by kind and tag only. Undo: add a map file.
 - One CV per file, one person per CV except the 2 twins. Same person on two jobs happens in the 60 pairs only when the quota pass reuses a person.
@@ -91,7 +91,7 @@ Also for `decisions.md`.
 - Rules the criteria do not state are marked "assumption" in `scenarios.md`: no tying a job to a frozen or filled position (S1-F-CB), no confirm with zero must-haves (S1-F-SI).
 - `seed/users.json` uses the data-room persona names for the first users (Khanh Bui, Thao Vu, Hoang Le, Mai Truong, Jason Dang). They are course characters, not real people. Others are made up.
 - Pay lines are in job texts and CVs on purpose, to test that pay never reaches the AI.
-- Did not read `docs/architecture/tables.md` for seed shape: the seed is JSON, not tied to tables, as the brief says.
+- Did not read `.agents/docs/architecture/tables.md` for seed shape: the seed is JSON, not tied to tables, as the brief says.
 
 ## Pushback
 

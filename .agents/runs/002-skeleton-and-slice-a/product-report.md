@@ -17,11 +17,11 @@ None.
 
 ## What changed
 
-- `docs/product/criteria.md`: steps 9 and 14 Proof and Events say events hold role, old and new value (step 9) or value (step 14) and a length, no free text; reason and comment live on rows tied to the person. Added proof items (d) and (e) with pass lines to both.
-- `docs/product/criteria.md`: step 2 accept time measured at the server from last byte in to answer out; pages read plus pages flagged "image, not read" equal pages in the file.
-- `docs/product/criteria.md`: every Events line uses the names in `events.md`. 23 `## Step` headings and the eight field names are unchanged. The intro line about "final names in round 002" now points to `events.md`.
-- `docs/product/messages.md` (new): 18 rows, one per error code in `api.md` section 4 (`link_refused` split into four), English and Vietnamese, under 20 words each.
-- `docs/product/CLAUDE.md`: index line for `messages.md`.
+- `.agents/docs/product/criteria.md`: steps 9 and 14 Proof and Events say events hold role, old and new value (step 9) or value (step 14) and a length, no free text; reason and comment live on rows tied to the person. Added proof items (d) and (e) with pass lines to both.
+- `.agents/docs/product/criteria.md`: step 2 accept time measured at the server from last byte in to answer out; pages read plus pages flagged "image, not read" equal pages in the file.
+- `.agents/docs/product/criteria.md`: every Events line uses the names in `events.md`. 23 `## Step` headings and the eight field names are unchanged. The intro line about "final names in round 002" now points to `events.md`.
+- `.agents/docs/product/messages.md` (new): 18 rows, one per error code in `api.md` section 4 (`link_refused` split into four), English and Vietnamese, under 20 words each.
+- `.agents/docs/product/CLAUDE.md`: index line for `messages.md`.
 
 ## Decisions I made
 

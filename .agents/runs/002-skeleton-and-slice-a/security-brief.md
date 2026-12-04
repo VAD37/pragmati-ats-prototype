@@ -2,7 +2,7 @@
 
 **Goal:** every hole in the security design is on paper before the code exists, each with the must step it breaks and the smallest fix.
 
-**Works cold.** Read only: `.agents/GUIDE.md` (sections 1, 4, 7), `.agents/roles/security.md`, `.agents/checks/security.md`, the nine questions in `.agents/DONE.md` section 2 ("Security design") with steps 4, 11 to 17 and P1 of section 3 and defaults 23, 24, 27, 28 of section 5, then `docs/architecture/security-design.md`, `tables.md`, `api.md`, `events.md`, `mocks.md`, `system-map.md`, and `docs/ai/ai-contract.md`. Do not read any plan, report or brief of another role.
+**Works cold.** Read only: `.agents/GUIDE.md` (sections 1, 4, 7), `.agents/roles/security.md`, `.agents/checks/security.md`, the nine questions in `.agents/DONE.md` section 2 ("Security design") with steps 4, 11 to 17 and P1 of section 3 and defaults 23, 24, 27, 28 of section 5, then `.agents/docs/architecture/security-design.md`, `tables.md`, `api.md`, `events.md`, `mocks.md`, `system-map.md`, and `.agents/docs/ai/ai-contract.md`. Do not read any plan, report or brief of another role.
 
 **Your files:** `.agents/runs/002-skeleton-and-slice-a/security-report.md`, `.agents/checks/security.md` (bring up to date briefly).
 

@@ -29,12 +29,12 @@ Not shifted to make a fail pass: no check has run yet.
 
 ## What I will change
 
-- `docs/architecture/CLAUDE.md`: index of the folder, serves check 7
-- `docs/architecture/system-map.md`: parts, what each talks to, mocks, memory per part, the start command, the source of each of the three views, serves checks 1, 3, 13, 14
-- `docs/architecture/tables.md`: the table layout, where each architecture rule is met, AI-result tables marked open, serves checks 2, 5, 8, 9, 10, 11
-- `docs/architecture/mocks.md`: each mock, its contract, its fail switch, serves check 1
-- `docs/architecture/security-design.md`: nine answers, each with a mechanism, a test and its unknowns; the paper walk of step 17, serves checks 9, 11, 12
-- `docs/decisions/CLAUDE.md` and five notes, listed below, serves checks 6, 7
+- `.agents/docs/architecture/CLAUDE.md`: index of the folder, serves check 7
+- `.agents/docs/architecture/system-map.md`: parts, what each talks to, mocks, memory per part, the start command, the source of each of the three views, serves checks 1, 3, 13, 14
+- `.agents/docs/architecture/tables.md`: the table layout, where each architecture rule is met, AI-result tables marked open, serves checks 2, 5, 8, 9, 10, 11
+- `.agents/docs/architecture/mocks.md`: each mock, its contract, its fail switch, serves check 1
+- `.agents/docs/architecture/security-design.md`: nine answers, each with a mechanism, a test and its unknowns; the paper walk of step 17, serves checks 9, 11, 12
+- `.agents/docs/decisions/CLAUDE.md` and five notes, listed below, serves checks 6, 7
 - `.agents/runs/001-contract/architecture-report.md`: paper results per check, decisions, `DONE.md` lines to change, needs from other roles
 
 The rest of this section is the design those files will hold. A fresh agent can build the files from it.
@@ -60,7 +60,7 @@ Why files in the database. One sweep then erases a person (architecture rule 3).
 
 Why three services from one image. `api` answers people and never calls the AI. `jobs` opens untrusted files and has no way out to the internet and no AI key. `ai` holds the key and the way out, and its database role cannot read raw CV text, identity fields, files or notes. So "what is sent to the AI" and "notes never go to the AI" are database grants, testable in SQL, not promises in code.
 
-Decision notes to write in `docs/decisions/`:
+Decision notes to write in `.agents/docs/decisions/`:
 
 1. No Redis: queue, reuse and counters in PostgreSQL.
 2. CV files kept in the database.

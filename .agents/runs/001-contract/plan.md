@@ -12,9 +12,9 @@ Started 4 Dec by the orchestrator. Stage 1, Contract. Usage at start: 13% (pause
 
 | Role | Model | Writes | Stage 1 exit lines it serves |
 |---|---|---|---|
-| Product | Opus | `docs/product/` (selection sheet, 3 flow sheets, criteria, number check), `checks/product.md` | Number comparison. A criterion and a proof with a pass line per must step. The sheets exist |
-| Architecture | Fable | `docs/architecture/` (system map, tables, mocks, security design), `docs/decisions/`, `checks/architecture.md` | The security design note. Table contract. Stack |
-| AI evaluation | Opus | `docs/ai/` (AI contract), `evals/` (spike and spend ledger), `checks/ai.md` | The AI contract. Job form, criteria list, CV profile and scoring rule as contracts. The cost design |
+| Product | Opus | `.agents/docs/product/` (selection sheet, 3 flow sheets, criteria, number check), `checks/product.md` | Number comparison. A criterion and a proof with a pass line per must step. The sheets exist |
+| Architecture | Fable | `.agents/docs/architecture/` (system map, tables, mocks, security design), `.agents/docs/decisions/`, `checks/architecture.md` | The security design note. Table contract. Stack |
+| AI evaluation | Opus | `.agents/docs/ai/` (AI contract), `evals/` (spike and spend ledger), `checks/ai.md` | The AI contract. Job form, criteria list, CV profile and scoring rule as contracts. The cost design |
 | Test | Sonnet | `tests/checks/`, `tests/CLAUDE.md`, `checks/test.md`, `issues.md` | The check command |
 
 Each role also writes its own `<role>-plan.md` and `<role>-report.md` in this folder. No two roles share a file.
@@ -25,7 +25,7 @@ Not started this round, and why: security (it attacks the design note, which doe
 
 Two roles build against these, so they are fixed here.
 
-1. **Criteria file.** `docs/product/criteria.md` holds one `## Step <id>` heading per must step, ids as in `DONE.md` section 3 (1 to 18, P1 to P5). Under each heading, one line per field, each starting with the bold field name: `**Clients:**`, `**Given:**`, `**When:**`, `**Then:**`, `**Proof:**`, `**Pass line:**`, `**Pass line from:**`, `**Events:**`. The check command reads these field names.
+1. **Criteria file.** `.agents/docs/product/criteria.md` holds one `## Step <id>` heading per must step, ids as in `DONE.md` section 3 (1 to 18, P1 to P5). Under each heading, one line per field, each starting with the bold field name: `**Clients:**`, `**Given:**`, `**When:**`, `**Then:**`, `**Proof:**`, `**Pass line:**`, `**Pass line from:**`, `**Events:**`. The check command reads these field names.
 2. **Decisions.** Roles write their decisions and check shifts in their report only. The orchestrator copies them into `decisions.md`. This keeps one writer per file.
 3. **Indexes.** A role that makes a folder writes that folder's `CLAUDE.md` index. The orchestrator adds the new folders to `docs/CLAUDE.md` and the root `CLAUDE.md`.
 4. **`DONE.md`.** No role edits it. A role that finds a wrong number or a missing default lists it in its report. The orchestrator makes the change.

@@ -1,4 +1,4 @@
-// Shapes from docs/architecture/api.md, section 3. Fields marked "gap" are not in api.md yet;
+// Shapes from .agents/docs/architecture/api.md, section 3. Fields marked "gap" are not in api.md yet;
 // the UI report lists them under "Needs from other roles".
 
 export type Role = 'recruiter' | 'manager' | 'admin';

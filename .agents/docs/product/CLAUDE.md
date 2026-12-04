@@ -1,6 +1,6 @@
 Agent draft.
 
-# docs/product/ index
+# .agents/docs/product/ index
 
 Written by the product owner role. Every file starts with `Agent draft.` until the owner adopts it.
 

@@ -2,7 +2,7 @@ Agent draft.
 
 # Decision 006: stored facts and tags, no vector search at the start
 
-4 Dec, architecture owner with the AI owner (`docs/ai/ai-contract.md`, questions 1 to 3). Differs from data room 5.1 and 5.4 (CV chunks as embeddings in pgvector, a reranker).
+4 Dec, architecture owner with the AI owner (`.agents/docs/ai/ai-contract.md`, questions 1 to 3). Differs from data room 5.1 and 5.4 (CV chunks as embeddings in pgvector, a reranker).
 
 | | |
 |---|---|

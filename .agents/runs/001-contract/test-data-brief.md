@@ -5,10 +5,10 @@ Started late in the round, as soon as the criteria existed (speed mode, owner 4 
 **Goal:** the data that proves each must step exists in the repo: scenarios with expected results, the 100 generated CVs, the job texts, and the seed data for both clients.
 
 **Read first:** `.agents/GUIDE.md` (sections 1, 3, 7, 8), `.agents/roles/test-data.md`, `.agents/checks/test-data.md`, `.agents/runs/001-contract/plan.md`, then:
-- `docs/product/criteria.md` (the 23 criteria: your scenarios come from these) and the 3 flow sheets beside it
+- `.agents/docs/product/criteria.md` (the 23 criteria: your scenarios come from these) and the 3 flow sheets beside it
 - `.agents/DONE.md` section 3 and section 5 (defaults 3, 6, 18, 25, 26, 33, 36, 39, 40, 44)
 - `.agents/runs/000-flow-triage/cv-sources.md` (the mix of the 100 CVs)
-- `docs/ai/ai-contract.md` and `docs/architecture/tables.md` if they exist when you start (both are being written now; do not wait for them)
+- `.agents/docs/ai/ai-contract.md` and `.agents/docs/architecture/tables.md` if they exist when you start (both are being written now; do not wait for them)
 - `sources/data-room/05_tech_sandbox/sandbox/` (seed and schema: the template for how real data looks) and data room 4.2 (personas)
 
 **Your files:**

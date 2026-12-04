@@ -1,4 +1,4 @@
-"""The outside systems the product talks to, mocked (docs/architecture/mocks.md). State in memory; reset clears it.
+"""The outside systems the product talks to, mocked (.agents/docs/architecture/mocks.md). State in memory; reset clears it.
 
 Sign-in and HR positions read fixtures/seed/users.json and positions.json baked into the image.
 A user's `code` is the `id` in users.json; db/seed must use the same codes.

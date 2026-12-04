@@ -1,6 +1,6 @@
 Gate 1, AI part, round 002: FAIL
 
-Scope: app/ai/** (new and service.py), evals/** (prompts v2, tags/, e2e.py, run.py, CLAUDE.md), docs/ai/ai-contract.md diff, db/seed/040_skill_tags.sql diff, .agents/checks/ai.md diff. Sources used: .agents/DONE.md, docs/ai-model-budget.md, .agents/platform-core.md, docs/features.md, .agents/decisions.md. .agents/case-brief.md does not exist, so checks 4 and 6 rest on DONE.md and STAGES.md.
+Scope: app/ai/** (new and service.py), evals/** (prompts v2, tags/, e2e.py, run.py, CLAUDE.md), .agents/docs/ai/ai-contract.md diff, db/seed/040_skill_tags.sql diff, .agents/checks/ai.md diff. Sources used: .agents/DONE.md, docs/ai-model-budget.md, .agents/platform-core.md, docs/features.md, .agents/decisions.md. .agents/case-brief.md does not exist, so checks 4 and 6 rest on DONE.md and STAGES.md.
 
 ## Check 1: user- or demo-visible things trace to a source (untraced scope-adders: 0)
 
@@ -67,7 +67,7 @@ Scope: app/ai/** (new and service.py), evals/** (prompts v2, tags/, e2e.py, run.
 - Scoring against DONE.md default 36 and 42: matches (see Check 1). pass
 - Draft: any_of means "or" (prompt v2): DONE.md default 33 (criterion is one line with kind and tags). pass
 - Same CV, same job text: 0 calls (work.py:82, contract 4.6): DONE.md default 5, step 1 and 7. pass
-- docs/ai/ai-contract.md contradicts itself on `title` (line 40 "120 max", line 104 and work.py:176 cut to 80): internal to an agent file, not a source. Reported, not counted.
+- .agents/docs/ai/ai-contract.md contradicts itself on `title` (line 40 "120 max", line 104 and work.py:176 cut to 80): internal to an agent file, not a source. Reported, not counted.
 
 ## Check 4: where sources are silent, the work leaves the feature out
 
@@ -99,4 +99,4 @@ Scope: app/ai/** (new and service.py), evals/** (prompts v2, tags/, e2e.py, run.
 3. app/ai/scoring.py:121-123 (`order_key`): the order inside a band is agent-set (DONE.md leaves it open, security question 9) and not logged. Fix: add a `decisions.md` row.
 4. app/ai/work.py:121 (a timed-out real call keeps the worst-case cost as spent): agent-set budget rule, not logged. Fix: add a `decisions.md` row.
 5. .agents/checks/ai.md (diff, the 3-letters-or-less case-sensitive tag rule) and app/ai/tags.py: agent-set matching rule, not logged. Fix: add a `decisions.md` row.
-6. Note, not a fail: docs/ai/ai-contract.md line 40 says `title` 120 max, line 104 and work.py:176 cut to 80. Fix: make the contract say 80.
+6. Note, not a fail: .agents/docs/ai/ai-contract.md line 40 says `title` 120 max, line 104 and work.py:176 cut to 80. Fix: make the contract say 80.

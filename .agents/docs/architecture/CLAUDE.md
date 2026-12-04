@@ -1,6 +1,6 @@
 Agent draft.
 
-# docs/architecture/ index
+# .agents/docs/architecture/ index
 
 Written by the architecture owner. The contracts every builder codes against. Decision notes are in [../decisions/](../decisions/CLAUDE.md).
 

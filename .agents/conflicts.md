@@ -11,7 +11,7 @@ None.
 ### 1. Architecture against product: free text in events
 - Raised: round 001
 - Side A needs: no free text in any event, because events stay after a person is erased (architecture check 12; `DONE.md` security question 8, steps 17 and P1)
-- Side B needs: a stored reason and comment that cannot be changed (`docs/product/criteria.md` steps 9 and 14; `DONE.md` step 9)
+- Side B needs: a stored reason and comment that cannot be changed (`.agents/docs/product/criteria.md` steps 9 and 14; `DONE.md` step 9)
 - A would accept: the event holds role, old value, new value and the length of the text; the reason and the comment live on add-only rows tied to the person
 - Breaks if A loses: a name typed in a reason stays in the events after the erase / if B loses: nothing, the reason is still stored and unchangeable
 - Decision: A's offer, by rule 3 (a third way that passes both checks). Settled in the round it was raised

@@ -267,7 +267,7 @@ None. Nothing in the brief breaks one of my checks.
 - Every role: write `scripts/<your checks file>/<n>.mjs` for each check (format in `tests/checks/CLAUDE.md`). Until then each prints fail, missing.
 - Product: exit line 1 needs the criteria file complete (it is: 23 of 23) plus the scenario list from Test data.
 - Test data: write `docs/test-data/scenarios.md`, one `Step <id>` entry per must step with its expected result. Blocks exit line 1.
-- Architecture: security design note at `docs/architecture/security-design.md` (exit line 6). Exit lines 4 and 5 (contracts) have no script yet; I will write them once the files exist and say which paths count.
+- Architecture: security design note at `.agents/docs/architecture/security-design.md` (exit line 6). Exit lines 4 and 5 (contracts) have no script yet; I will write them once the files exist and say which paths count.
 - Security: a `security-report.md` in a run folder that names the security design, for exit line 6.
 - Orchestrator: STATUS.md scoreboard can be filled from the summary table or `--json`. Add the `steps/` and `scripts/` index lines to the root index if wanted. Copy my decisions above into `decisions.md`.
 

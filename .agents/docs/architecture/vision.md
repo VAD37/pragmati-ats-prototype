@@ -2,7 +2,7 @@ Agent draft.
 
 # The Week 2 pictures, and where this build stands against them
 
-The owner's three Week 2 pictures are the core vision (owner, 4 Dec). The requirement and how it is measured are in the owner's [../platform-core.md](../platform-core.md); this file is the map it asks for. They are copied here unchanged from `sources/week2-design/architecture/`:
+The owner's three Week 2 pictures are the core vision (owner, 4 Dec). The requirement and how it is measured are in the owner's [../platform-core.md](../../platform-core.md); this file is the map it asks for. They are copied here unchanged from `sources/week2-design/architecture/`:
 
 - [vision/big-picture.png](vision/big-picture.png): outside sources, the inbox, adapter modules, the ATS core with its four boxes, the outbox, listeners, outside systems.
 - [vision/database.png](vision/database.png): one shared database; each module keeps its own rows in one module data table; a module that breaks its rows breaks nothing else.

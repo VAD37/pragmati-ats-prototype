@@ -1,6 +1,6 @@
 # Scenarios: one normal and one failure per must step, per client
 
-Written from `docs/product/criteria.md` and `.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.
+Written from `.agents/docs/product/criteria.md` and `.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.
 
 **Load.** `node fixtures/cvs/generate.mjs` makes (or remakes, byte-equal) `cvs/files/`, `cvs/manifest.json`, `jobs/`, `expected/`, `seed/` and this file. The reset loads `seed/*.json`. A scenario names the files it needs. "Assumption" marks a rule the criteria do not state.
 

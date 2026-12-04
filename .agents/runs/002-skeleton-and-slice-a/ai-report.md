@@ -187,7 +187,7 @@ Prompts and evaluation in `evals/`:
 Checks and docs:
 
 - `tests/checks/scripts/ai/1.mjs` to `16.mjs`, `lib.mjs`: one script per AI check.
-- `docs/ai/ai-contract.md`: notes on prompt v2, `short_line` and the partial level, plus new sections:
+- `.agents/docs/ai/ai-contract.md`: notes on prompt v2, `short_line` and the partial level, plus new sections:
   - 4.6: how the backend calls this code
   - 4.7: the budget
   - 4.8: the tag list

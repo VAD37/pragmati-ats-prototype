@@ -4,7 +4,7 @@ Agent draft.
 
 Round 001, 4 Dec. Written by the architecture owner for the data, backend and AI builders. The data owner turns this into one schema file, `db/schema.sql`. There are no migration files: the tables are built from nothing (`docs/guide.md`).
 
-Fitted to `docs/ai/ai-contract.md` (sections 3 and 8) and to `.agents/DONE.md` lines 47 to 52. Nothing here is measured. Nothing has run.
+Fitted to `.agents/docs/ai/ai-contract.md` (sections 3 and 8) and to `.agents/DONE.md` lines 47 to 52. Nothing here is measured. Nothing has run.
 
 Changed in round 002 after the security owner's paper attack. Every change is listed, with the exact column, filter, function or grant, in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 

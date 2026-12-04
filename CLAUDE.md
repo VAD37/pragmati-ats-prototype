@@ -7,8 +7,8 @@ Project is in development phase. Deployment commit linked to test server.
 This file is an index only. Detail lives in subfolders; each has its own `CLAUDE.md`.
 
 - [docs/working-agreements.md](docs/working-agreements.md): rules for working here. **Read it before any change.**
-- [.agents/CLAUDE.md](.agents/CLAUDE.md): the agents' workspace: guide, roles and checks, status, runs. The owner reads only `.agents/INBOX.md`.
-- [docs/CLAUDE.md](docs/CLAUDE.md): product, architecture, decisions, validation, telemetry and demo docs.
+- [.agents/CLAUDE.md](.agents/CLAUDE.md): the agents' workspace: guide, docs, roles and checks, status, runs. The owner reads only `.agents/INBOX.md`.
+- [docs/CLAUDE.md](docs/CLAUDE.md): dedicated hand written docs that rarely drift, if agents need generated docs (document that can drift), prefer `.agents/docs/`.
 - [tests/CLAUDE.md](tests/CLAUDE.md): headless browser walks that measure user effort per task (the user tester's).
 - [fixtures/CLAUDE.md](fixtures/CLAUDE.md): test data: CV generator, 100 CVs with manifest, job texts, seed JSON, expected bands, scenarios.
 - [evals/CLAUDE.md](evals/CLAUDE.md): AI prompts, spike, recorded replies, the AI spend ledger.

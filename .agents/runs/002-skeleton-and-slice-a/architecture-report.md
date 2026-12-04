@@ -1,6 +1,6 @@
 # Report: architecture, round 002, fix step
 
-Fix step, no plan. The security owner's 38 rows, the orchestrator's ruling on conflict 2 and the product owner's four gaps, closed in the six files of `docs/architecture/`. Nothing was run: no code is mine. Builders: the four change lists below are all you need.
+Fix step, no plan. The security owner's 38 rows, the orchestrator's ruling on conflict 2 and the product owner's four gaps, closed in the six files of `.agents/docs/architecture/`. Nothing was run: no code is mine. Builders: the four change lists below are all you need.
 
 Rows fixed: 1 to 24 (three with a part left open: 9, 10, 24), and 25, 31, 32, 33, 34, 36, 37. Rows accepted for the demo, in whole or in part: 26, 27, 28, 29, 30, 35, 38. They are in `security-design.md` section 7, "Known and accepted".
 
@@ -181,12 +181,12 @@ None. `.agents/checks/architecture.md`, "Watch for": five lines added from this 
 
 ## What changed
 
-- `docs/architecture/tables.md`: roles, filters, columns, grants and functions, as in the data list.
-- `docs/architecture/security-design.md`: the nine answers rewritten whole, the walk (29 rows), new section 7 "Known and accepted".
-- `docs/architecture/api.md`: section 1 rules, routes, shapes, 5 new error codes.
-- `docs/architecture/events.md`: 2 new names, 2 new keys, readers, writers, the page sum.
-- `docs/architecture/mocks.md`: one box per browser session.
-- `docs/architecture/system-map.md`: parts, work kinds, modules, environment.
+- `.agents/docs/architecture/tables.md`: roles, filters, columns, grants and functions, as in the data list.
+- `.agents/docs/architecture/security-design.md`: the nine answers rewritten whole, the walk (29 rows), new section 7 "Known and accepted".
+- `.agents/docs/architecture/api.md`: section 1 rules, routes, shapes, 5 new error codes.
+- `.agents/docs/architecture/events.md`: 2 new names, 2 new keys, readers, writers, the page sum.
+- `.agents/docs/architecture/mocks.md`: one box per browser session.
+- `.agents/docs/architecture/system-map.md`: parts, work kinds, modules, environment.
 - `.agents/checks/architecture.md`: "Watch for".
 
 ## Decisions I made
@@ -207,7 +207,7 @@ None.
 ## Needs from other roles
 
 - Infra: the proxy logs the path without the query and no header, passes `CF-Connecting-IP` on only from the tunnel, and passes cookies to `GET /mock/messages`. `db` starts with `log_error_verbosity=terse`, `log_min_error_statement=panic`, `log_statement=none`, `log_min_duration_statement=-1`. `compose.yml`: `jobs` gets `DB_PASS_JOBS` and no `DB_PASS_APP`; `init` gets `DB_PASS_JOBS` and `AI_MODE`. Set `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` on the node before `AI_MODE=real`. Read the node's disk: two clients at the limit need 3 GB plus 2 GB of spool.
-- Product: `docs/product/messages.md` needs rows for `job_file_too_large`, `text_too_long`, `slow_down`, `already_answered`, `level_not_offered`; `too_many_runs` should say a run can be stopped; `file_too_large` can now name 95 MB. Criteria step 2: the page sum has three terms; its Events line can add `cv.failed`.
+- Product: `.agents/docs/product/messages.md` needs rows for `job_file_too_large`, `text_too_long`, `slow_down`, `already_answered`, `level_not_offered`; `too_many_runs` should say a run can be stopped; `file_too_large` can now name 95 MB. Criteria step 2: the page sum has three terms; its Events line can add `cv.failed`.
 - Security: `.agents/checks/security.md` check 2 can test the box per browser, and check 13 the stop route.
 - Test data: the report's list stands (a job text with a planted contact, a CV with no name line, a file with a name in its file name, a comment that names another person).
 

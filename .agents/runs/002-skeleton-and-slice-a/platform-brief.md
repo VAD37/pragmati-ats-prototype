@@ -3,9 +3,9 @@
 **Goal:** the skeleton runs with one command on a machine with only Docker, and the same commit runs on the live site: proxy, api, jobs, ai, mocks, db, metrics, init, each inside its memory limit.
 
 **Read first:** `.agents/GUIDE.md` (sections 1, 3, 5, 7, 8), `.agents/roles/infra.md`, `.agents/roles/api.md`, `.agents/checks/infra.md`, `.agents/checks/api.md`, `.agents/runs/002-skeleton-and-slice-a/plan.md`, then:
-- `docs/architecture/system-map.md` (parts, limits, folders, commands, the arm64 risks), `tables.md`, `api.md`, `events.md`, `mocks.md`, `security-design.md`
+- `.agents/docs/architecture/system-map.md` (parts, limits, folders, commands, the arm64 risks), `tables.md`, `api.md`, `events.md`, `mocks.md`, `security-design.md`
 - `docs/deploy.md`, `deploy/` as it is, `scripts/deploy-check.mjs`, `scripts/deploy-node.mjs`
-- `docs/ai-model-budget.md`, `docs/ai/ai-contract.md` (only for the queue kinds and the budget tables)
+- `docs/ai-model-budget.md`, `.agents/docs/ai/ai-contract.md` (only for the queue kinds and the budget tables)
 - The root `CLAUDE.md` notes: you may commit, push, deploy, ssh to the nodes (rpi5 is the demo node) and debug the deployer
 
 **Your files:** `compose.yml`, `Dockerfile`, `.dockerignore`, `deploy/**`, `metrics/**`, `app/**` except `app/ai/` (leave a stub the AI owner fills), `.env.example`, `scripts/` (new helper scripts only), `.agents/checks/infra.md` and `.agents/checks/api.md` (bring up to date briefly), `.agents/runs/002-skeleton-and-slice-a/platform-report.md`. Each new folder gets an index-only `CLAUDE.md`.

@@ -1,6 +1,6 @@
 # app/ai/ index
 
-The AI owner's folder: the only code that calls the AI. Contract: [../../docs/ai/ai-contract.md](../../docs/ai/ai-contract.md) (section 4.6: how the backend calls this).
+The AI owner's folder: the only code that calls the AI. Contract: [.agents/docs/ai/ai-contract.md](../../.agents/docs/ai/ai-contract.md) (section 4.6: how the backend calls this).
 
 - `service.py`: the `ai` part (`python -m app ai`): worker threads claim `ai_read`, `ai_draft`, `ai_judge` as `r_ai`; `/health`, `/metrics` on 9102. `step()` runs one item (used by tests).
 - `work.py`: the three work kinds; `ai_call` (reuse by call key, identity scan, budget hold, send, store reply then usage).

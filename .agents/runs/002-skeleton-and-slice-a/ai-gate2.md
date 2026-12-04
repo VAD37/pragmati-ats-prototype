@@ -34,7 +34,7 @@ Format: claim | what I got | pass / fail / not rerun.
 ## Check 3: citations (all 14 checked; fewer than 20)
 
 22. "`DONE.md` line 26" for the $2 cap | the row numbered 26 (file line 218) says "for $2 at most", and a 10-pair pilot first | pass
-23. `docs/ai/ai-contract.md` sections 4.6, 4.7, 4.8 and 8, plus the v2 notes | headings exist (4.4 prompt v2 fixes, 4.6 backend, 4.7 budget, 4.8 tag list, 8 tables) | pass
+23. `.agents/docs/ai/ai-contract.md` sections 4.6, 4.7, 4.8 and 8, plus the v2 notes | headings exist (4.4 prompt v2 fixes, 4.6 backend, 4.7 budget, 4.8 tag list, 8 tables) | pass
 24. "All of these are also in `.agents/decisions.md`" (10 decisions) | rows 92 to 101 cover all 10, with the same undo steps | pass
 25. Contract 4.6 for the `score` work kind, key `score:<job_id>:<cv_id>[:<12>]` | e2e shows two score rows with those keys, the second with a 12-character suffix. `apply`, `load` and `score` are in `app/ai/scoring.py` | pass
 26. `.agents/checks/ai.md` "Last reviewed" line updated and six "Watch for" lines added; "check text unchanged" | the diff shows one changed line and six added | pass
@@ -44,7 +44,7 @@ Format: claim | what I got | pass / fail / not rerun.
 
 ## Check 4: files
 
-30. All files the report names exist: `app/ai/{work,service,calls,client,budget,scoring,tags,patterns,dates,mock,rules}.py`, `evals/{run,e2e}.py`, `evals/prompts/*.v2.md` (3), `evals/tags/{extra.json,make-tags.mjs}`, `evals/runs/*.json`, `tests/checks/scripts/ai/1.mjs` to `16.mjs` plus `lib.mjs`, `docs/ai/ai-contract.md`, `.agents/checks/ai.md`, `app/ai/CLAUDE.md`, `evals/CLAUDE.md`, `db/seed/040_skill_tags.sql` | all present and modified or new; spot checks of content (work kinds, `/health` and `/metrics`, `hold` and `settle`, `worst_case`, 429 and 529 mapping, `--real` cap) hold | pass
+30. All files the report names exist: `app/ai/{work,service,calls,client,budget,scoring,tags,patterns,dates,mock,rules}.py`, `evals/{run,e2e}.py`, `evals/prompts/*.v2.md` (3), `evals/tags/{extra.json,make-tags.mjs}`, `evals/runs/*.json`, `tests/checks/scripts/ai/1.mjs` to `16.mjs` plus `lib.mjs`, `.agents/docs/ai/ai-contract.md`, `.agents/checks/ai.md`, `app/ai/CLAUDE.md`, `evals/CLAUDE.md`, `db/seed/040_skill_tags.sql` | all present and modified or new; spot checks of content (work kinds, `/health` and `/metrics`, `hold` and `settle`, `worst_case`, 429 and 529 mapping, `--real` cap) hold | pass
 31. Files the report attributes to itself outside its own folders | none. Other changes in the working tree (`app/api/*`, `app/jobs/*`, `app/core/*`, `app/modules/`, `db/schema.sql`, `.agents/STAGES.md`, `.agents/checks/CLAUDE.md`, `.agents/checks/gates.md`) are not claimed by the AI report and none of the diffs I looked at touch AI work. `.agents/decisions.md` is edited too, and the report says so | pass
 
 ## Check 5: regressions (`node tests/checks/run.mjs`, whole)

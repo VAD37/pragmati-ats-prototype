@@ -1,0 +1,8 @@
+# .agents/docs/ index
+
+Docs written by agents. They rank with the rest of `.agents/`: below the owner's `docs/`, the sources and the code. Moved here from `docs/` on 4 Dec, because `docs/` holds only the owner's own files.
+
+- [architecture/CLAUDE.md](architecture/CLAUDE.md): system map, tables, security design, API routes, events, mocks, the Week 2 vision.
+- [decisions/CLAUDE.md](decisions/CLAUDE.md): one note per choice that differs from the data-room design.
+- [product/CLAUDE.md](product/CLAUDE.md): selection sheet, 3 flow sheets, 23 criteria, number check.
+- [ai/CLAUDE.md](ai/CLAUDE.md): the AI contract: calls, profile, criteria, scoring rule, cost design.
