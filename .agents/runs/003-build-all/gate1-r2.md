@@ -27,6 +27,14 @@ Core rule by command:
 | 4 | 22 days to cut: 10-prototype.md:123, :129 (SR-01) | arithmetic on handout :112 | 46 − 24 = 22. Note: week3-delivery-brief.md:26 names "19d CB" offline wait-states, a different measure, not a conflict | same |
 | 5 | Time to offer today 46 days: 00-overview.md:10; 10-prototype.md:123 (SR-01) | handout :9, :17, :101, :112; data room 0.1:107, 2.2 directory:31, 3.2:106, 4.2:74 | 46 days in every cited place | same |
 | 6 | Time to offer target 24 days: 00-overview.md:10; 10-prototype.md:123 (SR-01) | handout :112; brief :26 "<= 24 days"; data room 0.1:107, 3.2:106 "<=24" | 24 (stated as target, some places "<= 24") | same |
+| 7 | Carbon Bank screening "2 outside tools to 0": 10-prototype.md:127 (SR-09) | sources/session6/flows-handout-text.md:250 | CB-F4 context switches: "Pragmati AI Beta (Frozen/Bypassed) -> Local PDF Viewer + Excel Shortlist Tab": 2 tools outside the product; "to 0" is the design, not a source figure (SR-09 says so) | same |
+| 8 | Silico bulk ingest and screening today 11.5 hours a batch: 10-prototype.md:132, :137 (SR-04) | sources/session6/flows-handout-text.md:120, :441, :454 | stage "3. Bulk Ingest & AI Scan" 11.5 h; SI-F4 "11.5h As-Is"; "11.5 working hrs consumed" (the handout says per stage of the 40-hour JD-to-shortlist, not literally "a batch") | same |
+| 9 | Silico bulk ingest target 1.25 hours: 10-prototype.md:132, :137 (SR-04) | sources/session6/flows-handout-text.md:120, :441, :60 "11.5h -> 1.25h" | target 1.25 h | same |
+| 10 | Cost per evaluation $0.000788: 00-overview.md:17 (SR-19, 90-source.md:42) | evals/ledger.jsonl, run "pilot-003" (10 of 21 rows) | 10 rows, 10 distinct calls (one CV-job pair each); sum cost_usd 0.0078750 / 10 = 0.0007875, rounds to 0.000788 | same |
+| 11 | Shared core share 95.8% (411 of 9,844 lines in modules): 00-overview.md:25; 10-prototype.md:193 (SR-45, measured at efead90) | `node tests/checks/health.ts` row 13, today's tree | "core.shared-pct 95.9 (floor 80; 411 of 10139 lines in app/modules/) PASS". 411/9,844 = 95.8% was right at efead90; the app has grown since, so the page is one version behind | differs (95.9%, 411 of 10,139 now) |
+| 12 | Story: 14 of 23 must steps pass for both clients (Carbon Bank 18, Silico 15): 00-overview.md:18; 10-prototype.md:215 (SR-44) | .agents/runs/003-build-all/gate4.md:19, :81, :83 | "14 of 23 pass for both"; failing union 9 steps, 23 − 9 = 14; Carbon Bank 18 of 23, Silico 15 of 23 (at efead90, own stack, live half not run) | same |
+
+Result: 11 same, 1 differs (claim 11, shared core share now 95.9%, 411 of 10,139), 0 no source.
 
 ## Step 3, new and visible
 not run
