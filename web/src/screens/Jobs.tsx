@@ -78,6 +78,9 @@ export function Jobs() {
                     <th>{t('jobs.th.fit')}</th>
                     <th className="r">{t('jobs.th.strong')}</th>
                     <th>{t('jobs.th.confirmed')}</th>
+                    <th className="r">
+                      <span className="sr">{t('jobs.th.actions')}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="stagger">
@@ -105,6 +108,19 @@ export function Jobs() {
                         <td>{j.status === 'draft' ? <span className="hint">{t('jobs.notScreened')}</span> : <MiniBar b={j.counts.by_band} />}</td>
                         <td className="r num">{j.status === 'draft' ? '' : j.counts.by_band.strong}</td>
                         <td className="hint nowrap">{j.confirmed ? ago(j.confirmed.at) : ''}</td>
+                        <td className="r actions" onClick={(e) => e.stopPropagation()}>
+                          {/* DONE 89: the two common actions are on the row, one click each */}
+                          {j.status === 'confirmed' && (
+                            <Link className="btn small" to={`/jobs/${j.id}/upload`} aria-label={`${t('jobs.upload')}: ${j.title}`}>
+                              {t('jobs.upload')}
+                            </Link>
+                          )}{' '}
+                          {j.status !== 'draft' && (
+                            <Link className="btn small ghost" to={`/jobs/${j.id}`} aria-label={`${t('jobs.openList')}: ${j.title}`}>
+                              {t('jobs.openList')}
+                            </Link>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}

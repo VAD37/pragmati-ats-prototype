@@ -2,9 +2,10 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import { calls, FieldError } from '../api/calls';
-import type { Template } from '../api/types';
+import { makeJobAsking, type ConfirmNeeded } from '../api/modules';
+import type { NewJob as NewJobBody, Template } from '../api/types';
 import { useMe } from '../session';
-import { toast, useLoad } from '../ui/kit';
+import { Dialog, toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
 import { unitLabel, unitTree } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
@@ -44,7 +45,13 @@ export function NewJob() {
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const [unit, setUnit] = useState(me.units.length === 1 ? me.units[0].id : '');
+  // The unit starts from the one used last on this machine (DONE 89: fewer clicks), or the only one.
+  const unitKey = `lastUnit:${me.client.code}`;
+  const [unit, setUnit] = useState(() => {
+    if (me.units.length === 1) return me.units[0].id;
+    const last = localStorage.getItem(unitKey);
+    return me.units.find((u) => u.id === last)?.id ?? '';
+  });
   const [pos, setPos] = useState('');
   const [refText, setRefText] = useState('');
   const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
@@ -53,6 +60,8 @@ export function NewJob() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: Field | null; msg: string } | null>(null);
   const [tried, setTried] = useState(false);
+  // A module asked before going on (DONE 86): its question, and the request to send again with `confirmed: true`.
+  const [ask, setAsk] = useState<{ q: ConfirmNeeded; body: NewJobBody; file: File | null } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const tplList = templates.data?.items || [];
@@ -81,22 +90,19 @@ export function NewJob() {
     return m;
   }, [fromList, typedRef, refRequired, refText, pos, unitId, made, tpl, text, file]);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTried(true);
-    setError(null);
-    if (missing.length) return;
+  /** Sends the request. A module's question opens the dialog; anything else lands on the job or shows beside its field. */
+  const send = async (body: NewJobBody, f: File | null) => {
     setBusy(true);
     try {
-      const job = await calls.makeJob({
-        made_from: made,
-        template_id: made === 'template' ? tpl : undefined,
-        text: made === 'text' ? text : undefined,
-        unit_id: unitId,
-        external_ref: picked?.id || (typedRef ? refText.trim() || undefined : undefined),
-        title: shownTitle.trim() || undefined,
-      });
-      if (made === 'file' && file) await api.jobFile(job.id, file);
+      const r = await makeJobAsking(body);
+      if ('ask' in r) {
+        setAsk({ q: r.ask, body, file: f });
+        setBusy(false);
+        return;
+      }
+      const job = r.job;
+      if (body.made_from === 'file' && f) await api.jobFile(job.id, f);
+      if (me.units.length > 1) localStorage.setItem(unitKey, body.unit_id);
       markNew(job.id);
       toast(t('nj.made', { title: job.title }));
       nav(`/jobs/${job.id}`);
@@ -109,6 +115,46 @@ export function NewJob() {
     }
   };
 
+  /** Makes the job. `fromTpl`: the "Make job from this" button of a template card makes it at once, with nothing else asked. */
+  const make = async (fromTpl?: string) => {
+    setTried(true);
+    setError(null);
+    const miss = missing.filter((k) => !(fromTpl && k === 'template'));
+    if (miss.length) {
+      document.getElementById(miss[0] === 'ref' ? 'nj-ref' : miss[0] === 'unit' ? 'nj-unit' : '')?.focus();
+      return;
+    }
+    const tplId = fromTpl || tpl;
+    if (fromTpl) setTpl(fromTpl);
+    const tplTitle = tplList.find((x) => x.id === tplId)?.title;
+    const name = (titleEdited ? title : picked?.title || (made === 'template' ? tplTitle : '') || '').slice(0, TITLE_MAX);
+    await send(
+      {
+        made_from: made,
+        template_id: made === 'template' ? tplId : undefined,
+        text: made === 'text' ? text : undefined,
+        unit_id: unitId,
+        external_ref: picked?.id || (typedRef ? refText.trim() || undefined : undefined),
+        title: name.trim() || undefined,
+      },
+      file,
+    );
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void make();
+  };
+  // "Pick another": back to the form with the field the module asked about open to change.
+  const pickAnother = () => {
+    const field = ask?.q.field;
+    setAsk(null);
+    if (field === 'external_ref') {
+      setPos('');
+      setRefText('');
+    }
+    setTimeout(() => document.getElementById(field === 'unit_id' ? 'nj-unit' : 'nj-ref')?.focus(), 0);
+  };
+
   const bad = (k: Field) => (tried && missing.includes(k)) || error?.field === k;
   const errFor = (k: Field, fallback: string) =>
     error?.field === k ? <div className="field-msg bad" role="alert">{error.msg}</div> : tried && missing.includes(k) ? <div className="field-msg bad">{fallback}</div> : null;
@@ -117,7 +163,7 @@ export function NewJob() {
   const positionSelect = (
     <label className="field" style={{ maxWidth: 620 }}>
       <span>{t('nj.posWhich', { label })}</span>
-      <select className={`input${bad('ref') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
+      <select id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
         <option value="">{t('nj.posPick')}</option>
         {posList.map((p) => (
           <option key={p.id} value={p.id}>
@@ -131,7 +177,7 @@ export function NewJob() {
   const refInput = (
     <label className="field" style={{ maxWidth: 420 }}>
       <span>{refRequired ? label : t('nj.refOptional', { label })}</span>
-      <input className={`input${bad('ref') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
+      <input id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
       {errFor('ref', t('nj.refMissing', { label })) || <div className="hint">{t('nj.refHint')}</div>}
     </label>
   );
@@ -176,7 +222,7 @@ export function NewJob() {
         {!fromList && me.units.length > 1 && (
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>
-            <select className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
+            <select id="nj-unit" className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
               <option value="">{t('nj.pickOne')}</option>
               {tree.map(({ top, under }) =>
                 under.length ? (
@@ -240,7 +286,7 @@ export function NewJob() {
             ) : (
               <GlowGroup as="ul" className="tplcards stagger">
                 {tplList.map((x) => (
-                  <li key={x.id}>
+                  <li key={x.id} className="tplitem">
                     <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} onClick={() => (setTpl(x.id), setError(null))}>
                       <b>{x.title}</b>
                       <span className="meta">
@@ -257,7 +303,10 @@ export function NewJob() {
                             ))}
                         </ul>
                       )}
-                      <span className="pick">{tpl === x.id ? t('nj.picked') : t('nj.useTpl')}</span>
+                      {tpl === x.id && <span className="pick">{t('nj.picked')}</span>}
+                    </button>
+                    <button type="button" className="btn small primary tpl-make" disabled={busy} aria-label={t('nj.makeFromAria', { title: x.title })} onClick={() => void make(x.id)}>
+                      {busy && tpl === x.id ? t('nj.makingFrom') : t('nj.makeFrom')}
                     </button>
                   </li>
                 ))}
@@ -332,6 +381,34 @@ export function NewJob() {
           </button>
         </div>
       </form>
+      {ask && (
+        <Dialog
+          title={t('hcm.title')}
+          onClose={pickAnother}
+          footer={
+            <>
+              <button className="btn" onClick={pickAnother}>
+                {t('hcm.back')}
+              </button>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  const a = ask;
+                  setAsk(null);
+                  void send({ ...a.body, confirmed: true }, a.file);
+                }}
+              >
+                {t('hcm.go')}
+              </button>
+            </>
+          }
+        >
+          <p>{ask.q.question}</p>
+          <p className="hint" style={{ marginTop: 8 }}>
+            {t('hcm.note')}
+          </p>
+        </Dialog>
+      )}
     </div>
   );
 }
