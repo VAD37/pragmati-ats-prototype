@@ -1,0 +1,18 @@
+Senior Backend Engineer (Go) - Pod US Core Payments
+Location: Ho Chi Minh City, hybrid
+Salary: USD 3,500 - 4,500 gross per month
+About the pod: we build payment and ledger services for a US fintech client.
+What you will do:
+- Design and run Go microservices behind gRPC and REST APIs.
+- Own PostgreSQL schemas and query performance.
+- Run services on Kubernetes in AWS, with Terraform.
+- Review code and mentor two mid-level engineers.
+What we need:
+- 4+ years building backend services, at least 3 of them in Go.
+- Strong PostgreSQL.
+- Production experience with Kubernetes and Docker.
+- Working English: daily calls with the US client.
+Nice to have:
+- Kafka or another message queue.
+- Payments or fintech background.
+- AWS certification.

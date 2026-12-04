@@ -1,0 +1,234 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:26:49+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: read CV into profile",
+    "call": "read-cv3-risk-officer-vi",
+    "prompt_version": "read-cv.v1",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 1400,
+    "output_tokens": 1000,
+    "cache_read_tokens": 3553,
+    "cache_write_tokens": 0,
+    "cost_usd": 0.0006755,
+    "ms": 3730,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "roles": [
+      {
+        "title": "Chuyên viên cao cấp Quản lý rủi ro tín dụng",
+        "employer_kind": "commercial bank",
+        "start": "2021-04",
+        "end": "present",
+        "tags": [
+          "credit-risk",
+          "credit-scoring",
+          "ifrs9",
+          "stress-testing",
+          "basel",
+          "sas",
+          "sql",
+          "power-bi"
+        ],
+        "lines": [
+          "p1.10",
+          "p1.11",
+          "p1.12",
+          "p1.13",
+          "p1.14",
+          "p1.15",
+          "p2.01",
+          "p2.02",
+          "p2.03"
+        ]
+      },
+      {
+        "title": "Chuyên viên Thẩm định tín dụng",
+        "employer_kind": "commercial bank",
+        "start": "2018-07",
+        "end": "2021-03",
+        "tags": [
+          "loan-appraisal",
+          "financial-analysis",
+          "aml-kyc"
+        ],
+        "lines": [
+          "p2.04",
+          "p2.05",
+          "p2.06",
+          "p2.07",
+          "p2.08",
+          "p2.09"
+        ]
+      },
+      {
+        "title": "Thực tập sinh Phân tích tài chính",
+        "employer_kind": "securities company",
+        "start": "2018-01",
+        "end": "2018-06",
+        "tags": [
+          "financial-analysis",
+          "excel-vba"
+        ],
+        "lines": [
+          "p3.01",
+          "p3.02",
+          "p3.03",
+          "p3.04"
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "kind": "certificate",
+        "tag": "frm",
+        "level": "2020",
+        "lines": [
+          "p4.02"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "english",
+        "level": "working",
+        "lines": [
+          "p4.04"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "credit-risk",
+        "level": "",
+        "lines": [
+          "p1.07",
+          "p1.10",
+          "p2.01"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "credit-scoring",
+        "level": "",
+        "lines": [
+          "p1.13"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "ifrs9",
+        "level": "",
+        "lines": [
+          "p1.14"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "basel",
+        "level": "",
+        "lines": [
+          "p1.15"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "stress-testing",
+        "level": "",
+        "lines": [
+          "p1.15"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "sas",
+        "level": "",
+        "lines": [
+          "p2.02",
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "sql",
+        "level": "",
+        "lines": [
+          "p2.02",
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "r-lang",
+        "level": "",
+        "lines": [
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "excel-vba",
+        "level": "",
+        "lines": [
+          "p3.04",
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "power-bi",
+        "level": "",
+        "lines": [
+          "p2.03",
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "core-banking",
+        "level": "",
+        "lines": [
+          "p3.10"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "loan-appraisal",
+        "level": "",
+        "lines": [
+          "p2.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "financial-analysis",
+        "level": "",
+        "lines": [
+          "p2.08",
+          "p3.04"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "aml-kyc",
+        "level": "",
+        "lines": [
+          "p2.09"
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "commercial-banking",
+        "level": "",
+        "lines": [
+          "p1.07",
+          "p1.11"
+        ]
+      }
+    ],
+    "instruction_lines": []
+  }
+}

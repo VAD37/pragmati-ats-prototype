@@ -1,0 +1,40 @@
+=== page 1 ===
+[NAME]
+QA Lead / Trưởng nhóm kiểm thử
+[EMAIL] | [PHONE] | [LINK]
+TÓM TẮT / SUMMARY
+Hơn 8 năm kinh nghiệm kiểm thử phần mềm, trong đó 4 năm làm trưởng nhóm QA.
+Over 8 years in software testing, the last 4 as QA lead for insurance and payments products.
+Strong in test strategy, test automation and coaching junior testers.
+KINH NGHIỆM / EXPERIENCE
+QA Lead, [EMPLOYER], insurance software vendor
+03/2021 - nay (present)
+- Lead a team of 7 testers (4 manual, 3 automation) across two product lines.
+- Built the test strategy for the claims platform; release defects fell 35% in one year.
+- Moved UI regression from Selenium to Playwright with TypeScript; suite time 3h to 40 min.
+- Run API testing with Postman and REST Assured in the CI pipeline (GitLab CI).
+- Report quality metrics to the product director every sprint (Scrum).
+=== page 2 ===
+Senior QA Engineer, [EMPLOYER], ví điện tử (e-wallet / payments)
+06/2017 - 02/2021
+- Kiểm thử thủ công và tự động cho ứng dụng ví điện tử trên iOS và Android.
+- Viết test tự động bằng Appium và Java cho luồng nạp tiền, chuyển tiền.
+- Load testing with JMeter before Tet campaigns; found 2 bottlenecks in the payment gateway.
+- Quản lý test case trên Jira và Xray.
+QA Engineer, [EMPLOYER], gia công phần mềm (software outsourcing)
+08/2015 - 05/2017
+- Manual testing for Japanese clients' web projects.
+- Wrote test cases and bug reports in English and Japanese.
+- Học Selenium WebDriver và viết các script tự động đầu tiên.
+=== page 3 ===
+HỌC VẤN / EDUCATION
+Kỹ sư Công nghệ thông tin, [UNIVERSITY], 2011 - 2015
+CHỨNG CHỈ / CERTIFICATES
+ISTQB Foundation Level (CTFL), 2016
+ISTQB Advanced Level Test Manager (CTAL-TM), 2021
+KỸ NĂNG / SKILLS
+Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java
+NGÔN NGỮ / LANGUAGES
+Tiếng Việt (bản ngữ), English (fluent, IELTS 7.0), tiếng Nhật (JLPT N3)
+HOẠT ĐỘNG / ACTIVITIES
+Speaker at a local testing meetup, 2022: "Moving a regression suite to Playwright".

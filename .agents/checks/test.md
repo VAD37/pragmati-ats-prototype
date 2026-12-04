@@ -32,3 +32,6 @@ One line per issue in `.agents/issues.md`: what fails, how to see it, which chec
 - Issues described so loosely that nobody can reproduce them.
 - A script that still passes after its check was rewritten. When a check's meaning changes, its script is rewritten in the same round.
 - A script that prints pass for part of a check. A check passes when all of it does.
+- The command's own scripts (`tests/checks/scripts/test/`) run the command again. Set `CHECK_NESTED=1` in the child so it skips them, or it never ends. Use `CHECK_NO_SCRIPTS=1` to run nothing.
+- Never rename or empty an input in the real repo to test the command: other roles are writing there. Copy the inputs to a scratch folder and set `REPO_ROOT`. Take one snapshot first, so a role writing mid-run cannot change the expected line count.
+- The roles index has headings like `**Check cold** (note)`. Read the group from the bold text only.

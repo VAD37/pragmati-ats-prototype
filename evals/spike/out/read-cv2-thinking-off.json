@@ -1,0 +1,305 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:26:58+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: thinking share",
+    "call": "read-cv2-thinking-off",
+    "prompt_version": "read-cv.v1",
+    "effort": "low",
+    "thinking": "disabled",
+    "input_tokens": 1184,
+    "output_tokens": 1239,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 3552,
+    "cost_usd": 0.0011819,
+    "ms": 6684,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "roles": [
+      {
+        "title": "QA Lead",
+        "employer_kind": "insurance software vendor",
+        "start": "2021-03",
+        "end": "present",
+        "tags": [
+          "test-management",
+          "team-lead",
+          "test-automation",
+          "playwright",
+          "selenium",
+          "typescript",
+          "api-testing",
+          "ci-cd",
+          "agile",
+          "insurance"
+        ],
+        "lines": [
+          "p1.09",
+          "p1.10",
+          "p1.11",
+          "p1.12",
+          "p1.13",
+          "p1.14",
+          "p1.15"
+        ]
+      },
+      {
+        "title": "Senior QA Engineer",
+        "employer_kind": "e-wallet payments company",
+        "start": "2017-06",
+        "end": "2021-02",
+        "tags": [
+          "manual-testing",
+          "test-automation",
+          "appium",
+          "java",
+          "performance-testing",
+          "jira",
+          "fintech",
+          "mobile-testing"
+        ],
+        "lines": [
+          "p2.01",
+          "p2.02",
+          "p2.03",
+          "p2.04",
+          "p2.05",
+          "p2.06"
+        ]
+      },
+      {
+        "title": "QA Engineer",
+        "employer_kind": "software outsourcing company",
+        "start": "2015-08",
+        "end": "2017-05",
+        "tags": [
+          "manual-testing",
+          "selenium",
+          "outsourcing"
+        ],
+        "lines": [
+          "p2.07",
+          "p2.08",
+          "p2.09",
+          "p2.10",
+          "p2.11"
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "kind": "certificate",
+        "tag": "istqb-fl",
+        "level": "2016",
+        "lines": [
+          "p3.04"
+        ]
+      },
+      {
+        "kind": "certificate",
+        "tag": "istqb-atm",
+        "level": "2021",
+        "lines": [
+          "p3.05"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "english",
+        "level": "fluent",
+        "lines": [
+          "p3.09",
+          "p1.06"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "vietnamese",
+        "level": "native",
+        "lines": [
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "japanese",
+        "level": "basic",
+        "lines": [
+          "p3.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "playwright",
+        "level": "",
+        "lines": [
+          "p1.13",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "selenium",
+        "level": "",
+        "lines": [
+          "p1.13",
+          "p2.11",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "appium",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "api-testing",
+        "level": "",
+        "lines": [
+          "p1.14",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "performance-testing",
+        "level": "",
+        "lines": [
+          "p2.05",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "jira",
+        "level": "",
+        "lines": [
+          "p2.06",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "sql",
+        "level": "",
+        "lines": [
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "git",
+        "level": "",
+        "lines": [
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "typescript",
+        "level": "",
+        "lines": [
+          "p1.13",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "java",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p3.07"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "test-management",
+        "level": "",
+        "lines": [
+          "p1.12",
+          "p3.05"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "team-lead",
+        "level": "",
+        "lines": [
+          "p1.11",
+          "p1.02"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "test-automation",
+        "level": "",
+        "lines": [
+          "p1.07",
+          "p2.04"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "manual-testing",
+        "level": "",
+        "lines": [
+          "p2.03",
+          "p2.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "ci-cd",
+        "level": "",
+        "lines": [
+          "p1.14"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "agile",
+        "level": "",
+        "lines": [
+          "p1.15"
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "insurance",
+        "level": "",
+        "lines": [
+          "p1.06",
+          "p1.09"
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "fintech",
+        "level": "",
+        "lines": [
+          "p2.01",
+          "p1.06"
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "outsourcing",
+        "level": "",
+        "lines": [
+          "p2.07"
+        ]
+      }
+    ],
+    "instruction_lines": []
+  }
+}

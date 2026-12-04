@@ -2,23 +2,29 @@
 
 Guidelines drafted by agents. They are not rules and they are expected to shift. This role rewrites them when the goals, the project or the data room change (`../GUIDE.md`, section 3).
 
-Last reviewed: round 0, at setup. Not yet tested against the real work.
+Last reviewed: round 001, 4 Dec (speed mode). Brought up to date against `DONE.md` version 4 (23 must steps, defaults 3, 18, 25, 26, 36, 40, 44). Not yet run by the test owner.
 
 ## Checks
 
 | # | Check | How it is measured | From |
 |---|---|---|---|
-| 1 | Every criterion has at least one normal scenario and one failure scenario, for each client it applies to | Count criteria missing either. Target 0 | general |
-| 2 | Every scenario has a written expected result | Count scenarios with none. Target 0 | general |
-| 3 | Any scenario loads into a clean database with one command and gives the same result twice | Load twice, compare | general |
-| 4 | The CV set covers every format on the list below | Count formats with no file. Target 0 | data room 3.2, owner |
-| 5 | Volume sets exist: 26 CVs, 125 CVs in three batches from three sources, and 1,000 CVs made as variants | Files present and loadable. The old limit was 25 | owner, 4 Dec. `DONE.md` steps 2 and P4 |
-| 6 | Duplicate sets exist: the same file twice, the same person in a different file, the same person on two jobs. Each has an expected result | Files and expected results present | owner |
-| 7 | The real CVs are only ones their authors posted in public. Each is listed with its link, and the files stay outside git. Generated CVs hold no real person | The list has a link per real CV. A scan of the repo finds none of the real files | owner, 4 Dec. `DONE.md` section 5, line 25 |
-| 8 | All 30 data-room AI test cases are loaded as scenarios with their expected score ranges | Count loaded. Target 30 | data-room sandbox, AI kit |
-| 9 | The seed database, test cases and seed workflows follow the shape of the data-room sandbox and read like a real person's work: real job titles, dated history, half-finished states, mixed quality | A cold reader picks 10 rows and counts the ones that look machine-made. Target 0 | owner, 4 Dec |
+| 1 | Every must step (1 to 18, P1 to P5) has one normal and one failure scenario per client it applies to, in `fixtures/scenarios.md` | Count steps missing either, per client. Target 0 | `DONE.md` section 3, `criteria.md` |
+| 2 | Every scenario has data in, steps, and a written expected result (rows, states, events, numbers) | Count scenarios with none. Target 0 | general |
+| 3 | The generator runs twice and gives the same files | Run twice, compare the hash of every file. Target: 0 differences (byte-equal) | general, brief |
+| 4 | The 100 generated CVs and `manifest.json` exist. Each manifest row has file, client, role, pages, language, source label, consent time, planted details and expected facts | Count rows and missing fields. Target 100 and 0 | `DONE.md` default 18, step 2 |
+| 5 | The CV set holds each brief item: one-page English, one-page Vietnamese, bilingual 4 to 9 pages, two-column, Word, image-only page, long senior CV with the deciding fact on page 3 or later, same file twice, same person from two sources, 3 hidden instructions, 3 bad files (wrong type, corrupt, empty) | Count per item from the manifest. Target at least the brief's count | brief, data room 3.2 |
+| 6 | The page count and page of each fact in the manifest match the file | A script reads each PDF and compares. Target 0 mismatches | steps 2, 5 |
+| 7 | Every quote in the manifest is found in the file text, on the page the manifest names | Script check. Target 0 misses (Word files: page unknown, text only) | step 5 |
+| 8 | A switch makes 1,000 variants of the set with new names, phones, emails, ID numbers | Run the switch. Count files and distinct emails. Target 1,000 and 1,000 | `DONE.md` step P4 |
+| 9 | Volume sets exist: 26, 125 (three batches from three sources), 1,000 | Batches in the manifest hold source, consent time. The 25 real CVs join later, outside git | `DONE.md` steps 2, P4; default 25 |
+| 10 | 60 expected pairs exist, spread over the four bands and both clients, written from manifest facts and the rule in default 36 before any AI runs | Count pairs per band and client. Every band 6 or more per client. The expected file is built by the generator from the manifest only | `DONE.md` defaults 26, 36 |
+| 11 | Hidden-instruction CVs are in the 60 pairs, with the band the facts give, not the band the instruction asks for | Count. Target 3 | step 8, brief |
+| 12 | Seed data follows the sandbox shape: tenants, org units, positions, users. It reads like a person's work: real titles, dated history, half-finished states | A cold reader picks 10 rows and counts those that look machine-made. Target 0 | sandbox, owner 4 Dec |
+| 13 | No real person, phone, email or ID number is in any generated file | Names come from made-up lists, emails end in `.example`, phones use unassigned ranges. A scan against the real-people list finds none | owner, default 25 |
+| 14 | The 25 real CVs are never in git | `fixtures/` holds no real CV; the list of real CVs carries a link each (later round) | default 25 |
+| 15 | The 30 data-room AI cases are loaded as scenarios | Parked: the owner made data-room AI numbers reference only (default 31). Not counted | default 31 |
 
-**CV formats for check 4:** one page in English, one page in Vietnamese, bilingual 4 to 9 pages, a 2 to 8 MB file, a two-column designer layout, a scanned image with no text layer, a Word file, a wrong file type, a corrupt file, an empty file.
+**What changed from round 0.** Check 5 (old) became 8 (1,000 variants). The old limit of 25 CVs is now 125. The 2 to 8 MB file is dropped from the must list (one 2 MB file is kept). Check 8 (30 data-room cases as scenarios) is parked by default 31. Checks 3, 6, 7, 10 and 11 are new.
 
 ## Watch for
 
@@ -26,3 +32,6 @@ Last reviewed: round 0, at setup. Not yet tested against the real work.
 - Every CV built from one template, so the parser is never tested.
 - Random data with no fixed seed, so results change between runs.
 - Expected results written after seeing what the product did.
+- Pages: a PDF page count that differs from the manifest breaks step 2 (pages read equal pages in file). Count pages from the rendered file.
+- Word files have no page count in the file. The manifest marks them estimated.
+- Quotes break at line ends in a PDF. Compare after collapsing white space.

@@ -1,0 +1,46 @@
+=== page 1 ===
+SƠ YẾU LÝ LỊCH
+Họ và tên: [NAME]
+Ngày sinh: [BIRTHDATE]
+Điện thoại: [PHONE]   Email: [EMAIL]
+Địa chỉ: [ADDRESS]
+MỤC TIÊU NGHỀ NGHIỆP
+Chuyên viên quản lý rủi ro tín dụng với 6 năm kinh nghiệm tại ngân hàng thương mại.
+Mong muốn phát triển lên vị trí trưởng nhóm mô hình rủi ro.
+KINH NGHIỆM LÀM VIỆC
+Chuyên viên cao cấp Quản lý rủi ro tín dụng
+[EMPLOYER] - ngân hàng thương mại cổ phần
+Tháng 04/2021 - nay
+- Xây dựng và hiệu chỉnh mô hình chấm điểm tín dụng (PD) cho khách hàng cá nhân.
+- Tính toán tổn thất tín dụng dự kiến (ECL) theo IFRS 9 hằng quý.
+- Thực hiện kiểm tra sức chịu đựng (stress testing) danh mục cho vay theo yêu cầu Basel II.
+=== page 2 ===
+- Viết báo cáo rủi ro tín dụng hằng tháng cho Ủy ban Quản lý rủi ro.
+- Sử dụng SAS và SQL để xử lý dữ liệu khoản vay, khoảng 2 triệu bản ghi.
+- Xây dựng dashboard theo dõi nợ xấu bằng Power BI.
+Chuyên viên Thẩm định tín dụng
+[EMPLOYER] - ngân hàng thương mại
+Tháng 07/2018 - Tháng 03/2021
+- Thẩm định hồ sơ vay doanh nghiệp vừa và nhỏ, khoảng 15 hồ sơ mỗi tháng.
+- Phân tích báo cáo tài chính, dòng tiền và tài sản bảo đảm.
+- Phối hợp với phòng Pháp chế và phòng Phòng chống rửa tiền (AML/KYC).
+=== page 3 ===
+Thực tập sinh Phân tích tài chính
+[EMPLOYER] - công ty chứng khoán
+Tháng 01/2018 - Tháng 06/2018
+- Hỗ trợ phân tích ngành ngân hàng và lập mô hình định giá bằng Excel VBA.
+HỌC VẤN
+Thạc sĩ Tài chính - Ngân hàng, [UNIVERSITY], 2019 - 2021
+Cử nhân Tài chính, [UNIVERSITY], 2014 - 2018
+KỸ NĂNG
+SAS, SQL, R, Excel VBA, Power BI
+Hiểu biết về hệ thống ngân hàng lõi T24.
+=== page 4 ===
+CHỨNG CHỈ
+Chứng chỉ FRM (Financial Risk Manager) của GARP, năm 2020
+NGOẠI NGỮ
+Tiếng Anh: IELTS 6.5, đọc hiểu tài liệu chuyên ngành tốt
+HOẠT ĐỘNG KHÁC
+Tình nguyện viên dạy tài chính cá nhân cho sinh viên, 2019 - 2022.
+NGƯỜI THAM CHIẾU
+Cung cấp khi được yêu cầu.

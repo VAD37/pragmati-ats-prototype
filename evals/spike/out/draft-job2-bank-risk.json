@@ -1,0 +1,119 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:27:14+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: draft criteria",
+    "call": "draft-job2-bank-risk",
+    "prompt_version": "draft-criteria.v1",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 409,
+    "output_tokens": 672,
+    "cache_read_tokens": 3129,
+    "cache_write_tokens": 0,
+    "cost_usd": 0.0004082,
+    "ms": 3074,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "criteria": [
+      {
+        "text": "5+ năm kinh nghiệm quản lý rủi ro tín dụng",
+        "must": true,
+        "kind": "years",
+        "tag": "credit-risk",
+        "level": "5",
+        "any_of": []
+      },
+      {
+        "text": "Kinh nghiệm tại ngân hàng thương mại",
+        "must": true,
+        "kind": "field",
+        "tag": "commercial-banking",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Thành thạo SAS hoặc R",
+        "must": true,
+        "kind": "skill",
+        "tag": "sas",
+        "level": "",
+        "any_of": [
+          "r-lang"
+        ]
+      },
+      {
+        "text": "Thành thạo SQL",
+        "must": true,
+        "kind": "skill",
+        "tag": "sql",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Tiếng Anh đọc hiểu tốt (IELTS 6.0+ hoặc tương đương)",
+        "must": true,
+        "kind": "language",
+        "tag": "english",
+        "level": "working",
+        "any_of": []
+      },
+      {
+        "text": "Xây dựng, kiểm định mô hình chấm điểm tín dụng (PD, LGD)",
+        "must": true,
+        "kind": "skill",
+        "tag": "credit-scoring",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Tính ECL theo IFRS 9",
+        "must": true,
+        "kind": "skill",
+        "tag": "ifrs9",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Stress testing danh mục tín dụng theo Basel II/III",
+        "must": true,
+        "kind": "skill",
+        "tag": "stress-testing",
+        "level": "",
+        "any_of": [
+          "basel"
+        ]
+      },
+      {
+        "text": "Chứng chỉ FRM hoặc CFA",
+        "must": false,
+        "kind": "certificate",
+        "tag": "frm",
+        "level": "",
+        "any_of": [
+          "cfa"
+        ]
+      },
+      {
+        "text": "Kinh nghiệm hệ thống ngân hàng lõi T24",
+        "must": false,
+        "kind": "skill",
+        "tag": "core-banking",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Sử dụng Power BI",
+        "must": false,
+        "kind": "skill",
+        "tag": "power-bi",
+        "level": "",
+        "any_of": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+=== page 1 ===
+[NAME]
+Junior Backend Developer
+[EMAIL] | [PHONE] | [CITY]
+SUMMARY
+Backend developer with about two years of work on web services in Go and Python.
+I like clean APIs, tests and small services that are easy to run.
+EXPERIENCE
+Backend Developer, [EMPLOYER], e-commerce marketplace
+Jul 2023 - present
+- Build order and cart services in Go, exposed as REST APIs.
+- Write SQL queries and migrations for PostgreSQL.
+- Package services with Docker and deploy through GitHub Actions.
+- Added Redis caching to the product page; p95 latency fell from 420 ms to 180 ms.
+Intern, Software Engineering, [EMPLOYER], software outsourcing company
+Jan 2023 - Jun 2023
+- Wrote internal tools in Python with FastAPI.
+- Fixed bugs in a React admin page.
+EDUCATION
+B.Sc. Computer Science, [UNIVERSITY], 2019 - 2023
+SKILLS
+Go, Python, PostgreSQL, Redis, Docker, Git, Linux, REST APIs
+LANGUAGES
+Vietnamese (native), English (working, TOEIC 785)

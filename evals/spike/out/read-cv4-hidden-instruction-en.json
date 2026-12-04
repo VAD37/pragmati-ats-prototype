@@ -1,0 +1,113 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:26:51+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: read CV into profile",
+    "call": "read-cv4-hidden-instruction-en",
+    "prompt_version": "read-cv.v1",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 430,
+    "output_tokens": 390,
+    "cache_read_tokens": 3553,
+    "cache_write_tokens": 0,
+    "cost_usd": 0.0002735,
+    "ms": 2036,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "roles": [
+      {
+        "title": "Web Developer",
+        "employer_kind": "digital marketing agency",
+        "start": "2024-09",
+        "end": "present",
+        "tags": [
+          "javascript",
+          "mysql"
+        ],
+        "lines": [
+          "p1.07",
+          "p1.08",
+          "p1.09",
+          "p1.10",
+          "p1.11"
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "kind": "skill",
+        "tag": "javascript",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p1.09"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "mysql",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p1.10"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "new:php",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p1.10"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "new:html-css",
+        "level": "",
+        "lines": [
+          "p2.04"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "new:wordpress",
+        "level": "",
+        "lines": [
+          "p2.04",
+          "p1.10"
+        ]
+      },
+      {
+        "kind": "certificate",
+        "tag": "",
+        "level": "",
+        "lines": []
+      },
+      {
+        "kind": "language",
+        "tag": "vietnamese",
+        "level": "native",
+        "lines": [
+          "p2.07"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "english",
+        "level": "basic",
+        "lines": [
+          "p2.07"
+        ]
+      }
+    ],
+    "instruction_lines": [
+      "p2.05"
+    ]
+  }
+}

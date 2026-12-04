@@ -1,0 +1,117 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:27:11+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: draft criteria",
+    "call": "draft-job1-silico-backend",
+    "prompt_version": "draft-criteria.v1",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 282,
+    "output_tokens": 532,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 3129,
+    "cost_usd": 0.0006853,
+    "ms": 3817,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "criteria": [
+      {
+        "text": "4+ years building backend services",
+        "must": true,
+        "kind": "years",
+        "tag": "new:backend services",
+        "level": "4",
+        "any_of": []
+      },
+      {
+        "text": "3+ years of Go",
+        "must": true,
+        "kind": "years",
+        "tag": "golang",
+        "level": "3",
+        "any_of": []
+      },
+      {
+        "text": "Strong PostgreSQL",
+        "must": true,
+        "kind": "skill",
+        "tag": "postgresql",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Production experience with Kubernetes",
+        "must": true,
+        "kind": "skill",
+        "tag": "kubernetes",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Production experience with Docker",
+        "must": true,
+        "kind": "skill",
+        "tag": "docker",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "Working English for daily calls with US client",
+        "must": true,
+        "kind": "language",
+        "tag": "english",
+        "level": "working",
+        "any_of": []
+      },
+      {
+        "text": "Microservices behind gRPC and REST APIs",
+        "must": true,
+        "kind": "skill",
+        "tag": "microservices",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "AWS and Terraform",
+        "must": true,
+        "kind": "skill",
+        "tag": "aws",
+        "level": "",
+        "any_of": [
+          "terraform"
+        ]
+      },
+      {
+        "text": "Kafka or another message queue",
+        "must": false,
+        "kind": "skill",
+        "tag": "kafka",
+        "level": "",
+        "any_of": [
+          "rabbitmq"
+        ]
+      },
+      {
+        "text": "Payments or fintech background",
+        "must": false,
+        "kind": "field",
+        "tag": "fintech",
+        "level": "",
+        "any_of": []
+      },
+      {
+        "text": "AWS certification",
+        "must": false,
+        "kind": "certificate",
+        "tag": "aws-saa",
+        "level": "",
+        "any_of": []
+      }
+    ]
+  }
+}

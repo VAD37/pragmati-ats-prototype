@@ -1,0 +1,15 @@
+CHUYÊN VIÊN CAO CẤP QUẢN LÝ RỦI RO TÍN DỤNG
+Khối Quản lý rủi ro - Hội sở Hà Nội
+Mức lương: 35 - 45 triệu đồng/tháng, theo khung lương cấp P3
+Mô tả công việc:
+- Xây dựng, kiểm định và theo dõi các mô hình chấm điểm tín dụng (PD, LGD).
+- Tính toán ECL theo IFRS 9 và lập báo cáo cho Ủy ban Quản lý rủi ro.
+- Thực hiện stress testing danh mục tín dụng theo Basel II/III.
+Yêu cầu:
+- Tối thiểu 5 năm kinh nghiệm quản lý rủi ro tín dụng tại ngân hàng thương mại.
+- Thành thạo SAS hoặc R, và SQL.
+- Tiếng Anh đọc hiểu tốt (IELTS 6.0 trở lên hoặc tương đương).
+Ưu tiên:
+- Có chứng chỉ FRM hoặc CFA.
+- Kinh nghiệm với hệ thống ngân hàng lõi T24.
+- Biết dùng Power BI.

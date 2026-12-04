@@ -1,0 +1,301 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:27:07+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: quotes vs line ids",
+    "call": "read-cv2-quotes",
+    "prompt_version": "read-cv.quotes-experiment",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 1184,
+    "output_tokens": 2512,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 3549,
+    "cost_usd": 0.001818,
+    "ms": 9228,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "roles": [
+      {
+        "title": "QA Lead / Team lead for software testing",
+        "employer_kind": "insurance software vendor",
+        "start": "2021-03",
+        "end": "present",
+        "tags": [
+          "team-lead",
+          "test-management",
+          "test-automation",
+          "manual-testing",
+          "api-testing",
+          "playwright",
+          "selenium",
+          "typescript",
+          "postman",
+          "ci-cd",
+          "agile",
+          "rest-api",
+          "insurance"
+        ],
+        "quotes": [
+          "QA Lead, [EMPLOYER], insurance software vendor",
+          "03/2021 - nay (present)",
+          "- Lead a team of 7 testers (4 manual, 3 automation) across two product lines.",
+          "- Built the test strategy for the claims platform; release defects fell 35% in one year.",
+          "- Moved UI regression from Selenium to Playwright with TypeScript; suite time 3h to 40 min.",
+          "- Run API testing with Postman and REST Assured in the CI pipeline (GitLab CI).",
+          "- Report quality metrics to the product director every sprint (Scrum)."
+        ]
+      },
+      {
+        "title": "Senior QA Engineer",
+        "employer_kind": "e-wallet payments company",
+        "start": "2017-06",
+        "end": "2021-02",
+        "tags": [
+          "test-automation",
+          "manual-testing",
+          "appium",
+          "mobile-testing",
+          "java",
+          "performance-testing",
+          "jira",
+          "fintech"
+        ],
+        "quotes": [
+          "Senior QA Engineer, [EMPLOYER], ví điện tử (e-wallet / payments)",
+          "06/2017 - 02/2021",
+          "- Kiểm thử thủ công và tự động cho ứng dụng ví điện tử trên iOS và Android.",
+          "- Viết test tự động bằng Appium và Java cho luồng nạp tiền, chuyển tiền.",
+          "- Load testing with JMeter before Tet campaigns; found 2 bottlenecks in the payment gateway.",
+          "- Quản lý test case trên Jira và Xray."
+        ]
+      },
+      {
+        "title": "QA Engineer",
+        "employer_kind": "software outsourcing company",
+        "start": "2015-08",
+        "end": "2017-05",
+        "tags": [
+          "manual-testing",
+          "test-automation",
+          "selenium",
+          "outsourcing",
+          "ecommerce"
+        ],
+        "quotes": [
+          "QA Engineer, [EMPLOYER], gia công phần mềm (software outsourcing)",
+          "08/2015 - 05/2017",
+          "- Manual testing for Japanese clients' web projects.",
+          "- Wrote test cases and bug reports in English and Japanese.",
+          "- Học Selenium WebDriver và viết các script tự động đầu tiên."
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "kind": "certificate",
+        "tag": "istqb-fl",
+        "level": "2016",
+        "quotes": [
+          "ISTQB Foundation Level (CTFL), 2016"
+        ]
+      },
+      {
+        "kind": "certificate",
+        "tag": "istqb-atm",
+        "level": "2021",
+        "quotes": [
+          "ISTQB Advanced Level Test Manager (CTAL-TM), 2021"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "playwright",
+        "level": "",
+        "quotes": [
+          "Moved UI regression from Selenium to Playwright with TypeScript; suite time 3h to 40 min.",
+          "Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "selenium",
+        "level": "",
+        "quotes": [
+          "Học Selenium WebDriver và viết các script tự động đầu tiên.",
+          "Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "appium",
+        "level": "",
+        "quotes": [
+          "Viết test tự động bằng Appium và Java cho luồng nạp tiền, chuyển tiền."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "api-testing",
+        "level": "",
+        "quotes": [
+          "Run API testing with Postman and REST Assured in the CI pipeline (GitLab CI)."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "performance-testing",
+        "level": "",
+        "quotes": [
+          "Load testing with JMeter before Tet campaigns; found 2 bottlenecks in the payment gateway."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "jira",
+        "level": "",
+        "quotes": [
+          "Quản lý test case trên Jira và Xray."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "test-management",
+        "level": "",
+        "quotes": [
+          "Built the test strategy for the claims platform; release defects fell 35% in one year.",
+          "Strong in test strategy, test automation and coaching junior testers."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "team-lead",
+        "level": "",
+        "quotes": [
+          "Lead a team of 7 testers (4 manual, 3 automation) across two product lines.",
+          "QA Lead / Trưởng nhóm kiểm thử"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "manual-testing",
+        "level": "",
+        "quotes": [
+          "Manual testing for Japanese clients' web projects.",
+          "Kiểm thử thủ công và tự động cho ứng dụng ví điện tử trên iOS và Android."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "test-automation",
+        "level": "",
+        "quotes": [
+          "Strong in test strategy, test automation and coaching junior testers.",
+          "Viết test tự động bằng Appium và Java cho luồng nạp tiền, chuyển tiền."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "java",
+        "level": "",
+        "quotes": [
+          "Viết test tự động bằng Appium và Java cho luồng nạp tiền, chuyển tiền.",
+          "Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "typescript",
+        "level": "",
+        "quotes": [
+          "Moved UI regression from Selenium to Playwright with TypeScript; suite time 3h to 40 min."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "sql",
+        "level": "",
+        "quotes": [
+          "Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "git",
+        "level": "",
+        "quotes": [
+          "Playwright, Selenium, Appium, Postman, JMeter, Jira, Xray, SQL, Git, TypeScript, Java"
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "agile",
+        "level": "",
+        "quotes": [
+          "- Report quality metrics to the product director every sprint (Scrum)."
+        ]
+      },
+      {
+        "kind": "skill",
+        "tag": "ci-cd",
+        "level": "",
+        "quotes": [
+          "Run API testing with Postman and REST Assured in the CI pipeline (GitLab CI)."
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "vietnamese",
+        "level": "native",
+        "quotes": [
+          "Tiếng Việt (bản ngữ), English (fluent, IELTS 7.0), tiếng Nhật (JLPT N3)"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "english",
+        "level": "fluent",
+        "quotes": [
+          "Tiếng Việt (bản ngữ), English (fluent, IELTS 7.0), tiếng Nhật (JLPT N3)"
+        ]
+      },
+      {
+        "kind": "language",
+        "tag": "japanese",
+        "level": "basic",
+        "quotes": [
+          "tiếng Nhật (JLPT N3)"
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "insurance",
+        "level": "",
+        "quotes": [
+          "Over 8 years in software testing, the last 4 as QA lead for insurance and payments products."
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "fintech",
+        "level": "",
+        "quotes": [
+          "Over 8 years in software testing, the last 4 as QA lead for insurance and payments products."
+        ]
+      },
+      {
+        "kind": "field",
+        "tag": "outsourcing",
+        "level": "",
+        "quotes": [
+          "QA Engineer, [EMPLOYER], gia công phần mềm (software outsourcing)"
+        ]
+      }
+    ],
+    "instruction_lines": []
+  }
+}

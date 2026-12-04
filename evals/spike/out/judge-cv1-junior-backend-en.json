@@ -1,0 +1,49 @@
+{
+  "usage": {
+    "ts": "2026-12-04T05:27:17+00:00",
+    "run": "spike-001",
+    "model": "claude-haiku-5-5",
+    "purpose": "spike: judge criteria",
+    "call": "judge-cv1-junior-backend-en",
+    "prompt_version": "judge.v1",
+    "effort": "low",
+    "thinking": "adaptive",
+    "input_tokens": 1107,
+    "output_tokens": 100,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "cost_usd": 0.0001607,
+    "ms": 2754,
+    "stop_reason": "end_turn",
+    "schema_ok": true,
+    "thinking_blocks": 0
+  },
+  "reply": {
+    "results": [
+      {
+        "id": "c1",
+        "result": "partly",
+        "lines": [
+          "p1.10"
+        ]
+      },
+      {
+        "id": "c2",
+        "result": "not_found",
+        "lines": []
+      },
+      {
+        "id": "c3",
+        "result": "not_found",
+        "lines": []
+      },
+      {
+        "id": "c4",
+        "result": "met",
+        "lines": [
+          "p1.12"
+        ]
+      }
+    ]
+  }
+}
