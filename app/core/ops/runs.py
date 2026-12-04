@@ -1,8 +1,6 @@
 """Runs: make, accept an upload, close, stop (DONE.md step 2, P4; api.md "Runs")."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 import psycopg
 
 from app.core import queue, runstate
@@ -12,7 +10,10 @@ OPEN_RUNS_MAX = 2
 
 
 def _run(cur, run_id: str, lock: bool = False) -> dict:
-    cur.execute("select * from runs where id = %s" + (" for update" if lock else ""), (uid(run_id),))
+    # `for no key update`, never `for update`: a row that points at the run (an event, an item, an upload) holds a key
+    # share on it until the end of its transaction. A stronger lock taken after one of those is a deadlock with the
+    # next one doing the same (the close of a run against uploads in flight). One strength for the run row, everywhere.
+    cur.execute("select * from runs where id = %s" + (" for no key update" if lock else ""), (uid(run_id),))
     row = cur.fetchone()
     if not row:
         raise NOT_FOUND
@@ -53,8 +54,11 @@ def make_run(cur, facts: dict, body: dict) -> str:
     source = cur.fetchone()
     if not source:
         raise Refused(422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.", "source_id")
-    if not consent_at:  # the source's own default, else the time of the upload
-        consent_at = source["consent_default"] or datetime.now(timezone.utc)
+    # A time someone stated is kept as stated; else the source's own default that a user set in Settings; else none.
+    # No time is made up from the upload clock (gate 3, fix 3): a CV with no time says "consent not stated".
+    basis = "stated" if consent_at else None
+    if not consent_at and source["consent_default"]:
+        consent_at, basis = source["consent_default"], "source_default"
     cur.execute("select value from settings where key = 'upload_limits'")
     lim = (cur.fetchone() or {}).get("value") or {}
     cur.execute("select count(*) as n from runs where kind = 'upload' and status = 'running' and closed_at is null")
@@ -64,9 +68,10 @@ def make_run(cur, facts: dict, body: dict) -> str:
     try:
         cur.execute("savepoint mr")
         cur.execute(
-            """insert into runs (client_id, kind, job_id, unit_id, source_id, consent_at, made_by, by_role)
-               values (%s, 'upload', %s, %s, %s, %s, %s, %s) returning id""",
-            (facts["client_id"], job["id"], job["unit_id"], source_id, consent_at, facts["user_id"], facts["role"]))
+            """insert into runs (client_id, kind, job_id, unit_id, source_id, consent_at, consent_basis, made_by, by_role)
+               values (%s, 'upload', %s, %s, %s, %s, %s, %s, %s) returning id""",
+            (facts["client_id"], job["id"], job["unit_id"], source_id, consent_at, basis, facts["user_id"],
+             facts["role"]))
         rid = str(cur.fetchone()["id"])
         cur.execute("release savepoint mr")
     except (psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow,
@@ -101,7 +106,7 @@ def refuse_upload(cur, facts: dict, run_id: str, code: str, size: int) -> None:
 
 
 def close_run(cur, facts: dict, run_id: str) -> None:
-    run = _run(cur, run_id)
+    run = _run(cur, run_id, lock=True)  # the run row first, as the upload does
     cur.execute("update runs set closed_at = coalesce(closed_at, now()) where id = %s", (run["id"],))
     runstate.advance(cur, run["id"])
 

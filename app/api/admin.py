@@ -292,6 +292,17 @@ def ops_page(facts: dict = Depends(current)):
             ai = cur.fetchone()
             cur.execute("select count(*) as n from run_items where outcome in ('failed', 'refused')")
             failed_items = cur.fetchone()["n"]
+            cur.execute("select * from outbox_set_aside()")
+            aside = [
+                {
+                    "listener": r["listener"],
+                    "event": r["event_name"],
+                    "code": r["code"],
+                    "tries": r["tries"],
+                    "at": r["at"],
+                }
+                for r in cur.fetchall()
+            ]
         services = [f.result() for f in scraping]
     last_run = None
     if lr:
@@ -315,7 +326,13 @@ def ops_page(facts: dict = Depends(current)):
         "work": sorted(work.values(), key=lambda w: w["kind"]),
         "last_run": last_run,
         "ai": {"calls": ai["calls"], "reused": ai["reused"], "refused": ai["refused"], "cost_usd": float(ai["cost"])},
-        "errors": {"failed_items": failed_items, "failed_work": failed_work, "http_5xx": api_part.get("errors") or 0},
+        "outbox": {"set_aside": aside, "total": len(aside)},
+        "errors": {
+            "failed_items": failed_items,
+            "failed_work": failed_work,
+            "outbox_set_aside": len(aside),
+            "http_5xx": api_part.get("errors") or 0,
+        },
         "services": services,
         "scope": "services: the whole site; everything else: your client",
     }

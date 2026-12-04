@@ -227,3 +227,19 @@ BEGIN
   PERFORM pg_temp.t_check('masked read: a user cannot remove a mask record', t LIKE '42501%', t);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('masked read block ran to the end', false, SQLERRM);
 END $$;
+
+-- ---------------------------------------------------------------- no consent time is made up (gate 3 fix 3)
+-- A run, a CV and a source row hold a consent time only with its basis; no time means no basis.
+DO $$
+DECLARE a boolean := false; b boolean := false; c boolean := false;
+BEGIN
+  BEGIN UPDATE runs SET consent_at = now(), consent_basis = NULL WHERE id = pg_temp.id('t:run_cb');
+  EXCEPTION WHEN check_violation THEN a := true; END;
+  BEGIN UPDATE runs SET consent_at = NULL, consent_basis = 'source_default' WHERE id = pg_temp.id('t:run_cb');
+  EXCEPTION WHEN check_violation THEN b := true; END;
+  c := (SELECT count(*) FROM pg_constraint WHERE conname IN ('runs_consent_pair', 'cvs_consent_pair', 'person_sources_consent_pair')) = 3;
+  PERFORM pg_temp.t_check('consent: a run with a time and no basis is refused', a, 'accepted');
+  PERFORM pg_temp.t_check('consent: a run with a basis and no time is refused', b, 'accepted');
+  PERFORM pg_temp.t_check('consent: the same check holds on cvs and person_sources', c, 'missing');
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.t_check('consent block ran to the end', false, SQLERRM);
+END $$;

@@ -69,6 +69,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `access.blocked` | access blocked | 11 | api, through `hidden_match` | `reason` (`unit`, `pay_band`, `person_scope`), `target_kind`. Read only by a user with every unit and the top pay rank |
 | `shortlist.changed` | added to shortlist | 12 | api | `on`, `count` |
 | `share.view_made` | identity hidden for sharing | 12 | api | `level`, and a count per kind as in `cv.identity_hidden` |
+| `share.held` | person held back from a level | 12 | api | `level`, `reason` (`identity_step_missing`, `identity_left`), `count` (what was left, 0 when the step is missing). One per held person and level |
 | `link.made` | link made | 13 | api | `level`, `ends_at` (the sender's `expires_in_days`, else the client's `link_hours`), `reviewer_role`, `people` |
 | `message.sent` | mock message sent | 13 | api, outbox listener `mail` | `kind` (`link`, `password`: written in the transaction that makes the link; `notice_opened`, `notice_answered`: by the listener `mail` of module `mock_notify`, once each per link) |
 | `link.opened` | link opened | 14 | api | `level`, `first` |

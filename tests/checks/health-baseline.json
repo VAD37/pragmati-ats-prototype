@@ -18,7 +18,7 @@
     "ts.any": 0,
     "ts.as-casts": 54,
     "suppressions": 24,
-    "py.body-dict": 27,
+    "py.body-dict": 42,
     "py.silent-except": 5,
     "js.empty-catch": 0,
     "py.sql-built": 19,

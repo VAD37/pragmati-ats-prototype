@@ -3,6 +3,9 @@
 // Per client: sign in, make 2 jobs from the job texts in fixtures/jobs/, wait for the drafted criteria, confirm,
 // start one run, upload 20 CVs from fixtures/cvs/, close it, wait until it is done, read the screened list.
 // One line per step. Exits 1 on the first failure.
+// Safe to run again for a client it stopped on: a job already made (same title, same unit) is reused, an upload
+// is skipped when the job already holds CVs (a run still going is waited for), tags are reused, and a shortlist
+// already sent is left as it is. A run that stopped half way is finished by the next run of this script.
 //
 //   node scripts/seed-demo.mjs [base URL]        default http://localhost:8080
 import { readFileSync } from 'node:fs';
@@ -88,13 +91,20 @@ async function seedClient(c) {
   line(c.name, 'job refs', ref ? `${ref.label}${ref.required ? ' (required)' : ''}: ${positions.length} to pick from` : 'none kept by this client');
 
   const made = [];
+  const have = (await call('GET', '/api/jobs?limit=200')).items;
   for (const [i, key] of c.jobs.entries()) {
     const fx = jobList.find((j) => j.id === key);
     const text = read(`fixtures/jobs/${fx.file}`).toString('utf8');
     const pos = fx.position_id ? positions.find((p) => p.id === fx.position_id) : null;
     if (fx.position_id && !pos) throw new Error(`${fx.position_id} is not in /api/job-refs`);
     const unit_id = pos ? pos.unit_id : md5id(`unit:${c.code}:${c.units ? c.units[i] : fx.pod}`);
-    let job = await call('POST', '/api/jobs', {
+    const before = have.find((/** @type {any} */ j) => j.title === fx.title && j.unit.id === unit_id);
+    if (before && before.status === 'confirmed') {
+      line(c.name, 'job', `${key}: already made and confirmed, kept`);
+      made.push(await call('GET', `/api/jobs/${before.id}`));
+      continue;
+    }
+    let job = before ? await call('GET', `/api/jobs/${before.id}`) : await call('POST', '/api/jobs', {
       made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { external_ref: pos.id } : {}), ...(c.pay_band ? { pay_band: c.pay_band } : {}),
     });
     const t = Date.now();
@@ -127,22 +137,36 @@ async function seedClient(c) {
   for (const x of picked) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
   const [sourceKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const consent_at = picked[0].consent_time;
-  let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${c.source || sourceKey}`), consent_at, kind: 'upload' });
-  let slowest = 0;
-  for (const x of picked) {
-    const r = await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
-    slowest = Math.max(slowest, r.accept_ms);
+  // A job that already holds CVs was uploaded before (this script stopped later): do not upload again.
+  const held = await call('GET', `/api/jobs/${job.id}/applications?limit=1`);
+  const runs = (await call('GET', '/api/runs?limit=50')).items.filter((/** @type {any} */ r) => r.job?.id === job.id);
+  const going = runs.find((/** @type {any} */ r) => r.status === 'running');
+  let run;
+  if (going) {
+    run = going;
+    line(c.name, 'upload', `a run of this job is still going (${run.id.slice(0, 8)}): closing it and waiting`);
+    run = await call('POST', `/api/runs/${run.id}/close`);
+  } else if (held.total > 0) {
+    run = runs.find((/** @type {any} */ r) => r.status === 'done') || null;
+    line(c.name, 'upload', `${held.total} CVs already on the job: no new upload`);
+  } else {
+    run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${c.source || sourceKey}`), consent_at, kind: 'upload' });
+    let slowest = 0;
+    for (const x of picked) {
+      const r = await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
+      slowest = Math.max(slowest, r.accept_ms);
+    }
+    run = await call('POST', `/api/runs/${run.id}/close`);
+    line(c.name, 'upload', `${picked.length} CVs into run ${run.id.slice(0, 8)}, slowest accept ${slowest} ms`);
   }
-  run = await call('POST', `/api/runs/${run.id}/close`);
-  line(c.name, 'upload', `${picked.length} CVs into run ${run.id.slice(0, 8)}, slowest accept ${slowest} ms`);
 
   const t = Date.now();
-  while (run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000) {
+  while (run && run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000) {
     await sleep(2000);
     run = await call('GET', `/api/runs/${run.id}`);
   }
-  if (run.status !== 'done') throw new Error(`run ${run.id}: ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
-  line(c.name, 'run', `done in ${Math.round((Date.now() - t) / 1000)} s: total ${run.total}, screened ${run.stages.done}, skipped ${run.skipped}, failed ${run.failed}, ${run.ai_calls} AI calls, $${run.cost_usd.toFixed(4)}`);
+  if (run && run.status !== 'done') throw new Error(`run ${run.id}: ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
+  if (run) line(c.name, 'run', `done in ${Math.round((Date.now() - t) / 1000)} s: total ${run.total}, screened ${run.stages.done}, skipped ${run.skipped}, failed ${run.failed}, ${run.ai_calls} AI calls, $${run.cost_usd.toFixed(4)}`);
 
   const list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
   if (!list.total) throw new Error(`screened list of ${job.id} is empty`);
@@ -152,7 +176,8 @@ async function seedClient(c) {
   // Recruiter tags on some of the screened CVs, for the job's unit, so the tag filter of the screened list and of
   // the CV library shows rows (owner feedback row 15). Made and set through the product's own routes.
   const tags = [];
-  for (const name of TAGS) tags.push(await call('POST', '/api/tags', { name }));
+  const known = (await call('GET', '/api/tags')).items || [];
+  for (const name of TAGS) tags.push(known.find((/** @type {any} */ x) => x.name === name) || await call('POST', '/api/tags', { name }));
   const rows = list.items.slice(0, TAGGED_CVS);
   for (const [i, row] of rows.entries()) {
     const mine = [tags[i % tags.length], ...(i % 2 ? [] : [tags[(i + 1) % tags.length]])];
@@ -170,6 +195,8 @@ async function seedClient(c) {
 const SHORTLIST = 5;
 /** @param {any} c @param {any} job @param {any} list */
 async function shareStory(c, job, list) {
+  const sentBefore = (await call('GET', `/api/links?job_id=${job.id}`)).items.filter((/** @type {any} */ l) => l.state !== 'taken_back');
+  if (sentBefore.length) { line(c.name, 'link', `already sent for this job (${sentBefore.length}): the shortlist story is kept`); return; }
   const lvl = (await call('GET', `/api/jobs/${job.id}/recipients`));
   const level = lvl.default_level;
   let made = [];

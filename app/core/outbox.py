@@ -54,15 +54,56 @@ def _take(cur, ls: Listener, limit: int) -> list[dict]:
     return cur.fetchall()
 
 
+TRIES_MAX = 5  # a failing event is tried this many times, then set aside with a code the operations page shows
+
+
+class _Failed(Exception):
+    """Carries one event's failure out of its transaction, so the transaction (cursor move included) rolls back."""
+
+    def __init__(self, event_id: int, code: str):
+        self.event_id, self.code = event_id, code
+
+
+def _one_by_one(ls: Listener, limit: int) -> int:
+    """After a batch failed (and was rolled back): the events again one at a time, each in its own transaction. An
+    event that fails is counted, outside its own transaction; at TRIES_MAX tries it is set aside and the cursor moves
+    past it. The loop stops at the first failure (the next pass tries again). -> events done."""
+    done = 0
+    for _ in range(limit):
+        try:
+            with db.tx("r_jobs") as cur:
+                events = _take(cur, ls, 1)
+                if not events:
+                    return done
+                try:
+                    ls.handle(events, cur)
+                except Exception as e:
+                    raise _Failed(events[0]["id"], type(e).__name__) from e
+            done += 1
+        except _Failed as f:
+            with db.tx("r_jobs") as cur:
+                cur.execute("select outbox_fail(%s, %s, %s, %s) as aside", (ls.name, f.event_id, f.code, TRIES_MAX))
+                if cur.fetchone()["aside"]:
+                    log.error(
+                        "listener %s set event %s aside after %d tries (%s)", ls.name, f.event_id, TRIES_MAX, f.code
+                    )
+            return done
+    return done
+
+
 def pump(name: str, limit: int = 100) -> int:
     """Hand the next events to one listener. -> how many it was given."""
     ls = LISTENERS[name]
     if ls.atomic:
-        with db.tx("r_jobs") as cur:
-            events = _take(cur, ls, limit)
-            if events:
-                ls.handle(events, cur)
-        return len(events)
+        try:
+            with db.tx("r_jobs") as cur:
+                events = _take(cur, ls, limit)
+                if events:
+                    ls.handle(events, cur)
+            return len(events)
+        except Exception:
+            log.warning("listener %s failed on a batch; trying its events one at a time", name)
+            return _one_by_one(ls, limit)
     with db.tx("r_jobs") as cur:
         events = _take(cur, ls, limit)
     if events:
@@ -74,4 +115,11 @@ def pump(name: str, limit: int = 100) -> int:
 
 
 def pump_all(limit: int = 100) -> int:
-    return sum(pump(n, limit) for n in list(LISTENERS))
+    """Every listener, each on its own: one that fails never stops the others."""
+    total = 0
+    for n in list(LISTENERS):
+        try:
+            total += pump(n, limit)
+        except Exception:
+            log.exception("listener %s failed", n)
+    return total

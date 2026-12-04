@@ -17,8 +17,7 @@ IMPORT = {
     "kind": "job_board",  # sources.kind
     "mock": "linkedin",  # the mock's name for it
     "share": "even",  # the files this source holds: every second one of the mock's list
-    "max_per_pull": 25,  # the most one click takes: what the old system accepted
-    "pick": "all_waiting",  # a click takes everything waiting, up to max_per_pull
+    "pick": "all_waiting",  # a click takes everything that waits: no cap (owner: more than 100 CVs in one import)
 }
 
 # The same two lines in Vietnamese; the API sends them under `translations.vi`.

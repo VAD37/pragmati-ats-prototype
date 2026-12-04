@@ -101,8 +101,10 @@ def _entries(f: BinaryIO) -> int:
     return total
 
 
-def zip_precheck(src: bytes | str | os.PathLike[str]) -> tuple[int, int]:
-    """-> (files, bytes once opened), from the file list alone. Raises ZipRefused when the ZIP may not be opened."""
+def zip_precheck(src: bytes | str | os.PathLike[str], file_max: int | None = None) -> tuple[int, int]:
+    """-> (files, bytes once opened), from the file list alone. Raises ZipRefused when the ZIP may not be opened.
+    `file_max`: the most one file may hold (the client's `file_mb`); the module default when None."""
+    file_max = FILE_MAX if file_max is None else file_max
     with _open(src) as f:
         if _entries(f) > ZIP_FILES_MAX:  # before zipfile builds one object per declared file
             raise ZipRefused("zip_too_many_files")
@@ -114,17 +116,18 @@ def zip_precheck(src: bytes | str | os.PathLike[str]) -> tuple[int, int]:
             raise ZipRefused("bad_zip") from None
     if len(infos) > ZIP_FILES_MAX:
         raise ZipRefused("zip_too_many_files")
-    total = sum(i.file_size for i in infos if i.file_size <= FILE_MAX)  # a larger member is refused alone, unread
+    total = sum(i.file_size for i in infos if i.file_size <= file_max)  # a larger member is refused alone, unread
     if total > ZIP_UNPACKED_MAX:
         raise ZipRefused("zip_too_large_unpacked")
     return len(infos), total
 
 
-def zip_members(src: bytes | str | os.PathLike[str]) -> Iterator[Member]:
+def zip_members(src: bytes | str | os.PathLike[str], file_max: int | None = None) -> Iterator[Member]:
     """Safe ZIP opening, one member at a time: no name is used as a path; size, count and ratio limits.
     Yields Kept for a member to keep and NotKept for one that is not opened.
     Raises ZipRefused for the whole ZIP, before the first member or when the bytes read pass the total."""
-    zip_precheck(src)
+    file_max = FILE_MAX if file_max is None else file_max
+    zip_precheck(src, file_max)
     total = 0
     with _open(src) as f, zipfile.ZipFile(f) as z:
         for info in z.infolist():
@@ -133,7 +136,7 @@ def zip_members(src: bytes | str | os.PathLike[str]) -> Iterator[Member]:
             name = PurePosixPath(info.filename.replace("\\", "/")).name
             if not name or name.startswith(".") or "__MACOSX" in info.filename:
                 continue
-            if info.file_size > FILE_MAX:
+            if info.file_size > file_max:
                 yield NotKept(name, "file_too_large", info.file_size)
                 continue
             if info.compress_size and info.file_size / info.compress_size > ZIP_RATIO_MAX:
@@ -141,11 +144,11 @@ def zip_members(src: bytes | str | os.PathLike[str]) -> Iterator[Member]:
                 continue
             try:
                 with z.open(info) as member:
-                    body = member.read(FILE_MAX + 1)  # counts as it reads: a lying header cannot pass the limit
+                    body = member.read(file_max + 1)  # counts as it reads: a lying header cannot pass the limit
             except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError):  # broken, or needs a password
                 yield NotKept(name, "unreadable_file", info.file_size)
                 continue
-            if len(body) > FILE_MAX:
+            if len(body) > file_max:
                 yield NotKept(name, "file_too_large", len(body))
                 continue
             total += len(body)

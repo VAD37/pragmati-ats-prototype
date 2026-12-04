@@ -1,12 +1,25 @@
 """Helpers every slice A route shares: roles, ids, lists, events, refusals of sight."""
 from __future__ import annotations
 
+import psycopg
+
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import user_tx
 from app.core import modules, runstate
 from app.core.errors import blocked, uid  # noqa: F401  (routes import them from here)
 
 event = runstate.event
+
+
+def retry_once(fn):
+    """fn() again once when the database picked it as the loser of a deadlock or a serialization clash; a second loss
+    is a plain 503 and not a 500. fn opens its own transaction, so nothing of the first try remains."""
+    for attempt in (1, 2):
+        try:
+            return fn()
+        except (psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure):
+            if attempt == 2:
+                raise ApiError(503, "busy", "The server is busy with other files of this batch. Try again in a moment.")
 
 
 def outside_tx(facts: dict, fn):
@@ -25,7 +38,7 @@ def outside_tx(facts: dict, fn):
 # The plain words for a run item's code (UI shows `message` when it is set). No file name, no personal data.
 ITEM_MESSAGES = {
     "wrong_type": "This file is not a PDF, Word or text file. Ask for the CV as a PDF.",
-    "file_too_large": "The file is over the size limit. Split it and upload the parts again.",
+    "file_too_large": "A file is over {file_mb} MB. Save a smaller copy and upload it again.",
     "zip_ratio": "This file in the ZIP looks unsafe, so it was not opened.",
     "zip_too_many_files": "This ZIP holds too many files. Split it and upload the parts.",
     "zip_too_large_unpacked": "This ZIP is too large once opened. Split it and upload the parts.",

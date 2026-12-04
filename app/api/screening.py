@@ -326,9 +326,9 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
         cur.execute("""select p.id, p.name, (select count(*) from cvs where person_id = p.id) as cv_count
                        from persons p where p.id = %s""", (cv["person_id"],))
         p = cur.fetchone()
-        cur.execute("""select s.name, ps.consent_at from person_sources ps left join sources s on s.id = ps.source_id
+        cur.execute("""select s.name, ps.consent_at, ps.consent_basis from person_sources ps left join sources s on s.id = ps.source_id
                        where ps.person_id = %s order by ps.created_at""", (cv["person_id"],))
-        srcs = [{"name": r["name"], "consent_at": r["consent_at"]} for r in cur.fetchall()]
+        srcs = [{"name": r["name"], "consent_at": r["consent_at"], "consent_basis": r["consent_basis"] or "not_stated"} for r in cur.fetchall()]
         cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv["id"],))
         pages = [dict(r) for r in cur.fetchall()]
         cur.execute("""select title, employer_kind, start_ym, end_ym, tags from cv_roles where cv_id = %s
@@ -423,9 +423,9 @@ def person(person_id: str, facts: dict = Depends(current)):
         cur.execute("select id::text from cvs where person_id = %s order by created_at", (p["id"],))
         ids = [r["id"] for r in cur.fetchall()]
         cards = _cards(cur, ids)
-        cur.execute("""select s.name, ps.consent_at from person_sources ps left join sources s on s.id = ps.source_id
+        cur.execute("""select s.name, ps.consent_at, ps.consent_basis from person_sources ps left join sources s on s.id = ps.source_id
                        where ps.person_id = %s order by ps.created_at""", (p["id"],))
-        srcs = [{"name": r["name"], "consent_at": r["consent_at"]} for r in cur.fetchall()]
+        srcs = [{"name": r["name"], "consent_at": r["consent_at"], "consent_basis": r["consent_basis"] or "not_stated"} for r in cur.fetchall()]
     return {"id": p["id"], "name": p["name"] or "Name not found", "sources": srcs,
             "cvs": [cards[i] for i in ids if i in cards]}
 

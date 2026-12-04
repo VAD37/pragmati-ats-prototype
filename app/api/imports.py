@@ -34,15 +34,15 @@ async def waiting(facts: dict = Depends(current)):
     for s, (src, last) in zip(items, rows):
         spec = s["spec"]
         n, installed = await run_in_threadpool(ops.ask_waiting, pool, spec["mock"], held)
-        if n is not None and spec.get("pick") == "all_waiting":
-            n = min(n, int(spec.get("max_per_pull") or 25))
+        # A source that gives everything has no cap: the most one click takes is what waits now.
+        most = int(spec["max_per_pull"]) if spec.get("max_per_pull") else (n or 0)
         out.append(
             {
                 "module": s["module"],
                 "title": s["title"],
                 "source": {"id": src["id"] if src else None, "name": spec["source"], "kind": spec["kind"]},
                 "waiting": n,
-                "max_per_pull": int(spec.get("max_per_pull") or 25),
+                "max_per_pull": most,
                 "last": last,
                 "up": n is not None or not installed,
                 "installed": installed,

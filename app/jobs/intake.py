@@ -18,7 +18,8 @@ from collections.abc import Iterator
 
 from app.core import config, db, queue, runstate, zips
 from app.core.patterns import PHONE
-from app.core.zips import FILE_MAX, sniff, zip_members
+from app.core import limits
+from app.core.zips import sniff, zip_members
 
 log = logging.getLogger("jobs.intake")
 
@@ -44,14 +45,15 @@ def _refuse_item(cur, work: dict, run: dict, upload_id: str, code: str, size: in
            job_id=run["job_id"], run_id=run["id"], item_no=no)
 
 
-def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, stored_max: int) -> str | None:
+def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, stored_max: int,
+          file_max: int) -> str | None:
     """One file of an upload: a duplicate is skipped, a new one becomes a person, a CV and a `read` work row.
     -> None when a run item was added, or the code it is refused with."""
     rid, job_id, client = run["id"], run["job_id"], work["client_id"]
     fkind = sniff(body)
     if fkind == "zip" or fkind is None:
         return "wrong_type"
-    if len(body) > FILE_MAX:
+    if len(body) > file_max:
         return "file_too_large"
     fhash = hashlib.sha256(body).hexdigest()
     cur.execute("select id, state, event_key from cvs where file_hash = %s", (fhash,))
@@ -87,16 +89,17 @@ def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, st
     pid = cur.fetchone()["id"]
     cur.execute(
         """insert into cvs (client_id, person_id, file_hash, file_name, file_kind, bytes_size, source_id,
-                            consent_at, run_id)
-           values (%s, %s, %s, %s, %s, %s, %s, %s, %s) returning id""",
-        (client, pid, fhash, name[:255], fkind, len(body), run["source_id"], run["consent_at"], rid))
+                            consent_at, consent_basis, run_id)
+           values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id""",
+        (client, pid, fhash, name[:255], fkind, len(body), run["source_id"], run["consent_at"],
+         run["consent_basis"], rid))
     cv_id = cur.fetchone()["id"]
     cur.execute("insert into cv_files (cv_id, client_id, person_id, bytes) values (%s, %s, %s, %s)",
                 (cv_id, client, pid, body))
     cur.execute(
-        """insert into person_sources (client_id, person_id, cv_id, source_id, run_id, consent_at)
-           values (%s, %s, %s, %s, %s, %s)""",
-        (client, pid, cv_id, run["source_id"], rid, run["consent_at"]))
+        """insert into person_sources (client_id, person_id, cv_id, source_id, run_id, consent_at, consent_basis)
+           values (%s, %s, %s, %s, %s, %s, %s)""",
+        (client, pid, cv_id, run["source_id"], rid, run["consent_at"], run["consent_basis"]))
     cur.execute(
         """insert into run_items (run_id, client_id, no, upload_id, cv_id, stage, file_kind, bytes_size)
            values (%s, %s, %s, %s, %s, 'received', %s, %s)""",
@@ -105,11 +108,11 @@ def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, st
     return None
 
 
-def _members(spool_path, kind: str | None, size: int, file_name: str) -> Iterator[zips.Member]:
+def _members(spool_path, kind: str | None, size: int, file_name: str, file_max: int) -> Iterator[zips.Member]:
     """The files of one spooled upload, one at a time: the members of a ZIP, or the file itself."""
     if kind == "zip":
-        yield from zip_members(spool_path)
-    elif size > FILE_MAX:
+        yield from zip_members(spool_path, file_max)
+    elif size > file_max:
         yield zips.NotKept(file_name, "file_too_large", size)
     else:
         yield zips.Kept(file_name, spool_path.read_bytes())
@@ -123,7 +126,7 @@ def unpack(work: dict) -> None:
         up = cur.fetchone()
         if not up or up["state"] != "spooled":
             return  # done before: nothing to do again
-        cur.execute("select * from runs where id = %s for update", (up["run_id"],))  # one unpack per run at a time
+        cur.execute("select * from runs where id = %s for no key update", (up["run_id"],))  # one unpack per run at a time
         run = cur.fetchone()
         rid, job_id = run["id"], run["job_id"]
         spool_path = config.SPOOL / up["spool_name"]
@@ -138,11 +141,12 @@ def unpack(work: dict) -> None:
         cur.execute("select value from settings where key = 'upload_limits'")
         lim = (cur.fetchone() or {}).get("value") or {}
         stored_max = int(lim.get("stored_bytes_max") or 1610612736)
+        file_max = limits.upload_limits(cur)["file_mb"] * limits.MB
         items, state, refuse_code = 0, "unpacked", None
         try:
-            for m in _members(spool_path, kind, size, up["file_name"] or "upload"):
+            for m in _members(spool_path, kind, size, up["file_name"] or "upload", file_max):
                 if isinstance(m, zips.Kept):
-                    code, n_bytes = _keep(cur, work, run, upload_id, m.name, m.body, stored_max), len(m.body)
+                    code, n_bytes = _keep(cur, work, run, upload_id, m.name, m.body, stored_max, file_max), len(m.body)
                 else:
                     code, n_bytes = m.code, m.size
                 if code:

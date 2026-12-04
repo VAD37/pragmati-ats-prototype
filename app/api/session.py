@@ -14,7 +14,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.errors import NOT_FOUND, NOT_SIGNED_IN, ApiError
-from app.core import config, db, modules, words
+from app.core import config, db, limits, modules, words
 
 router = APIRouter()
 COOKIE = "sid"
@@ -104,7 +104,9 @@ def session_body(facts: dict) -> dict:
                    # GET /api/job-refs has a list to pick from. None: the client keeps no such id
                    "job_ref": ({"label": ref.get("label"), "required": bool(ref.get("required")),
                                 "lookup": "job_refs" in connectors} if ref else None),
-                   "unit_kinds": kinds, "ui": ui},
+                   "unit_kinds": kinds, "ui": ui,
+                   # the one source of the upload numbers: the screens word "10 MB a CV" from these
+                   "upload_limits": limits.upload_limits_of(settings.get("upload_limits"))},
         "units": units,
         "pay_top": pay["code"] if pay else None,
         "idle_minutes": settings.get("session_idle_minutes"),

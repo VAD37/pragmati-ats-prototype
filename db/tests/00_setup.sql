@@ -119,8 +119,8 @@ INSERT INTO persons (id, client_id, name, email, phone) VALUES
 INSERT INTO person_scopes (person_id, unit_id, client_id, reason, set_by)
 VALUES (pg_temp.id('t:s1'), md5('unit:silico:pod_us_core')::uuid, md5('client:silico')::uuid, 'client_exclusive', 'module');
 
-INSERT INTO cvs (id, client_id, person_id, file_hash, file_name, file_kind, bytes_size, pages_total, pages_read, source_id, consent_at, run_id, state)
-SELECT pg_temp.id('t:cv:' || k), p.client_id, p.id, 'hash-' || k, k || '_cv.pdf', 'pdf', 12345, 2, 2, NULL, now(), CASE WHEN p.client_id = md5('client:carbon')::uuid THEN pg_temp.id('t:run_cb') ELSE pg_temp.id('t:run_si') END, 'profiled'
+INSERT INTO cvs (id, client_id, person_id, file_hash, file_name, file_kind, bytes_size, pages_total, pages_read, source_id, consent_at, consent_basis, run_id, state)
+SELECT pg_temp.id('t:cv:' || k), p.client_id, p.id, 'hash-' || k, k || '_cv.pdf', 'pdf', 12345, 2, 2, NULL, now(), 'stated', CASE WHEN p.client_id = md5('client:carbon')::uuid THEN pg_temp.id('t:run_cb') ELSE pg_temp.id('t:run_si') END, 'profiled'
 FROM (VALUES ('p1'), ('p2'), ('p3'), ('s1'), ('s2')) v(k) JOIN persons p ON p.id = pg_temp.id('t:' || k);
 -- a second CV for p3 (a wrong merge), for the split test
 INSERT INTO cvs (id, client_id, person_id, file_hash, file_name, file_kind, state)
@@ -128,8 +128,8 @@ VALUES (pg_temp.id('t:cv:p3b'), md5('client:carbon')::uuid, pg_temp.id('t:p3'), 
 
 INSERT INTO person_keys (client_id, person_id, kind, key_hash)
 SELECT client_id, id, 'email', encode(sha256(convert_to(email, 'UTF8')), 'hex') FROM persons WHERE id IN (pg_temp.id('t:p1'), pg_temp.id('t:s1'));
-INSERT INTO person_sources (client_id, person_id, cv_id, source_id, run_id, consent_at)
-SELECT c.client_id, c.person_id, c.id, md5('source:carbon:board_a')::uuid, c.run_id, now() FROM cvs c WHERE c.id = pg_temp.id('t:cv:p1');
+INSERT INTO person_sources (client_id, person_id, cv_id, source_id, run_id, consent_at, consent_basis)
+SELECT c.client_id, c.person_id, c.id, md5('source:carbon:board_a')::uuid, c.run_id, now(), 'stated' FROM cvs c WHERE c.id = pg_temp.id('t:cv:p1');
 
 INSERT INTO cv_files (cv_id, client_id, person_id, bytes) SELECT id, client_id, person_id, convert_to('%PDF fake ' || file_name, 'UTF8') FROM cvs WHERE id::text LIKE '%' AND file_hash LIKE 'hash-%';
 INSERT INTO cv_pages (cv_id, page, client_id, person_id, status, lines) SELECT id, 1, client_id, person_id, 'text', 3 FROM cvs WHERE file_hash LIKE 'hash-%';

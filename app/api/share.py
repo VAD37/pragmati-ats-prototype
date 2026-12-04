@@ -83,6 +83,10 @@ def hide_identity(job_id: str, body: HideIn | None = None, facts: dict = Depends
         res = prepare(cur, facts, job["id"], levels, st)
     made = max((v["made"] for v in res.values()), default=0)
     held = max((v["held"] for v in res.values()), default=0)
+    held_people: dict = {}
+    for v in res.values():
+        for h in v["held_people"]:
+            held_people.setdefault(str(h["application_id"]), {**h, "levels": []})["levels"].append(v["level"])
     counts: dict = {}
     for v in res.values():
         for k, n in v["counts"].items():
@@ -94,6 +98,7 @@ def hide_identity(job_id: str, body: HideIn | None = None, facts: dict = Depends
         "people": made + held,
         "made": made,
         "held": held,
+        "held_people": list(held_people.values()),  # who was kept back, at which levels, and why
         "counts": counts,
         "ai_calls": 0,
     }
@@ -183,6 +188,7 @@ def recipients(job_id: str, facts: dict = Depends(current)):
         cur.execute("select id, name from units where id = %s", (job["unit_id"],))
         unit = cur.fetchone()
         shortlisted = len(ops.shortlisted(cur, job["id"]))
+        held_people = ops.held_now(cur, job["id"], ops.default_level(st), st) if ops.default_level(st) else []
     items = []
     for r in route:
         link = sent.get(str(r["reviewer_id"]))
@@ -198,6 +204,7 @@ def recipients(job_id: str, facts: dict = Depends(current)):
         "job": {"id": job["id"], "title": job["title"]},
         "unit": {"id": unit["id"], "name": unit["name"]},
         "shortlisted": shortlisted,
+        "held_people": held_people,  # kept back at the default level: shown here before anything is sent
         "items": items,
         "total": len(items),
         "levels": ops.offered(st),
@@ -266,6 +273,8 @@ def send_one(
         "ends_at": made["ends_at"],
         "sent_at": made["sent_at"],
         "people": n,
+        "held": res[lv]["held"],
+        "held_people": res[lv]["held_people"],
         "reviewer": {"id": rv["id"], "label": rv["label"]},
     }
 
