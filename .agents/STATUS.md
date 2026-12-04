@@ -33,8 +33,9 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 **Gate 4, first run** (`gate4.md`, 5d743f1; every verdict pinned at efead90, older than server-fix-3): pass 10 (checks 2, 4, 5, 7, 11, 12, 14, 15, 17, 18), pass with limits 3 (3, 10, 16), fail 4 (1, 6, 8, 9), not run 1 (13). Must steps passing for both clients: 14 of 23 (Carbon fails 8, 10, P1, P2, P3; Silico fails 8, 9, 10, 11, 12, 17, P1, P2; the plain client fails 20, from its job form). Cost per evaluation $0.000788. A screen action shows as a stored event in 1.1 to 1.4 s on live. Check 9: with the AI down the run page says only "Running". Issue rows 40 to 42. The live half of check 1 was not run. Of its fails, server-fix-3 reports fixing 11, 12, 17, the plain client's job and P2's figures; nothing is re-gated. Next: a second run on the live site from a clean reset once `server-fix-4`, `wire-3` and `stories-2` are in.
 
+`server-fix-4` (`server-fix-4-report.md`, done 01:58, af316f9, CI green, live seeded): the AI check round through the product (row 28, step 8): golden pairs and rounds per client, `PUT /api/ai-check/golden`, `POST /api/ai-check/rounds`, events naming the user; the seed stores a round for each pilot (Carbon Bank 5 pairs, 60% same fit; Silico 4 pairs, 100%; mock). The round compares the expected fit with the fit the product already stored and makes no AI call. 424 SQL tests; all 37 API files on a clean clone. Left: per-criterion rate; the story walk of step 8. Not gated.
+
 Running now:
-- `server-fix-4` (from 01:32, 60 minutes): the AI check round through the product's own path, per client, in the seed (row 28, must step 8).
 - `stories-2` (from 01:32, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
 - `wire-3` (from 01:32, 60 minutes): duration units on Numbers, the same two cost lines on both pages, the plain client's job form, tags and a note on a job (rows 29, 39), split on a real server (27).
 - A session job checks every 20 minutes for agents with no sign of life.
