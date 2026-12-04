@@ -1,11 +1,11 @@
 # tests/checks/ index
 
-The check command: `node tests/checks/run.mjs`. It reads `.agents/checks/*.md`, runs the script registered for each check, and prints one line per check, one per exit line of the current stage, then the scoreboard summary. No service, Docker or network. Exit 0 only if nothing fails (1 a fail, 2 a bad option). Options: `--json`, `--stage N`, `--role name`, `--save file`, `--prev file`.
+The check command: `node tests/checks/run.ts`. It reads `.agents/checks/*.md`, runs the script registered for each check, and prints one line per check, one per exit line of the current stage, then the scoreboard summary. No service, Docker or network. Exit 0 only if nothing fails (1 a fail, 2 a bad option). Options: `--json`, `--stage N`, `--role name`, `--save file`, `--prev file`.
 
-- [run.mjs](run.mjs): the command.
+- [run.ts](run.ts): the command. `run.mjs` is a one-line shim to it, kept for old commands and permission lists.
 - [health.ts](health.ts): the code-health command, `node tests/checks/health.ts` (gate 3 part A): one line per row, then PASS or FAIL, about 15 seconds, no Docker. Needs `npm run setup` once. `--fast --staged` is the pre-commit hook (`.githooks/pre-commit`); CI runs it all on every push (`.github/workflows/ci.yml`).
 - [health-baseline.json](health-baseline.json): its ceilings (may only go down: `--tighten` after a fix; raising one needs "Baseline raised: <why>" in the commit) and the coverage map (every folder and file ending, with the row that checks it or "exempt: <why>"). A new folder or file ending fails row 10 until it is listed here.
-- [lib.mjs](lib.mjs): shared readers (check tables, must step ids, guards, criteria).
+- [lib.ts](lib.ts): shared readers (check tables, must step ids, guards, criteria).
 - [guards.json](guards.json): which must steps a check guards, `"<checks file>/<n>": "ids"`. Used only when the checks file does not say (`Guards: ...` in the row, or a Guards column). Kept by the test owner.
 - [scripts/CLAUDE.md](scripts/CLAUDE.md): one script per check, by role.
 - [stages/CLAUDE.md](stages/CLAUDE.md): one script per exit line of a stage.

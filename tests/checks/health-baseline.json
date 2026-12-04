@@ -3,10 +3,10 @@
   "ceilings": {
     "web.types": 0,
     "types.ts-files": 0,
-    "types.tests/checks": 134,
+    "types.tests/checks": 0,
     "types.tests/api": 115,
     "types.tests/ux": 101,
-    "types.scripts": 50,
+    "types.scripts": 31,
     "types.db/tools": 95,
     "types.fixtures": 496,
     "types.evals": 18,

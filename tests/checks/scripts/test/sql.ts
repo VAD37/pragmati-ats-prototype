@@ -20,7 +20,7 @@ export function sqlRun(): SqlRun {
   if (ps.error || ps.status !== 0) return { parked: 'no Docker here: SQL tests run in CI (job sql)' };
   if (ps.stdout.trim() !== CONTAINER) return { parked: `no ${CONTAINER} container: SQL tests run in CI (job sql)` };
   let r = spawnSync('sh', ['db/tests/run.sh', CONTAINER], { cwd: ROOT, encoding: 'utf8', timeout: 55_000 });
-  if (r.error && (r.error as NodeJS.ErrnoException).code === 'ENOENT') r = spawnSync('bash', ['db/tests/run.sh', CONTAINER], { cwd: ROOT, encoding: 'utf8', timeout: 55_000 });
+  if (r.error && 'code' in r.error && r.error.code === 'ENOENT') r = spawnSync('bash', ['db/tests/run.sh', CONTAINER], { cwd: ROOT, encoding: 'utf8', timeout: 55_000 });
   if (r.error) return { parked: `run.sh did not run: ${r.error.message.slice(0, 60)}` };
   const out = `${r.stdout}\n${r.stderr}`;
   try { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, out); } catch { /* cache is optional */ }

@@ -8,8 +8,8 @@ Last reviewed: round 002, by the platform builder, against the first running sta
 
 | # | Check | How it is measured | From |
 |---|---|---|---|
-| 1 | A push to `main` reaches the live site with no manual step, and `/api/health` answers 200 | Push, then `MSYS_NO_PATHCONV=1 node scripts/deploy-check.mjs --path /api/health`. Exit 0 means the pushed commit is live. Record the time taken | `docs/deploy.md` |
-| 2 | Every part runs under its memory limit, and the limits of the running stack sum to 4 GB or less. The app alone aims at 1 GB of use, as a guide | `docker stats` on the node, each part beside its limit (`node scripts/deploy-node.mjs`) | owner, 4 Dec; `DONE.md` line 58 |
+| 1 | A push to `main` reaches the live site with no manual step, and `/api/health` answers 200 | Push, then `MSYS_NO_PATHCONV=1 node scripts/deploy-check.ts --path /api/health`. Exit 0 means the pushed commit is live. Record the time taken | `docs/deploy.md` |
+| 2 | Every part runs under its memory limit, and the limits of the running stack sum to 4 GB or less. The app alone aims at 1 GB of use, as a guide | `docker stats` on the node, each part beside its limit (`node scripts/deploy-node.ts`) | owner, 4 Dec; `DONE.md` line 58 |
 | 3 | A failed deploy leaves the old version running | Push a broken build on purpose. The site still answers | general |
 | 4 | One command goes back to the previous version | Run it. The site shows the old version | general |
 | 5 | One command resets the demo data on the live site, with no redeploy, and keeps AI spend | On the node: `docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset`. Then `/api/health` is 200 and the spend total is unchanged | general; `system-map.md` section 8 |

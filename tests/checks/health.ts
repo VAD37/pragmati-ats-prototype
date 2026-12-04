@@ -58,15 +58,19 @@ function git(argv: string[]): string {
   return r.status === 0 ? r.stdout : '';
 }
 
+const lines = (s: string): string[] => s.split('\n').map((x) => x.trim()).filter(Boolean);
+// --staged (the hook) judges the commit, not the working tree: the files and contents of the index, so another
+// agent's unstaged, half-done work never refuses this commit. The tool rows (1 to 5) still read the working tree.
+const STAGED = args.has('--staged') ? lines(git(['diff', '--cached', '--name-only'])) : null;
+const UNSTAGED = new Set(STAGED ? lines(git(['diff', '--name-only'])) : []);
 // Every file git would commit: tracked plus untracked, ignored left out (so `.env`, node_modules, sources/ never count).
-const FILES = git(['ls-files', '-co', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean)
-  .filter((f) => exists(f));
-const STAGED = args.has('--staged') ? git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean) : null;
+const FILES = STAGED ? lines(git(['ls-files'])) : lines(git(['ls-files', '-co', '--exclude-standard'])).filter((f) => exists(f));
 
 const isEnvFile = (f: string): boolean => /(^|\/)\.env(\.|$)/.test(f);
 const TEXT = /\.(py|ts|tsx|mts|mjs|js|cjs|sql|sh|ps1|md|json|jsonl|yml|yaml|toml|txt|html|css|Dockerfile|dockerignore|gitignore|gitattributes|example|lock|nvmrc)$|(^|\/)(Dockerfile|Caddyfile|[a-z_]+\.Dockerfile)$/;
 function textOf(f: string): string {
   if (isEnvFile(f) && !f.endsWith('.env.example')) return '';
+  if (STAGED && (UNSTAGED.has(f) || !exists(f))) return git(['show', `:${f}`]).slice(0, 2_000_000);
   try { if (fs.statSync(path.join(ROOT, f)).size > 2_000_000) return ''; } catch { return ''; }
   return read(f);
 }

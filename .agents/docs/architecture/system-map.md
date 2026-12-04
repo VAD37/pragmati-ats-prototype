@@ -150,7 +150,7 @@ Counters carry these labels only: part, run, stage, client code, outcome. Memory
 | `web/` | The React app | UI |
 | `metrics/` | `prometheus.yml` | Infra, with telemetry |
 | `compose.yml`, `Dockerfile`, `deploy/` | The stack, the image, the deploy files | Infra |
-| `tests/checks/` | The check command, `node tests/checks/run.mjs` | Test |
+| `tests/checks/` | The check command, `node tests/checks/run.ts` | Test |
 | `tests/ux/` | Headless browser walks | User tester |
 | `tests/api/`, `tests/sql/` | Contract tests of the routes; SQL tests of the row filters and the erase | Test, security |
 | `fixtures/` | CV generator, 100 CVs with `manifest.json`, job texts, seed JSON, expected bands, scenarios | Test data |
@@ -166,7 +166,7 @@ Every folder, down to 4 levels, has an index-only `CLAUDE.md` (`docs/working-agr
 | Start, on a machine with only Docker | `docker compose up --build` at the repo root | A clean copy and an empty database are enough. No `.env` needed: the root file has local-only defaults and `AI_MODE=mock`. The site is at `http://localhost:8080`. `init` builds the tables from `db/schema.sql` and loads the seed |
 | Reset | `docker compose run --rm init reset` | Empties `public`, loads the seed again, clears the spool and the mocks. Keeps AI spend, stored AI replies, the golden set. No redeploy. `reset --all` also clears stored replies and the golden set, never the spend |
 | Reset on the live site | The same, on the node: `docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset`, over Windows `ssh.exe` | Not a route. Nobody on the public site can wipe the demo |
-| Check | `node tests/checks/run.mjs` | The test owner's |
+| Check | `node tests/checks/run.ts` | The test owner's |
 
 No migrations. `init` compares a hash of `db/schema.sql` with `meta.schema_hash`. Different or missing: it drops and rebuilds `public` and loads the seed. So a push that changes the schema wipes the demo data on the live site. `keep` is rebuilt only when `db/keep.sql` changes.
 
@@ -175,8 +175,8 @@ How a commit reaches the live site (`docs/deploy.md`):
 1. Push to `main`.
 2. Within 60 seconds the deployer on the node sees the commit and runs `docker compose up -d --build` in the capped builder.
 3. The proxy image is rebuilt with the commit id inside. `deploy/compose.yml` includes the root `compose.yml` and adds the tunnel and the deployer.
-4. `node scripts/deploy-check.mjs --path /api/health` waits until `https://pragmati-demo.vad37.com/deploy-version` shows the commit, then checks the pages answer. Exit 0 means live.
-5. If it fails: `node scripts/deploy-node.mjs`. A failed build leaves the old version running.
+4. `node scripts/deploy-check.ts --path /api/health` waits until `https://pragmati-demo.vad37.com/deploy-version` shows the commit, then checks the pages answer. Exit 0 means live.
+5. If it fails: `node scripts/deploy-node.ts`. A failed build leaves the old version running.
 
 ## 9. Settings in the environment
 

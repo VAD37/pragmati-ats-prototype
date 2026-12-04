@@ -168,7 +168,7 @@ The result goes on the ticket in `conflicts.md` and in `decisions.md`: what was 
 - The live database may be wiped and its schema replaced at any time. Spend no effort on migrations or on staying compatible with an older deploy.
 - Never commit a secret. The `.env` files stay out of git.
 - Commit small, with a message that says what changed and which check it serves.
-- After every push, run `node scripts/deploy-check.mjs`. Exit 0 means the pushed commit is live. If it fails, `node scripts/deploy-node.mjs` shows the node's containers, the deployer's log and memory. Use Windows `ssh.exe` for anything else on the node; the ssh in Git Bash cannot reach it.
+- After every push, run `node scripts/deploy-check.ts`. Exit 0 means the pushed commit is live. If it fails, `node scripts/deploy-node.ts` shows the node's containers, the deployer's log and memory. Use Windows `ssh.exe` for anything else on the node; the ssh in Git Bash cannot reach it.
 - If a push breaks the live site, fixing or rolling back comes before any other work.
 - Each time a slice passes on the live site, tag that commit `slice-ok-<letter>-<number>` (`STAGES.md`, stage 3). Each time the full story passes, tag it `story-ok-<number>`. The last tag is the version to go back to.
 - Build and run inside Docker. This machine has Docker, Node and uv, but not Python 3.11, Postgres or Redis.
