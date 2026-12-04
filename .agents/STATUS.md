@@ -51,9 +51,13 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 **Gate 4, second run, the final flow gate** (`gate4-r2.md`, 76901b0; on the live site at 6572cf6 from a clean reset): **must steps passing for both pilots: 22 of 23** (Carbon Bank and Silico: no failing step; P4, the volume run, is skipped on live by rule). First run: 14. Verdicts: pass 9 (1 for the two pilots, 2, 4, 5, 7, 11, 12, 14, 17), pass with limits 4 (6, 9, 13, 16), fail 2 (8 and 15, on one hit: a referee's name unmasked in one stored AI request, row 53), not rerun 3 (3, 10, 18). The plain client: 14 pass, 7 fail, 2 skip (no golden set; 502s; row 54). 502s from the proxy under load ("dial api:8000 i/o timeout"; no restart, no memory kill; the api at 224 of 448 MiB), and the first seed after a reset fails for about a minute (row 55). "English" and "Python" stay in the AI text on live. Clinic tasks: the recruiter halves end in 5 to 7 clicks, 3 to 17 s. Live is left reset, seeded, both pilots' AI limit $10.
 
-Running now (from 05:00):
-- `server-fix-7` (Sonnet, 45 minutes): referee names masked before the AI (row 53), the 502s under load and the seed's wait (row 55), a golden set for the plain client (row 54). No schema or `db/seed/` change, so live keeps its data.
+`server-fix-7` (`server-fix-7-report.md`, done 05:40, live on 891388e, data kept, seed rerun exit 0): referee names hidden from the AI and at every shared level, the scan fails if one is left (mask.v5, row 53; the new tests were not run against the old code); the proxy retries a failed dial for 15 s, the api runs 12 threads with a pool of 6 (row 55; the 502 was not reproduced locally, so the cause on the node is not proven); the seed waits for the site and finishes a half-made run; a golden set for the plain client (row 54). All 37 API files on a clean reset. Not gated.
+
+Running now:
+- **Gate 4, third run, narrow** (Sonnet, from 05:42, 45 minutes) -> `gate4-r3.md`: on live at 891388e after a reset: the story for three clients, the 502 count, the scan for the referee name, the plain client's AI check; leaves live reset and seeded for the clinic.
 - A session job checks every 20 minutes for agents with no sign of life.
+
+Next: the delivery owner updates the three failing rows from `gate4-r3.md`.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
