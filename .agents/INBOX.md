@@ -20,6 +20,9 @@ What needs you. Write under "Your answer". If you skip an item, the default stay
 6. **Three judgements on the delivery (5 Dec, 01:41).** (a) Employer names reach the AI with the CV text; names, contacts and ids do not. Default: not a leak, the page states it as a fact. (b) Events have no screen-action field (the brief's `ui_trigger`) and there is no collision-block event. Default: shown as missing on the page, not built. (c) The bench and payroll simulators and bench data are left out with the flows that need them. Default: stay out.
    Your answer:
 
+7. **My mistake: Docker networks of your other projects were removed (5 Dec, 02:10).** To free Docker's address pools I ran `docker network prune -f`. It removed every network with no running container, which included five that are not this project's: `r4-ver-media-net`, `clinic-dev_devnet`, `mtc_default`, `matomob-0-net`, `unified-document-viewer_default`. No container, image or volume was removed, so no data is lost. The stopped containers `mtc-web`, `mtc-seed`, `mtc-db`, `matomob-0-web`, `matomob-0-db` will not start with `docker start` until their network exists again. Default: I do not recreate them, because a network made by hand with the wrong labels makes `docker compose` refuse it; `docker compose up -d` in each of those projects makes its network again. If one of them was made by hand (`docker network create <name>`), make it again the same way.
+   Your answer:
+
 ## Answered
 
 - **What success is (4 Dec):** workflows run end to end, a user has no complaint, and screens read like a person wrote them. 10 to 40% wrong on mock data is acceptable. In `DONE.md`, section 1 and section 5, lines 44 to 46.

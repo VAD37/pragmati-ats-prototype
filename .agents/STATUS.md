@@ -35,7 +35,7 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `server-fix-4` (`server-fix-4-report.md`, done 01:58, af316f9, CI green, live seeded): the AI check round through the product (row 28, step 8): golden pairs and rounds per client, `PUT /api/ai-check/golden`, `POST /api/ai-check/rounds`, events naming the user; the seed stores a round for each pilot (Carbon Bank 5 pairs, 60% same fit; Silico 4 pairs, 100%; mock). The round compares the expected fit with the fit the product already stored and makes no AI call. 424 SQL tests; all 37 API files on a clean clone. Left: per-criterion rate; the story walk of step 8. Not gated.
 
-`wire-3` (`wire-3-report.md`, done 02:12, last commit adf05ad): duration units on Numbers; the same two cost lines on the cost page and Operations; the plain client makes a job on the real server with no band field; tags and a note on a job were there, renamed so they can be found (step 10's test looks on the job list, a test fault); split proved on a real server, with one bug fixed (the panel kept the old person); a plain line on the run page, the job page and each waiting file while the AI is down (row 42), seen by stopping the AI part; the AI check page: fits set by a user, "Not measured", a "Start a check" button. Walk on the shared dev stack: 438 ok, 0 failed. Left: the bell on the notifications route; the live walk. Not gated. Docker's address pools on this machine are full: no new local stack starts until old networks are removed.
+`wire-3` (`wire-3-report.md`, done 02:12, last commit adf05ad): duration units on Numbers; the same two cost lines on the cost page and Operations; the plain client makes a job on the real server with no band field; tags and a note on a job were there, renamed so they can be found (step 10's test looks on the job list, a test fault); split proved on a real server, with one bug fixed (the panel kept the old person); a plain line on the run page, the job page and each waiting file while the AI is down (row 42), seen by stopping the AI part; the AI check page: fits set by a user, "Not measured", a "Start a check" button. Walk on the shared dev stack: 438 ok, 0 failed. Left: the bell on the notifications route; the live walk. Not gated.
 
 Running now:
 - `stories-2` (from 01:32, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
@@ -47,7 +47,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 6. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
