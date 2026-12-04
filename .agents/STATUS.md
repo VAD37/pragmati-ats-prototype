@@ -37,9 +37,15 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `wire-3` (`wire-3-report.md`, done 02:12, last commit adf05ad): duration units on Numbers; the same two cost lines on the cost page and Operations; the plain client makes a job on the real server with no band field; tags and a note on a job were there, renamed so they can be found (step 10's test looks on the job list, a test fault); split proved on a real server, with one bug fixed (the panel kept the old person); a plain line on the run page, the job page and each waiting file while the AI is down (row 42), seen by stopping the AI part; the AI check page: fits set by a user, "Not measured", a "Start a check" button. Walk on the shared dev stack: 438 ok, 0 failed. Left: the bell on the notifications route; the live walk. Not gated.
 
-Running now:
-- `stories-2` (from 01:32, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
+`stories-2` (`stories-2-report.md`, done 02:25, last commit 20ba1ef): one clean full run on 05cf497: **must steps passing for both clients: 18 of 23** (Carbon fails 8, 10, 11, P1, P3; Silico fails 8, 10, 11, P3). Of those, 10, 11 and P3 were faults of the test, fixed, and pass alone on the rebuilt stack (edf1752); P1 followed 11. Left failing: step 8 (the seeded golden set holds no CV with a hidden instruction). Estimate 22 of 23, not measured in one pass. The plain client passes 1 to 7, 10, 12 to 18, P2, P3 and fails 8 and 9 (all its CVs land in one band; rows 43, 44). Issue rows 27 to 39: 11 fixed, 28 and 35 in part.
+
+Running now (from 02:27):
+- `server-fix-5` (Sonnet, 30 minutes): hidden-instruction CVs in the seeded golden set (step 8), a job that spreads the plain client's bands (step 9).
+- Gate 3, second run (Opus, 60 minutes) -> `gate3-r2.md`: the five old fix-now items, then the fix wave's diff.
+- Gate 1, second run (Sonnet, 50 minutes) -> `gate1-r2.md`: the old fails, what is new and visible, 20 claims of the written parts against their sources.
 - A session job checks every 20 minutes for agents with no sign of life.
+
+Next: gate 4, second run, on the live site from a clean reset, once `server-fix-5` is in; then the delivery owner fills the re-proved rows.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
@@ -47,7 +53,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 18 of 23 on a local stack at 05cf497 (`stories-2-report.md`); 14 of 23 at efead90 (gate 4); live not counted since 12 of 23 at a34d92e. Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
