@@ -39,13 +39,15 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `stories-2` (`stories-2-report.md`, done 02:25, last commit 20ba1ef): one clean full run on 05cf497: **must steps passing for both clients: 18 of 23** (Carbon fails 8, 10, 11, P1, P3; Silico fails 8, 10, 11, P3). Of those, 10, 11 and P3 were faults of the test, fixed, and pass alone on the rebuilt stack (edf1752); P1 followed 11. Left failing: step 8 (the seeded golden set holds no CV with a hidden instruction). Estimate 22 of 23, not measured in one pass. The plain client passes 1 to 7, 10, 12 to 18, P2, P3 and fails 8 and 9 (all its CVs land in one band; rows 43, 44). Issue rows 27 to 39: 11 fixed, 28 and 35 in part.
 
+**Gate 3, second run** (`gate3-r2.md`, 9f1aee5, reviewed 20ba1ef): the five fix-now items of the first run are closed in the code (three with a test that fails without the fix; the template and module-word fixes have no screen test). **Two new fix-now items:** the mask learns a capitalised word after "at" as an employer and hides it in the whole CV, so "Good at English" hides every "English" from the AI and the CV drops a band (row 45); erasing one person wipes name words shared with other people in notes, decision reasons and answers, and add-only tables keep the damage (row 46). Fix soon: 6 (rows 47 to 52): a job with no band opens to every rank; run pages poll the heavy operations route every 5 s; old real rounds marked mock; employer not in the anonymous floor. Row 47 (health row 2 failing) does not reproduce in the tree or in CI: its worktree lacked packages. 221 unit tests, 424 SQL tests. The reviewer emptied the shared tree's `node_modules` when removing its worktree and restored them.
+
 Running now (from 02:27):
 - `server-fix-5` (Sonnet, 30 minutes): hidden-instruction CVs in the seeded golden set (step 8), a job that spreads the plain client's bands (step 9).
-- Gate 3, second run (Opus, 60 minutes) -> `gate3-r2.md`: the five old fix-now items, then the fix wave's diff.
+- `server-fix-6` (Sonnet, from 02:42, 60 minutes): the two new fix-now items of gate 3, then rows 50, 51, 52, 49, 48.
 - Gate 1, second run (Sonnet, 50 minutes) -> `gate1-r2.md`: the old fails, what is new and visible, 20 claims of the written parts against their sources.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Next: gate 4, second run, on the live site from a clean reset, once `server-fix-5` is in; then the delivery owner fills the re-proved rows.
+Next: gate 4, second run, on the live site from a clean reset, once `server-fix-5` and `server-fix-6` are in; then the delivery owner fills the re-proved rows.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
