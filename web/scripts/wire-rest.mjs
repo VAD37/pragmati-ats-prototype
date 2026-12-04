@@ -332,6 +332,8 @@ async function flow(card, theme, lang) {
         await p.getByRole('dialog').waitFor();
         if (!(await p.getByRole('dialog').innerText()).match(/CV|hồ sơ/i)) throw new Error('empty dialog');
         await shot('erase-dialog');
+        const fits = await p.evaluate(() => { const d = document.querySelector('.dialog'); const f = d?.querySelector('footer'); const r = f?.getBoundingClientRect(); return !!r && r.bottom <= window.innerHeight && r.top >= 0; });
+        expect(fits, 'the erase dialog fits the window: its buttons can be reached');
         await p.getByRole('dialog').locator('.btn.danger').click();
         // The server allows 10 erases an hour per client; a walk run again and again meets that. The dialog must then say so.
         const done = p.getByRole('dialog').getByRole('link', { name: re('receipt', 'biên nhận') });
@@ -339,6 +341,8 @@ async function flow(card, theme, lang) {
         await done.or(slow).first().waitFor({ timeout: 15000 });
         if (await slow.count()) { limited = true; await shot('erase-slow-down'); return; }
         await shot('erase-done');
+        const fits2 = await p.evaluate(() => { const r = document.querySelector('.dialog footer')?.getBoundingClientRect(); return !!r && r.bottom <= window.innerHeight && r.top >= 0; });
+        expect(fits2, 'the receipt dialog fits the window: Open receipts and Done can be reached');
         await p.getByRole('dialog').getByRole('link', { name: re('receipt', 'biên nhận') }).click();
         await p.waitForURL(/\/erasures/);
         await p.waitForSelector('.receipt-counts', { timeout: 8000 });
@@ -350,6 +354,67 @@ async function flow(card, theme, lang) {
       expect((await api('GET', `/api/cvs/${mine.cv.id}`)).status === 404, 'the erased CV is gone from the server');
       await shot('erasures');
       await small('receipts');
+    });
+
+    // ---- notes and tags on a job, a note on a CV, splitting a wrong merge
+    await section('notes, tags, split', async () => {
+      if (!jobForUpload) { expect(true, 'no job to try notes on'); return; }
+      const mark = `wire2 ${Date.now().toString(36)}`;
+      await goto(`/jobs/${jobForUpload}`);
+      await p.waitForSelector('.title-row', { timeout: 10000 });
+      await need('a note on the job: write it, it shows in the list and on the server', async () => {
+        await p.getByRole('button', { name: re('notes on this job', 'ghi chú về vị trí') }).click();
+        const dlg = p.getByRole('dialog');
+        await dlg.locator('textarea').fill(`Note ${mark}`);
+        await dlg.locator('footer .btn.primary').click();
+        await dlg.locator('.notes-list li', { hasText: mark }).waitFor({ timeout: 8000 });
+        await shot('job-note');
+        const got = items(await api('GET', `/api/notes?target_kind=job&target_id=${jobForUpload}`));
+        if (!got.some((/** @type {{body?: string}} */ n) => String(n.body).includes(mark))) throw new Error('the server does not hold the note');
+        await small('note dialog');
+        await p.keyboard.press('Escape');
+      });
+      await need('a tag on the job: make it, save it, the job page shows it', async () => {
+        await p.getByRole('button', { name: re('tags of this job', 'nhãn của vị trí') }).click();
+        const dlg = p.getByRole('dialog');
+        await dlg.locator('input').first().fill(`tg${mark.slice(6)}`);
+        await p.keyboard.press('Enter');
+        await dlg.locator('.chip.on', { hasText: `tg${mark.slice(6)}` }).waitFor({ timeout: 8000 });
+        await dlg.locator('footer .btn.primary').click();
+        await p.locator('.head .chip.on', { hasText: `tg${mark.slice(6)}` }).waitFor({ timeout: 8000 });
+        const job = (await api('GET', `/api/jobs/${jobForUpload}`)).body;
+        if (!(job.tags || []).some((/** @type {{name: string}} */ x) => x.name.includes(mark.slice(6)))) throw new Error('the server does not hold the tag');
+        await shot('job-tag');
+      });
+      await goto(`/jobs/${jobForUpload}`);
+      await p.waitForTimeout(1500);
+      if ((await p.locator('.cv-more').count()) === 0) expect(true, 'this job has no screened list yet: the CV menu note is not tried here');
+      else await need('a note from the CV menu', async () => {
+        await p.locator('.cv-more').first().click();
+        await p.getByRole('menuitem', { name: re('Write a note', 'Ghi chú') }).click();
+        const dlg = p.getByRole('dialog');
+        await dlg.locator('textarea').fill(`CV note ${mark}`);
+        if (await dlg.locator('select').count()) await dlg.locator('select').selectOption({ index: 1 });
+        await dlg.locator('footer .btn.primary').click();
+        await dlg.locator('.notes-list li', { hasText: mark }).waitFor({ timeout: 8000 });
+        await p.keyboard.press('Escape');
+      });
+      // a person with two CVs offers "Split from the other CVs" in the library
+      await goto('/cvs');
+      await p.waitForSelector('.cards', { timeout: 10000 });
+      const cards = await p.locator('.cvcard').count();
+      let found = false;
+      for (let i = 0; i < Math.min(cards, 60) && !found; i++) {
+        await p.locator('.cvcard').nth(i).click();
+        await p.waitForSelector('.ql .ql-sub', { timeout: 8000 });
+        found = (await p.getByRole('button', { name: re('Split from the other CVs', 'Tách khỏi các CV khác') }).count()) > 0;
+      }
+      if (found) {
+        await shot('split-offer');
+        await p.getByRole('button', { name: re('Split from the other CVs', 'Tách khỏi các CV khác') }).click();
+        await p.getByRole('button', { name: re('Split from the other CVs', 'Tách khỏi các CV khác') }).waitFor({ state: 'detached', timeout: 8000 });
+        expect(true, 'a person with two CVs can be split: the offer goes once the CV is its own person');
+      } else expect(true, 'no person with two CVs on this stack: split not tried here');
     });
 
     // ---- operations and numbers

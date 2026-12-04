@@ -5,6 +5,8 @@ import type { Job } from '../../api/types';
 import { t } from '../../i18n';
 import { jobRefText } from '../../ui/brand';
 import { toast } from '../../ui/kit';
+import { NotesDialog } from '../../ui/Notes';
+import { TagsDialog } from '../../ui/Tags';
 import { TITLE_MAX } from '../NewJob';
 import { useMe } from '../../session';
 
@@ -21,6 +23,8 @@ export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: 
   const [title, setTitle] = useState(job.title);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [tagging, setTagging] = useState(false);
+  const [noting, setNoting] = useState(false);
 
   const save = async () => {
     const v = title.trim();
@@ -84,6 +88,35 @@ export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: 
           {job.place ? `, ${job.place}` : ''}
           {sub}
         </p>
+        <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
+          {job.tags.map((x) => (
+            <span key={x.id} className="chip on">
+              {x.name}
+            </span>
+          ))}
+          {job.tags.length === 0 && <span className="hint">{t('job.tagsNone')}</span>}
+          <button className="linkbtn" onClick={() => setTagging(true)} aria-label={t('job.tagsEdit')}>
+            {t('act.tag')}
+          </button>
+          <button className="linkbtn" onClick={() => setNoting(true)} aria-label={t('job.notesOpen')}>
+            {job.note_count > 0 ? t('notes.btnN', { n: job.note_count }) : t('notes.btn')}
+          </button>
+        </div>
+        {tagging && (
+          <TagsDialog
+            kind="jobs"
+            id={job.id}
+            name={job.title}
+            initial={job.tags}
+            unitId={job.unit.id}
+            onClose={() => setTagging(false)}
+            onSaved={(items) => {
+              setTagging(false);
+              onChange({ ...job, tags: items });
+            }}
+          />
+        )}
+        {noting && <NotesDialog kind="job" id={job.id} name={job.title} unitId={job.unit.id} onClose={() => setNoting(false)} onChanged={(n) => onChange({ ...job, note_count: n })} />}
       </div>
       {children}
     </div>

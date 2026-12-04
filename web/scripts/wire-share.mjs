@@ -54,11 +54,12 @@ async function flow(card, theme, lang) {
     // clear the shortlist through the screen, then add three
     await need('take everyone off the shortlist', async () => {
       for (let i = 0; i < 60 && (await p.locator('.cv-sl.on').count()) > 0; i++) {
-        const before = await count();
+        const before = await p.locator('.cv-sl.on').count();
         await p.locator('.cv-sl.on').first().click();
-        // wait for the server's answer to show before the next click (a slow server)
-        await p.waitForFunction((/** @type {number} */ n) => Number(document.querySelector('.sb-count b')?.textContent) === n - 1, before, { timeout: 20000 });
+        // wait for the server's answer to show on the list (one person fewer on) before the next click (a slow server)
+        await p.waitForFunction((/** @type {number} */ n) => document.querySelectorAll('.cv-sl.on').length < n, before, { timeout: 20000 });
       }
+      await p.waitForFunction(() => document.querySelector('.sb-count b')?.textContent === '0', null, { timeout: 20000 });
       if ((await p.locator('.cv-sl.on').count()) > 0) throw new Error('still on');
       if ((await count()) !== 0) throw new Error('count ' + (await count()));
     });

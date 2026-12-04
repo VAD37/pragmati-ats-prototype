@@ -4,6 +4,14 @@ import { FAKE, HttpError, backgroundNow } from './client';
 import { reportStatus } from './signout';
 import type { CvText, Job, JobRefItem, List, Named, NewJob } from './types';
 
+export interface Note {
+  id: string;
+  body: string;
+  by_role?: string | null;
+  by_name?: string | null;
+  at: string;
+}
+
 /** An HttpError that also says which request field the message is about, when the server names one. */
 export class FieldError extends HttpError {
   field?: string;
@@ -76,4 +84,9 @@ export const calls = {
   makeTag: (name: string) => call<Named>('POST', '/api/tags', { name }),
   /** Tags are kept per unit (api.md): a CV's tags are set for the unit of the job it is shown under. */
   setTags: (kind: 'cvs' | 'jobs' | 'applications', id: string, tag_ids: string[], unit_id?: string) => call<List<Named>>('PUT', `/api/${kind}/${id}/tags`, { tag_ids, unit_id }),
+  /** Notes on a CV, a job, a person or an application. A note belongs to one unit: the job's, or the `unit_id` sent. */
+  notes: (kind: 'cv' | 'job' | 'person' | 'application', id: string) => call<List<Note>>('GET', `/api/notes?target_kind=${kind}&target_id=${encodeURIComponent(id)}`),
+  addNote: (kind: 'cv' | 'job' | 'person' | 'application', id: string, body: string, unit_id?: string) => call<{ id: string }>('POST', '/api/notes', { target_kind: kind, target_id: id, body, unit_id }),
+  /** Two records again: this CV goes to a new person. */
+  split: (personId: string, cv_id: string) => call<{ person_ids: string[] }>('POST', `/api/persons/${personId}/split`, { cv_id }),
 };

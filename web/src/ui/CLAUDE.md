@@ -14,3 +14,4 @@
 - `TagPicker.tsx`: pick a tag by typing (`TagPicker`, `TagFilter`), with "make" for new text.
 - `sameName.ts`: `tellApart` (a second line for people listed with the same name), `ref` (short CV reference).
 - `motion.tsx`: `Num` (counts up), `GlowGroup` (pointer glow on `.glow` cards), `stagger`, `useChanged`, `reduced`. Patterns: `.agents/docs/ui-style.md`.
+- `Notes.tsx`: the notes dialog for a CV or a job (read, write; asks for the unit only when the user has more than one and the thing has none). `Tags.tsx`: the tags dialog for a CV or a job.

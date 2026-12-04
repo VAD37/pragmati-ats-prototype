@@ -280,11 +280,11 @@ table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }
 .menu button .k { font-size: var(--fs-xs); color: var(--ink-3); }
 .menu .sep { height: 1px; background: var(--line-soft); margin: 4px 0; }
 .menu .danger { color: var(--error-ink); }
-.scrim { position: fixed; inset: 0; background: rgba(20, 30, 40, 0.35); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
-.dialog { background: var(--surface); border-radius: 8px; width: 480px; max-width: calc(100vw - 32px); box-shadow: 0 16px 48px rgba(20, 30, 40, 0.25); }
-.dialog header { padding: var(--sp-4) var(--sp-5) 0; }
-.dialog .body { padding: var(--sp-3) var(--sp-5); }
-.dialog footer { padding: var(--sp-3) var(--sp-5) var(--sp-4); display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.scrim { position: fixed; inset: 0; background: rgba(20, 30, 40, 0.35); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: min(12vh, 48px); }
+.dialog { background: var(--surface); border-radius: 8px; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100vh - min(12vh, 48px) - 16px); display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(20, 30, 40, 0.25); }
+.dialog header { padding: var(--sp-4) var(--sp-5) 0; flex: none; }
+.dialog .body { padding: var(--sp-3) var(--sp-5); overflow-y: auto; min-height: 0; }
+.dialog footer { padding: var(--sp-3) var(--sp-5) var(--sp-4); flex: none; display: flex; justify-content: flex-end; gap: var(--sp-2); }
 
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); animation: toast-in 260ms var(--ease) both; background: var(--tip-bg); color: #fff; padding: 9px 16px; border-radius: var(--r-m); font-size: var(--fs-s); z-index: 70; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
 
