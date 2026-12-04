@@ -13,7 +13,7 @@
   "telemetry/1": "P1", "telemetry/2": "P3", "telemetry/3": "P1", "telemetry/4": "P1", "telemetry/5": "9", "telemetry/6": "6",
   "test-data/1": "none", "test-data/2": "none", "test-data/3": "none", "test-data/4": "none", "test-data/5": "2, P4",
   "test-data/6": "3", "test-data/7": "none", "test-data/8": "8", "test-data/9": "none", "test-data/10": "5, 8", "test-data/11": "8", "test-data/12": "none", "test-data/13": "none", "test-data/14": "none", "test-data/15": "none",
-  "ui/1": "none", "ui/2": "none", "ui/3": "none", "ui/4": "none", "ui/5": "14", "ui/6": "none", "ui/7": "none", "ui/8": "none", "ui/9": "none", "ui/10": "none",
+  "ui/1": "none", "ui/2": "none", "ui/3": "none", "ui/4": "none", "ui/5": "14", "ui/6": "none", "ui/7": "none", "ui/8": "none", "ui/9": "none", "ui/10": "none", "ui/11": "none", "ui/12": "none", "ui/13": "none",
   "user-tester/1": "1 to 18", "user-tester/2": "1 to 18", "user-tester/3": "none", "user-tester/4": "none", "user-tester/5": "none",
   "user-tester/6": "none", "user-tester/7": "none", "user-tester/8": "none", "user-tester/9": "none", "user-tester/10": "none"
 }
