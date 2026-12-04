@@ -2,14 +2,14 @@
 
 Guidelines drafted by agents. They are not rules and they are expected to shift. This role rewrites them when the goals, the project or the data room change (`../GUIDE.md`, section 3).
 
-Last reviewed: round 002, at build. Checks 1 and 2 measured by `sh db/tests/run.sh`.
+Last reviewed: round 002, after the tables.md revision (security attack on paper). Checks 1 and 2 measured by `sh db/tests/run.sh`: 174 pass, 0 fail.
 
 ## Checks
 
 | # | Check | How it is measured | From |
 |---|---|---|---|
 | 1 | A fresh database builds with one run of the files, and building twice gives the same result | `db/tests/run.sh`: build twice from nothing, compare the schema dump, the seed counts and the seed rows; run the seed a second time | general |
-| 2 | Access rules live in the database. One client never sees another's rows, a Silico pod never sees a person fenced to another pod, a branch manager sees no executive-band rows, a module sees only its client, the AI role never reads raw text or identity, events cannot be changed, an erase leaves 0 rows | `db/tests/*.sql`, run as each database role on test rows. Rows returned: 0 | data room 5.4, sections 2.3 and 5; `docs/architecture/security-design.md` questions 1, 2, 4, 8, 9 |
+| 2 | Access rules live in the database. One client never sees another's rows, a Silico pod never sees a person fenced to another pod, a branch manager sees no executive-band rows, a user below the top pay rank sees no person who is only on a job above it, a user of one pod reads no note, tag or event of another, a module sees only its client, the AI role never reads raw text or identity, events cannot be changed, an erase leaves 0 rows | `db/tests/*.sql`, run as each database role on test rows. Rows returned: 0 | data room 5.4, sections 2.2, 2.3 and 5; `docs/architecture/security-design.md` questions 1, 2, 4, 6, 8, 9; `DONE.md` line 44 |
 | 3 | Every API answer comes from the database | Change a row, call the API, the answer changes. Fixed answers: 0. Waits for the API | `docs/working-agreements.md` |
 | 4 | Main queries finish in 85 ms or less | Time them on the largest seed set (1,000 CVs). Waits for the API and the upload | data room 5.4, section 4.2 |
 | 5 | Every change to a record keeps who made it, when, and the old value. This covers people and the AI | Edit a record of each kind, then read its history (`decisions`, `overrules`, events). Waits for the API | owner |
@@ -24,3 +24,5 @@ Last reviewed: round 002, at build. Checks 1 and 2 measured by `sh db/tests/run.
 - Owner's-rights functions see `current_user` as the owner. The caller's role is `current_setting('role')`.
 - In Git Bash, `docker exec ... /db` is rewritten to a Windows path. Set `MSYS_NO_PATHCONV=1`.
 - `pg_dump` 15.14+ prints a random `\restrict` line: drop it before comparing dumps.
+- A plpgsql expression naming `NEW.col` fails on a table without that column even when an earlier `AND` is false. Read it through `to_jsonb(NEW) ->> 'col'` in shared triggers.
+- In a JS `String.replace`, `$'` and `$$` in the new text are patterns. Use `split/join` when the text holds SQL.
