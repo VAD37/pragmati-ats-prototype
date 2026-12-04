@@ -125,6 +125,7 @@ function OpsBody({ o }: { o: Ops }) {
               <tr><td>{t('ops.errItems')}</td><td className="num">{o.errors.failed_items}</td></tr>
               <tr><td>{t('ops.errWork')}</td><td className="num">{o.errors.failed_work}</td></tr>
               <tr><td>{t('ops.err5xx')}</td><td className="num">{o.errors.http_5xx}</td></tr>
+              {o.ai.failed !== undefined && <tr><td>{t('ops.errAiFailed')}</td><td className="num">{o.ai.failed}</td></tr>}
               <tr><td>{t('ops.errAside')}</td><td className="num">{o.errors.outbox_set_aside ?? aside.length}</td></tr>
             </tbody>
           </table>

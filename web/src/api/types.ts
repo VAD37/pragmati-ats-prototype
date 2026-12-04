@@ -257,6 +257,9 @@ export interface AiCheck {
     hidden_kept: number;
     hidden_total: number;
     cost_usd: number;
+    mode?: 'mock' | 'real' | null; // a mock round is not a real-model result
+    model?: string | null;
+    prompt_version?: string | null;
   }[];
 }
 export interface Event {

@@ -1,6 +1,8 @@
 import { api } from '../api/client';
 import { Empty, Show, day, usdSmall, useLoad } from '../ui/kit';
 import { t } from '../i18n';
+import { AiMode } from '../ui/AiMode';
+import { modeOf } from '../api/aicalls';
 
 const MODEL: Record<string, string> = { 'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-haiku-5-5': 'Haiku 5.5' };
 
@@ -21,6 +23,15 @@ export function AiCheckPage() {
           const pass = last.same_band_pct >= c.pass_line_pct;
           return (
             <>
+              <p className="row wrap" style={{ marginBottom: 8 }}>
+                <AiMode ai={{ mode: modeOf(last.mode), model: last.model ?? null }} label />
+                {last.prompt_version && <span className="hint">{t('chk.prompt', { v: last.prompt_version })}</span>}
+              </p>
+              {modeOf(last.mode) === 'mock' && (
+                <div className="notice warn" role="status" style={{ marginBottom: 10 }}>
+                  {t('chk.mockRound')}
+                </div>
+              )}
               <div className="costgrid">
                 <section className="panel panel-pad">
                   <h2>{t('chk.sameFit')}</h2>
@@ -80,6 +91,7 @@ export function AiCheckPage() {
                       <th className="r">{t('chk.col.same')}</th>
                       <th className="r">{t('chk.col.within')}</th>
                       <th className="r">{t('chk.col.crit')}</th>
+                      <th>{t('chk.col.ai')}</th>
                       <th className="r">{t('chk.col.cost')}</th>
                       <th>{t('chk.col.run')}</th>
                     </tr>
@@ -93,6 +105,9 @@ export function AiCheckPage() {
                         <td className="r num">{r.same_band_pct}%</td>
                         <td className="r num">{r.within_one_pct}%</td>
                         <td className="r num">{r.per_criterion_pct}%</td>
+                        <td className="nowrap">
+                          <AiMode ai={{ mode: modeOf(r.mode), model: r.model ?? null }} />
+                        </td>
                         <td className="r num">{usdSmall(r.cost_usd)}</td>
                         <td className="hint nowrap">{day(r.at)}</td>
                       </tr>

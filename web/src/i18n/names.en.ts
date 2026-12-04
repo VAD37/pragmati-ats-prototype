@@ -42,6 +42,7 @@ export const namesEn = {
   'ev.run.received': 'A batch was received',
   'ev.run.repeated': 'A batch was run again',
   'ev.run.stage_changed': 'A batch moved on',
+  'ev.run.started': 'A batch was started',
   'ev.run.stopped': 'A batch was stopped',
   'ev.settings.changed': 'A setting changed',
   'ev.share.held': 'A person was held back from a link',

@@ -41,6 +41,7 @@ export const namesVi = {
   'ev.run.received': 'Đã nhận một đợt',
   'ev.run.repeated': 'Đã chạy lại một đợt',
   'ev.run.stage_changed': 'Một đợt chuyển sang bước tiếp',
+  'ev.run.started': 'Đã bắt đầu một đợt',
   'ev.run.stopped': 'Một đợt đã bị dừng',
   'ev.settings.changed': 'Một cài đặt đã đổi',
   'ev.share.held': 'Một người bị giữ lại, không đưa vào liên kết',

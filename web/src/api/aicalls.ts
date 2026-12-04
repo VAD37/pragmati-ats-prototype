@@ -13,9 +13,10 @@ export interface AiCall {
   id: string;
   at: string;
   run_id: string | null;
-  job: { id: string; title: string } | null;
-  cv: { id: string | null; name: string } | null;
-  /** What the call was for: `read_cv`, `draft_criteria`, `judge`. */
+  job_id: string | null;
+  /** The CV the call was about, by the key the log's events carry; null for a criteria draft or a CV the user may not see. */
+  cv: { id: string | null; ref: string } | null;
+  /** What the call was for: `read`, `judge` or `draft`. */
   kind: string;
   model: string | null;
   mode: AiMode | null;
@@ -24,13 +25,27 @@ export interface AiCall {
   cached_tokens: number;
   cost_usd: number;
   ms: number | null;
-  /** `ok`, `reused`, `refused` or `failed`. */
+  /** `ok`, `reused`, `refused`, `retried` or `failed`. */
   outcome: string;
+  /** A code, never a text: timeout, down, malformed, refused. */
+  fail_code: string | null;
+}
+export interface AiTotals {
+  calls: number;
+  reused: number;
+  failed: number;
+  cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+  cached_tokens: number;
 }
 export interface AiCalls {
   items: AiCall[];
   total: number;
-  totals: { calls: number; cost_usd: number; input_tokens: number; output_tokens: number; cached_tokens: number } | null;
+  totals: AiTotals | null;
+  /** Totals per batch that matches. */
+  runs: (AiTotals & { run_id: string; mode: AiMode | null; model: string | null })[];
+  ai: AiRun;
 }
 
 type Bag = Record<string, unknown>;
@@ -49,26 +64,29 @@ export const aiRun = (v: unknown): AiRun => {
 
 const aiCall = (v: unknown): AiCall => {
   const b = bag(v);
-  const job = bag(b.job);
   const cv = bag(b.cv);
-  const jobId = str(job.id) || str(b.job_id);
-  const cvName = str(cv.name) || str(cv.file_name) || str(b.cv_name);
+  const ref = str(cv.subject_key) || str(b.subject_key);
   return {
     id: str(b.id) || '',
     at: str(b.at) || '',
-    run_id: str(bag(b.run).id) || str(b.run_id),
-    job: jobId ? { id: jobId, title: str(job.title) || str(b.job_title) || '' } : null,
-    cv: cvName || str(cv.id) ? { id: str(cv.id), name: cvName || '' } : null,
-    kind: str(b.kind) || str(b.purpose) || '',
+    run_id: str(b.run_id),
+    job_id: str(b.job_id),
+    cv: ref || str(cv.id) ? { id: str(cv.id), ref: ref || '' } : null,
+    kind: str(b.kind) || '',
     model: str(b.model),
     mode: modeOf(b.mode),
     input_tokens: num(b.input_tokens),
     output_tokens: num(b.output_tokens),
-    cached_tokens: num(b.cached_tokens) || num(b.cache_read_tokens),
+    cached_tokens: num(b.cache_read_tokens) || num(b.cached_tokens),
     cost_usd: num(b.cost_usd),
     ms: numOrNull(b.ms),
-    outcome: str(b.outcome) || str(b.status) || 'ok',
+    outcome: str(b.outcome) || 'ok',
+    fail_code: str(b.fail_code),
   };
+};
+const totals = (v: unknown): AiTotals => {
+  const b = bag(v);
+  return { calls: num(b.calls), reused: num(b.reused), failed: num(b.failed), cost_usd: num(b.cost_usd), input_tokens: num(b.input_tokens), output_tokens: num(b.output_tokens), cached_tokens: num(b.cache_read_tokens) || num(b.cached_tokens) };
 };
 
 export const aiCalls = {
@@ -77,13 +95,12 @@ export const aiCalls = {
     for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== '') q.set(k, String(v));
     const b = bag(await call('GET', `/api/ai/calls${q.toString() ? `?${q}` : ''}`));
     const items = arr(b.items).map(aiCall);
-    const tot = bag(b.totals);
     return {
       items,
       total: num(b.total) || items.length,
-      totals: Object.keys(tot).length
-        ? { calls: num(tot.calls) || num(tot.n), cost_usd: num(tot.cost_usd), input_tokens: num(tot.input_tokens), output_tokens: num(tot.output_tokens), cached_tokens: num(tot.cached_tokens) || num(tot.cache_read_tokens) }
-        : null,
+      totals: Object.keys(bag(b.totals)).length ? totals(b.totals) : null,
+      runs: arr(b.runs).map((r) => ({ ...totals(r), run_id: str(bag(r).run_id) || '', mode: modeOf(bag(r).mode), model: str(bag(r).model) })),
+      ai: aiRun(b.ai),
     };
   },
 };

@@ -16,6 +16,10 @@ const outcomeWord = (o: string) => {
   const key = `aic.out.${o}`;
   return isKey(key) ? t(key) : o.replace(/_/g, ' ');
 };
+const failWord = (c: string) => {
+  const key = `aic.fail.${c}`;
+  return isKey(key) ? t(key) : c.replace(/_/g, ' ');
+};
 const n = (x: number) => x.toLocaleString();
 
 /** Every AI call the product made, newest first: when, for which run and CV, which model, mock or real, tokens, cost, time and what came of it. */
@@ -70,6 +74,15 @@ export function AiCallsPage() {
       <Show load={calls} empty={(d) => (d.items.length ? null : <Empty title={t('aic.none')}>{runId || jobId ? t('aic.noneTry') : t('aic.noneFirst')}</Empty>)}>
         {(d) => (
           <>
+            <p className="row wrap" style={{ marginBottom: 6 }}>
+              <AiMode ai={d.ai} label />
+              {d.ai.mode === 'mock' && <span className="hint">{t('aic.mockNote')}</span>}
+            </p>
+            {runId && d.runs[0] && (
+              <p className="hint" style={{ marginBottom: 6 }}>
+                {t('aic.runLine', { calls: n(d.runs[0].calls), reused: n(d.runs[0].reused), failed: n(d.runs[0].failed), cost: usdSmall(d.runs[0].cost_usd) })}
+              </p>
+            )}
             {d.totals && (
               <p className="hint" style={{ marginBottom: 8 }} role="status">
                 {t('aic.totals', { calls: n(d.totals.calls), cost: usdSmall(d.totals.cost_usd), inn: n(d.totals.input_tokens), out: n(d.totals.output_tokens), cached: n(d.totals.cached_tokens) })}
@@ -91,7 +104,7 @@ export function AiCallsPage() {
                 </thead>
                 <tbody>
                   {d.items.map((c) => {
-                    const title = c.job ? c.job.title || titles.get(c.job.id) || '' : '';
+                    const title = c.job_id ? titles.get(c.job_id) || '' : '';
                     return (
                       <tr key={c.id} className="click" onClick={() => setOpen(c)}>
                         <td className="nowrap hint num">{c.at ? when(c.at) : ''}</td>
@@ -101,7 +114,7 @@ export function AiCallsPage() {
                           </button>
                         </td>
                         <td>
-                          {c.cv?.name && <div>{c.cv.name}</div>}
+                          <div>{c.cv ? t('aic.cv', { ref: c.cv.ref.slice(0, 8) }) : <span className="hint">{t('aic.noCv')}</span>}</div>
                           <div className="hint">
                             {title}
                             {c.run_id && (
@@ -120,7 +133,10 @@ export function AiCallsPage() {
                         <td className="r num nowrap">{t('aic.tok', { inn: n(c.input_tokens), out: n(c.output_tokens), cached: n(c.cached_tokens) })}</td>
                         <td className="r num">{usdSmall(c.cost_usd)}</td>
                         <td className="r num">{c.ms === null ? '' : n(c.ms)}</td>
-                        <td>{outcomeWord(c.outcome)}</td>
+                        <td>
+                          {outcomeWord(c.outcome)}
+                          {c.fail_code && <span className="hint"> ({failWord(c.fail_code)})</span>}
+                        </td>
                       </tr>
                     );
                   })}
