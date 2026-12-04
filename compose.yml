@@ -96,6 +96,9 @@ services:
       APP_SECRET_KEY: ${APP_SECRET_KEY:-local-only-secret}
       MOCKS_URL: http://mocks:8001
       API_WORKERS: "2"
+      API_THREADS: "12"   # row 55: room for 31 uploads plus polling pages; 16 threads on 4 connections timed out (500) when the node is slow
+      DB_POOL_MAX: "6"
+      DB_POOL_TIMEOUT: "20"   # a request waits for a connection up to 20 s instead of answering 500 after 5
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom
     volumes:
       - spool:/spool

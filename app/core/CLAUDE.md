@@ -9,7 +9,7 @@
 - `modules.py`: loads the modules of the client (`client_modules`, in order; `clients.module` is the fallback); `check`, `emit`, `ask` run each as `r_module` in a savepoint; `ui_of` gives `client.ui`; `core.outside` reaches what the setting `connectors` names.
 - `words.py`: the client's own words for its units (setting `unit_kinds`), for labels and refusal texts. No unit word is written in core code.
 - `patterns.py`: the one list of identity and instruction patterns (email, phone in any country's format, id number, link, pay). The mask step, the job text cleaner, intake and the AI part's last scan (through `app/ai/patterns.py`) all read it.
-- `mask.py`: the mask step, `mask_cv`: hides the name, the person's own stored email and phone, and every pattern hit; `scan_ok` false when anything is left.
+- `mask.py`: the mask step, `mask_cv`: hides the name, the person's own stored email and phone, every pattern hit, and the names of referees (under a references heading or label, beside a masked phone or email; stored as kind `name`, `found_by` referee, hidden at every shared level too); `scan_ok` false when anything is left.
 - `zips.py`: opening an uploaded ZIP: `zip_precheck` (count and size from the list of files), `zip_members` (one file in memory at a time), `sniff` (kind by content), the limits.
 - `outbox.py`: the outbox: a cursor per listener over the events table; `listener`, `pump`. The listeners are in `app/jobs/outbox.py`.
 - `ops/`: every write a route or a work kind makes. `ops/budget.py`: the AI limit of the caller's client. `ops/aicheck.py`: the AI check: set the golden pairs, start a round, read the page.

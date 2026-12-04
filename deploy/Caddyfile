@@ -39,6 +39,15 @@ http://{$PUBLIC_HOST}, http://localhost, http://127.0.0.1 {
 		reverse_proxy api:8000 {
 			# Uploads stream through; nothing is held in the proxy's memory.
 			flush_interval -1
+			# Under load on the Pi a dial to api sometimes timed out ("lookup api: i/o timeout", "dial api:8000 i/o
+			# timeout", row 55) and the visitor got a 502 at once. A failed dial is tried again for a few seconds
+			# (also while the api restarts), and one dial may take up to 10 seconds before it counts as failed.
+			lb_try_duration 15s
+			lb_try_interval 500ms
+			transport http {
+				dial_timeout 10s
+				dial_fallback_delay 300ms
+			}
 		}
 	}
 	# The mock message box is public, read only (mocks.md). Every other /mock/ path stays inside the Docker network.

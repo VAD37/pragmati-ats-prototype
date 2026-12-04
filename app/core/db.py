@@ -32,7 +32,7 @@ def pool() -> ConnectionPool:
             config.dsn(login, password, part),
             min_size=0, max_size=int(os.environ.get("DB_POOL_MAX", "4")),
             kwargs={"row_factory": dict_row, "autocommit": True},
-            open=True, timeout=5,
+            open=True, timeout=float(os.environ.get("DB_POOL_TIMEOUT", "5")),
         )
     return _pool
 
