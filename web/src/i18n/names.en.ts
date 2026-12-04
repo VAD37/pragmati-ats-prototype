@@ -17,6 +17,7 @@ export const namesEn = {
   'ev.cv.read': 'A CV was read',
   'ev.cv.scored': 'A CV was scored',
   'ev.eval.run_stored': 'An evaluation round was stored',
+  'ev.eval.started': 'An AI check was started',
   'ev.golden.stored': 'A golden set was stored',
   'ev.import.started': 'An import started',
   'ev.job.made': 'A job was made',

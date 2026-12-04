@@ -564,6 +564,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     D.cost[ck].limit_usd = body.limit_usd;
     return ok(D.cost[ck]);
   }
+  if (p === '/ai-check/rounds' && method === 'POST') return ok({ queued: true, round: D.ai_check.rounds.length + 1, pairs: D.ai_check.golden?.pairs ?? 0 }, 202);
   if (p === '/ai-check') return ok({ ...D.ai_check, rounds: D.ai_check.rounds.map((r: any) => ({ ...r, mode: 'mock', model: 'mock', prompt_version: 'judge-v1' })) });
   if (p === '/events') {
     let es = D.events.filter((e: any) => e._client === ck && (!e._unit || user.unit_keys.includes(e._unit)));

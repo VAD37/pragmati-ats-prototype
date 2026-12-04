@@ -16,6 +16,7 @@ export const namesVi = {
   'ev.cv.read': 'Đã đọc một CV',
   'ev.cv.scored': 'Đã chấm điểm một CV',
   'ev.eval.run_stored': 'Đã lưu một vòng đánh giá',
+  'ev.eval.started': 'Đã bắt đầu một lần kiểm tra AI',
   'ev.golden.stored': 'Đã lưu bộ mẫu chuẩn',
   'ev.import.started': 'Bắt đầu một lần nhập CV',
   'ev.job.made': 'Đã tạo một vị trí',

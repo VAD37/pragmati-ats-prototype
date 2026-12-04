@@ -247,7 +247,7 @@ export interface Cost {
 }
 export interface AiCheck {
   pass_line_pct: number;
-  golden: { pairs: number; model: string; cost_usd: number; stored_at: string } | null;
+  golden: { pairs: number; model: string | null; cost_usd: number; stored_at: string } | null;
   rounds: {
     round: number;
     at: string;
@@ -255,7 +255,8 @@ export interface AiCheck {
     pairs: number;
     same_band_pct: number;
     within_one_pct: number;
-    per_criterion_pct: number;
+    per_criterion_pct: number | null; // 0 or null with no verdicts: not measured
+    verdicts_total?: number | null;
     hidden_kept: number;
     hidden_total: number;
     cost_usd: number;

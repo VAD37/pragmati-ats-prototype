@@ -363,4 +363,11 @@ export const pagesEn = {
   'chk.col.cost': 'Cost',
   'chk.col.run': 'Run',
   'chk.golden': 'Golden set: {pairs} pairs of one CV and one job, scored once by {model} for {usd} on {day}, and stored.',
+  'chk.goldenSet': 'Golden set: {pairs} pairs of one CV and one job, with the expected fit set by a user on {day}, and stored. A round compares the fit the product stored with it. No AI call is made and it costs nothing.',
+  'chk.start': 'Start a check',
+  'chk.started': 'A check was started. Its result shows here in a moment.',
+  'chk.noGolden': 'There is no golden set yet, so there is nothing to check. Store the expected fits first.',
+  'chk.notStarted': 'The check could not be started. Try again.',
+  'chk.notMeasured': 'Not measured',
+  'chk.hiddenNone': 'None in this set',
 } as const;

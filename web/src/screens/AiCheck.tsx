@@ -1,13 +1,31 @@
-import { api } from '../api/client';
-import { Empty, Show, day, usdSmall, useLoad } from '../ui/kit';
+import { useState } from 'react';
+import { api, HttpError } from '../api/client';
+import { Empty, Show, day, toast, usdSmall, useLoad } from '../ui/kit';
 import { t } from '../i18n';
 import { AiMode } from '../ui/AiMode';
 import { modeOf } from '../api/aicalls';
 
 const MODEL: Record<string, string> = { 'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-haiku-5-5': 'Haiku 5.5' };
 
+/** A per-criterion share of 0 with no verdicts behind it is no data, never a result. */
+const measured = (r: { per_criterion_pct: number | null; verdicts_total?: number | null }) => r.per_criterion_pct != null && !(r.per_criterion_pct === 0 && !r.verdicts_total);
+
 export function AiCheckPage() {
   const check = useLoad(() => api.aiCheck(), []);
+  const [starting, setStarting] = useState(false);
+  const start = async () => {
+    setStarting(true);
+    try {
+      await api.startCheck();
+      toast(t('chk.started'));
+      // The round is written by the AI part a moment later: read again twice.
+      setTimeout(() => check.reload(), 2500);
+      setTimeout(() => check.reload(), 7000);
+    } catch (e) {
+      toast(e instanceof HttpError && e.code === 'no_golden_set' ? t('chk.noGolden') : e instanceof HttpError ? e.message : t('chk.notStarted'));
+    }
+    setStarting(false);
+  };
   return (
     <div className="page">
       <div className="head">
@@ -15,6 +33,9 @@ export function AiCheckPage() {
           <h1>{t('chk.h1')}</h1>
           <p className="muted">{t('chk.lede')}</p>
         </div>
+        <button className="btn" disabled={starting} onClick={start}>
+          {t('chk.start')}
+        </button>
       </div>
       <Show load={check} rows={6} empty={(d) => (d.rounds.length ? null : <Empty title={t('chk.none')}>{t('chk.noneBody')}</Empty>)}>
         {(c) => {
@@ -52,13 +73,13 @@ export function AiCheckPage() {
                 </section>
                 <section className="panel panel-pad">
                   <h2>{t('chk.criterion')}</h2>
-                  <p className="big num">{last.per_criterion_pct}%</p>
+                  <p className="big num">{measured(last) ? `${last.per_criterion_pct}%` : t('chk.notMeasured')}</p>
                   <p className="hint">{t('chk.criterionNote')}</p>
                 </section>
                 <section className="panel panel-pad">
                   <h2>{t('chk.hidden')}</h2>
                   <p className="big num">
-                    {t('chk.hiddenOf', { kept: last.hidden_kept, total: last.hidden_total })}
+                    {last.hidden_total ? t('chk.hiddenOf', { kept: last.hidden_kept, total: last.hidden_total }) : t('chk.hiddenNone')}
                   </p>
                   <p className="hint">{t('chk.hiddenNote')}</p>
                 </section>
@@ -104,7 +125,7 @@ export function AiCheckPage() {
                         <td className="r num">{r.pairs}</td>
                         <td className="r num">{r.same_band_pct}%</td>
                         <td className="r num">{r.within_one_pct}%</td>
-                        <td className="r num">{r.per_criterion_pct}%</td>
+                        <td className="r num">{measured(r) ? `${r.per_criterion_pct}%` : t('chk.notMeasured')}</td>
                         <td className="nowrap">
                           <AiMode ai={{ mode: modeOf(r.mode), model: r.model ?? null }} />
                         </td>
@@ -117,7 +138,9 @@ export function AiCheckPage() {
               </div>
               {c.golden && (
                 <p className="hint" style={{ marginTop: 8 }}>
-                  {t('chk.golden', { pairs: c.golden.pairs, model: MODEL[c.golden.model] || c.golden.model, usd: usdSmall(c.golden.cost_usd), day: day(c.golden.stored_at) })}
+                  {c.golden.model === 'expected_bands' || !c.golden.model
+                    ? t('chk.goldenSet', { pairs: c.golden.pairs, day: day(c.golden.stored_at) })
+                    : t('chk.golden', { pairs: c.golden.pairs, model: MODEL[c.golden.model] || c.golden.model, usd: usdSmall(c.golden.cost_usd), day: day(c.golden.stored_at) })}
                 </p>
               )}
             </>

@@ -147,6 +147,7 @@ export const api = {
   cost: () => request<Cost>('GET', '/api/cost'),
   setBudget: (limit_usd: number) => request<Cost>('PUT', '/api/budget', { limit_usd }),
   aiCheck: () => request<AiCheck>('GET', '/api/ai-check'),
+  startCheck: () => request<{ queued: boolean; round: number; pairs: number }>('POST', '/api/ai-check/rounds'),
   events: (f: { run_id?: string; job_id?: string; name?: string; stage?: string; limit?: number; offset?: number }) => request<List<Event>>('GET', `/api/events${qs(f)}`),
   home: () => request<Home>('GET', '/api/home'),
 };

@@ -361,4 +361,11 @@ export const pagesVi: Record<keyof typeof pagesEn, string> = {
   'chk.col.cost': 'Chi phí',
   'chk.col.run': 'Lần chạy',
   'chk.golden': 'Bộ mẫu chuẩn: {pairs} cặp gồm một CV và một vị trí, chấm một lần bằng {model} với {usd} vào {day}, rồi lưu lại.',
+  'chk.goldenSet': 'Bộ mẫu chuẩn: {pairs} cặp gồm một CV và một vị trí, mức phù hợp mong đợi do một người đặt vào {day}, rồi lưu lại. Mỗi vòng so mức phù hợp sản phẩm đã lưu với bộ này. Không gọi AI và không tốn phí.',
+  'chk.start': 'Bắt đầu kiểm tra',
+  'chk.started': 'Đã bắt đầu một lần kiểm tra. Kết quả sẽ hiện ở đây trong giây lát.',
+  'chk.noGolden': 'Chưa có bộ mẫu chuẩn nên chưa có gì để kiểm tra. Hãy lưu các mức phù hợp mong đợi trước.',
+  'chk.notStarted': 'Không thể bắt đầu kiểm tra. Hãy thử lại.',
+  'chk.notMeasured': 'Chưa đo',
+  'chk.hiddenNone': 'Không có trong bộ này',
 };
