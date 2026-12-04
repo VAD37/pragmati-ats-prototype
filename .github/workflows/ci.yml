@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Build the back-end image (Dockerfile: hashed Python lock, sample CV pool made by the generator)
+      - name: Build the back-end image (Dockerfile, with the hashed Python lock and the sample CV pool)
         run: docker build -t pragmati-app:ci .
       - name: Build the proxy image with the web build (deploy/proxy.Dockerfile)
         run: docker build -f deploy/proxy.Dockerfile -t pragmati-proxy:ci .
