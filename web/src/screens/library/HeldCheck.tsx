@@ -46,7 +46,7 @@ export function HeldCheck({ jobId: fixedJob }: { jobId?: string }) {
   useEffect(() => {
     // When the run ends: who fits, best first.
     if (run && run.status !== 'running' && !fits) void api.applications(run.job?.id || jobId, { sort: 'best_first', limit: 8 }).then(setFits, () => undefined);
-  }, [run?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run?.status]);
 
   const needsAccept = !!price && price.ai_calls_estimated > 0;
   return (

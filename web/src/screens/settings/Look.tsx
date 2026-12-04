@@ -140,7 +140,7 @@ export function Brand() {
   const [v, setV] = useState('');
   useEffect(() => {
     if (s) setV(s.accent);
-  }, [s?.accent]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s?.accent]);
   const valid = HEX.test(v);
   const commit = (x: string) => {
     if (s && HEX.test(x) && x.toLowerCase() !== s.accent.toLowerCase()) void save.run(() => put('brand', { ...s, accent: x.toUpperCase() }));

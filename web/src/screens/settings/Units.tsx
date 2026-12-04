@@ -245,7 +245,7 @@ function NewManager({ onAdd }: { onAdd: (b: { label: string; mock_address: strin
   );
 }
 
-/** Who checks a shortlist for this unit: in order, each at a level; "together" puts a person on the same step as the one above. */
+/** Who checks a shortlist for this unit: in order, each at a level; "together" puts a person on the step of the one above. */
 function Route({ u, items, reviewers }: { u: SettingsUnit; items: RouteItem[]; reviewers: Reviewer[] }) {
   const me = useMe();
   const { changed } = useSettings();

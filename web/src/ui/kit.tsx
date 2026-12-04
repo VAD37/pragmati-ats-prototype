@@ -73,7 +73,6 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): Load<T> {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, n]);
   return { data, error, loading, reload: useCallback(() => setN((x) => x + 1), []), set: setData };
 }
@@ -193,7 +192,7 @@ export function Track({ run, small }: { run: Run; small?: boolean }) {
   );
 }
 
-/** The five stages as table cells: CVs that passed each, of all files in the run. */
+/** The five stages as table cells: CVs that passed each, out of all files in the run. */
 export function StageCells({ run }: { run: Run }) {
   const total = Math.max(1, run.total);
   return (

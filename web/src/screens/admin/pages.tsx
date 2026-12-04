@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { admin, type NumberRow, type Ops } from '../../api/admin';
 import { Empty, Failed, Loading, KIND_LABEL, Show, usdSmall, usePoll, useLoad, when } from '../../ui/kit';
 import { Num } from '../../ui/motion';
+import { useSession } from '../../session';
 import { t, tn } from '../../i18n';
 import { ReceiptCounts } from './Erase';
 import './admin.css';
@@ -152,18 +153,16 @@ function OpsBody({ o }: { o: Ops }) {
 }
 
 // ---------- the numbers panel (P3) ----------
-const ROW_IDS = ['anchor_time', 'anchor_cost', 'anchor_limit', 'bank_intake', 'bank_review', 'si_redaction', 'si_packet'];
-const PICKS = ['anchor', 'carbon_bank', 'silico'];
-const rowWord = (r: NumberRow) => (ROW_IDS.includes(r.id) ? t(`num.row.${r.id}` as 'num.row.anchor_time') : r.label);
-const pickWord = (p: string) => (PICKS.includes(p) ? t(`num.pick.${p}` as 'num.pick.anchor') : p.replace(/_/g, ' '));
+/** The shared pick has a word of its own; any other pick is this client's own, shown under the client's name from the session. */
+const pickWord = (p: string, clientName: string) => (p === 'anchor' ? t('num.pick.anchor') : clientName);
 type Basis = 'measured' | 'projection' | 'quoted' | 'target' | 'not_measured';
-/** The label is chosen here from which column a number is in, never from text the data carries: a projection cannot read as measured. */
+/** The label comes from the column a number is in, never from text the data carries: a projection cannot read as measured. */
 function BasisChip({ b }: { b: Basis }) {
   return <span className={`basis ${b}`}>{t(`num.basis.${b}` as 'num.basis.measured')}</span>;
 }
-const UNITS = ['days', 'hours', 'minutes', 'seconds', 'CVs'];
-function val(v: number | null | undefined, unit: string) {
-  if (v === null || v === undefined) return t('num.none');
+const UNITS = ['days', 'hours', 'minutes', 'seconds', 'CVs', 'characters'];
+function val(v: number | null | undefined, unit: string, text?: string | null) {
+  if (v === null || v === undefined) return text || t('num.none');
   if (unit === 'usd') return usdSmall(v);
   const u = UNITS.includes(unit) ? t(`num.unit.${unit}` as 'num.unit.days') : unit;
   return `${v.toLocaleString()} ${u}`;
@@ -171,6 +170,7 @@ function val(v: number | null | undefined, unit: string) {
 
 export function NumbersPage() {
   const load = useLoad(() => admin.numbers(), []);
+  const clientName = useSession().session?.client.name || '';
   return (
     <div className="page">
       <Head title={t('num.h1')} lede={t('num.lede')} />
@@ -191,14 +191,14 @@ export function NumbersPage() {
               <tbody>
                 {d.items.map((r) => (
                   <tr key={r.id}>
-                    <td>{pickWord(r.pick)}</td>
-                    <td>{rowWord(r)}</td>
+                    <td>{pickWord(r.pick, clientName)}</td>
+                    <td>{r.label}</td>
                     <td className="numcell">
-                      <b>{val(r.today.value, r.unit)}</b> <BasisChip b="quoted" />
+                      <b>{val(r.today.value, r.unit, r.today.text)}</b> <BasisChip b="quoted" />
                       {r.today.source && <span className="hint">{r.today.source}</span>}
                     </td>
                     <td className="numcell">
-                      <b>{val(r.target.value, r.unit)}</b> <BasisChip b="target" />
+                      <b>{val(r.target.value, r.unit, r.target.text)}</b> <BasisChip b="target" />
                     </td>
                     <td className="numcell">
                       {r.measured.value !== null && r.measured.value !== undefined ? (

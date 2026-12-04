@@ -65,8 +65,8 @@ export interface SourceRow {
   name: string;
   kind: SourceKind | string;
   uses?: number;
-  /** assumed: days before the upload that the people agreed, by default for this source (default 88) */
-  consent_days?: number;
+  /** When the people of this source agreed, used for an upload with no time given (ISO) or null: the time of the upload (api.md, defaults 83). */
+  consent_default?: string | null;
 }
 export interface Settings {
   client: { code: string; name: string };
@@ -134,8 +134,8 @@ export interface NumberRow {
   flow?: string;
   label: string;
   unit: string;
-  today: { value: number | null; label: string; source?: string | null };
-  target: { value: number | null; label: string };
+  today: { value: number | null; text?: string | null; label: string; source?: string | null };
+  target: { value: number | null; text?: string | null; label: string; source?: string | null };
   measured: { value?: number | null; label: string; basis?: string | null; unit?: string };
   projection?: { value: number; label: string; how?: string; unit?: string } | null;
 }
@@ -165,12 +165,22 @@ export interface HeldPrice {
   cost_estimated_usd: number;
   max_age_months?: number | null;
 }
-/** An import module as the upload page shows it (assumed: `GET /api/sources/waiting`). `waiting` null: nothing to count (the sample module). */
+/** One import module as `GET /api/sources/waiting` sends it (api.md, "Import modules"). `waiting` is null when the mock does not answer or the sample files are not installed. */
 export interface WaitingSource {
-  name: string;
-  label: string;
-  module?: string;
+  module: string;
+  title: string;
+  source: { id: string | null; name: string; kind: string };
   waiting: number | null;
+  max_per_pull: number;
+  last: { at: string; count: number; run_id: string } | null;
+  up: boolean;
+  installed?: boolean;
+}
+export interface ImportResult {
+  run: Run | null;
+  files: number;
+  repeats: number;
+  waiting_left: number;
 }
 
 export const admin = {
@@ -194,7 +204,7 @@ export const admin = {
 
   sources: () => call<List<SourceRow>>('GET', '/api/sources'),
   addSource: (b: { name: string; kind: string }) => call<SourceRow>('POST', '/api/sources', b),
-  patchSource: (id: string, b: { name?: string; kind?: string; consent_days?: number }) => call<SourceRow>('PATCH', `/api/sources/${id}`, b),
+  patchSource: (id: string, b: { name?: string; kind?: string; consent_default?: string | null }) => call<SourceRow>('PATCH', `/api/sources/${id}`, b),
   deleteSource: (id: string) => call<void>('DELETE', `/api/sources/${id}`),
 
   tags: (f: { q?: string; limit?: number } = {}) => call<List<{ id: string; name: string; uses?: number }>>('GET', `/api/tags${qs(f)}`),
@@ -217,6 +227,6 @@ export const admin = {
   applyHeld: (jobId: string, b: { accept_price?: boolean; limit?: number; older?: 'hide' | 'show' }) => call<Run>('POST', `/api/jobs/${jobId}/apply-held`, b),
 
   // import modules (default 82, 83, 88)
-  waiting: () => call<List<WaitingSource>>('GET', '/api/sources/waiting'),
-  importFrom: (name: string, b: { job_id: string; count?: number }) => call<Run>('POST', `/api/sources/${encodeURIComponent(name)}/import`, b),
+  waiting: () => call<{ items: WaitingSource[]; total: number }>('GET', '/api/sources/waiting'),
+  importFrom: (module: string, b: { job_id: string; count?: number }) => call<ImportResult>('POST', `/api/sources/${encodeURIComponent(module)}/import`, b),
 };

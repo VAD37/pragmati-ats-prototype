@@ -12,8 +12,12 @@ interface Ctx {
   /** Save one setting by key, then read again. */
   put: <T>(key: SettingKey, value: T) => Promise<void>;
 }
-const C = createContext<Ctx>(null as unknown as Ctx);
-export const useSettings = () => useContext(C);
+const C = createContext<Ctx | null>(null);
+export const useSettings = (): Ctx => {
+  const v = useContext(C);
+  if (!v) throw new Error('useSettings outside Settings');
+  return v;
+};
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const { refresh } = useSession();

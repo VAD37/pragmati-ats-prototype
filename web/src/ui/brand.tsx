@@ -7,7 +7,7 @@ import { t } from '../i18n';
 const FALLBACK = '#2A4D8F';
 const HEX = /^#[0-9a-f]{6}$/i;
 
-const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 const toHex = (c: number[]) => `#${c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('')}`;
 /** Relative luminance of a #rrggbb colour (WCAG 2). */
 export function luminance(hex: string) {
@@ -24,7 +24,7 @@ export function contrast(a: string, b: string) {
 }
 /** Text colour on a fill of this accent: black or white, whichever reads better. Always at least 4.5 to 1. */
 export const onAccent = (hex: string) => (contrast(hex, '#000000') >= contrast(hex, '#ffffff') ? '#000000' : '#ffffff');
-/** The accent made darker, only as far as needed, so text in it holds `min` to 1 on white. A dark accent comes back as it is. */
+/** The accent made darker, only far enough, so text in it holds `min` to 1 on white. A dark accent comes back as it is. */
 export function accentText(hex: string, min = 5) {
   let c: number[] = rgb(hex);
   for (let i = 0; i < 40 && contrast(toHex(c), '#ffffff') < min; i++) c = c.map((x) => x * 0.93);
@@ -38,6 +38,7 @@ export function brandVars(b: Brand | null | undefined): CSSProperties {
 }
 
 /** The mark for a client with no logo file: the first letters of its first two words ("Northwind Retail Group" gives "NR"). */
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 /** The made-up logo: web/public/brands/<logo>.svg. With no logo key, a tile with the first letter. */
 export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: string; size?: number }) {
   const [broken, setBroken] = useState(false);
@@ -46,14 +47,14 @@ export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: s
     return <img className="logo" src={`/brands/${key}.svg`} width={size} height={size} alt="" onError={() => setBroken(true)} />;
   }
   return (
-    <span className="logo logo-letter" style={{ width: size, height: size, fontSize: size * 0.5 }} aria-hidden="true">
-      {name.trim().charAt(0).toUpperCase()}
+    <span className="logo logo-letter" style={{ width: size, height: size, fontSize: size * (initials(name).length > 1 ? 0.4 : 0.5) }} aria-hidden="true">
+      {initials(name)}
     </span>
   );
 }
 
 // ---------- words for units: from the client's data (unit.kind_label), never a word list in code ----------
-/** The word for one unit, or several of the same kind. Without a label, the kind as the server sent it. */
+/** The word for one unit, or several of the same kind. Without a label, the kind sent by the server. */
 export function unitWord(u: Unit | undefined, n = 1) {
   if (!u) return n === 1 ? 'unit' : 'units';
   const one = u.kind_label || u.kind.replace(/_/g, ' ');
@@ -96,7 +97,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The job's outside reference, in the client's own system (`client.job_ref.label` names it). */
 export const jobRef = (j: Job) => j.external_ref || null;
-/** The reference as the screen shows it: the client's label, then the value ("Requisition number 4471"); null when the job has none. */
+/** The reference the screen shows: the client's label, then the value ("Requisition number 4471"); null when the job has none. */
 export const jobRefText = (j: Job, label?: string | null) => {
   const r = jobRef(j);
   return r ? (label ? `${label} ${r}` : r) : null;

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { admin, type Reviewer, type SourceRow } from '../../api/admin';
 import { Empty, Failed, Loading, useLoad } from '../../ui/kit';
 import { t, tn } from '../../i18n';
 import { useSettings } from './ctx';
-import { ConfirmRemove, InlineText, PickSave, Section, useSave } from './parts';
+import { ConfirmRemove, InlineText, PickSave, SaveNote, Section, useSave } from './parts';
 
 // Reviewers, sources and tags: a list edited where it stands, an add line on top, a remove with a plain confirm.
 
@@ -138,15 +138,7 @@ export function Sources() {
               <div className="rowline" style={{ alignItems: 'flex-start' }}>
                 <InlineText label={t('src.name')} value={s.name} field="name" width={240} onSave={async (v) => { await admin.patchSource(s.id, { name: v }); list.reload(); }} />
                 <PickSave label={t('src.kind')} value={s.kind} options={SOURCE_KINDS.map((k) => ({ value: k, label: kindWord(k) }))} onSave={async (v) => { await admin.patchSource(s.id, { kind: v }); list.reload(); }} />
-                <InlineText
-                  label={t('src.consent')}
-                  hideLabel={false}
-                  value={String(s.consent_days ?? 0)}
-                  field="consent_days"
-                  max={3}
-                  width={150}
-                  onSave={async (v) => { await admin.patchSource(s.id, { consent_days: Number(v) }); list.reload(); }}
-                />
+                <ConsentDefault value={s.consent_default ?? null} onSave={async (v) => { await admin.patchSource(s.id, { consent_default: v }); list.reload(); }} />
                 <span className="hint" style={{ marginTop: 8 }}>{tn('src.uses', s.uses ?? 0)}</span>
                 <span className="grow" />
                 <button className="btn small danger" onClick={() => setRemoving(s)}>
@@ -227,5 +219,41 @@ export function Tags() {
         </ConfirmRemove>
       )}
     </Section>
+  );
+}
+
+const toLocal = (iso: string | null) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+};
+
+/** The time the people of this source agreed, used for an upload that names none. Empty: the time of the upload. Saved when the field is left. */
+function ConsentDefault({ value, onSave }: { value: string | null; onSave: (v: string | null) => Promise<unknown> }) {
+  const [v, setV] = useState(toLocal(value));
+  const { st, run } = useSave();
+  const id = useId();
+  useEffect(() => setV(toLocal(value)), [value]);
+  const save = (x: string) => run(async () => { await onSave(x ? new Date(x).toISOString() : null); return true; });
+  const bad = st.s === 'error';
+  return (
+    <span className="inl" style={{ width: 230 }}>
+      <label className="field-label" htmlFor={id}>{t('src.consent')}</label>
+      <span className="rowline" style={{ gap: 6 }}>
+        <input
+          id={id}
+          type="datetime-local"
+          className={`input${bad ? ' bad' : ''}`}
+          value={v}
+          aria-invalid={bad || undefined}
+          onChange={(e) => setV(e.target.value)}
+          onBlur={() => v !== toLocal(value) && void save(v)}
+        />
+        {v && <button type="button" className="linkbtn" onClick={() => { setV(''); void save(''); }}>{t('src.consentClear')}</button>}
+      </span>
+      {!v && <span className="hint">{t('src.consentNone')}</span>}
+      <SaveNote st={st} />
+    </span>
   );
 }

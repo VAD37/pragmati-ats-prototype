@@ -121,7 +121,7 @@ export function ReceiptCounts({ counts }: { counts: Receipt['counts'] }) {
         {totals.filter(([, n]) => n !== undefined).map(([k, n]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd>{(n as number).toLocaleString()}</dd>
+            <dd>{Number(n).toLocaleString()}</dd>
           </div>
         ))}
       </dl>
