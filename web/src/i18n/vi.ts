@@ -7,6 +7,7 @@ import { adminVi } from './admin.vi';
 import { pagesVi } from './pages.vi';
 import { namesVi } from './names.vi';
 import { aiCallsVi } from './aicalls.vi';
+import { notesVi } from './notes.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -417,4 +418,5 @@ export const vi: Dict = {
   ...modulesVi,
   ...namesVi,
   ...aiCallsVi,
+  ...notesVi,
 };

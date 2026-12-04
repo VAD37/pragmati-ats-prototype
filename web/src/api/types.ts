@@ -179,6 +179,7 @@ export interface Card {
   years?: number | null;
   short_line?: string | null;
   tags: Named[];
+  note_count?: number;
   instruction_flag: boolean;
 }
 export interface Quote {

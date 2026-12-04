@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api, HttpError } from '../../api/client';
-import { calls } from '../../api/calls';
-import type { ApplicationRow, Band, Named } from '../../api/types';
+import type { ApplicationRow, Band } from '../../api/types';
 import { useMe } from '../../session';
 import { BAND_LABEL, Dialog, Menu, toast, type MenuItem } from '../../ui/kit';
-import { TagPicker } from '../../ui/TagPicker';
+import { NotesDialog } from '../../ui/Notes';
+import { TagsDialog } from '../../ui/Tags';
 import { t } from '../../i18n';
 
 const ORDER: Band[] = ['strong', 'good', 'partial', 'low'];
@@ -19,6 +19,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
   const [menu, setMenu] = useState<{ row: ApplicationRow; x: number; y: number } | null>(null);
   const [act, setAct] = useState<Act | null>(null);
   const [tagging, setTagging] = useState<ApplicationRow | null>(null);
+  const [noting, setNoting] = useState<ApplicationRow | null>(null);
 
   const items = (row: ApplicationRow): MenuItem[] => {
     const can = (a: string) => row.actions.includes(a);
@@ -35,7 +36,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
       { label: t('act.reject'), danger: true, disabled: !can('reject') || row.decision === 'reject', note: row.decision === 'reject' ? t('decision.reject') : undefined, onPick: () => setAct({ kind: 'reject', row }) },
       'sep',
       { label: row.shortlisted ? t('sh.removeMenu') : t('sh.addMenu'), disabled: !onShortlist, onPick: () => onShortlist?.(row) },
-      { label: t('act.note'), disabled: true, note: later },
+      { label: t('act.note'), onPick: () => setNoting(row) },
       { label: t('act.tag'), onPick: () => setTagging(row) },
       'sep',
       { label: t('act.erase'), danger: true, disabled: true, note: later },
@@ -57,93 +58,24 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
         />
       )}
       {tagging && (
-        <TagDialog
-          row={tagging}
+        <TagsDialog
+          kind="cvs"
+          id={tagging.card.cv_id}
+          name={tagging.card.name}
+          initial={tagging.card.tags}
           unitId={unitId}
           onClose={() => setTagging(null)}
-          onSaved={(r) => {
+          onSaved={(items) => {
+            const r = tagging;
             setTagging(null);
-            onSaved(r);
+            onSaved({ ...r, card: { ...r.card, tags: items } });
           }}
         />
       )}
+      {noting && <NotesDialog kind="cv" id={noting.card.cv_id} name={noting.card.name} unitId={unitId} onClose={() => setNoting(null)} onChanged={(n) => onSaved({ ...noting, card: { ...noting.card, note_count: n } })} />}
     </>
   );
   return { open, element };
-}
-
-/** Tags on one CV: remove a chip, or type to find or make a tag (DONE 72). */
-function TagDialog({ row, unitId, onClose, onSaved }: { row: ApplicationRow; unitId?: string; onClose: () => void; onSaved: (r: ApplicationRow) => void }) {
-  const [all, setAll] = useState<Named[]>([]);
-  const [on, setOn] = useState<Named[]>(row.card.tags);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    api.tags().then((d) => setAll(d.items), () => setAll([]));
-  }, []);
-  const add = (x: Named) => setOn((xs) => (xs.some((y) => y.id === x.id) ? xs : [...xs, x]));
-  const make = async (name: string) => {
-    setError(null);
-    try {
-      const x = await calls.makeTag(name);
-      setAll((xs) => [...xs, x]);
-      add(x);
-    } catch (e) {
-      setError(e instanceof HttpError ? e.message : t('common.notSaved'));
-    }
-  };
-  const save = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await calls.setTags('cvs', row.card.cv_id, on.map((x) => x.id), unitId);
-      toast(t('tags.saved', { name: row.card.name }));
-      onSaved({ ...row, card: { ...row.card, tags: r.items } });
-    } catch (e) {
-      setError(e instanceof HttpError ? e.message : t('common.notSaved'));
-      setBusy(false);
-    }
-  };
-  return (
-    <Dialog
-      title={t('tags.title', { name: row.card.name })}
-      onClose={onClose}
-      footer={
-        <>
-          <button className="btn ghost" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button className="btn primary" onClick={save} disabled={busy}>
-            {busy ? t('common.saving') : t('common.save')}
-          </button>
-        </>
-      }
-    >
-      <div className="row wrap" style={{ gap: 6, marginBottom: 10, minHeight: 28 }}>
-        {on.length ? (
-          on.map((x) => (
-            <span key={x.id} className="chip on">
-              {x.name}
-              <button type="button" className="chip-x" aria-label={t('tags.remove', { name: x.name })} onClick={() => setOn((xs) => xs.filter((y) => y.id !== x.id))}>
-                ×
-              </button>
-            </span>
-          ))
-        ) : (
-          <span className="hint">{t('tags.noneOn')}</span>
-        )}
-      </div>
-      <TagPicker tags={all} skip={new Set(on.map((x) => x.id))} onPick={add} onCreate={make} label={t('tags.add')} autoFocus />
-      <p className="hint" style={{ marginTop: 8 }}>
-        {t('tags.hint', { n: all.length })}
-      </p>
-      {error && (
-        <div className="field-msg bad" role="alert">
-          {error}
-        </div>
-      )}
-    </Dialog>
-  );
 }
 
 function DecisionDialog({ act, onClose, onSaved }: { act: Act; onClose: () => void; onSaved: (r: ApplicationRow) => void }) {

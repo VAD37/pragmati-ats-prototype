@@ -8,6 +8,7 @@ import { installModules, modulesRoute } from './modules';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D: any = structuredClone(raw);
+D.notes = {}; // notes written in this tab: "kind:id" to the list
 // The sample data was written at D.now. Move every time forward so "2 hours ago" stays true today.
 const SHIFT = Date.now() - Date.parse(D.now);
 (function shift(o: any) {
@@ -258,6 +259,46 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     if (j.title === 'New job' && name) j.title = name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ');
     draftLater(j, name);
     return ok(undefined, 202);
+  }
+  mm = m(/^\/jobs\/([^/]+)\/tags$/);
+  if (mm && method === 'PUT') {
+    const j = D.jobs.find((x: any) => x.id === mm![1] && jobVisible(user, x));
+    if (!j) return notFound();
+    const tags = (body.tag_ids || []).map((id: string) => D.tags[ck].find((x: any) => x.id === id)).filter(Boolean);
+    j.tags = tags;
+    return ok({ items: tags, total: tags.length });
+  }
+  if (p === '/notes' && method === 'GET') {
+    const key = `${q.get('target_kind')}:${q.get('target_id')}`;
+    const items = (D.notes[key] || []).slice().reverse();
+    return ok({ items, total: items.length });
+  }
+  if (p === '/notes' && method === 'POST') {
+    const text = String(body?.body || '').trim();
+    if (!text || text.length > 4000) return err(422, 'bad_request', 'The note is empty or over 4,000 characters.', 'body');
+    const kind = String(body?.target_kind);
+    if (!['cv', 'job', 'person', 'application'].includes(kind)) return err(422, 'bad_request', 'Target kind is not one of person, cv, job or application.');
+    if (kind === 'cv' && user.unit_keys.length > 1 && !user.session.units.some((x: any) => x.id === body.unit_id)) return err(422, 'bad_request', 'Pick the unit this note is for.', 'unit_id');
+    const key = `${kind}:${body.target_id}`;
+    const id = uid();
+    (D.notes[key] ||= []).push({ id, body: text, by_role: user.role, by_name: user.name, at: new Date().toISOString() });
+    if (kind === 'job') {
+      const j = D.jobs.find((x: any) => x.id === body.target_id);
+      if (j) j.note_count = (j.note_count || 0) + 1;
+    }
+    return ok({ id }, 201);
+  }
+  mm = m(/^\/persons\/([^/]+)\/split$/);
+  if (mm && method === 'POST') {
+    const cvs = Object.values<any>(D.quick).filter((c: any) => c.person?.id === mm![1]);
+    if (!cvs.length) return notFound();
+    if (cvs.length < 2) return err(422, 'bad_request', 'This person has one CV, so there is nothing to split.');
+    const target = cvs.find((c: any) => c.card.cv_id === body?.cv_id) || cvs[0];
+    const fresh = uid();
+    target.person = { ...target.person, id: fresh, cv_count: 1, sources: target.person.sources.slice(0, 1) };
+    target.card.person_id = fresh;
+    for (const c of cvs) if (c !== target) c.person = { ...c.person, cv_count: cvs.length - 1 };
+    return ok({ person_ids: [mm[1], fresh] });
   }
   mm = m(/^\/jobs\/([^/]+)$/);
   if (mm) {

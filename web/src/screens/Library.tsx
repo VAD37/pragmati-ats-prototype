@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, HttpError } from '../api/client';
+import { calls } from '../api/calls';
+import { NotesDialog } from '../ui/Notes';
 import { admin, type AgedCard } from '../api/admin';
 import { HeldCheck } from './library/HeldCheck';
 import { Fits } from './library/Fits';
 import { EraseButton } from './admin/Erase';
 import './admin/admin.css';
-import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, useLoad } from '../ui/kit';
+import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, toast, useLoad } from '../ui/kit';
 import { useQuickLook } from './job/QuickLook';
 import { CvReader } from './job/CvReader';
 import { TagFilter } from '../ui/TagPicker';
@@ -156,6 +158,20 @@ export function Library() {
 function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => void; onErased: () => void }) {
   const ql = useQuickLook(card.cv_id);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
+  const [splitting, setSplitting] = useState(false);
+  const [noting, setNoting] = useState(false);
+  const [notes, setNotes] = useState(card.note_count ?? 0);
+  const split = async (personId: string, cvId: string) => {
+    setSplitting(true);
+    try {
+      await calls.split(personId, cvId);
+      toast(t('lib.splitDone'));
+      ql.reload();
+    } catch (e) {
+      toast(e instanceof HttpError ? e.message : t('lib.splitFail'));
+    }
+    setSplitting(false);
+  };
   return (
     <div className="panel ql">
       <div className="ql-head">
@@ -232,6 +248,20 @@ function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => vo
             <button className="linkbtn" style={{ marginTop: 10 }} onClick={() => setTab('cv')}>
               {tn('ql.readCvPages', ql.data.pages_total)}
             </button>
+            {ql.data.person.cv_count > 1 && (
+              <div style={{ marginTop: 14 }}>
+                <p className="hint">{t('lib.splitHint', { n: ql.data.person.cv_count })}</p>
+                <button className="btn small" disabled={splitting} onClick={() => split(ql.data!.person.id, card.cv_id)}>
+                  {splitting ? t('lib.splitBusy') : t('lib.split')}
+                </button>
+              </div>
+            )}
+            <div style={{ marginTop: 14 }}>
+              <button className="btn small" onClick={() => setNoting(true)}>
+                {notes > 0 ? t('notes.btnN', { n: notes }) : t('notes.btn')}
+              </button>
+            </div>
+            {noting && <NotesDialog kind="cv" id={card.cv_id} name={card.name} onClose={() => setNoting(false)} onChanged={setNotes} />}
             <div style={{ marginTop: 14 }}>
               <EraseButton personId={ql.data.person.id} name={ql.data.person.name} onDone={onErased} />
             </div>
