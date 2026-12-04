@@ -8,7 +8,7 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from app.api.common import blocked, need_writer, page, uid
+from app.api.common import blocked, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core import config
@@ -114,7 +114,6 @@ def skill_tags(q: str | None = None, limit: int = 50, facts: dict = Depends(curr
 @router.get("/api/hr-positions")
 def hr_positions(facts: dict = Depends(current)):
     """Budgeted positions of the mock HR system in the caller's units. A client with no HR system: empty."""
-    need_writer(facts)
     with user_tx(facts) as cur:
         cur.execute("select id, code from units where id = any(%s::uuid[])", (list(facts.get("unit_ids") or []),))
         by_code = {r["code"]: str(r["id"]) for r in cur.fetchall()}
@@ -217,7 +216,6 @@ def confirm(job_id: str, facts: dict = Depends(current)):
 
 @router.put("/api/jobs/{job_id}/file", status_code=202)
 async def job_file(job_id: str, request: Request, facts: dict = Depends(current)):
-    need_writer(facts)
     jid = uid(job_id)
     if int(request.headers.get("content-length") or 0) > JOB_FILE_MAX:
         raise ApiError(413, "job_file_too_large", "This job file is over 10 MB. Save a smaller copy and try again.")

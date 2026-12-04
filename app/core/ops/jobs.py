@@ -10,7 +10,7 @@ import re
 import psycopg
 
 from app.core import jobtext, modules, queue
-from app.core.errors import NOT_FOUND, Refused, need_writer, uid
+from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.module_api import OutsideDown
 from app.core.runstate import event
 
@@ -38,7 +38,7 @@ def _job(cur, job_id: str, lock: bool = False) -> dict:
                 + (" for update of j" if lock else ""), (uid(job_id),))
     row = cur.fetchone()
     if not row:
-        cur.execute("select hidden_match('job', %s)", (job_id,))
+        blocked(cur, "job", job_id)
         raise NOT_FOUND
     return row
 
@@ -62,7 +62,6 @@ def _limits(cur) -> dict:
 
 
 def make_job(cur, facts: dict, body: dict) -> str:
-    need_writer(facts)
     made_from = body.get("made_from")
     if made_from not in ("template", "text", "file"):
         raise _bad("Pick how to make the job: from a saved job, pasted text or a file.")
@@ -133,7 +132,6 @@ def make_job(cur, facts: dict, body: dict) -> str:
 
 def attach_file(cur, facts: dict, job_id: str) -> None:
     """The route has put the bytes in the spool as job-<id>; `jobs` reads them (work kind job_file)."""
-    need_writer(facts)
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
@@ -148,7 +146,6 @@ def _now_key(cur) -> str:
 
 
 def patch_job(cur, facts: dict, job_id: str, body: dict) -> None:
-    need_writer(facts)
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
@@ -195,7 +192,6 @@ def _criterion(c: dict, pos: int) -> dict:
 
 
 def put_criteria(cur, facts: dict, job_id: str, body: dict) -> None:
-    need_writer(facts)
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
@@ -221,7 +217,6 @@ def put_criteria(cur, facts: dict, job_id: str, body: dict) -> None:
 
 
 def confirm_job(cur, facts: dict, job_id: str) -> None:
-    need_writer(facts)
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
@@ -244,7 +239,6 @@ def confirm_job(cur, facts: dict, job_id: str) -> None:
 
 def rescreen(cur, facts: dict, job_id: str) -> str:
     """The same job again, from stored facts: one run of kind rescreen, 0 new AI calls (step 7)."""
-    need_writer(facts)
     job = _job(cur, job_id)
     if job["status"] != "confirmed":
         raise Refused(409, "criteria_not_confirmed", "Screening starts after the criteria are confirmed. Confirm them first.")

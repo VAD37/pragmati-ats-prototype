@@ -97,12 +97,9 @@ def session_body(facts: dict) -> dict:
     }
 
 
-ROLE_LINE = {"admin": "May take every action.", "recruiter": "Makes jobs, uploads and screens CVs.",
-             "manager": "Reads only; cannot change anything."}
-
-
 def can_line(u: dict) -> str:
-    """One plain line of what a user sees and may do, worked out from the rows the database filters by."""
+    """One plain line of what data a user sees, worked out from the rows the database filters by. Every user may
+    take every action (DONE default 68); only the data differs."""
     if u["unit_count"] and u["unit_count"] >= u["client_unit_count"]:
         sees = "Sees every team"
     elif u["unit_names"]:
@@ -115,7 +112,7 @@ def can_line(u: dict) -> str:
                  else f". Cannot see pay above {u['pay_top'] or 'any band'}.")
     else:
         sees += "."
-    return f"{sees} {ROLE_LINE.get(u['role'], '')}".strip()
+    return sees
 
 
 @router.get("/api/session/users")

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from app.api.errors import NOT_FOUND
 from app.core import runstate
-from app.core.errors import need_writer, uid  # noqa: F401  (routes import them from here)
+from app.core.errors import blocked, uid  # noqa: F401  (routes import them from here)
 
 event = runstate.event
 
@@ -40,13 +40,6 @@ def page(limit: int, offset: int) -> tuple[int, int]:
     return max(1, min(int(limit or 50), 200)), max(0, int(offset or 0))
 
 
-def blocked(cur, kind: str, q: str | None) -> None:
-    """Nothing found: store one access.blocked event when something exists outside the caller's scope.
-    The database function decides and writes; the route learns nothing (tables.md, hidden_match)."""
-    if q:
-        cur.execute("select hidden_match(%s, %s)", (kind, q[:200]))
-
-
-def not_found_by_id(cur, kind: str, ident: str) -> ApiError:
+def not_found_by_id(cur, kind: str, ident: str):
     blocked(cur, kind, ident)
     return NOT_FOUND

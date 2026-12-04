@@ -94,12 +94,12 @@ async function seedClient(c) {
     if (job.criteria_state !== 'drafted' || !job.criteria.length) {
       throw new Error(`job ${key}: criteria ${job.criteria_state}, ${job.criteria.length} lines after ${WAIT_DRAFT_S} s`);
     }
-    const musts = job.criteria.filter((x) => x.must).length;
-    if (musts > 8) {  // the confirm rule: 8 must-haves at most; the recruiter moves the rest to nice-to-have
-      let n = 0;
-      job = await call('PUT', `/api/jobs/${job.id}/criteria`, {
-        criteria: job.criteria.map((x) => ({ ...x, must: x.must && ++n <= 8 })),
-      });
+    // The recruiter's check (step 1): a must-have outside the tag list (tag "new:...") cannot be matched to a CV
+    // fact, so it becomes a nice-to-have; and 8 must-haves at most, the rule of confirm.
+    let n = 0;
+    const checked = job.criteria.map((x) => ({ ...x, must: x.must && !String(x.tag).startsWith('new:') && ++n <= 8 }));
+    if (checked.some((x, i) => x.must !== job.criteria[i].must)) {
+      job = await call('PUT', `/api/jobs/${job.id}/criteria`, { criteria: checked });
     }
     job = await call('POST', `/api/jobs/${job.id}/confirm`);
     line(c.name, 'job', `${key}: ${job.criteria.length} criteria (${job.criteria.filter((x) => x.must).length} must), confirmed${job.pay_band ? `, pay band ${job.pay_band}` : ''}`);
@@ -108,11 +108,13 @@ async function seedClient(c) {
 
   // One run of 20 CVs on the first job, from one source with one consent time (api.md "Runs").
   const job = made[0];
-  const mine = cvList.filter((x) => x.client === c.fixture);
-  const bySource = {};
-  for (const x of mine) (bySource[x.source.id] ||= []).push(x);
-  const [sourceKey] = Object.entries(bySource).sort((a, b) => b[1].length - a[1].length)[0];
-  const picked = [...bySource[sourceKey], ...mine.filter((x) => x.source.id !== sourceKey)].slice(0, RUN_CVS);
+  // CVs for the job's role first (fixtures/jobs/jobs.json role_family), then others, as a real batch would be.
+  const family = jobList.find((j) => j.id === c.jobs[0]).role_family;
+  const mine = cvList.filter((x) => x.client === c.fixture && !(x.flags || []).includes('bad_file'));
+  const picked = [...mine.filter((x) => x.role === family), ...mine.filter((x) => x.role !== family)].slice(0, RUN_CVS);
+  const counts = {};
+  for (const x of picked) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
+  const [sourceKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const consent_at = picked[0].consent_time;
   let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${sourceKey}`), consent_at, kind: 'upload' });
   let slowest = 0;

@@ -8,8 +8,6 @@ class Refused(Exception):
 
 
 NOT_FOUND = Refused(404, "not_found", "Nothing found.")
-ROLE = Refused(403, "role_not_allowed", "This action is not open to your role. Ask an admin if you need it.")
-WRITERS = ("recruiter", "admin")
 
 
 def uid(value) -> str:
@@ -22,6 +20,18 @@ def uid(value) -> str:
         raise NOT_FOUND
 
 
-def need_writer(facts: dict) -> None:
-    if facts.get("role") not in WRITERS:
-        raise ROLE
+def blocked(cur, kind: str, q) -> None:
+    """Nothing found: store one access.blocked event when something exists outside the caller's scope.
+    The database function decides and writes (tables.md, hidden_match); the caller learns nothing. It runs in its
+    own short transaction with the same facts, so the event stays when the request then answers 404."""
+    if not q:
+        return
+    from app.core import db
+
+    cur.execute("""select current_setting('app.client_id', true) as c, current_setting('app.user_id', true) as u,
+                          current_setting('app.role', true) as r, current_setting('app.unit_ids', true) as n,
+                          current_setting('app.pay_rank', true) as p""")
+    f = cur.fetchone()
+    with db.tx("r_user", client_id=f["c"] or None, user_id=f["u"] or None, role=f["r"] or None,
+               unit_ids=f["n"] or None, pay_rank=f["p"] or None) as c2:
+        c2.execute("select hidden_match(%s, %s)", (kind, str(q)[:200]))

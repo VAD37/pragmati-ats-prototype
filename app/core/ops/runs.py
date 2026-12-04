@@ -4,7 +4,7 @@ from __future__ import annotations
 import psycopg
 
 from app.core import queue, runstate
-from app.core.errors import NOT_FOUND, Refused, need_writer, uid
+from app.core.errors import NOT_FOUND, Refused, blocked, uid
 
 OPEN_RUNS_MAX = 2
 
@@ -18,7 +18,6 @@ def _run(cur, run_id: str, lock: bool = False) -> dict:
 
 
 def make_run(cur, facts: dict, body: dict) -> str:
-    need_writer(facts)
     if body.get("kind", "upload") != "upload":
         raise Refused(422, "bad_request", "Only upload runs are made here.")
     job_id, source_id, consent_at = body.get("job_id"), body.get("source_id"), body.get("consent_at")
@@ -27,7 +26,7 @@ def make_run(cur, facts: dict, body: dict) -> str:
     cur.execute("select id, status, unit_id from jobs where id = %s", (uid(job_id),))
     job = cur.fetchone()
     if not job:
-        cur.execute("select hidden_match('job', %s)", (str(job_id),))
+        blocked(cur, "job", job_id)
         raise NOT_FOUND
     if job["status"] != "confirmed":
         raise Refused(409, "criteria_not_confirmed",
@@ -58,7 +57,6 @@ def make_run(cur, facts: dict, body: dict) -> str:
 
 def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str, size: int, accept_ms: int) -> str:
     """One spooled upload: a run_uploads row and one `unpack` work row. Never hashes, unpacks or reads."""
-    need_writer(facts)
     run = _run(cur, run_id)
     if run["status"] != "running" or run["closed_at"] or run["kind"] != "upload":
         raise Refused(409, "run_closed", "This batch is closed. Start a new batch to add more files.")
@@ -74,14 +72,12 @@ def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str
 
 
 def close_run(cur, facts: dict, run_id: str) -> None:
-    need_writer(facts)
     run = _run(cur, run_id)
     cur.execute("update runs set closed_at = coalesce(closed_at, now()) where id = %s", (run["id"],))
     runstate.advance(cur, run["id"])
 
 
 def stop_run(cur, facts: dict, run_id: str) -> int:
-    need_writer(facts)
     run = _run(cur, run_id)
     if run["status"] != "running":
         return 0

@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from app.api.common import ITEM_MESSAGES, need_writer, page, uid
+from app.api.common import ITEM_MESSAGES, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core import config
@@ -74,7 +74,6 @@ def make_run(body: dict, facts: dict = Depends(current)):
 
 @router.put("/api/runs/{run_id}/files", status_code=202)
 async def put_file(run_id: str, request: Request, facts: dict = Depends(current)):
-    need_writer(facts)
     rid = uid(run_id)
     name = unquote(request.headers.get("x-file-name", ""))[:255] or "upload"
     declared = int(request.headers.get("content-length") or 0)

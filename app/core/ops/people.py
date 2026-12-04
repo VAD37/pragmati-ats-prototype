@@ -8,7 +8,7 @@ from __future__ import annotations
 import psycopg
 
 from app.core import modules, queue
-from app.core.errors import NOT_FOUND, Refused, need_writer, uid
+from app.core.errors import NOT_FOUND, Refused, uid
 from app.core.runstate import event
 
 BANDS = ("strong", "good", "partial", "low")
@@ -21,7 +21,6 @@ def _bad(msg: str) -> Refused:
 
 
 def decide(cur, facts: dict, app_id: str, body: dict) -> str:
-    need_writer(facts)
     field, value, reason = body.get("field"), body.get("value"), str(body.get("reason") or "").strip()
     if field not in ("band", "decision"):
         raise _bad("Choose a band or a decision.")
@@ -45,14 +44,13 @@ def decide(cur, facts: dict, app_id: str, body: dict) -> str:
     did = str(cur.fetchone()["id"])
     col = "person_band" if field == "band" else "decision"
     cur.execute(f"update applications set {col} = %s where id = %s", (value, a["id"]))
-    details = {"field": field, "old": old, "new": value, "reason_chars": len(reason), "decision_id": did}
+    details = {"field": field, "old": old or "none", "new": value, "reason_chars": len(reason), "decision_id": did}
     event(cur, "application.decided", details, job_id=str(a["job_id"]), subject_key=str(a["event_key"]))
     modules.emit(cur, facts, "application.decided", {"job_id": str(a["job_id"]), "details": details})
     return did
 
 
 def split(cur, facts: dict, person_id: str, cv_id: str | None) -> list[str]:
-    need_writer(facts)
     cur.execute("select id from cvs where person_id = %s order by created_at desc", (uid(person_id),))
     cvs = [str(r["id"]) for r in cur.fetchall()]
     if not cvs:
@@ -72,7 +70,6 @@ def split(cur, facts: dict, person_id: str, cv_id: str | None) -> list[str]:
 
 def type_name(cur, facts: dict, person_id: str, name: str) -> int:
     """A CV stopped with no_name_found: the recruiter types the name; the mask runs again for the person's CVs."""
-    need_writer(facts)
     name = " ".join(str(name or "").split())
     if len(name) < 2 or len(name) > 120:
         raise _bad("Name is missing or too long. Type the person's full name.")
@@ -133,7 +130,6 @@ def _unit_refused(e: Exception) -> Refused:
 
 
 def add_note(cur, facts: dict, body: dict) -> str:
-    need_writer(facts)
     kind, text = body.get("target_kind"), str(body.get("body") or "").strip()
     if not text or len(text) > 4000:
         raise _bad("The note is empty or over 4,000 characters.")
@@ -155,7 +151,6 @@ def add_note(cur, facts: dict, body: dict) -> str:
 
 
 def make_tag(cur, facts: dict, name: str) -> str:
-    need_writer(facts)
     name = " ".join(str(name or "").split())
     if not name or len(name) > 60:
         raise _bad("Tag name is empty or over 60 characters.")
@@ -166,7 +161,6 @@ def make_tag(cur, facts: dict, name: str) -> str:
 
 def set_tags(cur, facts: dict, kind: str, target_id: str, tag_ids: list, unit_id: str | None = None) -> None:
     """Sets the tags on one thing, for one unit (api.md: PUT /api/{cvs|jobs|applications}/{id}/tags)."""
-    need_writer(facts)
     t = _target(cur, kind, target_id)
     unit = _unit(facts, kind, unit_id)
     want = {uid(x) for x in tag_ids or []}

@@ -293,6 +293,28 @@ Event = {id, at, name, stage?, actor_kind, actor_role,
 
 `subject` is filled when the read happens, from the event key, only if the CV still exists and the caller may see it. It is not stored.
 
+### Added by backend, round 002
+
+Each line below is added by backend, round 002. Where `api.md` and `web/src/api/types.ts` differ, these are the shapes the server sends now.
+
+- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name}, primary, can}], total}`. `primary`: the client's demo lead (owner feedback 1). `can`: one plain line of the data the person sees (units, top pay band). Added by backend, round 002.
+- `Session.user.title`; `Session.client.accent`, `Session.client.logo` from the client's `brand` settings row; `Session.units[].kind` (branch, head_office, pod). Added by backend, round 002.
+- `GET /api/hr-positions` -> `{items: [{id, title, unit_id, grade, open}]}`: budgeted positions of the mock HR system in the caller's units. A client with no HR system gets an empty list. Added by backend, round 002.
+- `GET /api/job-templates` -> `{items: [{id, title, name, level, pay_band, text, criteria: [{must, kind, tag, level, text}], criteria_count}]}`. Added by backend, round 002.
+- `GET /api/tags`, `POST /api/tags {name}` -> `{id, name}`; `PUT /api/{cvs|jobs|applications}/{id}/tags {tag_ids, unit_id?}` -> `{items: [{id, name}]}`. Added by backend, round 002.
+- `GET /api/notes?target_kind=&target_id=` -> `{items: [{id, body, by_role, by_name, at}]}`; `POST /api/notes {target_kind, target_id, body, unit_id?}` -> `{id}`. Added by backend, round 002.
+- `GET /api/home` -> `{cvs_held, jobs_open, runs_running, links_waiting: null, answers_waiting: null, cvs_by_day: [{day, count}], bands}`. Added by backend, round 002.
+- `Job.created_at`. A bank job's `pay_band` is set by the client module from the HR position's grade; the request's `pay_band` is used only when no module sets it. Added by backend, round 002.
+- `Run.consent_at`; `Run.ai_calls` and `Run.cost_usd` are summed from `keep.ai_usage` (a reused stored reply is not a call). `GET /api/runs?kind=&status=`. `POST /api/runs/{id}/stop` -> Run. Added by backend, round 002.
+- `RunItem.cv.person_id` (to type a name on `no_name_found`); `RunItem.message` is the plain line for `fail_code`. `GET /api/runs/{id}/items?outcome=problem`: failed, refused or skipped. Added by backend, round 002.
+- `PUT /api/persons/{id}/name {name}` -> `{requeued}`: the mask runs again for that person's CVs stopped with `no_name_found`. `POST /api/persons/{id}/split {cv_id?}` -> `{person_ids: [old, new]}`. `GET /api/persons/{id}` -> `{id, name, sources, cvs: [Card]}`. Added by backend, round 002.
+- The screened list: `sort=best_first` (default; band, then fewer missing must-haves, then `order_key`, then name) or `sort=missing_first` (`problems` is the same); `order` echoes it (orchestrator decision 3). `band=` takes a comma list or `none`. Added by backend, round 002.
+- `ApplicationRow.actions`: `move_up, move_down, pass, hold, reject, note, tag, open_original` for every signed-in user (DONE default 68). `GET /api/applications/{id}` adds `results[].quotes` (every quoted line). Added by backend, round 002.
+- `POST /api/applications/{id}/decisions` also takes `{action: move_up | move_down | pass | hold | reject, reason}`: move up or down changes the person's band by one; the others set the decision. Added by backend, round 002.
+- `QuickLook.facts[].tag_name`; `QuickLook.state` and `QuickLook.fail_code` of the CV. Added by backend, round 002.
+- `Event.job_title`. There is no actor name: events store the role only (events.md). Added by backend, round 002.
+- `GET /api/cvs?q=&tag=&job_id=` -> `{items: [Card], total}`. Added by backend, round 002.
+
 ## 4. Error codes
 
 | Code | Status | When |

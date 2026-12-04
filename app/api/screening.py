@@ -9,7 +9,7 @@ import re
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
-from app.api.common import blocked, event, need_writer, page, uid
+from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core.ops import people as ops
@@ -17,7 +17,7 @@ from app.core.ops import people as ops
 router = APIRouter()
 BANDS = ("strong", "good", "partial", "low")
 RANK = "array_position(array['strong','good','partial','low']::text[], coalesce(a.person_band, a.band))"
-WRITER_ACTIONS = ["move_up", "move_down", "pass", "hold", "reject", "note", "tag", "open_original"]
+ACTIONS = ["move_up", "move_down", "pass", "hold", "reject", "note", "tag", "open_original"]
 LINE_ID = re.compile(r"^p(\d+)\.(\d+)$")
 
 
@@ -80,7 +80,6 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
     cur.execute("""select application_id::text as a, count(*) as n from notes
                    where target_kind = 'application' and application_id = any(%s::uuid[]) group by 1""", (ids,))
     notes = {r["a"]: r["n"] for r in cur.fetchall()}
-    writer = facts.get("role") in ("recruiter", "admin")
     out = []
     for a in apps:
         aid, vs = str(a["id"]), verdicts.get(str(a["id"]), [])
@@ -100,7 +99,7 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
             "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
             "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
             "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),
-            "actions": WRITER_ACTIONS if writer else ["open_original"],
+            "actions": ACTIONS,  # one kind of staff user (DONE default 68): the same actions for everyone
         })
     return out
 
@@ -196,7 +195,6 @@ def decide(app_id: str, body: dict, facts: dict = Depends(current)):
     action = body.get("action")
     with user_tx(facts) as cur:
         if action:
-            need_writer(facts)
             if action in ("pass", "hold", "reject"):
                 body = {"field": "decision", "value": action, "reason": body.get("reason")}
             elif action in ("move_up", "move_down"):
@@ -481,8 +479,6 @@ def cost(facts: dict = Depends(current)):
 def budget(body: dict, facts: dict = Depends(current)):
     import psycopg
 
-    if facts.get("role") != "admin":
-        raise ApiError(403, "role_not_allowed", "Only an admin can change the budget.")
     try:
         usd = float(body.get("limit_usd"))
     except (TypeError, ValueError):

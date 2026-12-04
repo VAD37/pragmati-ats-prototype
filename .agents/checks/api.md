@@ -2,7 +2,7 @@
 
 Guidelines drafted by agents. They are not rules and they are expected to shift. This role rewrites them when the goals, the project or the data room change (`../GUIDE.md`, section 3).
 
-Last reviewed: round 002, by the platform builder. Check 2 measured locally on the thin slice (accept 8 to 11 ms); the rest wait for the backend wave.
+Last reviewed: round 002, by the backend owner. Check 2 measured on slice A: slowest accept 61 ms locally and 173 ms live for 20 CVs (`scripts/seed-demo.mjs`); check 6 covered by `tests/api/step03-duplicates.mjs`.
 
 ## Checks
 
@@ -20,6 +20,11 @@ Last reviewed: round 002, by the platform builder. Check 2 measured locally on t
 - Speed measured on an empty database.
 - A database role and a route parameter with the same name: `db.tx(db_role, /, **facts)` takes the role first, by position.
 - A fresh login (`app_login`, `jobs_login`) has no rights: read the catalog (`pg_catalog`) for health, never a table.
-- The users who can upload must see the job: a Silico recruiter sees no confirmed job in the seed today; test with `u_cb_recruiter_khanh`.
+- Test as each client's demo lead (`u_cb_demo_lead`, `u_si_demo_lead`): every action, every unit, top pay band. Use the narrow users only to test what is hidden.
+- A 404 that also stores `access.blocked`: the event must be written in its own transaction (`app/core/errors.py: blocked`), or the 404 rolls it back.
+- A write outside `app/core/ops/`: routes and work kinds stay thin (owner rule, 4 Dec).
+- A check on user type in a route or an operation: there is one kind of staff user (DONE default 68). Only data differs, and the database filters it.
+- A client code or name in `app/api`, `app/jobs` or `app/core`: client behaviour lives in `app/modules/` or a `settings` row.
+- `ai_calls` that counts reused stored replies: only `keep.ai_usage.status = 'ok'` is a call.
 - A mock that only ever succeeds.
 - Dropping a record, or a merge the recruiter cannot split.
