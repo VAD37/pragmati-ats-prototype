@@ -9,7 +9,7 @@ The check command: `node tests/checks/run.ts`. It reads `.agents/checks/*.md`, r
 - [guards.json](guards.json): which must steps a check guards, `"<checks file>/<n>": "ids"`. Used only when the checks file does not say (`Guards: ...` in the row, or a Guards column). Kept by the test owner.
 - [scripts/CLAUDE.md](scripts/CLAUDE.md): one script per check, by role.
 - [stages/CLAUDE.md](stages/CLAUDE.md): one script per exit line of a stage.
-- [steps/CLAUDE.md](steps/CLAUDE.md): one story script per must step.
+- [steps/CLAUDE.md](steps/CLAUDE.md): one story script per must step. Each reads the rows of the story run (`node tests/story/run.ts <base URL>`, [../story/CLAUDE.md](../story/CLAUDE.md)); a step passes when both pilot clients pass it there.
 
 ## Register a script (no file to edit)
 
