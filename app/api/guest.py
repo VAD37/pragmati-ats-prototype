@@ -51,13 +51,23 @@ REFUSED = {
     "ended": "This link has ended. Ask the sender for a new one.",
     "taken_back": "The sender took this link back. Ask them for a new one.",
 }
-SESSION_ENDED = ApiError(403, "link_refused", "This page has ended. Open the link again with its password.")
+# `reason` is a code for the screen, no more than the page already says: a wrong password and a code that does not
+# exist are the same `wrong`, so a guesser learns nothing from it.
+REASONS = {"wrong": "wrong", "unknown": "wrong", "locked": "locked", "ended": "ended", "taken_back": "taken_back"}
+SESSION_ENDED = ApiError(
+    403,
+    "link_refused",
+    "This page has ended. Open the link again with its password.",
+    extra={"reason": "session_ended"},
+)
 _recent: dict[str, deque] = defaultdict(deque)
 _wrong: dict[str, deque] = defaultdict(deque)
 
 
 def _refused(state: str) -> ApiError:
-    return ApiError(403, "link_refused", REFUSED.get(state) or REFUSED["wrong"])
+    return ApiError(
+        403, "link_refused", REFUSED.get(state) or REFUSED["wrong"], extra={"reason": REASONS.get(state, "wrong")}
+    )
 
 
 def _visitor(request: Request) -> str:

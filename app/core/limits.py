@@ -8,6 +8,22 @@ from __future__ import annotations
 MB = 1024 * 1024
 DEFAULTS = {"file_mb": 10, "request_mb": 95, "zip_mb": 95}
 
+# How long a link may live: ONE range, in hours, here. The client's setting `link_hours` and the sender's
+# `expires_in_days` (whole days, up to the same span) both read it; the session sends it as `client.link_limits`.
+# `link_make` in db/schema.sql holds the same top (1440) because the database cannot import this file:
+# db/tests/70_share.sql checks the two agree.
+LINK_HOURS_MIN, LINK_HOURS_MAX = 1, 1440
+LINK_DAYS_MIN, LINK_DAYS_MAX = 1, LINK_HOURS_MAX // 24
+
+
+def link_limits() -> dict:
+    return {
+        "hours_min": LINK_HOURS_MIN,
+        "hours_max": LINK_HOURS_MAX,
+        "days_min": LINK_DAYS_MIN,
+        "days_max": LINK_DAYS_MAX,
+    }
+
 
 def upload_limits(cur) -> dict:
     """{file_mb, request_mb, zip_mb} for the caller's client: whole numbers of megabytes."""

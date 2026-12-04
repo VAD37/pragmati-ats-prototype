@@ -15,7 +15,7 @@ import hmac
 import re
 import secrets
 
-from app.core import floors
+from app.core import floors, limits
 from app.core import mask as M
 from app.core import modules
 from app.core import patterns as P
@@ -401,15 +401,21 @@ def reviewer_item(r: dict, words: dict) -> dict:
 
 
 def link_hours(days: object) -> int | None:
-    """The sender's choice of when a link ends, in days (1 to 60; whole days). None: the client's own setting (72 hours)."""
+    """The sender's choice of when a link ends, in whole days (the range of app/core/limits.py). None: the client's
+    own setting `link_hours`."""
     if days is None:
         return None
     try:
         d = float(str(days))
     except ValueError:
         d = 0
-    if isinstance(days, bool) or d != int(d) or not 1 <= d <= 60:
-        raise Refused(422, "bad_request", "Pick when the link ends: 1 to 60 days.", "expires_in_days")
+    if isinstance(days, bool) or d != int(d) or not limits.LINK_DAYS_MIN <= d <= limits.LINK_DAYS_MAX:
+        raise Refused(
+            422,
+            "bad_request",
+            f"Pick when the link ends: {limits.LINK_DAYS_MIN} to {limits.LINK_DAYS_MAX} days.",
+            "expires_in_days",
+        )
     return int(d) * 24
 
 

@@ -10,7 +10,7 @@ from datetime import datetime
 
 import psycopg
 
-from app.core import floors
+from app.core import floors, limits
 from app.core import mask as M
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.runstate import event
@@ -121,7 +121,7 @@ def set_value(cur, facts: dict, key: str, value) -> dict:
         if value not in (cur_values.get("link_levels_offered") or []):
             raise Refused(422, "level_not_offered", "The default level must be one of the levels offered.", "value")
     elif key == "link_hours":
-        value = _int(value, 1, 1440)  # the same range as `link_make` in the database (60 days)
+        value = _int(value, limits.LINK_HOURS_MIN, limits.LINK_HOURS_MAX)  # one range: app/core/limits.py
     elif key == "link_max_wrong":
         value = _int(value, WRONG_MIN, WRONG_MAX)  # 1 would lock a link on a typo; over 10 is no lock
     elif key == "session_idle_minutes":

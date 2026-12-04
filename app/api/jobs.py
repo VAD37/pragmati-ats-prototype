@@ -167,8 +167,10 @@ def review_route(unit_id: str, facts: dict = Depends(current)):
 def templates(facts: dict = Depends(current)):
     """The client's saved jobs (rows per client, fixtures/seed/job_templates.json), with text and criteria."""
     with user_tx(facts) as cur:
-        cur.execute("""select j.id, j.title, coalesce(j.level, '') as level, j.pay_band, coalesce(t.source_text, '') as text
-                       from jobs j left join job_texts t on t.job_id = j.id where j.is_template order by j.title""")
+        cur.execute("""select j.id, j.title, coalesce(j.level, '') as level, j.pay_band, coalesce(t.source_text, '') as text,
+                              j.unit_id, u.name as unit_name
+                       from jobs j left join job_texts t on t.job_id = j.id left join units u on u.id = j.unit_id
+                       where j.is_template order by j.title""")
         rows = cur.fetchall()
         cur.execute("""select job_id, must, kind, tag, level, text from criteria
                        where job_id = any(%s::uuid[]) order by job_id, position""", ([r["id"] for r in rows],))
@@ -176,6 +178,7 @@ def templates(facts: dict = Depends(current)):
         for c in cur.fetchall():
             crit.setdefault(c["job_id"], []).append({k: c[k] for k in ("must", "kind", "tag", "level", "text")})
     items = [{"id": r["id"], "title": r["title"], "name": r["title"], "level": r["level"], "pay_band": r["pay_band"],
+              "unit": {"id": r["unit_id"], "name": r["unit_name"]} if r["unit_id"] else None,
               "text": r["text"], "criteria": crit.get(r["id"], []), "criteria_count": len(crit.get(r["id"], []))}
              for r in rows]
     return {"items": items, "total": len(items)}

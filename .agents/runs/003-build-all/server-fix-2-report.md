@@ -45,7 +45,19 @@ Tested on a clean clone (own compose project `sfix2`, port 8123, fresh volumes) 
 
 Test-file changes: `step19-sources.mjs` now expects 150 to 170 files (LinkedIn takes its 150 first, so the sample pool has 150 new files left); `step63-settings.mjs` counts the event of the 1,440 write.
 
+## Added from `wire` (orchestrator message after group C)
+
+| Need | Done | Test |
+|---|---|---|
+| 1 `pick` per source | `GET /api/sources/waiting` items carry `pick`: `all` (LinkedIn, no chooser) or `count` (sample import, chooser) | `step64-screens-needs.mjs` |
+| 2 unit on templates | `GET /api/job-templates` items carry `unit: {id, name}` or null | same |
+| 3 `/api/ops` `at` | ISO 8601 UTC string | same |
+| 4 guest refusal `reason` | every `link_refused` carries `reason`: `wrong` (wrong password and unknown code alike), `locked`, `ended`, `taken_back`, `session_ended` | `step15-refused.mjs` |
+| 5 one link range | `app/core/limits.py`: hours 1 to 1,440, days 1 to 60 (same span); `link_hours` setting and `expires_in_days` both read it; the session sends `client.link_limits {hours_min, hours_max, days_min, days_max}`; a unit test checks `db/schema.sql` holds the same top | `tests/unit/test_link_range.py`, `step64-screens-needs.mjs` |
+
 ## Differences for the screens (`wire`)
+
+- Five more, see the table above: `pick` on each source of `GET /api/sources/waiting`; `unit` on each template; `/api/ops` `at` as ISO; `reason` on every guest `link_refused`; `client.link_limits` in the session (read the range there; the fake's 720 hours is wrong).
 
 - Run, and `person.sources[]` on `GET /api/cvs/{id}` and `GET /api/persons/{id}`: new `consent_basis` (`stated`, `source_default`, `not_stated`). `consent_at` is null when not stated: the screens say "consent not stated".
 - `GET /api/session`: `client.upload_limits {file_mb, request_mb, zip_mb}`. One number for the screen, not a copy.
@@ -60,6 +72,14 @@ Test-file changes: `step19-sources.mjs` now expects 150 to 170 files (LinkedIn t
 - Uploads and close: 503 `busy` when the database lost a deadlock twice. Say "try again".
 - `PUT /api/runs/{id}/files`: unchanged for the caller (headers `x-file-name`, `content-length`).
 - Settings: another unit's reviewer answers 404 on patch and delete.
+
+## Live run (Pi, commit bd3071a, after seed-demo: exit 0 twice, the second a resume in 21 s)
+
+`run-all` on the live site: 29 of 35 pass. The six that failed:
+- `step05-list`, `step19-sources`, `step75-library`: state of a data set already used (CVs held more than 10 minutes, the sample pool used by an earlier partial run, job B holding earlier CVs). They pass on a fresh stack (CI and my clean clone).
+- `step15-guest-burst`: behind Cloudflare the address header is set by Cloudflare, so the test could not choose an address and the burst did not fill the gate. Test now runs those two checks only against a server that takes the header as sent.
+- `step02-close-race` round 4 and `step14` (a PUT answered 502): the api container is killed by the memory limit. The api limit is 320 MiB; each of the two workers holds about 150 to 180 MiB, so `dmesg` on the node shows six `Memory cgroup out of memory: Killed process (python)` between 21:33 and 21:48 while my run and other agents' runs were on the site. This is the live stability finding for the orchestrator: raise the api limit (448m), or run one worker. Not changed by me (node settings).
+- Node trouble found and fixed: a deploy stuck on containers left `Dead` by Docker; removing them by hand raced the deployer and made it stop at "deploy FAILED"; restarting the deployer container ran the deploy again (the site was down about 40 minutes: 502). The deployer does not retry a failed deploy by itself until the next commit.
 
 ## What is left
 

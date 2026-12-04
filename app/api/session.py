@@ -106,7 +106,8 @@ def session_body(facts: dict) -> dict:
                                 "lookup": "job_refs" in connectors} if ref else None),
                    "unit_kinds": kinds, "ui": ui,
                    # the one source of the upload numbers: the screens word "10 MB a CV" from these
-                   "upload_limits": limits.upload_limits_of(settings.get("upload_limits"))},
+                   "upload_limits": limits.upload_limits_of(settings.get("upload_limits")),
+                   "link_limits": limits.link_limits()},
         "units": units,
         "pay_top": pay["code"] if pay else None,
         "idle_minutes": settings.get("session_idle_minutes"),

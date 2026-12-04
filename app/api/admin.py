@@ -5,7 +5,7 @@ in app/core/ops/admin.py."""
 from __future__ import annotations
 
 import os
-import time
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -321,7 +321,7 @@ def ops_page(facts: dict = Depends(current)):
         }
     api_part = next((s for s in services if s["part"] == "api"), {})
     return {
-        "at": time.time(),
+        "at": datetime.now(timezone.utc).isoformat(),
         "runs": {"running": running, "waiting_files": spooled},
         "work": sorted(work.values(), key=lambda w: w["kind"]),
         "last_run": last_run,

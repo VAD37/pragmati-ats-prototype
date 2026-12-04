@@ -43,6 +43,7 @@ async def waiting(facts: dict = Depends(current)):
                 "source": {"id": src["id"] if src else None, "name": spec["source"], "kind": spec["kind"]},
                 "waiting": n,
                 "max_per_pull": most,
+                "pick": "all" if spec.get("pick") == "all_waiting" else "count",
                 "last": last,
                 "up": n is not None or not installed,
                 "installed": installed,

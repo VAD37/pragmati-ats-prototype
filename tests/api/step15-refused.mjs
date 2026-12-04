@@ -21,6 +21,7 @@ test('step 15 bad links', async (check) => {
     }
     check(msgs.size === 2, `${side}: tries 1 to 4 say the link or password is wrong; the 5th says it is locked (${msgs.size} different messages)`);
     const right = await reviewer(a);
+    check(right.r.body.error.reason === 'locked', `${side}: the refusal carries reason locked (${right.r.body.error.reason})`);
     check(right.r.status === 403 && /locked/.test(right.r.body.error.message), `${side}: the right password after 5 wrong ones is refused: "${right.r.body?.error?.message}"`);
     check((await eventsOf(c, job.id, 'link.wrong_password')).length - wrong0 === 5, `${side}: 5 link.wrong_password events`);
     const locks = (await eventsOf(c, job.id, 'link.refused')).slice(0, (await eventsOf(c, job.id, 'link.refused')).length - refused0).filter((e) => e.details.reason === 'locked');
@@ -30,6 +31,7 @@ test('step 15 bad links', async (check) => {
 
     // a wrong link code says the same as a wrong password
     const nope = await reviewer({ code: 'zzzzzzzzzz' }, 'whatever-pass');
+    check(nope.r.body.error.reason === 'wrong', `${side}: an unknown link and a wrong password are both reason wrong (${nope.r.body.error.reason})`);
     check(nope.r.status === 403 && nope.r.body.error.message === [...msgs][0], `${side}: an unknown link says the same as a wrong password`);
 
     // taken back: the open session ends, the link is refused
@@ -40,6 +42,7 @@ test('step 15 bad links', async (check) => {
     const back = await c.ok('POST', `/api/links/${b.id}/take-back`);
     check(back.state === 'taken_back' && back.status === 'taken_back', `${side}: the recruiter takes it back`);
     const afterSession = await open.g.call('GET', '/api/guest/shortlist');
+    check(['taken_back', 'session_ended'].includes(afterSession.body.error.reason), `${side}: the open page carries a reason (${afterSession.body.error.reason})`);
     check(afterSession.status === 403 && afterSession.body.error.code === 'link_refused', `${side}: the reviewer's open page is refused at once (${afterSession.status})`);
     const again = await reviewer(b);
     check(again.r.status === 403 && /took this link back/.test(again.r.body.error.message), `${side}: the link is refused: "${again.r.body?.error?.message}"`);

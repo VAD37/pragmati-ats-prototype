@@ -18,7 +18,7 @@ test('step 2 close while uploads are in flight', async (check) => {
     const closed = await closing;
     const codes = answers.map((a) => a.status);
     const taken = codes.filter((s) => s === 202).length;
-    check(codes.every((s) => s === 202 || s === 409) && closed.status === 200, `round ${round}: no 500 (uploads ${codes.filter((s) => s === 202).length} accepted, ${codes.filter((s) => s === 409).length} told closed; close ${closed.status})`);
+    check(codes.every((s) => s === 202 || s === 409) && closed.status === 200, `round ${round}: no 500 (uploads ${codes.filter((s) => s === 202).length} accepted, ${codes.filter((s) => s === 409).length} told closed, others ${JSON.stringify(codes.filter((s) => s !== 202 && s !== 409))}; close ${closed.status})`);
     if (closed.status !== 200) continue;
     await c.call('POST', `/api/runs/${run.id}/close`); // closing again is harmless: a close that came before the last upload ended
     let r = await c.ok('GET', `/api/runs/${run.id}`);
