@@ -49,7 +49,7 @@ export class Client {
     const text = await res.text();
     let out = null;
     try { out = text ? JSON.parse(text) : null; } catch { out = text; }
-    return { status: res.status, body: out };
+    return { status: res.status, body: out, headers: Object.fromEntries(res.headers) };
   }
 
   /** @param {string} method @param {string} path @param {any} [body] @param {{name: string, bytes: any}} [raw] @returns {Promise<any>} */
@@ -89,7 +89,9 @@ export async function runOf(c, jobId, files, { client, source = 'board_a', wait 
   let run = await c.ok('POST', '/api/runs', { job_id: jobId, source_id: md5id(`source:${client}:${source}`), consent_at: '2026-11-20T09:00:00+07:00', kind: 'upload' });
   const accepts = [];
   for (const f of files) {
-    const r = await c.ok('PUT', `/api/runs/${run.id}/files`, undefined, { name: f.file.split('/').pop(), bytes: read(`fixtures/cvs/${f.file}`) });
+    // a manifest entry (read from fixtures/cvs) or a file made by the test: {name, bytes}
+    const raw = f.bytes instanceof Uint8Array ? { name: f.name, bytes: f.bytes } : { name: f.file.split('/').pop(), bytes: read(`fixtures/cvs/${f.file}`) };
+    const r = await c.ok('PUT', `/api/runs/${run.id}/files`, undefined, raw);
     accepts.push(r.accept_ms);
   }
   run = await c.ok('POST', `/api/runs/${run.id}/close`);
@@ -142,4 +144,58 @@ export function makeZip(members) {
   end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(members.length, 8); end.writeUInt16LE(members.length, 10);
   end.writeUInt32LE(dirBytes.length, 12); end.writeUInt32LE(at, 16);
   return Buffer.concat([...local, dirBytes, end]);
+}
+
+// Random lower-case letters: a mark no earlier run of a test has used.
+/** @param {number} [n] */
+export const letters = (n = 10) => Array.from({ length: n }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
+/** @param {number} n */
+export const digits = (n) => Array.from({ length: n }, () => String(Math.floor(Math.random() * 10))).join('');
+
+// A CV made by the test, as a text file. Its mark is in its lines, so no stored AI reply covers it and no
+// earlier run holds the same file. `given` is a made-up given name no other person has: search by it.
+/** @param {{family?: string, email?: string, phone?: string, role?: string, extra?: string[], mark?: string, given?: string}} [o] */
+export function freshCv(o = {}) {
+  const mark = o.mark || letters(10);
+  const given = o.given || mark[0].toUpperCase() + mark.slice(1, 7);
+  const person = `${o.family || 'Nguyễn Thị'} ${given}`;
+  const text = [
+    person,
+    o.role || 'Senior accountant',
+    ...(o.email ? [`Email: ${o.email}`] : []),
+    ...(o.phone ? [`Phone: ${o.phone}`] : []),
+    '',
+    'Experience',
+    'Chief accountant at a trading firm, 03/2015 - 05/2024.',
+    'Month-end close, tax filing, audit support, Excel.',
+    `Project ${mark}: moved the ledger to a new system.`,
+    ...(o.extra || []),
+    '',
+    'Education',
+    'Bachelor of Accounting, 2010',
+    '',
+  ].join('\n');
+  return { name: `cv-${mark}.txt`, bytes: Buffer.from(text, 'utf8'), mark, given, person, text };
+}
+
+// Every event of one name on one run (the caller's client), oldest last.
+/** @param {Client} c @param {string} runId @param {string} name @returns {Promise<any[]>} */
+export async function runEvents(c, runId, name) {
+  const out = [];
+  for (let off = 0; off < 5000; off += 200) {
+    const page = (await c.ok('GET', `/api/events?run_id=${runId}&name=${name}&limit=200&offset=${off}`)).items;
+    out.push(...page);
+    if (page.length < 200) break;
+  }
+  return out;
+}
+
+/** @param {Client} c @param {string} name @returns {Promise<number>} */
+export const eventTotal = async (c, name) => (await c.ok('GET', `/api/events?name=${name}&limit=1`)).total;
+
+// A CV's text as one string. view: 'read' (as read) or 'masked' (identity hidden, as the AI is sent it).
+/** @param {Client} c @param {string} cvId @param {string} [view] @returns {Promise<{text: string, masked: any}>} */
+export async function cvText(c, cvId, view = 'read') {
+  const r = await c.ok('GET', `/api/cvs/${cvId}/text?view=${view}`);
+  return { text: r.pages.flatMap((/** @type {any} */ p) => p.lines.map((/** @type {any} */ l) => l.text)).join('\n'), masked: r.masked };
 }

@@ -1,11 +1,26 @@
 """Helpers every slice A route shares: roles, ids, lists, events, refusals of sight."""
 from __future__ import annotations
 
-from app.api.errors import NOT_FOUND
-from app.core import runstate
+from app.api.errors import NOT_FOUND, ApiError
+from app.api.session import user_tx
+from app.core import modules, runstate
 from app.core.errors import blocked, uid  # noqa: F401  (routes import them from here)
 
 event = runstate.event
+
+
+def outside_tx(facts: dict, fn):
+    """fn(cur, facts) in a user transaction, for an action the client's module may check against an outside system.
+    When the module asks for an answer that is not fetched yet, the transaction ends with nothing written, the
+    call is made with no transaction open, and fn runs again with the answer. No outside call inside a transaction."""
+    facts = {**facts, "outside": {}}
+    for _ in range(6):
+        try:
+            with user_tx(facts) as cur:
+                return fn(cur, facts)
+        except modules.NeedOutside as need:
+            facts["outside"][need.key] = modules.fetch_outside(need)
+    raise ApiError(503, "outside_system_down", "An outside system is not answering. Try again in a minute.")
 
 # The plain words for a run item's code (UI shows `message` when it is set). No file name, no personal data.
 ITEM_MESSAGES = {

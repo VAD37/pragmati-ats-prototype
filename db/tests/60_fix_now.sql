@@ -208,3 +208,22 @@ BEGIN
   DELETE FROM work WHERE key LIKE 't-%' OR run_id = r;
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('queue block ran to the end', false, SQLERRM);
 END $$;
+
+-- ---------------------------------------------------------------- a user reads the masked text (round 002, server fix pass)
+-- The masked lines are what the AI is sent. A user reads them (GET /api/cvs/{id}/text?view=masked) under the same
+-- row filter as the CV itself: own client, a person the user may see. Read only.
+DO $$
+DECLARE n bigint; m bigint; t text;
+BEGIN
+  n := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, 'SELECT count(DISTINCT cv_id) FROM cv_masked_lines');
+  m := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, 'SELECT count(*) FROM cvs c WHERE EXISTS (SELECT 1 FROM cv_masked x WHERE x.cv_id = c.id)');
+  PERFORM pg_temp.t_check('masked read: a user sees the masked lines of exactly the CVs they may see', n > 0 AND n = m, n || ' ' || m);
+  n := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, 'SELECT count(*) FROM cv_masked_lines WHERE client_id = md5(''client:silico'')::uuid');
+  m := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, 'SELECT count(*) FROM cv_masked WHERE client_id = md5(''client:silico'')::uuid');
+  PERFORM pg_temp.t_check('masked read: a bank user sees 0 Silico masked lines and 0 Silico mask records', n = 0 AND m = 0, n || ' ' || m);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, 'UPDATE cv_masked_lines SET text = ''x''');
+  PERFORM pg_temp.t_check('masked read: a user cannot change a masked line', t LIKE '42501%', t);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, 'DELETE FROM cv_masked');
+  PERFORM pg_temp.t_check('masked read: a user cannot remove a mask record', t LIKE '42501%', t);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('masked read block ran to the end', false, SQLERRM);
+END $$;

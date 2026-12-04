@@ -5,7 +5,8 @@
     claim(kinds, worker)                       -> one row (dict, with client_id and payload) or None.
                                                   Skips rows another worker holds; a lease that ran out is taken again.
     done(work_id)
-    fail(work_id, code, retry=True)            -> 'ready' (tried again later) or 'failed' (after 3 tries, or retry=False)
+    fail(work_id, code, retry=True)            -> 'ready' (tried again later) or 'failed' (after the client's claim limit,
+                                                  setting work_claims_max, 3 if not set; or retry=False)
 
 Payload holds ids only. claim/done/fail run as r_jobs; the ai part passes role="r_ai".
 """
@@ -15,7 +16,9 @@ import json
 
 from app.core import db
 
-LEASE_SECONDS = 120
+# Longer than the longest outside wait of one work row by 30 s or more (health row 18): a real AI call may take
+# 120 s (app/ai/client.py), and a row makes one call. A shorter lease let a second worker take a row still running.
+LEASE_SECONDS = 180
 
 
 def add(cur, kind: str, key: str, payload: dict | None = None, run_id: str | None = None) -> int | None:

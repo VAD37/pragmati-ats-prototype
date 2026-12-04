@@ -6,6 +6,7 @@ import re
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
+from pydantic import BaseModel
 
 from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
@@ -43,13 +44,61 @@ def _tags(cur, kind: str, col: str, ids: list) -> dict[str, list]:
     return out
 
 
+_COUNTRY = {"vietnam", "viet nam", "việt nam", "vn"}
+
+
+def employer_of(line: str, start: int, length: int) -> str | None:
+    """The employer's name on a role's first line, from where the mask step found it to the end of the name:
+    "Teller - Ngân hàng TMCP Đông Dương, 03/2019 - 05/2021" -> "Ngân hàng TMCP Đông Dương"."""
+    rest = (line or "")[start:]
+    cut = re.search(r"[,(|;\d]|\s[-–—]\s|\s{2,}", rest[length:])
+    name = (rest[: length + cut.start()] if cut else rest).strip(" .-–—")
+    return name[:80] or None
+
+
+def place_of(address: str) -> str | None:
+    """The town of an address line, never the street: "Địa chỉ: 274 Láng Hạ, Hà Nội" -> "Hà Nội"."""
+    text = (address or "").split(":", 1)[-1]
+    parts = [re.sub(r"\s+", " ", re.sub(r"\d+", "", x)).strip(" .") for x in text.split(",")]
+    parts = [x for x in parts if x and x.lower() not in _COUNTRY]
+    if len(parts) < 2 and re.search(r"\d", text):   # one part with a number in it: a street, not a town
+        return None
+    return parts[-1][:40] if parts and len(parts[-1]) >= 2 else None
+
+
+def _told_apart(cur, cv_ids: list) -> dict[str, dict]:
+    """What tells two CVs of the same name apart on a row (DONE default 74): the last employer and the town, both
+    read from the CV's own text where the mask step marked them. Two queries for the whole page of rows."""
+    cur.execute("""select s.cv_id::text as cv_id, s.kind, s.page, s.line, s.start, s.len, t.text
+                   from mask_spans s join cv_text t on t.cv_id = s.cv_id and t.page = s.page and t.line = s.line
+                   where s.cv_id = any(%s::uuid[]) and s.kind in ('employer', 'address')
+                   order by s.cv_id, s.page, s.line, s.start""", (cv_ids,))
+    employers: dict[tuple, str | None] = {}
+    out: dict[str, dict] = {}
+    for s in cur.fetchall():
+        if s["kind"] == "address":
+            out.setdefault(s["cv_id"], {}).setdefault("place", place_of(s["text"][s["start"]:s["start"] + s["len"]]))
+        else:
+            employers.setdefault((s["cv_id"], f"p{s['page']}.{s['line']:02d}"), employer_of(s["text"], s["start"], s["len"]))
+    cur.execute("""select cv_id::text as cv_id, lines[1] as head from cv_roles where cv_id = any(%s::uuid[])
+                   order by cv_id, (end_ym = 'present') desc nulls last, end_ym desc nulls last,
+                            start_ym desc nulls last""", (cv_ids,))
+    for r in cur.fetchall():   # newest role first: the first one whose first line names an employer
+        name = employers.get((r["cv_id"], r["head"]))
+        if name:
+            out.setdefault(r["cv_id"], {}).setdefault("employer", name)
+    return out
+
+
 def _cards(cur, cv_ids: list) -> dict[str, dict]:
     if not cv_ids:
         return {}
-    cur.execute("""select c.id::text as cv_id, c.person_id, p.name, r.card from cvs c join persons p on p.id = c.person_id
+    cur.execute("""select c.id::text as cv_id, c.person_id, p.name, r.card, c.created_at
+                   from cvs c join persons p on p.id = c.person_id
                    left join cv_reads r on r.cv_id = c.id where c.id = any(%s::uuid[])""", (cv_ids,))
     rows = cur.fetchall()
     tags = _tags(cur, "cv", "cv_id", cv_ids)
+    apart = _told_apart(cur, cv_ids)
     out = {}
     for r in rows:
         card = r["card"] or {}
@@ -57,7 +106,11 @@ def _cards(cur, cv_ids: list) -> dict[str, dict]:
         out[r["cv_id"]] = {"cv_id": r["cv_id"], "person_id": r["person_id"], "name": r["name"] or "Name not found",
                            "title": card.get("title"), "years": card.get("years"),
                            "short_line": None if flag else card.get("short_line"),
-                           "tags": tags.get(r["cv_id"], []), "instruction_flag": flag}
+                           "tags": tags.get(r["cv_id"], []), "instruction_flag": flag,
+                           # added by the server fix pass, 4 Dec (DONE default 74): null when the CV does not say
+                           "employer": apart.get(r["cv_id"], {}).get("employer"),
+                           "place": apart.get(r["cv_id"], {}).get("place"),
+                           "arrived_at": r["created_at"]}
     return out
 
 
@@ -235,7 +288,7 @@ def cvs(q: str | None = None, tag: str | None = None, job_id: str | None = None,
         cur.execute("select count(*) as n" + base, args)
         total = cur.fetchone()["n"]
         if q and not total:
-            blocked(cur, "person", q)
+            blocked(cur, "text", q)  # a name, an email or a phone the caller may not see: one access.blocked event
     return {"items": [cards[i] for i in ids if i in cards], "total": total}
 
 
@@ -287,20 +340,41 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
 
 
 @router.get("/api/cvs/{cv_id}/text")
-def cv_text(cv_id: str, facts: dict = Depends(current)):
+def cv_text(cv_id: str, view: str = "read", facts: dict = Depends(current)):
+    """view=read: the text as read. view=masked: the text with identity hidden, as the AI is sent it; a line
+    held back as an instruction carries held_back true and is never sent. `masked` is null until the mask ran."""
+    if view not in ("read", "masked"):
+        raise ApiError(422, "bad_request", "View is read or masked.", "view")
     with user_tx(facts) as cur:
         cv = _cv(cur, cv_id)
         cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv["id"],))
         pages = {r["page"]: {"page": r["page"], "status": r["status"], "lines": []} for r in cur.fetchall()}
-        cur.execute("select page, line, text from cv_text where cv_id = %s order by page, line", (cv["id"],))
+        if view == "masked":
+            cur.execute("select masking_version, scan_ok, counts from cv_masked where cv_id = %s", (cv["id"],))
+            masked = cur.fetchone()
+            cur.execute("select page, line, text, held_back from cv_masked_lines where cv_id = %s order by page, line",
+                        (cv["id"],))
+        else:
+            masked = None
+            cur.execute("select page, line, text, false as held_back from cv_text where cv_id = %s order by page, line",
+                        (cv["id"],))
         for r in cur.fetchall():
-            pages.setdefault(r["page"], {"page": r["page"], "status": "text", "lines": []})["lines"].append(
-                {"id": f"p{r['page']}.{r['line']:02d}", "text": r["text"]})
-    return {"pages": [pages[k] for k in sorted(pages)]}
+            line = {"id": f"p{r['page']}.{r['line']:02d}", "text": r["text"]}
+            if r["held_back"]:
+                line["held_back"] = True
+            pages.setdefault(r["page"], {"page": r["page"], "status": "text", "lines": []})["lines"].append(line)
+    out: dict = {"view": view, "pages": [pages[k] for k in sorted(pages)]}
+    if view == "masked":
+        out["masked"] = {"version": masked["masking_version"], "scan_ok": masked["scan_ok"],
+                         "counts": masked["counts"]} if masked else None
+    return out
 
 
 @router.get("/api/cvs/{cv_id}/file")
 def cv_file(cv_id: str, facts: dict = Depends(current)):
+    """The original file, shown in the page, never as a download (gate 3, review item 11): `inline`, not stored by
+    the browser or anything between, its type not guessed, no address sent on to a link inside it. One
+    `cv.original_opened` event each time."""
     with user_tx(facts) as cur:
         cv = _cv(cur, cv_id)
         cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
@@ -312,8 +386,9 @@ def cv_file(cv_id: str, facts: dict = Depends(current)):
     mime = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "txt": "text/plain; charset=utf-8"}[ext]
     return Response(bytes(row["bytes"]), media_type=mime, headers={
-        "Content-Disposition": f'attachment; filename="cv-{str(cv["id"])[:8]}.{ext}"',
-        "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+        "Content-Disposition": f'inline; filename="cv-{str(cv["id"])[:8]}.{ext}"',
+        "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store, private", "Pragma": "no-cache",
+        "Referrer-Policy": "no-referrer"})
 
 
 @router.get("/api/persons/{person_id}")
@@ -341,6 +416,19 @@ def split(person_id: str, body: dict | None = None, facts: dict = Depends(curren
     return {"person_ids": ids}
 
 
+class UnitsIn(BaseModel):
+    unit_ids: list[str]
+    reason: str | None = None
+
+
+@router.put("/api/persons/{person_id}/units")
+def restrict(person_id: str, body: UnitsIn, facts: dict = Depends(current)):
+    """Keep a person to some of the caller's units: users with none of them no longer find the person.
+    An empty list opens the person to the client again. One person.restricted event, with the user."""
+    with user_tx(facts) as cur:
+        return {"unit_ids": ops.restrict(cur, facts, person_id, body.unit_ids, body.reason)}
+
+
 @router.put("/api/persons/{person_id}/name")
 def type_name(person_id: str, body: dict, facts: dict = Depends(current)):
     with user_tx(facts) as cur:
@@ -364,16 +452,25 @@ def events(run_id: str | None = None, job_id: str | None = None, name: str | Non
         where.append("e.stage = %s"), args.append(stage)
     w = (" where " + " and ".join(where)) if where else ""
     with user_tx(facts) as cur:
+        # actor_role_label: the client's own word for the actor's role, for a person only: the user's title, else the
+        # word the setting `reviewer_roles` gives the role. Read now, like the name; the event stores neither.
+        cur.execute("select value from settings where key = 'reviewer_roles'")
+        row = cur.fetchone()
+        words_ = {r.get("role"): r.get("word") for r in (row["value"] if row and isinstance(row["value"], list) else [])
+                  if isinstance(r, dict)}
         # actor_name: the user who acted, read now from the users of the caller's client (the event stores the id)
         cur.execute(f"""select e.id, e.at, e.name, e.stage, e.actor_kind, e.actor_role, e.actor_user,
-                               u.name as actor_name, e.run_id, e.job_id, e.link_id,
+                               u.name as actor_name, u.title as actor_title, e.run_id, e.job_id, e.link_id,
                                e.item_no, e.details, j.title as job_title, c.id as cv_id, p.name as person_name
                         from events e left join jobs j on j.id = e.job_id left join users u on u.id = e.actor_user
                         left join cvs c on c.event_key = e.subject_key left join persons p on p.id = c.person_id
                         {w} order by e.id desc limit %s offset %s""", (*args, limit, offset))
         items = [{"id": str(r["id"]), "at": r["at"], "name": r["name"], "stage": r["stage"],
                   "actor_kind": r["actor_kind"], "actor_role": r["actor_role"],
-                  "actor_user_id": r["actor_user"], "actor_name": r["actor_name"], "run_id": r["run_id"],
+                  "actor_user_id": r["actor_user"], "actor_name": r["actor_name"],
+                  "actor_role_label": (r["actor_title"] or words_.get(r["actor_role"])
+                                       if r["actor_kind"] == "user" else None),
+                  "run_id": r["run_id"],
                   "job_id": r["job_id"], "link_id": r["link_id"], "item_no": r["item_no"],
                   "subject": {"cv_id": r["cv_id"], "name": r["person_name"] or ""} if r["cv_id"] else None,
                   "details": r["details"],

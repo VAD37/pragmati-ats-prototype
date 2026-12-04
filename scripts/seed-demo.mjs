@@ -19,6 +19,8 @@ const md5id = (s) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const RUN_CVS = 20;
+const TAGS = ['Call first', 'Speaks English', 'Can start now'];
+const TAGGED_CVS = 8;
 const WAIT_DRAFT_S = 120;
 const WAIT_RUN_S = 600;
 
@@ -143,6 +145,19 @@ async function seedClient(c) {
   if (!list.total) throw new Error(`screened list of ${job.id} is empty`);
   const b = list.bands;
   line(c.name, 'screened', `${list.total} on the list: strong ${b.strong}, good ${b.good}, partial ${b.partial}, low ${b.low}`);
+
+  // Recruiter tags on some of the screened CVs, for the job's unit, so the tag filter of the screened list and of
+  // the CV library shows rows (owner feedback row 15). Made and set through the product's own routes.
+  const tags = [];
+  for (const name of TAGS) tags.push(await call('POST', '/api/tags', { name }));
+  const rows = list.items.slice(0, TAGGED_CVS);
+  for (const [i, row] of rows.entries()) {
+    const mine = [tags[i % tags.length], ...(i % 2 ? [] : [tags[(i + 1) % tags.length]])];
+    await call('PUT', `/api/cvs/${row.card.cv_id}/tags`, { tag_ids: mine.map((x) => x.id), unit_id: job.unit.id });
+  }
+  const byTag = await call('GET', `/api/jobs/${job.id}/applications?tag=${tags[0].id}&limit=200`);
+  if (!byTag.total) throw new Error(`no screened CV carries the tag "${tags[0].name}" after tagging ${rows.length}`);
+  line(c.name, 'tags', `${tags.length} tags on ${rows.length} screened CVs; the list filtered by "${tags[0].name}" shows ${byTag.total}`);
 }
 
 for (const c of CLIENTS) {

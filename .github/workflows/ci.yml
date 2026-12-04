@@ -1,4 +1,5 @@
-# CI on every push: code health, SQL tests (with the third-client measure), both images built.
+# CI on every push: code health and unit tests, SQL tests (with the third-client test), both images built, and the
+# API tests against the whole stack (mock AI, seeded through the product's own routes).
 # When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
 # once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
 name: ci
@@ -32,6 +33,8 @@ jobs:
           # Row 14 compares the baseline with the one before this push.
           HEALTH_BASE_REF: ${{ github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'HEAD~1' }}
         run: node --no-warnings tests/checks/health.ts
+      - name: Unit tests (uv run pytest)
+        run: uv run --frozen pytest
 
   sql:
     runs-on: ubuntu-24.04
@@ -43,15 +46,14 @@ jobs:
           docker run -d --name pragmati-data-test -e POSTGRES_USER=ats -e POSTGRES_PASSWORD=x -e POSTGRES_DB=ats pgvector/pgvector:0.8.0-pg15
           for i in $(seq 1 60); do docker exec pragmati-data-test pg_isready -U ats -d ats && break; sleep 1; done
           sleep 2
-      - name: SQL tests (db/tests/run.sh); the third-client lines are reported, not required, until the schema pass
+      - name: SQL tests (db/tests/run.sh), every line required, the third-client lines too
         run: |
           sh db/tests/run.sh pragmati-data-test | tee sql.txt || true
-          other=$(grep -E '^(FAIL|ERROR)|ERROR:' sql.txt | grep -vc 'third client:' || true)
-          third=$(grep -E '^FAIL' sql.txt | grep -c 'third client:' || true)
+          fails=$(grep -cE '^(FAIL|ERROR)|ERROR:' sql.txt || true)
+          third=$(grep -c '^PASS: third client:' sql.txt || true)
           pass=$(grep -c '^PASS' sql.txt || true)
-          echo "::notice title=Third-client test::${third} third-client checks fail (expected until the general-core schema pass)"
-          echo "SQL: ${pass} pass, ${other} other fails"
-          [ "$pass" -gt 0 ] && [ "$other" -eq 0 ] && [ "$third" -eq 0 ]
+          echo "SQL: ${pass} pass (${third} of them third-client), ${fails} fail"
+          [ "$pass" -gt 0 ] && [ "$third" -gt 0 ] && [ "$fails" -eq 0 ]
 
   image:
     runs-on: ubuntu-24.04
@@ -63,9 +65,34 @@ jobs:
       - name: Proxy image with the web build (deploy/proxy.Dockerfile)
         run: docker build -f deploy/proxy.Dockerfile -t pragmati-proxy:ci .
 
+  # The API tests, against the stack as compose.yml starts it: no .env, local-only defaults, the mock AI.
+  # The web build is skipped here (job image builds it); the tests call /api only.
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      AI_MODE: mock
+      WEB_BUILD: skip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - name: Start the stack (docker compose up, mock AI)
+        run: |
+          docker compose -p pragmati-ci up --build -d
+          for i in $(seq 1 90); do curl -fsS http://localhost:8080/api/health >/dev/null 2>&1 && break; sleep 2; done
+          curl -fsS http://localhost:8080/api/health
+      - name: Seed through the product's own routes (scripts/seed-demo.mjs)
+        run: node scripts/seed-demo.mjs http://localhost:8080
+      - name: API tests (tests/api/run-all.mjs)
+        run: node tests/api/run-all.mjs http://localhost:8080
+      - name: Service logs, when a step failed
+        if: failure()
+        run: docker compose -p pragmati-ci logs --tail 150 init api jobs ai mocks
+
   live:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [health, sql, image]
+    needs: [health, sql, image, api]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

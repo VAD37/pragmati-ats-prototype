@@ -97,8 +97,8 @@ Identity fields live in `persons` only. `key_hash` is sha256 of the tidied value
 | `cv_pages` | `cv_id`, `page`, `client_id`, `person_id`, `status` (`text` \| `image` \| `unreadable_font`), `lines int`, `hidden_dropped int` | PERSON | U r, J rw, A r |
 | `cv_text` | `cv_id`, `page`, `line`, `client_id`, `person_id`, `text`. Key: (`cv_id`, `page`, `line`) | PERSON | U r, J rw |
 | `mask_spans` | `cv_id`, `page`, `line`, `start`, `len`, `client_id`, `person_id`, `kind` (`name` \| `email` \| `phone` \| `id_number` \| `link` \| `address` \| `birth_date` \| `pay` \| `employer`), `found_by`, `employer_kind` null, `masking_version` | C (U: PERSON) | U r, J rw |
-| `cv_masked` | `cv_id` (key), `client_id`, `person_id`, `masking_version`, `text_hash`, `scan_ok bool`, `counts jsonb` | C | J rw, A r (only where `scan_ok`) |
-| `cv_masked_lines` | `cv_id`, `page`, `line`, `client_id`, `person_id`, `line_id` (`p3.05`), `text`, `held_back bool` (default false) | C. For `r_ai` also: that CV's `cv_masked.scan_ok` is true and `held_back` is false | J rw, A r |
+| `cv_masked` | `cv_id` (key), `client_id`, `person_id`, `masking_version`, `text_hash`, `scan_ok bool`, `counts jsonb` | C. For `r_user`: also `person_visible(person_id)` | J rw, A r (only where `scan_ok`), U r |
+| `cv_masked_lines` | `cv_id`, `page`, `line`, `client_id`, `person_id`, `line_id` (`p3.05`), `text`, `held_back bool` (default false) | C. For `r_ai` also: that CV's `cv_masked.scan_ok` is true and `held_back` is false. For `r_user`: also `person_visible(person_id)` | J rw, A r, U r |
 
 The original file is kept as uploaded, with no conversion (`DONE.md` line 51). Lists and the quick look never read `cv_files`.
 

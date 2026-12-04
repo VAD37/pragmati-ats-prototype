@@ -35,7 +35,8 @@
     "pins.problems": 0
   },
   "floors": {
-    "core.shared-pct": 80
+    "core.shared-pct": 80,
+    "py.unit-test-files": 5
   },
   "coverage": {
     "**/*.md": "row 9, 11 (doc truth on CLAUDE.md, GUIDE.md and architecture pages; secret scan on all)",
@@ -88,7 +89,7 @@
     "tests/*.mjs": "row 2, 7 (checkJs ceiling, wiring)",
     "tests/*.ts": "row 2, 7 (0 errors, wiring)",
     "tests/*.js": "row 2 (checkJs, ceiling)",
-    "tests/unit/*.py": "row 7 (run by uv run pytest: API check 7 and CI job health)",
+    "tests/unit/*.py": "row 7, 15 (run by uv run pytest: API check 7 and CI job health; a floor on the count)",
     "tests/*.json": "exempt: check inputs (guards.json, this baseline: row 14) and ux walk paths",
     "tests/ux/*.html": "exempt: page fixtures for the ux walks",
     "web/src/*.ts": "row 1, 6, 12 (tsc strict, counts, core words)",

@@ -9,6 +9,7 @@
 //   --json     print the rows as JSON
 //   --only 3,6 run only these rows (check scripts use it)
 // Rows follow .agents/runs/002-skeleton-and-slice-a/stack-review.md section 5 and core-schema-review.md section 7.
+// Rows 15, 18 and 23: gate3-server.md part (c). Rows 16, 17, 19 to 22 of that list are not built yet.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -398,6 +399,51 @@ add(14, 'baseline only tightens', /^tests\/checks\/health-baseline\.json$/, () =
   if (!raised.length) return { ok: true, text: `no ceiling raised since ${ref}` };
   const why = process.env.HEALTH_ALLOW_RAISE || (/Baseline raised: \S/.test(git(['log', '-1', '--format=%B'])) && ref !== 'HEAD' ? 'commit message' : '');
   return { ok: Boolean(why), text: `raised since ${ref}: ${raised.join(', ')}${why ? ` (allowed: ${why})` : ' (set HEALTH_ALLOW_RAISE="<why>" and write "Baseline raised: <why>" in the commit message)'}` };
+});
+
+// Rows 15, 18 and 23 follow .agents/runs/002-skeleton-and-slice-a/gate3-server.md, part (c).
+// ---- 15. Python unit test files that `uv run pytest` runs: a floor, it may only go up
+add(15, 'unit test files run by uv run pytest', /^tests\/unit\/|^pyproject\.toml$/, () => {
+  const n = files(/^tests\/unit\/test_[^/]+\.py$/).filter((f) => /^def test_/m.test(textOf(f))).length;
+  const wired = /testpaths\s*=\s*\[\s*"tests\/unit"\s*\]/.test(textOf('pyproject.toml'));
+  measured['py.unit-test-files'] = n;
+  const floor = base.floors['py.unit-test-files'] ?? 5;
+  return { ok: wired && n >= floor, text: `py.unit-test-files ${n} (floor ${floor})${wired ? '' : '; pyproject.toml testpaths does not name tests/unit'}` };
+});
+
+// ---- 18. the queue lease outlasts the longest outside wait of one work row by 30 s or more
+add(18, 'queue lease minus the longest outside wait', /^app\/.*\.py$/, () => {
+  const num = (f: string, re: RegExp): number | null => { const m = re.exec(textOf(f)); return m && m[1] ? Number(m[1]) : null; };
+  const lease = num('app/core/queue.py', /^LEASE_SECONDS\s*=\s*([\d.]+)/m);
+  const waits: Record<string, number | null> = {
+    'the AI (REAL_SECONDS)': num('app/ai/client.py', /^REAL_SECONDS\s*=\s*([\d.]+)/m),
+    'the AI mock (AI_MOCK_TIMEOUT)': num('app/ai/client.py', /AI_MOCK_TIMEOUT",\s*"([\d.]+)"/),
+    'an outside system (OUTSIDE_SECONDS)': num('app/core/modules.py', /^OUTSIDE_SECONDS\s*=\s*([\d.]+)/m),
+    'reading a file (CHILD_SECONDS)': num('app/jobs/intake.py', /^CHILD_SECONDS\s*=\s*([\d.]+)/m),
+  };
+  // any other wait written as a number on an httpx call in app/ counts too
+  for (const f of files(/^app\/.*\.py$/)) for (const m of textOf(f).matchAll(/httpx\.\w+\([^)]*timeout=([\d.]+)/g)) waits[`${f}`] = Number(m[1]);
+  const missing = Object.entries(waits).filter(([, v]) => v === null).map(([k]) => k);
+  if (lease === null || missing.length) return { ok: false, text: `not found: ${[lease === null ? 'LEASE_SECONDS' : '', ...missing].filter(Boolean).join(', ')}` };
+  const longest = Math.max(...Object.values(waits).map((v) => v ?? 0));
+  const margin = lease - longest;
+  measured['queue.lease-margin-s'] = margin;
+  return { ok: margin >= 30, text: `queue.lease-margin-s ${margin} (lease ${lease} s, longest outside wait ${longest} s; must be 30 or more)` };
+});
+
+// ---- 23. API test files that no CI job runs before `live` moves
+add(23, 'API test files run by no CI job', /^tests\/api\/|^\.github\/workflows\//, () => {
+  const ci = files(/^\.github\/workflows\/[^/]+\.ya?ml$/).map(textOf).join('\n').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  const jobs = ci.split(/^ {2}(?=[\w-]+:\s*$)/m).map((b) => ({ name: (/^([\w-]+):/.exec(b) ?? [])[1] ?? '', body: b }));
+  const runner = jobs.find((j) => /run:.*\bnode\s+(?:--\S+\s+)*tests\/api\/run-all\.mjs/.test(j.body));
+  const live = jobs.find((j) => j.name === 'live');
+  const gated = Boolean(runner && live && new RegExp('needs:\\s*\\[[^\\]]*\\b' + runner.name + '\\b').test(live.body));
+  const pat = /readdirSync\(here\)\.filter\(\(f\) => \/(.+?)\/\.test\(f\)\)/.exec(textOf('tests/api/run-all.mjs'));
+  const re = pat && pat[1] ? new RegExp(pat[1]) : null;
+  const tests = files(/^tests\/api\/[^/]+\.(mjs|ts)$/).filter((f) => !/^(lib|run-all)\./.test(path.basename(f)));
+  const notRun = tests.filter((f) => !gated || !re || !re.test(path.basename(f)));
+  const c = ceil({ 'tests.api-not-in-ci': notRun.length });
+  return { ok: c.ok, text: `${c.text} of ${tests.length}${runner ? ` (CI job ${runner.name}${gated ? ', needed by live' : ', NOT needed by live'})` : ' (no CI job calls tests/api/run-all.mjs)'}` };
 });
 
 // ---- tighten, print

@@ -7,7 +7,7 @@ import uuid
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from app.api.common import blocked, page, uid
+from app.api.common import blocked, outside_tx, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core import config, modules, words
@@ -21,7 +21,7 @@ BANDS = ("strong", "good", "partial", "low")
 JOB_SQL = """
 select j.id, j.title, j.unit_id, un.name as unit_name, j.external_ref, j.level, j.place, j.pay_band, j.made_from,
        j.status, j.nice_half, j.created_at, j.confirmed_at, j.confirmed_role, cu.name as confirmed_name,
-       coalesce(t.criteria_state, 'none') as criteria_state
+       coalesce(t.criteria_state, 'none') as criteria_state, coalesce(t.source_text, '') as description
 from jobs j left join job_texts t on t.job_id = j.id left join units un on un.id = j.unit_id
 left join users cu on cu.id = j.confirmed_by
 """
@@ -54,7 +54,8 @@ def job_shape(cur, j: dict, full: bool = True) -> dict:
     return {
         "id": jid, "title": j["title"], "unit": {"id": j["unit_id"], "name": j["unit_name"]},
         "external_ref": j["external_ref"],
-        "hr_position_id": j["external_ref"],  # the field's old name, sent until the screens read external_ref
+        # the full text the job was made from, cleaned as it was stored; only on one job, not on a list row
+        **({"description": j.get("description") or ""} if full else {}),
         "level": j["level"] or "", "place": j["place"] or "",
         "pay_band": j["pay_band"], "made_from": j["made_from"], "status": j["status"],
         "criteria_state": j["criteria_state"], "nice_half": float(j["nice_half"]),
@@ -120,13 +121,15 @@ def job_refs(facts: dict = Depends(current)):
     """The ids a job can take in the client's own system, in the caller's units: the list the client's module
     serves from its outside system (setting `connectors`). A client with no module or no connector: empty.
     Each item: {id, title, unit_id} plus whatever else the module sends."""
-    with user_tx(facts) as cur:
+    def read(cur, facts):
         cur.execute("select id, code from units where id = any(%s::uuid[])", (list(facts.get("unit_ids") or []),))
         by_code = {r["code"]: str(r["id"]) for r in cur.fetchall()}
         try:
-            rows = modules.ask(cur, facts, "job_refs")
+            return by_code, modules.ask(cur, facts, "job_refs")
         except OutsideDown as e:
             raise ops.outside_down(cur, e)
+
+    by_code, rows = outside_tx(facts, read)   # the outside system is called between transactions, never inside one
     items = []
     for r in rows:
         unit = by_code.get(r.get("unit_code"))
@@ -134,12 +137,6 @@ def job_refs(facts: dict = Depends(current)):
             continue
         items.append({**{k: v for k, v in r.items() if k != "unit_code"}, "unit_id": unit})
     return {"items": items, "total": len(items)}
-
-
-@router.get("/api/hr-positions")
-def job_refs_old_name(facts: dict = Depends(current)):
-    """The old name of GET /api/job-refs. Kept until the screens call the new one."""
-    return job_refs(facts)
 
 
 @router.get("/api/units/{unit_id}/review-route")
@@ -215,9 +212,10 @@ def list_jobs(status: str | None = None, tag: str | None = None, q: str | None =
 
 @router.post("/api/jobs", status_code=201)
 def make_job(body: dict, facts: dict = Depends(current)):
-    with user_tx(facts) as cur:
-        job_id = ops.make_job(cur, facts, body)
-        return read_job(cur, job_id)
+    def make(cur, facts):
+        return read_job(cur, ops.make_job(cur, facts, body))
+
+    return outside_tx(facts, make)
 
 
 @router.get("/api/jobs/{job_id}")
@@ -242,9 +240,11 @@ def put_criteria(job_id: str, body: dict, facts: dict = Depends(current)):
 
 @router.post("/api/jobs/{job_id}/confirm")
 def confirm(job_id: str, facts: dict = Depends(current)):
-    with user_tx(facts) as cur:
+    def do(cur, facts):
         ops.confirm_job(cur, facts, job_id)
         return read_job(cur, job_id)
+
+    return outside_tx(facts, do)
 
 
 @router.put("/api/jobs/{job_id}/file", status_code=202)

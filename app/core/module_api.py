@@ -14,7 +14,10 @@ No call is named for a client: a new client's module uses the same seven.
     core.data_get(key) / data_put(key, data, person_id=None)   the module's own rows in `module_data`
     core.outside(name, path="")           GET on the outside system the client's setting `connectors` names:
                                           the parsed answer, or None when that system does not know the thing
-                                          (or the client has no such connector). Raises OutsideDown when it is down
+                                          (or the client has no such connector). Raises OutsideDown when it is down.
+                                          In check() and in a list only, not in on_event. The core makes the call
+                                          between transactions and runs the module again with the answer, so a
+                                          module never catches the exceptions this raises
     core.levels()                         the client's rank ladder (`pay_bands` codes), lowest first
 
 What a module may define, each optional:

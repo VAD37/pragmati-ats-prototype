@@ -17,6 +17,7 @@ from app.ai import calls
 
 PROVIDER_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
+REAL_SECONDS = 120.0    # the longest wait for one AI call; the queue lease is longer by 30 s or more (health row 18)
 
 
 @dataclass
@@ -63,12 +64,12 @@ def send(kind: str, prompt_version: str, req: dict, m: str | None = None) -> Sen
         ms = int((time.perf_counter() - t0) * 1000)
         return _answer(kind, prompt_version, http, data, ms, "mock")
     if m == "real":
-        url, timeout = PROVIDER_URL, 120.0
+        url, timeout = PROVIDER_URL, REAL_SECONDS
         headers = {"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": API_VERSION,
                    "content-type": "application/json"}
     else:
         url = os.environ.get("MOCKS_URL", "http://mocks:8001").rstrip("/") + "/mock/ai/v1/messages"
-        timeout, headers = float(os.environ.get("AI_MOCK_TIMEOUT", "45")), {}
+        timeout, headers = min(float(os.environ.get("AI_MOCK_TIMEOUT", "45")), REAL_SECONDS), {}
     try:
         r = httpx.post(url, json=req, headers=headers, timeout=timeout)
     except httpx.TimeoutException:

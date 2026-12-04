@@ -39,14 +39,14 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `GET /api/session` | U | `Session`, or 401 | all |
 | `DELETE /api/session` | U | 204 | all |
 | `GET /api/units`, `GET /api/sources`, `GET /api/skill-tags?q=` | U | Lists for the forms | 1, 2 |
-| `GET /api/job-refs` | R | The ids a job can take in the client's own system, served by the client's module from its outside system (setting `connectors`). A client with no connector: an empty list. `GET /api/hr-positions` is the old name, kept until the screens switch | 1 |
+| `GET /api/job-refs` | R | The ids a job can take in the client's own system, served by the client's module from its outside system (setting `connectors`). A client with no connector: an empty list. An item may carry `detail`, one plain line the module writes for the form | 1 |
 | `GET /api/units/{id}/review-route` | R | Who checks this unit's shortlists: named people in order, each with a level (`DONE.md` default 67) | 13 |
 | `GET /api/job-templates` | U | Jobs saved as templates: `id`, `title`, `level`, `criteria_count` | 1 |
 | `POST /api/jobs` | R | 201, `Job` in status `draft`. A text is 20,000 characters at most (`text_too_long`) and is cleaned before it is stored (security design, question 3). 30 drafts an hour per client (`slow_down`) | 1 |
 | `PUT /api/jobs/{id}/file` | R | 202. Raw body: a PDF, Word or text file, 10 MB at most (`job_file_too_large`). `jobs` reads it, then the AI drafts | 1 |
 | `GET /api/jobs` | U | `Job` list, without criteria. Filters: `status`, `tag`, `q`, `pay_band` | 1, 11 |
 | `GET /api/jobs/{id}` | U | `Job` | 1 |
-| `PATCH /api/jobs/{id}` | R | `Job`. Only while `draft` | 1 |
+| `PATCH /api/jobs/{id}` | R | `Job`. `{title?, description?, level?, place?, nice_half?}`. Only while `draft`; after that 409 `job_locked`, with `field` when one field was sent | 1 |
 | `PUT /api/jobs/{id}/criteria` | R | `Job`. Replaces the list. Only while `draft` | 1 |
 | `POST /api/jobs/{id}/confirm` | R | `Job` in status `confirmed`. The client's module may refuse with a message | 1 |
 | `POST /api/runs` | R | 201, `Run` in stage `receiving`. Refused while the job is a draft | 2, P4 |
@@ -58,14 +58,15 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `GET /api/runs/{id}/items` | U | `RunItem` list. Filter: `outcome` | 2, 3, P4 |
 | `GET /api/persons/{id}` | U | The person, their sources and CVs | 3 |
 | `POST /api/persons/{id}/split` | R | `{person_ids}`: two records again | 3 |
+| `PUT /api/persons/{id}/units` | R | `{unit_ids, reason?}` in, `{unit_ids}` out. Keeps the person to these units of the client (an empty list: every unit again). `reason`: `by_hand` (default) or `client_exclusive` | 11 |
 | `PUT /api/persons/{id}/name` | R | 202. `{name}` in. For a CV that stopped with `no_name_found`: stores the name and queues the mask again for the person's CVs. One `person.name_typed` event | 4 |
 | `GET /api/events` | U | `Event` list, newest first. Filters: `run_id`, `job_id`, `name`, `stage`, `after` | 4, P1 |
 | `GET /api/jobs/{id}/applications` | U | The screened list: `ApplicationRow` items, band counts, added AI cost | 5, 7 |
 | `GET /api/applications/{id}` | U | One `ApplicationRow` with every quote, its decisions and its notes | 5, 9 |
 | `GET /api/cvs` | U | The CV library: `Card` items. Filters: `q`, `tag`, `role`, `job_id`, `group_by` | 11 |
 | `GET /api/cvs/{id}` | U | The quick look: card, short CV, jobs it is on. Never the file | 5 |
-| `GET /api/cvs/{id}/text` | U | The read text by page and line | 5 |
-| `GET /api/cvs/{id}/file` | U | The original, as a download only, under a name the server makes | 5 |
+| `GET /api/cvs/{id}/text` | U | The read text by page and line. `?view=masked`: the masked lines, what the AI is sent | 5 |
+| `GET /api/cvs/{id}/file` | U | The original, shown in the page (`inline`, never a download), `no-store`, under a name the server makes. One `cv.original_opened` event each time | 5 |
 | `GET /api/cost` | U | `Cost` | 6 |
 | `PUT /api/budget` | A | `Cost`. Sets the AI limit of the caller's client only, from 0 to `hard_cap_usd`. The site's limit is never changed by a route. One change a minute per client (`slow_down`). One `budget.changed` event in that client, with the user | 6 |
 | `POST /api/jobs/{id}/rescreen` | R | 202, `Run` of kind `rescreen`. Stored results are reused | 7 |
@@ -135,10 +136,10 @@ Session = {
 POST /api/jobs  {
   made_from: "template" | "text" | "file",
   template_id?, text?,                           // text for made_from = text
-  unit_id, title? (80 characters at most), level?, place?, pay_band?, external_ref? (old name hr_position_id still accepted)
+  unit_id, title? (80 characters at most), level?, place?, pay_band?, external_ref?
 }
 Job = {
-  id, title, unit: {id, name}, external_ref? (also sent as hr_position_id until the screens switch), level, place, pay_band?,
+  id, title, unit: {id, name}, external_ref?, description, level, place, pay_band?,   // description: one job only, not on list rows
   made_from, status,                             // draft | confirmed | closed
   criteria_state,                                // none | drafting | drafted | failed
   nice_half, confirmed?: {role, name, at},
@@ -212,7 +213,8 @@ GET /api/jobs/{id}/applications
 }
 Card = {
   cv_id, person_id, name, title?, years?, short_line?,
-  tags: [{id, name}], instruction_flag
+  tags: [{id, name}], instruction_flag,
+  employer?, place?, arrived_at                  // last employer and town, from the CV's own text; null when it does not say
 }
 ApplicationRow = {
   id, card: Card,
@@ -248,6 +250,8 @@ GET /api/cvs/{id} -> {
   file: {name, kind, bytes_size}
 }
 GET /api/cvs/{id}/text -> {pages: [{page, status, lines: [{id, text}]}]}
+GET /api/cvs/{id}/text?view=masked -> {view: "masked", pages: [{page, status, lines: [{id, text, held_back?}]}],
+                                       masked: {version, scan_ok, counts} | null}   // null: not masked yet
 GET /api/cvs/{id}/file -> the bytes, Content-Disposition: attachment; filename="cv-<first 8 of the id>.<pdf|docx|txt>"
                           X-Content-Type-Options: nosniff
 ```
@@ -292,6 +296,7 @@ AiCheck = {
 ```
 Event = {id, at, name, stage?, actor_kind, actor_role,
          actor_user_id?, actor_name?,            // the user who acted, when actor_kind is "user"
+         actor_role_label?,                      // the client's word for that user's role: their title, else the word of setting reviewer_roles
          run_id?, job_id?, link_id?, item_no?, subject?: {cv_id, name}, details: {..}}
 ```
 
@@ -320,6 +325,15 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 - `POST /api/applications/{id}/decisions` also takes `{action: move_up | move_down | pass | hold | reject, reason}`: move up or down changes the person's band by one; the others set the decision. Added by backend, round 002.
 - `QuickLook.facts[].tag_name`; `QuickLook.state` and `QuickLook.fail_code` of the CV. Added by backend, round 002.
 - `Event.job_title`. Added by backend, round 002.
+- Server fix pass, 4 Dec, after gate 3:
+  - `Job.description`: the full text the job was made from, as stored (pay and contact lines dropped, the client's names replaced). `PATCH /api/jobs/{id} {description}` changes it while the job is a draft, cleaned the same way; the criteria are not drafted again. Over 20,000 characters: 422 `text_too_long`, `field: "description"`. On a confirmed job: 409 `job_locked`, `field: "description"`. `DONE.md` default 79.
+  - `Card.employer`, `Card.place`, `Card.arrived_at` on every list that sends a `Card` (screened list, CV library, person). `employer`: the name on the first line of the newest role, where the mask step marked an employer. `place`: the town of the address line, never the street. Both null when the CV does not say. `arrived_at`: when the CV was stored. `DONE.md` default 74.
+  - `Event.actor_role_label`: for a user's event, the user's title, else the word the setting `reviewer_roles` gives the role; null for system events. Read when the list is read.
+  - `GET /api/job-refs` items: `detail`, one plain line built by the client's module (the bank: "Grade G5, 2 open"). `grade` and `open` are still sent.
+  - Removed: `GET /api/hr-positions` (404) and `hr_position_id` on `Job` and on `POST /api/jobs` (no longer read).
+  - `GET /api/cvs/{id}/file`: `Content-Disposition: inline`, `Cache-Control: no-store`, `nosniff`, `Referrer-Policy: no-referrer`.
+  - `GET /api/cvs/{id}/text?view=masked` and `PUT /api/persons/{id}/units`: see the tables above.
+  - `GET /api/job-refs`, `POST /api/jobs` and `POST /api/jobs/{id}/confirm` call the client's outside system between transactions, never inside one (`app/api/common.py` `outside_tx`). Nothing changes for the caller.
 - `Event.actor_user_id` and `Event.actor_name`: the user who acted, on every event a user caused; null for system, guest and module events. The event stores the id; the name is read from the caller's client's users. Added by the server fix pass, 4 Dec (gate 3 fix now 3).
 - `PUT /api/runs/{id}/files` answers 413 with `field: "file"` for a ZIP that may not be opened: `zip_too_large_unpacked` (over 200 MB once opened: "This ZIP is too large once opened. Split it and upload the parts.") or `zip_too_many_files` (over 1,500 files). Nothing is kept; one `upload.refused` event on the run. Added by the server fix pass, 4 Dec (fix now 2).
 - `RunItem.fail_code` may be `worker_died`: the work for this file was started 3 times and never finished. `RunItem.message` has its plain line. Added by the server fix pass, 4 Dec (fix now 2).

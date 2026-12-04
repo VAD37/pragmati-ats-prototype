@@ -1,4 +1,4 @@
-"""Decisions on the screened list, people (split, typed name), notes and tags (steps 3, 4, 9, 10).
+"""Decisions on the screened list, people (split, typed name, kept to units), notes and tags (steps 3, 4, 9, 10, 11).
 
 Free text (a reason, a note) goes on add-only rows tied to the person, never into an event: the event holds its
 length only (conflicts.md 1; events.md section 1).
@@ -8,7 +8,7 @@ from __future__ import annotations
 import psycopg
 
 from app.core import modules, queue, words
-from app.core.errors import NOT_FOUND, Refused, uid
+from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.runstate import event
 
 BANDS = ("strong", "good", "partial", "low")
@@ -63,6 +63,34 @@ def split(cur, facts: dict, person_id: str, cv_id: str | None) -> list[str]:
     cur.execute("select split_person(%s) as id", (target,))  # writes person.split with the user who split
     new_id = str(cur.fetchone()["id"])
     return [str(uid(person_id)), new_id]
+
+
+RESTRICT_REASONS = ("by_hand", "client_exclusive")
+
+
+def restrict(cur, facts: dict, person_id: str, unit_ids: list[str], reason: str | None) -> list[str]:
+    """Only users with one of these units may see the person from now on; an empty list opens the person again.
+    The database function checks the person and the units are the caller's, and writes person.restricted."""
+    try:
+        units = sorted({uid(u) for u in unit_ids or []})
+    except Refused:
+        raise _bad("One of these units is not yours to pick.", "unit_ids") from None
+    if len(units) > 50:
+        raise _bad("That is too many units. Pick 50 at most.", "unit_ids")
+    code = reason or "by_hand"
+    if code not in RESTRICT_REASONS:
+        raise _bad("Reason is by_hand or client_exclusive.", "reason")
+    try:
+        cur.execute("savepoint rp")
+        cur.execute("select restrict_person(%s, %s::uuid[], %s)", (uid(person_id), units, code))
+        cur.execute("release savepoint rp")
+    except psycopg.errors.NoDataFound as e:
+        cur.execute("rollback to savepoint rp")
+        if "unit_not_found" in str(e):
+            raise _bad("One of these units is not yours to pick.", "unit_ids") from None
+        blocked(cur, "person", person_id)
+        raise NOT_FOUND from None
+    return units
 
 
 def type_name(cur, facts: dict, person_id: str, name: str) -> int:

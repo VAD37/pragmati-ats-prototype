@@ -58,7 +58,10 @@ def job_refs(core: Core) -> list[dict]:
     for p in got.get("items") or []:
         if p.get("status") != "budgeted":
             continue
+        left = max(int(p.get("headcount_budget") or 0) - int(p.get("headcount_filled") or 0), 0)
+        # `detail`: one plain line for the list on the new-job form. The core and the screen show it and know
+        # nothing of grades or headcount; `grade` and `open` stay for a reader that wants the parts.
+        detail = ", ".join(x for x in (f"Grade {p['grade']}" if p.get("grade") else "", f"{left} open") if x)
         out.append({"id": p.get("position_id"), "title": p.get("title"), "unit_code": p.get("org_unit_id"),
-                    "grade": p.get("grade"),
-                    "open": max(int(p.get("headcount_budget") or 0) - int(p.get("headcount_filled") or 0), 0)})
+                    "grade": p.get("grade"), "open": left, "detail": detail})
     return out

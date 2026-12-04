@@ -108,8 +108,8 @@ def make_job(cur, facts: dict, body: dict) -> str:
         tpl = cur.fetchone()
         if not tpl:
             raise _bad("Saved job is missing. Pick one from the list.", "template_id")
-    # The job's id in the client's own system. `hr_position_id` is the field's old name, still accepted.
-    ref = str(body.get("external_ref") or body.get("hr_position_id") or "").strip() or None
+    # The job's id in the client's own system.
+    ref = str(body.get("external_ref") or "").strip() or None
     rule = _job_ref(cur)
     if ref and len(ref) > REF_MAX:
         raise _bad(f"{rule.get('label') or 'The reference'} is over {REF_MAX} characters. Shorten it.", "external_ref")
@@ -176,10 +176,30 @@ def _now_key(cur) -> str:
     return str(cur.fetchone()["t"])
 
 
+PATCH_FIELDS = ("description", "title", "level", "place", "nice_half")
+
+
 def patch_job(cur, facts: dict, job_id: str, body: dict) -> None:
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
-        raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
+        # `field`: the one field the request tried to change, so the form puts the text beside it
+        asked = [k for k in PATCH_FIELDS if k in body]
+        raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.",
+                      "description" if "description" in body else asked[0] if len(asked) == 1 else None)
+    if "description" in body:
+        # The full text the job was made from. Cleaned like a pasted job text before it is stored (pay and contact
+        # lines dropped, the client's names replaced). The criteria are not drafted again, so the hash of the text
+        # they were drafted from stays: a later job with the old text still reuses them, one with the new text does not.
+        raw = body["description"]
+        if not isinstance(raw, str):
+            raise _bad("Description is in the wrong form. Type the job text.", "description")
+        if len(raw) > int(_limits(cur).get("job_text_chars_max") or jobtext.TEXT_MAX):
+            raise Refused(422, "text_too_long", "The job text is over 20,000 characters. Shorten it and try again.",
+                          "description")
+        text, _ = jobtext.clean(raw, _names(cur))
+        cur.execute("""insert into job_texts (job_id, client_id, source_text) values (%s, %s, %s)
+                       on conflict (job_id) do update set source_text = excluded.source_text""",
+                    (job["id"], job["client_id"], text))
     sets, args = [], []
     if "title" in body:
         sets.append("title = %s"), args.append(_title(body["title"]))

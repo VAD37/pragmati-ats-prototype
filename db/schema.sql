@@ -1226,6 +1226,9 @@ CREATE POLICY u ON cv_text         TO r_user USING (client_id = ctx_client() AND
 CREATE POLICY c ON cv_text         TO r_jobs USING (client_id = ctx_client());
 CREATE POLICY u ON mask_spans      TO r_user USING (client_id = ctx_client() AND person_visible(person_id));
 CREATE POLICY c ON mask_spans      TO r_jobs USING (client_id = ctx_client());
+-- A user who may see the person may read what the AI was sent about them: it holds less than cv_text.
+CREATE POLICY u ON cv_masked       TO r_user USING (client_id = ctx_client() AND person_visible(person_id));
+CREATE POLICY u ON cv_masked_lines TO r_user USING (client_id = ctx_client() AND person_visible(person_id));
 CREATE POLICY c ON cv_masked       TO r_jobs USING (client_id = ctx_client());
 CREATE POLICY a ON cv_masked       TO r_ai   USING (client_id = ctx_client() AND scan_ok);
 CREATE POLICY c ON cv_masked_lines TO r_jobs USING (client_id = ctx_client());
@@ -1304,7 +1307,7 @@ GRANT SELECT ON clients TO r_jobs;
 GRANT SELECT ON units, pay_bands, users, user_units, settings, sources, reviewers, review_routes TO r_user;
 GRANT SELECT, INSERT, UPDATE ON persons TO r_user;               -- delete only through erase_person
 GRANT SELECT ON person_scopes TO r_user;                         -- written only by restrict_person
-GRANT SELECT ON person_sources, cvs, cv_files, cv_pages, cv_text, mask_spans TO r_user;
+GRANT SELECT ON person_sources, cvs, cv_files, cv_pages, cv_text, mask_spans, cv_masked, cv_masked_lines TO r_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON jobs, job_texts, criteria TO r_user;
 GRANT SELECT, INSERT, UPDATE ON applications TO r_user;
 GRANT SELECT ON verdicts TO r_user;

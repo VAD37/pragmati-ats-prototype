@@ -12,6 +12,11 @@ Which module serves a client: `clients.module`, mapped to a package by app/modul
 handler runs as r_module inside a savepoint. A crash rolls the savepoint back and stores one module.failed event;
 the core action still commits. A check that crashes stops nothing (fail open) and is stored the same way;
 an outside system that does not answer stops the action with outside_system_down.
+
+No outside call is made inside a transaction (gate 3, review item 9: a slow HR system held a write transaction
+and a pooled connection for up to 8 s). `core.outside` only reads answers fetched ahead, from facts["outside"].
+A missing answer raises NeedOutside: the caller ends its transaction with nothing written, calls
+fetch_outside(need) with no transaction open, and runs again (app/api/common.py: outside_tx).
 """
 from __future__ import annotations
 
@@ -26,6 +31,28 @@ from app.core import config
 from app.core.module_api import Core, OutsideDown
 
 log = logging.getLogger("modules")
+OUTSIDE_SECONDS = 8     # the longest wait for one outside system (health row 18 reads this)
+DOWN = "\x00down"       # the stored answer of a system that did not answer
+
+
+class NeedOutside(Exception):
+    """The module asked for an outside system whose answer is not fetched yet. A module must not catch this."""
+
+    def __init__(self, name: str, sub: str, conn: dict | None):
+        super().__init__(name)
+        self.name, self.sub, self.conn = name, sub, conn
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return (self.name, self.sub)
+
+
+def fetch_outside(need: NeedOutside):
+    """The outside call itself. Only ever with no transaction open. -> the answer, None, or DOWN."""
+    try:
+        return _outside(need.conn, need.name, need.sub)
+    except OutsideDown:
+        return DOWN
 LISTS = ("job_refs",)   # the lists a module may serve through ask()
 _loaded: dict[str, object | None] = {}
 
@@ -69,7 +96,7 @@ def _outside(conn: dict | None, name: str, sub: str):
         raise OutsideDown(name)
     url = f"{config.MOCKS_URL}{conn.get('path') or ''}" + (f"/{sub}" if sub else "")
     try:
-        r = httpx.get(url, timeout=8)
+        r = httpx.get(url, timeout=OUTSIDE_SECONDS)
     except httpx.HTTPError:
         raise OutsideDown(name)
     if r.status_code == 404:
@@ -113,7 +140,12 @@ def _core(cur, facts: dict, event: dict | None) -> Core:
         return [r["code"] for r in cur.fetchall()]
 
     def outside(name, path=""):
-        return _outside(connectors.get(name), name, path)
+        fetched, sub = facts.get("outside"), str(path or "")
+        if not isinstance(fetched, dict) or (name, sub) not in fetched:
+            raise NeedOutside(name, sub, connectors.get(name))   # never called from inside this transaction
+        if fetched[(name, sub)] == DOWN:
+            raise OutsideDown(name)
+        return fetched[(name, sub)]
 
     cur.execute("select code, module from clients where id = %s", (facts["client_id"],))
     row = cur.fetchone() or {}
@@ -139,7 +171,7 @@ def _run(cur, facts: dict, mod_name: str, label: str, fn):
         cur.execute("set local role r_user")
         cur.execute("release savepoint module_call")
         return True, result
-    except OutsideDown:
+    except (OutsideDown, NeedOutside):
         cur.execute("rollback to savepoint module_call")
         raise
     except Exception:  # noqa: BLE001 - a module's crash never stops the core action
@@ -189,4 +221,10 @@ def emit(cur, facts: dict, name: str, event: dict) -> None:
     fn = getattr(mod, "on_event", None)
     if not fn or name not in (getattr(mod, "EVENTS", None) or ()):
         return
-    _run(cur, facts, mod_name, name, lambda: fn(name, dict(event), _core(cur, facts, dict(event))))
+    try:
+        _run(cur, facts, mod_name, name, lambda: fn(name, dict(event), _core(cur, facts, dict(event))))
+    except (OutsideDown, NeedOutside):
+        # A handler runs after the action, in its transaction: it gets no outside call. Stored as a module failure.
+        log.warning("module %s asked for an outside system on %s: not allowed in a handler", mod_name, name)
+        cur.execute("select event_add('module.failed', %s::jsonb)",
+                    (json.dumps({"module": (mod_name or "")[:64], "event": name[:64]}),))
