@@ -77,7 +77,7 @@ Done against `core-report.md` "Differences for the UI owner":
 
 - `external_ref` and `GET /api/job-refs` only. The old-route fallback, `hr_position_id` and `hr_system` are gone from `web/src`; `HrPosition` stays as an alias of `JobRefItem` only because `client.ts` (the back end's file) names it.
 - `client.job_ref`: null shows no field. Otherwise the field and the tile carry its `label` ("Budgeted position" for the bank). With `lookup` it is a list from `/api/job-refs`, else a text box, required when `required`. "HR position" is on no screen.
-- Units: `kind_label` and `kind_label_plural` from data; lists of kinds are joined with the dictionary's "and" and "or" ("6 main branches, 42 branches and 8 departments"). Where the new-job form picks a unit, each main branch heads a group holding itself and its branches (`parent_id`); departments and pods stand alone.
+- Units: `kind_label` and `kind_label_plural` from data; lists of kinds are joined with the dictionary's "and" and "or" ("6 main branches, 42 branches and 8 departments"). Where the new-job form picks a unit, each top unit heads a group holding the units under it (`parent_id`). Corrected after gate 2 (G2-5): neither pilot draws that picker (the bank takes the unit from its budgeted position; Silico's pods have no parent), so no screen shows a group today.
 - `field` places every refusal; the word-matching fallback is removed.
 - Activity: `person.restricted` ("Person kept to N units"), hidden reason `person_scope`, run codes `work_failed` and `crash`; `fence` and the "pod" or "branch" words are gone.
 - Sign-in: already one card per client from `primary`.

@@ -14,7 +14,7 @@ const REASON_MIN = 20;
 type Act = { kind: 'up' | 'down' | 'reject' | 'hold' | 'pass'; row: ApplicationRow };
 
 /** One actions menu per CV. The same list opens from the button and from a right click. */
-export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: ApplicationRow) => void) {
+export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: ApplicationRow) => void, unitId?: string) {
   const me = useMe();
   const [menu, setMenu] = useState<{ row: ApplicationRow; x: number; y: number } | null>(null);
   const [act, setAct] = useState<Act | null>(null);
@@ -59,6 +59,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
       {tagging && (
         <TagDialog
           row={tagging}
+          unitId={unitId}
           onClose={() => setTagging(null)}
           onSaved={(r) => {
             setTagging(null);
@@ -72,7 +73,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
 }
 
 /** Tags on one CV: remove a chip, or type to find or make a tag (DONE 72). */
-function TagDialog({ row, onClose, onSaved }: { row: ApplicationRow; onClose: () => void; onSaved: (r: ApplicationRow) => void }) {
+function TagDialog({ row, unitId, onClose, onSaved }: { row: ApplicationRow; unitId?: string; onClose: () => void; onSaved: (r: ApplicationRow) => void }) {
   const [all, setAll] = useState<Named[]>([]);
   const [on, setOn] = useState<Named[]>(row.card.tags);
   const [busy, setBusy] = useState(false);
@@ -95,7 +96,7 @@ function TagDialog({ row, onClose, onSaved }: { row: ApplicationRow; onClose: ()
     setBusy(true);
     setError(null);
     try {
-      const r = await calls.setTags('cvs', row.card.cv_id, on.map((x) => x.id));
+      const r = await calls.setTags('cvs', row.card.cv_id, on.map((x) => x.id), unitId);
       toast(t('tags.saved', { name: row.card.name }));
       onSaved({ ...row, card: { ...row.card, tags: r.items } });
     } catch (e) {

@@ -66,5 +66,6 @@ export const calls = {
   patchJob: (id: string, b: { title?: string; description?: string }) => call<Job>('PATCH', `/api/jobs/${id}`, b),
   cvText: (id: string) => call<CvText>('GET', `/api/cvs/${id}/text`),
   makeTag: (name: string) => call<Named>('POST', '/api/tags', { name }),
-  setTags: (kind: 'cvs' | 'jobs' | 'applications', id: string, tag_ids: string[]) => call<List<Named>>('PUT', `/api/${kind}/${id}/tags`, { tag_ids }),
+  /** Tags are kept per unit (api.md): a CV's tags are set for the unit of the job it is shown under. */
+  setTags: (kind: 'cvs' | 'jobs' | 'applications', id: string, tag_ids: string[], unit_id?: string) => call<List<Named>>('PUT', `/api/${kind}/${id}/tags`, { tag_ids, unit_id }),
 };

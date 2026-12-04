@@ -132,7 +132,6 @@ export const api = {
   // CVs
   cvs: (f: { q?: string; tag?: string; role?: string; job_id?: string; limit?: number; offset?: number }) => request<List<Card>>('GET', `/api/cvs${qs(f)}`),
   cv: (id: string) => request<QuickLook>('GET', `/api/cvs/${id}`),
-  cvFileUrl: (id: string) => `/api/cvs/${id}/file`,
 
   // numbers
   cost: () => request<Cost>('GET', '/api/cost'),

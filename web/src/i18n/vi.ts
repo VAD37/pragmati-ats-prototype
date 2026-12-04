@@ -325,7 +325,7 @@ export const vi: Dict = {
   'reader.imageLong': 'Trang này là ảnh. Chữ trên trang chưa được đọc.',
   'reader.emptyPage': 'Trang này không có chữ.',
   'reader.noText': 'Chưa đọc được chữ nào từ CV này.',
-  'reader.note': 'Nội dung đúng như hệ thống đã đọc. File gốc không bao giờ được gửi về trình duyệt này.',
+  'reader.note': 'Trang này hiển thị nội dung chữ của CV. Không có gì được lưu trên máy tính này.',
 
   'lib.lede': 'Mọi CV bạn được xem, ở tất cả vị trí của bạn.',
   'lib.search': 'Tìm CV',

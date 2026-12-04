@@ -58,6 +58,7 @@ export function TagPicker({
     else return;
     setTyped('');
     setAt(0);
+    setOpen(false); // gate 2, G2-2: the list closes on a pick, so it never covers the dialog's buttons
   };
 
   return (

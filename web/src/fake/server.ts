@@ -471,6 +471,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
   if (mm && method === 'PUT') {
     const c = D.quick[mm[1]];
     if (!c || !cvVisible(user, c)) return notFound();
+    // As live (api.md): tags on a CV are kept for one unit, named by unit_id.
+    if (!user.session.units.some((x: any) => x.id === body.unit_id)) return err(422, 'bad_request', 'Pick the unit these tags are for.', 'unit_id');
     const tags = (body.tag_ids || []).map((id: string) => D.tags[ck].find((x: any) => x.id === id)).filter(Boolean);
     for (const card of [c.card, ...D.library.filter((x: any) => x.cv_id === mm![1]), ...Object.values<any>(D.applications).flat().filter((r: any) => r.card.cv_id === mm![1]).map((r: any) => r.card)]) card.tags = tags;
     return ok({ items: tags, total: tags.length });

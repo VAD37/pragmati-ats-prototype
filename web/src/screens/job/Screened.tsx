@@ -62,7 +62,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   };
   const crit = useMemo(() => new Map(job.criteria.map((c) => [c.id!, c])), [job.criteria]);
   const saved = (r: ApplicationRow) => setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x)));
-  const actions = useCvActions(saved, (r) => setSel(r.id));
+  const actions = useCvActions(saved, (r) => setSel(r.id), job.unit.id);
   const selected = rows?.find((r) => r.id === sel) || null;
   const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
   const filtered = !!(f.band || f.decision || f.source_id || f.tag || f.q);

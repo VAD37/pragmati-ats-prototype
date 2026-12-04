@@ -323,7 +323,7 @@ export const en = {
   'reader.imageLong': 'This page is an image. Its text was not read.',
   'reader.emptyPage': 'No text on this page.',
   'reader.noText': 'No text was read from this CV.',
-  'reader.note': 'The text the system read from the CV. The file itself is never sent to this browser.',
+  'reader.note': 'This page shows the text of the CV. Nothing is saved on this computer.',
 
   'lib.lede': 'Every CV you may see, across your jobs.',
   'lib.search': 'Search CVs',
