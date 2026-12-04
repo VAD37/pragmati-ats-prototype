@@ -558,7 +558,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
   }
 
   // ---------- numbers ----------
-  if (p === '/cost' && method === 'GET') return ok(D.cost[ck]);
+  if (p === '/cost' && method === 'GET') return ok({ ...D.cost[ck], own_usd: D.cost[ck].own_usd ?? D.cost[ck].spent_usd });
   if (p === '/budget' && method === 'PUT') {
     if (body.limit_usd > D.cost[ck].hard_cap_usd) return err(422, 'budget_capped', 'That limit is above the AI budget. Enter a lower amount.');
     D.cost[ck].limit_usd = body.limit_usd;

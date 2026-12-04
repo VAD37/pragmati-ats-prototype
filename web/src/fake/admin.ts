@@ -586,7 +586,7 @@ export function adminRoute(c: Ctx): Reply | null {
         { kind: 'score', ready: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.screened), 0), running: running.length ? 1 : 0, failed: 0 },
       ],
       last_run: last ? { id: last.id, kind: last.kind, status: last.status, total: last.total, ok: Math.max(0, last.total - last.skipped - last.failed), skipped: last.skipped, failed: last.failed, seconds: Math.max(1, Math.round((Date.parse(last.ended_at) - Date.parse(last.started_at)) / 1000)), ai_calls: last.ai_calls, cost_usd: last.cost_usd } : null,
-      ai: { mode: 'mock', model: 'mock', outside_product_usd: 0.0079, failed: 0, calls: rs.reduce((s, r) => s + r.ai_calls, 0), reused: rs.reduce((s, r) => s + Math.round(r.total * 0.4), 0), cost_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, refused: 0 },
+      ai: { mode: 'mock', model: 'mock', outside_product_usd: 0.0079, own_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, failed: 0, calls: rs.reduce((s, r) => s + r.ai_calls, 0), reused: rs.reduce((s, r) => s + Math.round(r.total * 0.4), 0), cost_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, refused: 0 },
       errors: { failed_items: failedItems, failed_work: 0, http_5xx: 0, outbox_set_aside: aside.length },
       outbox: { set_aside: aside, total: aside.length },
       services: [

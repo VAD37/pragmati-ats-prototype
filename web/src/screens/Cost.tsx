@@ -106,8 +106,11 @@ export function CostPage() {
               )}
               <p className="hint" style={{ marginTop: 8 }}>
                 {t('cost.zeroCalls')}
-                {c.other_runs && c.other_runs.cost_usd > 0 && ` ${t('cost.other', { calls: c.other_runs.ai_calls, usd: usdSmall(c.other_runs.cost_usd) })}`} {t('cost.outside', { usd: usdSmall(c.outside_product_usd) })}
+                {c.other_runs && c.other_runs.cost_usd > 0 && ` ${t('cost.other', { calls: c.other_runs.ai_calls, usd: usdSmall(c.other_runs.cost_usd) })}`} 
               </p>
+              <p className="num" style={{ marginTop: 8 }}>{t('ops.costOwn')}: <b>{usdSmall(c.own_usd ?? c.spent_usd)}</b></p>
+              <p className="num">{t('ops.costOutside')}: <b>{usdSmall(c.outside_product_usd)}</b></p>
+              <p className="hint">{t('ops.costOutsideHint')}</p>
 
               {(
                 <form

@@ -238,6 +238,7 @@ export interface Cost {
   spent_usd: number;
   held_usd: number;
   hard_cap_usd: number;
+  own_usd?: number;
   outside_product_usd: number;
   per_cv_usd: number;
   runs: { run_id: string; job_title: string; cvs: number; ai_calls: number; cost_usd: number; per_cv_usd: number }[];

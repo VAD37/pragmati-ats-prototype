@@ -326,7 +326,6 @@ export const pagesEn = {
   'cost.col.perCv': 'Per CV',
   'cost.zeroCalls': 'A run of 0 AI calls reused stored results.',
   'cost.other': 'Runs you cannot see: {calls} AI calls, {usd}.',
-  'cost.outside': 'AI checks outside the product cost {usd} so far, counted apart.',
   'cost.enter': 'Enter an amount in dollars, for example 5.',
   'cost.limitSet': 'Limit set to {usd}.',
   'cost.newLimit': 'New limit, in dollars ({max} at most)',

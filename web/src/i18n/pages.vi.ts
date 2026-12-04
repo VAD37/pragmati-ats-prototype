@@ -324,7 +324,6 @@ export const pagesVi: Record<keyof typeof pagesEn, string> = {
   'cost.col.perCv': 'Mỗi CV',
   'cost.zeroCalls': 'Đợt có 0 lần gọi AI là đã dùng lại kết quả đã lưu.',
   'cost.other': 'Các đợt bạn không xem được: {calls} lần gọi AI, {usd}.',
-  'cost.outside': 'Các lần kiểm tra AI ngoài sản phẩm đã tốn {usd}, tính riêng.',
   'cost.enter': 'Bạn nhập số tiền bằng đô la, ví dụ 5.',
   'cost.limitSet': 'Đã đặt giới hạn {usd}.',
   'cost.newLimit': 'Giới hạn mới, tính bằng đô la (tối đa {max})',

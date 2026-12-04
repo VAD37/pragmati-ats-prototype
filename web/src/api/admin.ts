@@ -125,7 +125,7 @@ export interface Ops {
   runs: { running: number; waiting_files: number };
   work: { kind: string; ready: number; running: number; failed: number }[];
   last_run?: { id: string; kind: string; status: string; total: number; ok: number; skipped: number; failed: number; seconds: number; ai_calls: number; cost_usd: number } | null;
-  ai: { calls: number; reused: number; cost_usd: number; refused: number; mode?: 'mock' | 'real' | null; model?: string | null; outside_product_usd?: number; failed?: number };
+  ai: { calls: number; reused: number; cost_usd: number; refused: number; mode?: 'mock' | 'real' | null; model?: string | null; own_usd?: number; outside_product_usd?: number; failed?: number };
   errors: { failed_items: number; failed_work: number; http_5xx: number; outbox_set_aside?: number };
   /** Messages the outbox gave up on after its tries, with the listener that failed. */
   outbox?: { set_aside: { listener: string; event: string; code: string | null; tries: number; at: string | null }[]; total: number };
