@@ -41,7 +41,12 @@ test('step 5 screened list', async (check) => {
   // The original file: shown in the page, never a download, never stored; one event each time it is opened.
   const first = list.items[0].card.cv_id;
   const before = (await si.ok('GET', '/api/events?name=cv.original_opened&limit=1')).total;
+  const off = await si.call('GET', `/api/cvs/${first}/file`);
+  check(off.status === 403 && off.body?.error?.code === 'download_off', `the file route is closed while cv_download is off (${off.status})`);
+  check((await si.ok('GET', '/api/events?name=cv.original_opened&limit=1')).total === before, 'a refused download writes no open event');
+  await si.ok('PUT', '/api/settings/cv_download', { value: true });
   const file = await si.call('GET', `/api/cvs/${first}/file`);
+  await si.ok('PUT', '/api/settings/cv_download', { value: false });
   const h = file.headers;
   check(file.status === 200 && /^inline;/.test(h['content-disposition'] || '') && !/attachment/.test(h['content-disposition'] || ''),
     `the original is served inline, not as a download (${h['content-disposition']})`);

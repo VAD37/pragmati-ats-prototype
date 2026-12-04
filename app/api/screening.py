@@ -377,6 +377,10 @@ def cv_file(cv_id: str, facts: dict = Depends(current)):
     `cv.original_opened` event each time."""
     with user_tx(facts) as cur:
         cv = _cv(cur, cv_id)
+        cur.execute("select value from settings where key = 'cv_download'")
+        on = cur.fetchone()
+        if not (on and on["value"] is True):  # default 90: a CV is never downloaded unless the client turned it on
+            raise ApiError(403, "download_off", "Downloading CVs is turned off.")
         cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
         row = cur.fetchone()
         if not row:
@@ -461,7 +465,8 @@ def events(run_id: str | None = None, job_id: str | None = None, name: str | Non
         # actor_name: the user who acted, read now from the users of the caller's client (the event stores the id)
         cur.execute(f"""select e.id, e.at, e.name, e.stage, e.actor_kind, e.actor_role, e.actor_user,
                                u.name as actor_name, u.title as actor_title, e.run_id, e.job_id, e.link_id,
-                               e.item_no, e.details, j.title as job_title, c.id as cv_id, p.name as person_name
+                               e.item_no, e.subject_key, e.unit_id, e.details, j.title as job_title, c.id as cv_id,
+                               p.name as person_name
                         from events e left join jobs j on j.id = e.job_id left join users u on u.id = e.actor_user
                         left join cvs c on c.event_key = e.subject_key left join persons p on p.id = c.person_id
                         {w} order by e.id desc limit %s offset %s""", (*args, limit, offset))
@@ -472,6 +477,7 @@ def events(run_id: str | None = None, job_id: str | None = None, name: str | Non
                                        if r["actor_kind"] == "user" else None),
                   "run_id": r["run_id"],
                   "job_id": r["job_id"], "link_id": r["link_id"], "item_no": r["item_no"],
+                  "subject_key": r["subject_key"], "unit_id": r["unit_id"],
                   "subject": {"cv_id": r["cv_id"], "name": r["person_name"] or ""} if r["cv_id"] else None,
                   "details": r["details"],
                   "job_title": r["job_title"]}  # added by backend, round 002

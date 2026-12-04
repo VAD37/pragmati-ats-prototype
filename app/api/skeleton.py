@@ -21,15 +21,7 @@ POST /api/guest/people/{n}/answer
 GET /api/guest/people/{n}/original
 GET /api/needs-you
 POST /api/links/{id}/confirm
-POST /api/persons/{id}/erase
-GET /api/erasure-receipts
-GET /api/ops
-GET /api/numbers
 POST /api/applications/{id}/status
-GET /api/recent
-POST /api/recent
-POST /api/jobs/{id}/apply-held
-GET /api/cvs/{id}/fits
 """
 
 

@@ -169,7 +169,9 @@ def list_runs(limit: int = 50, offset: int = 0, job_id: str | None = None, kind:
 @router.get("/api/runs/{run_id}")
 def get_run(run_id: str, facts: dict = Depends(current)):
     with user_tx(facts) as cur:
-        return read_run(cur, run_id)
+        run = read_run(cur, run_id)
+        cur.execute("select to_jsonb(r) as row from runs r where r.id = %s", (uid(run_id),))
+        return {**run, "stored": cur.fetchone()["row"]}  # default 87: everything stored about the run
 
 
 @router.get("/api/runs/{run_id}/items")

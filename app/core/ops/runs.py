@@ -1,6 +1,8 @@
 """Runs: make, accept an upload, close, stop (DONE.md step 2, P4; api.md "Runs")."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import psycopg
 
 from app.core import queue, runstate
@@ -17,12 +19,28 @@ def _run(cur, run_id: str, lock: bool = False) -> dict:
     return row
 
 
+HAND = "Uploaded by hand"
+
+
+def hand_source(cur, facts: dict):
+    """The client's source for files nobody labelled: made on first use."""
+    cur.execute("select id from sources where name = %s", (HAND,))
+    row = cur.fetchone()
+    if row:
+        return row["id"]
+    cur.execute("insert into sources (client_id, name, kind) values (%s, %s, 'other') on conflict (client_id, name) "
+                "do update set name = excluded.name returning id", (facts["client_id"], HAND))
+    return cur.fetchone()["id"]
+
+
 def make_run(cur, facts: dict, body: dict) -> str:
     if body.get("kind", "upload") != "upload":
         raise Refused(422, "bad_request", "Only upload runs are made here.")
     job_id, source_id, consent_at = body.get("job_id"), body.get("source_id"), body.get("consent_at")
-    if not job_id or not source_id or not consent_at:
-        raise Refused(422, "bad_request", "A run needs a job, a source and the consent time.")
+    if not job_id:
+        raise Refused(422, "bad_request", "A run needs a job.", "job_id")
+    if not source_id:  # default 88: the source is "uploaded by hand" until the user says otherwise
+        source_id = str(hand_source(cur, facts))
     cur.execute("select id, status, unit_id from jobs where id = %s", (uid(job_id),))
     job = cur.fetchone()
     if not job:
@@ -31,9 +49,12 @@ def make_run(cur, facts: dict, body: dict) -> str:
     if job["status"] != "confirmed":
         raise Refused(409, "criteria_not_confirmed",
                       "Screening starts after the criteria are confirmed. Confirm them first.")
-    cur.execute("select id from sources where id = %s", (uid(source_id),))
-    if not cur.fetchone():
+    cur.execute("select id, consent_default from sources where id = %s", (uid(source_id),))
+    source = cur.fetchone()
+    if not source:
         raise Refused(422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.", "source_id")
+    if not consent_at:  # the source's own default, else the time of the upload
+        consent_at = source["consent_default"] or datetime.now(timezone.utc)
     cur.execute("select value from settings where key = 'upload_limits'")
     lim = (cur.fetchone() or {}).get("value") or {}
     cur.execute("select count(*) as n from runs where kind = 'upload' and status = 'running' and closed_at is null")

@@ -221,7 +221,10 @@ def make_job(body: dict, facts: dict = Depends(current)):
 @router.get("/api/jobs/{job_id}")
 def get_job(job_id: str, facts: dict = Depends(current)):
     with user_tx(facts) as cur:
-        return read_job(cur, job_id)
+        job = read_job(cur, job_id)
+        cur.execute("""select to_jsonb(j) || jsonb_build_object('text', to_jsonb(t)) as row from jobs j
+                       left join job_texts t on t.job_id = j.id where j.id = %s""", (uid(job_id),))
+        return {**job, "stored": cur.fetchone()["row"]}  # default 87: everything stored about the job
 
 
 @router.patch("/api/jobs/{job_id}")

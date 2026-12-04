@@ -13,7 +13,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import jobs, modules_api, runs, screening, session, skeleton
+from app.api import admin, imports, jobs, library, modules_api, runs, screening, session, skeleton
+from app.api import settings as settings_api
 from app.api.errors import ApiError, error
 from app.core.errors import NOT_FOUND_TEXT
 from app.core import config, db
@@ -88,6 +89,10 @@ def health():
 
 app.include_router(session.router)
 app.include_router(runs.router)
+app.include_router(admin.router)
+app.include_router(library.router)
+app.include_router(imports.router)
+app.include_router(settings_api.router)
 app.include_router(jobs.router)
 app.include_router(modules_api.router)
 app.include_router(screening.router)
