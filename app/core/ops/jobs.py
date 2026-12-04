@@ -30,14 +30,25 @@ def outside_down(cur, e: OutsideDown) -> Refused:
                    f"{modules.connector_label(cur, e.system)} is not answering. Try again in a minute.")
 
 
-def _check(cur, facts, name: str, payload: dict, allowed=()) -> dict:
+def _check(cur, facts, name: str, payload: dict, allowed=(), confirmed: bool = False) -> tuple[dict, list[dict]]:
+    """The modules' check. -> (values they filled, the questions the person said "continue anyway" to). A question
+    with no `confirmed: true` stops the action with 409 confirm_needed and nothing is written (api.md section 7)."""
     try:
-        msgs, values, field = modules.check(cur, facts, name, payload, allowed)
+        msgs, values, field, asks = modules.check(cur, facts, name, payload, allowed)
     except OutsideDown as e:
         raise outside_down(cur, e)
     if msgs:
         raise Refused(422, "bad_request", msgs[0], field)
-    return values
+    if asks and not confirmed:
+        a = asks[0]
+        raise Refused(409, "confirm_needed", a["message"], a["field"], {"module": a["module"], "reason": a["reason"]})
+    return values, asks
+
+
+def _confirmed(cur, asks: list[dict], action: str, job_id: str) -> None:
+    """One event for each question answered "continue anyway": it names the person (the event's actor)."""
+    for a in asks:
+        event(cur, "module.confirmed", {"module": a["module"], "reason": a["reason"], "action": action}, job_id=job_id)
 
 
 def _job_ref(cur) -> dict:
@@ -115,8 +126,8 @@ def make_job(cur, facts: dict, body: dict) -> str:
         raise _bad(f"{rule.get('label') or 'The reference'} is over {REF_MAX} characters. Shorten it.", "external_ref")
     if rule.get("required") and not ref:
         raise _bad(f"{rule.get('label') or 'The reference'} is missing. Pick one from the list.", "external_ref")
-    values = _check(cur, facts, "job.make", {"external_ref": ref, "unit_id": str(unit_id), "made_from": made_from},
-                    allowed=("pay_band", "external_ref"))
+    values, answered = _check(cur, facts, "job.make", {"external_ref": ref, "unit_id": str(unit_id), "made_from": made_from},
+                              allowed=("pay_band", "external_ref"), confirmed=body.get("confirmed") is True)
     pay_band = values.get("pay_band") or body.get("pay_band") or (tpl or {}).get("pay_band")
     # A title the person typed is refused when too long; one taken from the pasted text is cut to fit.
     title = (_title(body["title"]) if body.get("title")
@@ -155,6 +166,7 @@ def make_job(cur, facts: dict, body: dict) -> str:
                select client_id, %s, position, must, kind, tag, any_of, level, text, drafted_by, false, ai_draft
                from criteria where job_id = %s order by position""", (job_id, tpl["id"]))
     event(cur, "job.made", {"made_from": made_from}, job_id=job_id)
+    _confirmed(cur, answered, "job.make", job_id)
     modules.emit(cur, facts, "job.made", {"job_id": job_id, "details": {"made_from": made_from}})
     if made_from == "text":
         queue.add(cur, "ai_draft", f"ai_draft:{job_id}", {"job_id": job_id})
@@ -264,7 +276,7 @@ def put_criteria(cur, facts: dict, job_id: str, body: dict) -> None:
         cur.execute("update job_texts set criteria_state = 'drafted' where job_id = %s", (job["id"],))
 
 
-def confirm_job(cur, facts: dict, job_id: str) -> None:
+def confirm_job(cur, facts: dict, job_id: str, confirmed: bool = False) -> None:
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
@@ -275,13 +287,15 @@ def confirm_job(cur, facts: dict, job_id: str) -> None:
         raise _bad("Criteria are missing. Add at least one and try again.")
     if c["musts"] > MUSTS_MAX:
         raise Refused(422, "too_many_musts", "A job can have 8 must-haves at most. Move one to nice-to-have.")
-    values = _check(cur, facts, "job.confirm", {"job_id": str(job["id"]), "external_ref": job["external_ref"],
-                                                "unit_id": str(job["unit_id"])}, allowed=("pay_band",))
+    values, answered = _check(cur, facts, "job.confirm", {"job_id": str(job["id"]), "external_ref": job["external_ref"],
+                                                          "unit_id": str(job["unit_id"])}, allowed=("pay_band",),
+                              confirmed=confirmed)
     cur.execute("""update jobs set status = 'confirmed', confirmed_by = %s, confirmed_role = %s, confirmed_at = now(),
                        pay_band = coalesce(%s, pay_band) where id = %s""",
                 (facts["user_id"], facts["role"], values.get("pay_band"), job["id"]))
     details = {"count": c["n"], "must_count": c["musts"], "edited_count": c["edited"]}
     event(cur, "criteria.confirmed", details, job_id=str(job["id"]))
+    _confirmed(cur, answered, "job.confirm", str(job["id"]))
     modules.emit(cur, facts, "criteria.confirmed", {"job_id": str(job["id"]), "details": details})
 
 

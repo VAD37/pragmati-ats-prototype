@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import jobs, runs, screening, session, skeleton
+from app.api import jobs, modules_api, runs, screening, session, skeleton
 from app.api.errors import ApiError, error
 from app.core.errors import NOT_FOUND_TEXT
 from app.core import config, db
@@ -44,7 +44,7 @@ async def rules(request: Request, call_next):
 
 @app.exception_handler(ApiError)
 async def api_error(_: Request, e: ApiError):
-    return error(e.status, e.code, e.message, getattr(e, "field", None))
+    return error(e.status, e.code, e.message, getattr(e, "field", None), getattr(e, "extra", None))
 
 
 @app.exception_handler(RequestValidationError)
@@ -89,6 +89,7 @@ def health():
 app.include_router(session.router)
 app.include_router(runs.router)
 app.include_router(jobs.router)
+app.include_router(modules_api.router)
 app.include_router(screening.router)
 # Built routes are included above this line. Everything else in api.md answers 501 not_built.
 app.include_router(skeleton.router(set()))

@@ -4,9 +4,10 @@ Texts follow .agents/docs/product/messages.md by code."""
 
 
 class Refused(Exception):
-    def __init__(self, status: int, code: str, message: str, field: str | None = None):
+    def __init__(self, status: int, code: str, message: str, field: str | None = None, extra: dict | None = None):
         super().__init__(code)
         self.status, self.code, self.message, self.field = status, code, message, field
+        self.extra = extra or {}   # more codes for the error object (confirm_needed: module, reason)
 
 
 NOT_FOUND_TEXT = "Nothing found. Check the search, or go back to the list."

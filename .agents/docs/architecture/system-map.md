@@ -118,7 +118,7 @@ Schemas are Pydantic models in `app/core/contracts.py`. The three AI schemas are
 | Silico | On `review.confirmed`: keeps each accepted person to the job's unit (`core.restrict_person`, event `person.restricted`) |
 | Carbon Bank | `check("job.make")` and `check("job.confirm")`: the job's `external_ref` must be a position its HR system (connector `job_refs`) knows and still budgets; it takes the pay band from that position's grade. `job_refs()`: the budgeted positions |
 
-Differences that are only a value are rows in `settings`, not module code: link levels, what each level hides, the name of the next stage, the idle time of a session, the words for its units (`unit_kinds`) and reviewer roles (`reviewer_roles`), the job reference (`job_ref`), its outside systems (`connectors`), the one user on the sign-in page (`sign_in_user`). A third client (`fixtures/seed/third_client.json`) runs steps 1, 2, 5 and 9 with rows and settings only: `tests/api/third-client.mjs`, `db/tests/50_third_client.sql`.
+Differences that are only a value are rows in `settings`, not module code: link levels, what each level hides, the name of the next stage, the idle time of a session, the words for its units (`unit_kinds`) and reviewer roles (`reviewer_roles`), the job reference (`job_ref`), its outside systems (`connectors`), the one user on the sign-in page (`sign_in_user`). A third client (`fixtures/seed/third_client.json`) runs steps 1, 2, 5 and 9 with rows and settings only: `tests/api/plain-client.mjs`, `db/tests/50_third_client.sql`.
 
 ## 6. Views, and the one source of each
 
@@ -146,7 +146,7 @@ Counters carry these labels only: part, run, stage, client code, outcome. Memory
 | `app/api/` | Routes ([api.md](api.md)) | Backend |
 | `app/jobs/` | The work kinds of section 4, the extractor, the masker | Backend |
 | `app/ai/` | The three calls, the scoring rule, the budget guard, the AI mock's rules | AI |
-| `app/modules/silico/`, `app/modules/carbon/` | Client modules | Backend |
+| `app/modules/silico_placed_person/`, `app/modules/hcm/` | Client modules | Backend |
 | `app/mocks/` | Sign-in, HR, message box, AI mock | Backend. AI mock: AI |
 | `web/` | The React app | UI |
 | `metrics/` | `prometheus.yml` | Infra, with telemetry |

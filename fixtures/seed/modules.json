@@ -1,0 +1,26 @@
+{
+  "note": "Which modules each client has, in the order the loader runs them, with each module's settings (client_modules). A module is a package under app/modules/ named by `module`. A client with no entry here has no module (the plain client).",
+  "primary": {
+    "carbon": "hcm",
+    "silico": "silico_placed_person"
+  },
+  "clients": {
+    "carbon": [
+      { "module": "hcm", "settings": { "connector": "job_refs", "asks": ["position_none", "position_missing", "position_no_budget"] } },
+      { "module": "light_screen", "settings": { "ui": { "motion": "off", "density": "compact" } } },
+      { "module": "carbon_numbers", "settings": {} },
+      { "module": "linkedin", "settings": {} },
+      { "module": "mock_import", "settings": {} },
+      { "module": "mock_notify", "settings": {} }
+    ],
+    "silico": [
+      { "module": "silico_pod_wall", "settings": { "unit_kind": "pod" } },
+      { "module": "silico_client_review", "settings": { "level": "anonymous" } },
+      { "module": "silico_placed_person", "settings": { "after": "review.confirmed", "keep_to": "job_unit" } },
+      { "module": "silico_numbers", "settings": {} },
+      { "module": "linkedin", "settings": {} },
+      { "module": "mock_import", "settings": {} },
+      { "module": "mock_notify", "settings": {} }
+    ]
+  }
+}

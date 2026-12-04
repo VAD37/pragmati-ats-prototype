@@ -296,10 +296,10 @@ DECLARE t text; n bigint; r uuid := pg_temp.id('t:run_stuck'); cv1 uuid := pg_te
 BEGIN
   -- the sign-in page: one user per client, named by the client's setting, never by a user type
   n := (SELECT count(*) FROM session_users());
-  PERFORM pg_temp.t_check('sign-in: the list holds exactly one user per pilot client (2)', n = 2, n::text);
+  PERFORM pg_temp.t_check('sign-in: the list holds exactly one user per client (3: the two pilots and the plain client)', n = 3, n::text);
   n := (SELECT count(*) FROM session_users() s JOIN settings st ON st.key = 'sign_in_user' AND st.value #>> '{}' = s.code
         WHERE s.unit_count = s.client_unit_count AND s.pay_top IS NOT DISTINCT FROM s.pay_max);
-  PERFORM pg_temp.t_check('sign-in: each listed user has every unit and the top rank', n = 2, n::text);
+  PERFORM pg_temp.t_check('sign-in: each listed user has every unit and the top rank', n = 3, n::text);
   t := (SELECT string_agg(e ->> 'kind_label_plural' || '=' || (e ->> 'count'), ', ' ORDER BY e ->> 'kind')
         FROM session_users() s, jsonb_array_elements(s.units) e WHERE s.code = 'u_cb_recruiter');
   PERFORM pg_temp.t_check('sign-in: unit counts carry the client''s own words', t = 'branches=42, departments=8, main branches=6', t);

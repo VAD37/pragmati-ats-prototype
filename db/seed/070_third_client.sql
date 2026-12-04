@@ -50,6 +50,7 @@ INSERT INTO review_routes (id, client_id, unit_id, step, reviewer_id, level) VAL
   (md5('route:northwind:nw_store_quay:2')::uuid, md5('client:northwind')::uuid, md5('unit:northwind:nw_store_quay')::uuid, 2, md5('reviewer:rv_nw_region_south')::uuid, 'masked')
 ON CONFLICT (id) DO UPDATE SET client_id = EXCLUDED.client_id, unit_id = EXCLUDED.unit_id, step = EXCLUDED.step, reviewer_id = EXCLUDED.reviewer_id, level = EXCLUDED.level;
 INSERT INTO settings (id, client_id, key, value) VALUES
+  (md5('setting:northwind:sign_in_user')::uuid, md5('client:northwind')::uuid, 'sign_in_user', '"u_nw_recruiter"'::jsonb),
   (md5('setting:northwind:session_idle_minutes')::uuid, md5('client:northwind')::uuid, 'session_idle_minutes', '30'::jsonb),
   (md5('setting:northwind:link_levels_offered')::uuid, md5('client:northwind')::uuid, 'link_levels_offered', '["masked","anonymous"]'::jsonb),
   (md5('setting:northwind:link_default_level')::uuid, md5('client:northwind')::uuid, 'link_default_level', '"masked"'::jsonb),

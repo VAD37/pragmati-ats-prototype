@@ -42,7 +42,7 @@ const clients = fx('clients').clients;
 const pods = fx('pods');
 const bands = fx('pay_bands');
 /** @type {Record<string, any>} */
-const MODULE = { carbon: 'carbon_bank', silico: 'silico' };
+const MODULE = fx('modules').primary;   // the module that names a client in the events its handlers write (clients.module)
 
 // Parents first, so a unit's parent row is there when the unit is saved.
 const units = [
@@ -311,12 +311,19 @@ s7 += upsert('tags', ['id', 'client_id', 'name'], tc.tags.map((x) => [id(`tag:${
 s7 += upsert('skill_tags', ['client_id', 'list_version', 'tag_id', 'kind', 'names', 'implies'],
   spike.map(([t, kind, names, implies]) => [cid(T), 1, q(t), q(kind), arr(names), arr(implies)]), ['client_id', 'list_version', 'tag_id']);
 
+// ---------------------------------------------------------------- the modules of each client
+/** @type {Record<string, {module: string, settings: Record<string, any>}[]>} */
+const clientModules = fx('modules').clients;
+let s8 = head('The modules each client has, in the order the loader runs them (client_modules). A client with no row has no module.');
+s8 += upsert('client_modules', ['id', 'client_id', 'module', 'position', 'settings', 'enabled'],
+  Object.entries(clientModules).flatMap(([code, list]) => list.map((m, i) => [id(`client_module:${code}:${m.module}`), cid(code), q(m.module), i + 1, jsonb(m.settings ?? {}), 'true'])), ['client_id', 'module']);
+
 let s9 = head('The seed version, for meta and the reset event.');
 s9 += `UPDATE meta SET seed_version = ${q(SEED_VERSION)} WHERE id = 1;\n`;
 
 const out = new URL('db/seed/', root);
 mkdirSync(out, { recursive: true });
 /** @type {Record<string, any>} */
-const files = { '010_clients.sql': s1, '020_users.sql': s2, '030_settings.sql': s3, '040_skill_tags.sql': s4, '050_jobs.sql': s5, '060_hr_positions.sql': s6, '070_third_client.sql': s7, '090_meta.sql': s9 };
+const files = { '010_clients.sql': s1, '020_users.sql': s2, '030_settings.sql': s3, '040_skill_tags.sql': s4, '050_jobs.sql': s5, '060_hr_positions.sql': s6, '070_third_client.sql': s7, '075_modules.sql': s8, '090_meta.sql': s9 };
 for (const [n, s] of Object.entries(files)) writeFileSync(new URL(n, out), s);
 console.log(`wrote ${Object.keys(files).length} files; jobs ${jobs.length}, criteria ${crit.length}, skill tags carbon ${skill.carbon.size} silico ${skill.silico.size}`);

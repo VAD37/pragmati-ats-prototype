@@ -22,7 +22,7 @@ test('step 1 jobs and criteria', async (check) => {
   const noPos = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id });
   check(noPos.status === 422 && noPos.body.error.field === 'external_ref', `bank: a job with no budgeted position is refused, and the refusal names the field (${noPos.status} ${noPos.body?.error?.field})`);
   const unknown = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, external_ref: 'POS-NOT-THERE' });
-  check(unknown.status === 422 && unknown.body.error.field === 'external_ref', `bank: a position the HR system does not know is refused by the module, field named (${unknown.status})`);
+  check(unknown.status === 409 && unknown.body.error.code === 'confirm_needed' && unknown.body.error.field === 'external_ref', `bank: a position the HR system does not know is asked about by the module, not refused (${unknown.status} ${unknown.body?.error?.code}; tests/api/modules.mjs walks "continue anyway")`);
   const long = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, external_ref: pos.id, title: 'T'.repeat(81) });
   check(long.status === 422 && long.body.error.field === 'title', `a title over 80 characters is refused, field named (${long.status} ${long.body?.error?.field})`);
   const noUnit = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, external_ref: pos.id });

@@ -6,10 +6,11 @@ from app.core.errors import NOT_FOUND_TEXT
 from app.core.errors import Refused as ApiError  # one class for routes and operations
 
 
-def error(status: int, code: str, message: str, field: str | None = None) -> JSONResponse:
+def error(status: int, code: str, message: str, field: str | None = None, extra: dict | None = None) -> JSONResponse:
     body = {"code": code, "message": message}
     if field:
         body["field"] = field
+    body.update(extra or {})
     return JSONResponse({"error": body}, status_code=status, headers={"Cache-Control": "no-store"})
 
 

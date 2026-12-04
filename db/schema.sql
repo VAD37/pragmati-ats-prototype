@@ -2278,3 +2278,27 @@ BEGIN
       FOREIGN KEY (person_id) REFERENCES public.persons(id) ON DELETE CASCADE;
   END IF;
 END $$;
+
+-- round 003 server-m begin
+-- Several modules per client (DONE.md default 83). `clients.module` stays: it is the module that names the client in
+-- the events its handlers write, and the loader's fallback for a client with no row here.
+CREATE TABLE client_modules (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id   uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  module      text NOT NULL CHECK (module ~ '^[a-z][a-z0-9_]{0,39}$'),   -- the package's NAME under app/modules/
+  position    int NOT NULL CHECK (position > 0),                         -- the order the loader runs them in
+  settings    jsonb NOT NULL DEFAULT '{}',
+  enabled     boolean NOT NULL DEFAULT true,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (client_id, module),
+  UNIQUE (client_id, position)
+);
+ALTER TABLE client_modules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_modules FORCE ROW LEVEL SECURITY;
+CREATE POLICY c ON client_modules TO r_user, r_module USING (client_id = ctx_client());
+GRANT SELECT ON client_modules TO r_user, r_module;
+
+-- A module's answer to "do you want to go on?" that a person gave: one event, naming the person (the table's own check).
+INSERT INTO event_keys (name, key, type) VALUES
+ ('module.confirmed','module','code'),('module.confirmed','reason','code'),('module.confirmed','action','code');
+-- round 003 server-m end

@@ -6,9 +6,9 @@ import { Client, LEAD, md5id, test } from './lib.mjs';
 test('sign-in users', async (check) => {
   const anon = new Client();
   const users = (await anon.ok('GET', '/api/session/users')).items;
-  check(users.length === 2 && users.every((u) => u.primary) && new Set(users.map((u) => u.client.code)).size === 2,
+  check(users.length === 3 && users.every((u) => u.primary) && new Set(users.map((u) => u.client.code)).size === 3,
     `the list holds exactly one user per client, each primary (${users.map((u) => `${u.client.code}: ${u.name}`).join(', ')})`);
-  check(users.map((u) => u.code).sort().join() === [LEAD.carbon, LEAD.silico].sort().join(), 'they are the two recruiters the settings name');
+  check(users.map((u) => u.code).sort().join() === [LEAD.carbon, LEAD.silico, 'u_nw_recruiter'].sort().join(), 'they are the three users the settings name (the pilots and the plain client)');
   check(users.every((u) => u.title && u.can && u.client.name && u.client.accent && u.client.logo), 'each has a title, a can line, the client name, accent and logo key');
   check(users.every((u) => !/demo|team/i.test(`${u.name} ${u.title} ${u.can}`)), `no "demo" and no "team" in a name, title or can line (${users.map((u) => u.can).join(' / ')})`);
   const cbUser = users.find((u) => u.client.code === 'carbon');

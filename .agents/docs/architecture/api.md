@@ -368,3 +368,27 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 | `budget_capped` | 422 | A limit above the site's stop (`hard_cap_usd`) |
 
 A file that is the wrong type, too long or unsafe is not an error of the upload route: the route answers 202, and the file shows on the run as `refused` or `failed` with a plain message. Three codes on a run item were added in round 002: `storage_full` (refused), `run_stopped` (failed) and `no_name_found` (failed until the recruiter types the name).
+
+## 7. Added in round 003 (server-m: modules, defaults 83 to 86)
+
+The shapes below are the contract for `ui-m`; the server builds them as written.
+
+**Several modules per client.** A client has any number of modules (table `client_modules`: client, module name, position, settings, enabled). The loader runs every enabled module of the client in position order. The core holds no list of modules: each package under `app/modules/` declares its own `NAME` and `DESCRIPTION`.
+
+- `GET /api/modules` -> `{items: [{name, title, description, on, position, last: {at, text, event} | null}], total}`, in position order, for the signed-in client only. `name`: the module's code (snake case). `title`: its short name for a page (for example "HCM"). `description`: one plain line of what it does. `on`: boolean. `last`: the newest event this module is known for (null: nothing yet), `text` is a plain line the module wrote for that event, `at` the event's time, `event` its name. A client with no module: `{items: [], total: 0}`.
+
+**HCM asks, it does not block (default 86): `confirm_needed`.** `POST /api/jobs` and `POST /api/jobs/{id}/confirm` take an optional `confirmed: true` in the body. When a module's check has a question and the request does not carry `confirmed: true`, nothing is written and the answer is:
+
+```
+409 {"error": {"code": "confirm_needed", "message": "This position is not in HCM. Continue anyway?",
+               "field": "external_ref", "module": "hcm", "reason": "position_missing"}}
+```
+
+- `message` is the question in plain words, ready to show. `field` is the request field it is about. `module` and `reason` are codes (`reason`: `position_missing` or `position_no_budget` for HCM; `position_none` when the job names no position at all).
+- The two HCM questions: "This position is not in HCM. Continue anyway?" and "This position has no budget in HCM. Continue anyway?". When the job names no position: "This job has no position in HCM. Continue anyway?".
+- The popup offers "Continue anyway" (send the same request again with `confirmed: true` added) and "Pick another" (close it; nothing was stored).
+- The same request with `confirmed: true` goes through (`POST /api/jobs` 201 with the job; confirm 200 with the job) and writes one event `module.confirmed` with `{module, reason, action}` (`action`: `job.make` or `job.confirm`) on the job, naming the user who clicked. A request with `confirmed: true` where nothing is asked is a normal request.
+- A job made with "Continue anyway" for a position HCM does not know has no pay band from HCM: the request carries `pay_band` itself (422 `bad_request` on `pay_band` when it does not). Both questions come again at confirm if the position is still missing or unbudgeted (the confirm step asks too).
+- Any module may ask: its `check` returns `{"ask": [{"code", "question", "field"}]}`. The core carries the words; it knows none.
+
+**Light screens (default 85): `Session.client.ui`.** `GET /api/session` and `POST /api/session` carry `client.ui = {motion, density}`: `motion` is `"full"` or `"off"`, `density` is `"normal"` or `"compact"`. A client with no module that sets it gets `{"motion": "full", "density": "normal"}`. A client whose module sets it (Carbon Bank: `{"motion": "off", "density": "compact"}`) gets those values. Screens read `client.ui` only; nothing names a client.

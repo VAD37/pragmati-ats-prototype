@@ -21,7 +21,7 @@ Last reviewed: round 002, by the backend owner. Check 2 measured on slice A: slo
 - Speed measured on an empty database.
 - A database role and a route parameter with the same name: `db.tx(db_role, /, **facts)` takes the role first, by position.
 - A fresh login (`app_login`, `jobs_login`) has no rights: read the catalog (`pg_catalog`) for health, never a table.
-- Test as each client's one recruiter (`u_cb_recruiter`, `u_si_recruiter`, the users the setting `sign_in_user` names): every action, every unit, top pay band. Use the narrow users only to test what is hidden. The third client's user is `u_nw_recruiter` (`tests/api/third-client.mjs`).
+- Test as each client's one recruiter (`u_cb_recruiter`, `u_si_recruiter`, the users the setting `sign_in_user` names): every action, every unit, top pay band. Use the narrow users only to test what is hidden. The third client's user is `u_nw_recruiter` (`tests/api/plain-client.mjs`).
 - A 404 that also stores `access.blocked`: the event must be written in its own transaction (`app/core/errors.py: blocked`), or the 404 rolls it back.
 - A write outside `app/core/ops/`: routes and work kinds stay thin (owner rule, 4 Dec).
 - A check on user type in a route or an operation: there is one kind of staff user (DONE default 68). Only data differs, and the database filters it.

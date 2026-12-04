@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
-const files = readdirSync(here).filter((f) => /^(step\d+|cross|signin|third-client).*\.mjs$/.test(f)).sort();
+const files = readdirSync(here).filter((f) => /^(step\d+|cross|signin|plain-client|modules).*\.mjs$/.test(f)).sort();
 let failed = 0;
 for (const f of files) {
   const r = spawnSync(process.execPath, [join(here, f), ...process.argv.slice(2)], { encoding: 'utf8' });

@@ -5,8 +5,8 @@
 - `queue.py`: `add`, `claim`, `done`, `fail` over the schema's `work_*` functions.
 - `metrics.py`: Prometheus counters and the memory reading of a part.
 - `idle.py`: a part with nothing built yet: `/health` and `/metrics` only.
-- `module_api.py`: the `core` object a client module gets: seven named calls (`setting`, `job`, `restrict_person`, `data_get`, `data_put`, `outside`, `levels`), none named for a client. The only file a module imports.
-- `modules.py`: loads the module `clients.module` names; `check`, `emit`, `ask` run it as `r_module` in a savepoint; `core.outside` reaches what the setting `connectors` names.
+- `module_api.py`: the `core` object a client module gets: eight named calls (`setting`, `job`, `restrict_person`, `data_get`, `data_put`, `outside`, `levels`, `module_settings`), none named for a client. The only file a module imports.
+- `modules.py`: loads the modules of the client (`client_modules`, in order; `clients.module` is the fallback); `check`, `emit`, `ask` run each as `r_module` in a savepoint; `ui_of` gives `client.ui`; `core.outside` reaches what the setting `connectors` names.
 - `words.py`: the client's own words for its units (setting `unit_kinds`), for labels and refusal texts. No unit word is written in core code.
 - `patterns.py`: the one list of identity and instruction patterns (email, phone in any country's format, id number, link, pay). The mask step, the job text cleaner, intake and the AI part's last scan (through `app/ai/patterns.py`) all read it.
 - `mask.py`: the mask step, `mask_cv`: hides the name, the person's own stored email and phone, and every pattern hit; `scan_ok` false when anything is left.

@@ -2,7 +2,7 @@
 
 A module imports this file only. `core` has named calls and nothing else: no database session, no connection, no
 way to run SQL. Each call runs as r_module for the module's own client, inside the savepoint the loader opened.
-No call is named for a client: a new client's module uses the same seven.
+No call is named for a client: a new client's module uses the same eight.
 
     core.client_code                      the client's code
     core.event                            the event a handler was called for (name, details, job_id, run_id), or None
@@ -19,6 +19,7 @@ No call is named for a client: a new client's module uses the same seven.
                                           between transactions and runs the module again with the answer, so a
                                           module never catches the exceptions this raises
     core.levels()                         the client's rank ladder (`pay_bands` codes), lowest first
+    core.module_settings()                the settings of this module for this client (`client_modules.settings`), a dict
 
 What a module may define, each optional:
 
@@ -29,6 +30,16 @@ What a module may define, each optional:
                                           "field": "<request field the refusal is about>"}. The core takes from
                                           "set" only the keys it named (pay_band, external_ref)
     job_refs(core)                        the list behind GET /api/job-refs: [{id, title, unit_code, ...}]
+
+Every module package declares who it is (app/modules/__init__.py finds it by these; nothing else registers it):
+
+    NAME = "hcm"                          the code, the same as the folder; the rows of `client_modules` name it
+    TITLE = "HCM"                         a short name for a page
+    DESCRIPTION = "one plain line of what it does"
+    LAST = {"event.name": "plain line"}   optional: events that show what the module last did, each with its line
+
+check() may also return {"ask": [{"code": "...", "question": "...?", "field": "..."}]}: a question the person
+answers with "continue anyway" (the request again with confirmed true). The core carries the words and knows none.
 """
 from __future__ import annotations
 
@@ -66,6 +77,9 @@ class Core:
 
     def levels(self) -> list[str]:
         return self._calls["levels"]()
+
+    def module_settings(self) -> dict:
+        return self._calls["module_settings"]()
 
 
 class OutsideDown(Exception):

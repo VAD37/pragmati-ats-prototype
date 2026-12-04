@@ -33,7 +33,7 @@ Reviewed 4 Dec against commit `ecf7334`, while slice A was being built.
 
 ## The 80% rule
 
-On 4 Dec no line of `app/` or `web/` names a client, outside the UI's fake data. That is 100% shared, but only because the client modules are not built yet. The plan holds two small modules (`app/modules/carbon/`, `app/modules/silico/`) and rows in `settings`; everything else is core.
+On 4 Dec no line of `app/` or `web/` names a client, outside the UI's fake data. That is 100% shared, but only because the client modules are not built yet. The plan holds two small modules (`app/modules/hcm/`, `app/modules/silico_placed_person/`) and rows in `settings`; everything else is core.
 
 One hard-coded client list exists: `clients.code` in `db/schema.sql` allows only `carbon` and `silico`. A third client must need a seed row, not a schema change.
 

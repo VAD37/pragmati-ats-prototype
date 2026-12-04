@@ -8,8 +8,10 @@
 Outside systems belong to modules: the core only knows how to reach what the client's setting `connectors` names
 ({name: {base, path, label}}); what is asked and what the answer means is the module's.
 
-Which module serves a client: `clients.module`, mapped to a package by app/modules/__init__.py. A module's
-handler runs as r_module inside a savepoint. A crash rolls the savepoint back and stores one module.failed event;
+Which modules serve a client: the enabled rows of `client_modules`, in position order (a client with no row falls back
+to the one module `clients.module` names). Each name is mapped to a package by app/modules/__init__.py, which finds the
+packages itself. Every module runs for `check` and for events, in order: the first refusal stops the action; the
+questions of all of them are collected for the person to answer. A module's handler runs as r_module inside a savepoint. A crash rolls the savepoint back and stores one module.failed event;
 the core action still commits. A check that crashes stops nothing (fail open) and is stored the same way;
 an outside system that does not answer stops the action with outside_system_down.
 
@@ -109,7 +111,7 @@ def _outside(conn: dict | None, name: str, sub: str):
         raise OutsideDown(name)
 
 
-def _core(cur, facts: dict, event: dict | None) -> Core:
+def _core(cur, facts: dict, event: dict | None, mod_name: str = "", cfg: dict | None = None) -> Core:
     def setting(key):
         cur.execute("select value from settings where key = %s", (key,))
         row = cur.fetchone()
@@ -147,19 +149,51 @@ def _core(cur, facts: dict, event: dict | None) -> Core:
             raise OutsideDown(name)
         return fetched[(name, sub)]
 
-    cur.execute("select code, module from clients where id = %s", (facts["client_id"],))
+    def module_settings():
+        return json.loads(json.dumps(cfg or {}))   # a copy: a module cannot change the row's value
+
+    cur.execute("select code from clients where id = %s", (facts["client_id"],))
     row = cur.fetchone() or {}
-    mod_name = row.get("module")
     connectors = _connectors(cur)
     return Core(row.get("code") or "", {"setting": setting, "job": job, "restrict_person": restrict_person,
                                         "data_get": data_get, "data_put": data_put, "outside": outside,
-                                        "levels": levels}, event)
+                                        "levels": levels, "module_settings": module_settings}, event)
 
 
-def _name(cur, facts: dict) -> str | None:
-    cur.execute("select module from clients where id = %s", (facts["client_id"],))
-    row = cur.fetchone()
-    return row["module"] if row else None
+def client_modules(cur, facts: dict, only_on: bool = True) -> list[tuple[str, dict, bool, int]]:
+    """The client's modules in order: (name, settings, enabled, position). A client with no row of its own keeps the
+    one module `clients.module` names (the fallback). Read in the caller's transaction."""
+    cur.execute("select module, settings, enabled, position from client_modules where client_id = %s order by position",
+                (facts["client_id"],))
+    rows = cur.fetchall()
+    if not rows:
+        cur.execute("select module from clients where id = %s", (facts["client_id"],))
+        row = cur.fetchone()
+        have = row and row["module"] and _module(row["module"])   # "none" names no package: no module
+        rows = [{"module": row["module"], "settings": {}, "enabled": True, "position": 1}] if have else []
+    return [(r["module"], r["settings"] if isinstance(r["settings"], dict) else {}, bool(r["enabled"]), r["position"])
+            for r in rows if r["enabled"] or not only_on]
+
+
+UI = {"motion": ("full", "off"), "density": ("normal", "compact")}   # the one setting the core reads: client.ui
+
+
+def ui_of(cur, facts: dict) -> dict:
+    """What the session sends as `client.ui`: the first value of each key in the `ui` setting of the client's
+    modules (in order), else the plain look. The core knows this setting and no module."""
+    out = {k: v[0] for k, v in UI.items()}
+    done: set[str] = set()
+    for _, cfg, _, _ in client_modules(cur, facts):
+        for k, v in (cfg.get("ui") or {}).items() if isinstance(cfg.get("ui"), dict) else ():
+            if k in UI and k not in done and v in UI[k]:
+                out[k] = v
+                done.add(k)
+    return out
+
+
+def package(name: str | None):
+    """The module's package, or None when none is installed under that name."""
+    return _module(name)
 
 
 def _run(cur, facts: dict, mod_name: str, label: str, fn):
@@ -183,48 +217,62 @@ def _run(cur, facts: dict, mod_name: str, label: str, fn):
 
 
 def check(cur, facts: dict, name: str, payload: dict,
-          allowed: tuple[str, ...] = ()) -> tuple[list[str], dict, str | None]:
-    """The client module's check. -> (messages that stop the action, values it filled among `allowed`,
-    the request field the refusal is about or None)."""
-    mod_name = _name(cur, facts)
-    mod = _module(mod_name)
-    fn = getattr(mod, "check", None)
-    if not fn:
-        return [], {}, None
-    ok, out = _run(cur, facts, mod_name, name, lambda: fn(name, dict(payload), _core(cur, facts, None)))
-    if not ok or not out:
-        return [], {}, None
-    if isinstance(out, dict):
-        msgs = [str(m) for m in out.get("refuse") or []]
-        values = {k: v for k, v in (out.get("set") or {}).items() if k in allowed}
-        field = out.get("field")
-        return msgs, values, str(field)[:40] if field else None
-    return [str(m) for m in out], {}, None
+          allowed: tuple[str, ...] = ()) -> tuple[list[str], dict, str | None, list[dict]]:
+    """Every module's check, in order. -> (messages that stop the action, values the modules filled among `allowed`
+    (the first module to fill a key wins), the request field the refusal is about or None, the questions to put to
+    the person: [{module, reason, message, field}]). The first refusal stops at once and returns no values."""
+    values: dict = {}
+    asks: list[dict] = []
+    for mod_name, cfg, _, _ in client_modules(cur, facts):
+        fn = getattr(_module(mod_name), "check", None)
+        if not fn:
+            continue
+        ok, out = _run(cur, facts, mod_name, name, lambda: fn(name, dict(payload), _core(cur, facts, None, mod_name, cfg)))
+        if not ok or not out:
+            continue
+        if isinstance(out, dict):
+            msgs = [str(m) for m in out.get("refuse") or []]
+            field = out.get("field")
+            if msgs:
+                return msgs, {}, str(field)[:40] if field else None, []
+            for k, v in (out.get("set") or {}).items():
+                if k in allowed:
+                    values.setdefault(k, v)
+            for a in out.get("ask") or []:
+                if isinstance(a, dict) and a.get("question"):
+                    asks.append({"module": mod_name[:64], "reason": str(a.get("code") or "ask")[:64],
+                                 "message": str(a["question"]), "field": str(a["field"])[:40] if a.get("field") else None})
+        else:
+            return [str(m) for m in out], {}, None, []
+    return [], values, None, asks
 
 
 def ask(cur, facts: dict, name: str) -> list:
-    """A list the client's module serves (for now: job_refs). [] when the client has no module or the module has
-    no such list. An outside system that does not answer raises OutsideDown."""
-    mod_name = _name(cur, facts)
-    mod = _module(mod_name)
-    fn = getattr(mod, name, None) if name in LISTS else None
-    if not fn:
-        return []
-    ok, out = _run(cur, facts, mod_name or "", name, lambda: fn(_core(cur, facts, None)))
-    return [x for x in out if isinstance(x, dict)] if ok and isinstance(out, list) else []
+    """A list the client's modules serve (for now: job_refs), the modules' lists one after the other. [] when the
+    client has no module or no module has such a list. An outside system that does not answer raises OutsideDown."""
+    items: list = []
+    for mod_name, cfg, _, _ in client_modules(cur, facts):
+        fn = getattr(_module(mod_name), name, None) if name in LISTS else None
+        if not fn:
+            continue
+        ok, out = _run(cur, facts, mod_name, name, lambda: fn(_core(cur, facts, None, mod_name, cfg)))
+        if ok and isinstance(out, list):
+            items += [x for x in out if isinstance(x, dict)]
+    return items
 
 
 def emit(cur, facts: dict, name: str, event: dict) -> None:
-    """Call the module's on_event for an event `api` just wrote, in the same transaction."""
-    mod_name = _name(cur, facts)
-    mod = _module(mod_name)
-    fn = getattr(mod, "on_event", None)
-    if not fn or name not in (getattr(mod, "EVENTS", None) or ()):
-        return
-    try:
-        _run(cur, facts, mod_name, name, lambda: fn(name, dict(event), _core(cur, facts, dict(event))))
-    except (OutsideDown, NeedOutside):
-        # A handler runs after the action, in its transaction: it gets no outside call. Stored as a module failure.
-        log.warning("module %s asked for an outside system on %s: not allowed in a handler", mod_name, name)
-        cur.execute("select event_add('module.failed', %s::jsonb)",
-                    (json.dumps({"module": (mod_name or "")[:64], "event": name[:64]}),))
+    """Call every module's on_event for an event `api` just wrote, in the same transaction, in order."""
+    for mod_name, cfg, _, _ in client_modules(cur, facts):
+        mod = _module(mod_name)
+        fn = getattr(mod, "on_event", None)
+        if not fn or name not in (getattr(mod, "EVENTS", None) or ()):
+            continue
+        try:
+            _run(cur, facts, mod_name, name,
+                 lambda: fn(name, dict(event), _core(cur, facts, dict(event), mod_name, cfg)))
+        except (OutsideDown, NeedOutside):
+            # A handler runs after the action, in its transaction: it gets no outside call. Stored as a module failure.
+            log.warning("module %s asked for an outside system on %s: not allowed in a handler", mod_name, name)
+            cur.execute("select event_add('module.failed', %s::jsonb)",
+                        (json.dumps({"module": (mod_name or "")[:64], "event": name[:64]}),))

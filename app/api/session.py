@@ -14,7 +14,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.errors import NOT_FOUND, NOT_SIGNED_IN, ApiError
-from app.core import config, db, words
+from app.core import config, db, modules, words
 
 router = APIRouter()
 COOKIE = "sid"
@@ -89,6 +89,7 @@ def session_body(facts: dict) -> dict:
                        key=lambda u: (order.get(u["kind"], 999), u["name"]))
         cur.execute("select code from pay_bands where rank <= %s order by rank desc limit 1", (facts.get("pay_rank") or 0,))
         pay = cur.fetchone()
+        ui = modules.ui_of(cur, facts)
     raw_ref, raw_conn = settings.get("job_ref"), settings.get("connectors")
     ref: dict | None = raw_ref if isinstance(raw_ref, dict) else None
     connectors: dict = raw_conn if isinstance(raw_conn, dict) else {}
@@ -103,7 +104,7 @@ def session_body(facts: dict) -> dict:
                    # GET /api/job-refs has a list to pick from. None: the client keeps no such id
                    "job_ref": ({"label": ref.get("label"), "required": bool(ref.get("required")),
                                 "lookup": "job_refs" in connectors} if ref else None),
-                   "unit_kinds": kinds},
+                   "unit_kinds": kinds, "ui": ui},
         "units": units,
         "pay_top": pay["code"] if pay else None,
         "idle_minutes": settings.get("session_idle_minutes"),

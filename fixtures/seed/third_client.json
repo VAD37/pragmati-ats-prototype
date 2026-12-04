@@ -1,5 +1,5 @@
 {
-  "note": "A third client that is rows and settings only: no module, no line of core code, no schema change. Made up. It is not on the sign-in page; tests/api/third-client.mjs signs in as its user by code.",
+  "note": "A third client that is rows and settings only: no module, no line of core code, no schema change. Made up. It is on the sign-in page (its setting sign_in_user names its recruiter) with no module row, so the core runs alone; tests/api/plain-client.mjs walks it.",
   "client": {
     "code": "northwind",
     "name": "Northwind Retail Group",
@@ -163,6 +163,7 @@
     }
   ],
   "settings": {
+    "sign_in_user": "u_nw_recruiter",
     "session_idle_minutes": 30,
     "link_levels_offered": [
       "masked",

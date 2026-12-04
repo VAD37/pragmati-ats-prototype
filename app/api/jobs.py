@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import JSONResponse
 
 from app.api.common import blocked, outside_tx, page, uid
@@ -239,9 +239,9 @@ def put_criteria(job_id: str, body: dict, facts: dict = Depends(current)):
 
 
 @router.post("/api/jobs/{job_id}/confirm")
-def confirm(job_id: str, facts: dict = Depends(current)):
+def confirm(job_id: str, answer: dict | None = Body(None), facts: dict = Depends(current)):
     def do(cur, facts):
-        ops.confirm_job(cur, facts, job_id)
+        ops.confirm_job(cur, facts, job_id, (answer or {}).get("confirmed") is True)
         return read_job(cur, job_id)
 
     return outside_tx(facts, do)

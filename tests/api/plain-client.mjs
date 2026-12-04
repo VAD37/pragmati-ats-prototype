@@ -1,6 +1,7 @@
-// A third client that is rows and settings only (fixtures/seed/third_client.json -> db/seed/070_third_client.sql):
-// no module, no line of core code, no schema change. Its user walks steps 1, 2, 5 and 9 on the mock AI, with its
-// own unit words, unit tree, rank ladder, review route and job reference.
+// The plain client: a third client that is rows and settings only (fixtures/seed/third_client.json ->
+// db/seed/070_third_client.sql): no module, no line of core code, no schema change. It is on the sign-in page. Its user
+// walks steps 1, 2, 5 and 9 on the mock AI, with its own unit words, unit tree, rank ladder, review route and job
+// reference, and GET /api/modules is empty for it (the core runs alone).
 import { Client, LEAD, json, md5id, manifest, runOf, sleep, test } from './lib.mjs';
 
 const fx = json('fixtures/seed/third_client.json');
@@ -19,9 +20,10 @@ Nice to have:
 - Python
 - Experience in retail`;
 
-test('third client', async (check) => {
+test('plain client', async (check) => {
   const users = (await new Client().ok('GET', '/api/session/users')).items;
-  check(!users.some((u) => u.client.code === T), 'it is not on the sign-in page (it names no sign-in user)');
+  const card = users.find((u) => u.client.code === T);
+  check(users.length === 3 && card && card.code === USER && card.client.name === fx.client.name && /Sees all 2 regions and all 4 stores/.test(card.can), `it is the third card on the sign-in page, from data (${users.map((u) => u.client.code).join(', ')}; "${card?.can}")`);
 
   const c = await Client.as(USER);
   const s = await c.ok('GET', '/api/session');
@@ -29,6 +31,9 @@ test('third client', async (check) => {
   const words = [...new Set(s.units.map((u) => u.kind_label))].sort().join(', ');
   check(s.units.length === fx.units.length && words === 'region, store', `its user is given 2 regions and has all ${s.units.length} units through the tree, in its own words (${words})`);
   check(s.client.job_ref && s.client.job_ref.label === fx.job_ref.label && s.client.job_ref.required === false && s.client.job_ref.lookup === false, `its job reference is a setting (${JSON.stringify(s.client.job_ref)})`);
+  const mods = await c.ok('GET', '/api/modules');
+  check(mods.total === 0 && mods.items.length === 0, `GET /api/modules is empty for it (${mods.total})`);
+  check(s.client.ui.motion === 'full' && s.client.ui.density === 'normal', `client.ui is the plain look (${JSON.stringify(s.client.ui)})`);
   const refs = await c.ok('GET', '/api/job-refs');
   check(refs.total === 0, 'GET /api/job-refs is empty: no connector, no module');
 

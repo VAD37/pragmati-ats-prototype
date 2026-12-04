@@ -5,8 +5,8 @@
 SET client_min_messages = warning;
 
 INSERT INTO clients (id, code, name, module) VALUES
-  (md5('client:carbon')::uuid, 'carbon', 'Carbon Bank Vietnam', 'carbon_bank'),
-  (md5('client:silico')::uuid, 'silico', 'Silico Offshore Engineering Hub', 'silico')
+  (md5('client:carbon')::uuid, 'carbon', 'Carbon Bank Vietnam', 'hcm'),
+  (md5('client:silico')::uuid, 'silico', 'Silico Offshore Engineering Hub', 'silico_placed_person')
 ON CONFLICT (id) DO UPDATE SET code = EXCLUDED.code, name = EXCLUDED.name, module = EXCLUDED.module;
 INSERT INTO units (id, client_id, code, name, kind, parent_id) VALUES
   (md5('unit:carbon:ou_cb_mb_hcm')::uuid, md5('client:carbon')::uuid, 'ou_cb_mb_hcm', 'Ho Chi Minh City Main Branch', 'main_branch', NULL),
