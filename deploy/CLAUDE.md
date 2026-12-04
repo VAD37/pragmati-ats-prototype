@@ -10,6 +10,7 @@ How it all fits together: [../docs/deploy.md](../docs/deploy.md). The app stack 
 - `deployer.sh`: pull-and-redeploy loop run by the `deployer` container. Follows `DEPLOY_BRANCH` (default `main`). Skips the build when every changed path is under `.agents/`, `docs/`, `sources/` or ends `.md` (not `evals/prompts/`): the site then shows the last built commit, and `scripts/deploy-check.ts` counts that as live. Dry run: `sh deploy/deployer.sh --docs-only-test <from> <to>`.
 - `deployer.Dockerfile`: the deployer image (docker CLI + git, uid 1000).
 - `github_known_hosts`: GitHub's pinned ed25519 host key for the deployer.
+- The sample CV pool is not in git. The root `Dockerfile` makes it in a `pool` stage (Node image, `npm ci` in `fixtures/cvs`, then `node generate.mjs --only-pool`) and copies it to `/srv/fixtures/pool/<client>/` in the app image, with the tracked base CVs in `/srv/fixtures/cvs/`. The two steps are cached apart: the install reruns when `fixtures/cvs/package*.json` change, the generator when `generate.mjs` or `lib/` change. A generator error fails the build; first build about 65 s on a PC, a few minutes on the Pi; image grows by about 28 MB. Check on a node: `docker exec pragmati-api-1 ls /srv/fixtures/pool`.
 
 ## Deploy only when green
 

@@ -1,5 +1,6 @@
-# CI on every push: code health and unit tests, SQL tests (with the third-client test), both images built, and the
-# API tests against the whole stack (mock AI, seeded through the product's own routes).
+# CI on every push: code health (every row) and Python unit tests, SQL tests (with the third-client test), both images built
+# (the back-end image also makes the sample CV pool), and the API tests against the whole stack (mock AI, seeded through
+# the product's own routes).
 # When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
 # once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
 name: ci
@@ -21,19 +22,19 @@ jobs:
         with: { node-version-file: .nvmrc }
       - uses: astral-sh/setup-uv@v6
         with: { version: "0.13.10" }
-      - name: Install (root, web, fixtures, ux walks, Python env)
+      - name: Install the packages of the root, web, CV generator, ux walks and the Python env
         run: |
           npm ci --no-audit --no-fund
           npm ci --no-audit --no-fund --prefix web
           npm ci --no-audit --no-fund --ignore-scripts --prefix fixtures/cvs
           npm ci --no-audit --no-fund --ignore-scripts --prefix tests/ux
           uv sync --frozen
-      - name: Code health (node tests/checks/health.ts)
+      - name: Code health, every row, on a clean checkout (tests/checks/health.ts)
         env:
           # Row 14 compares the baseline with the one before this push.
           HEALTH_BASE_REF: ${{ github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'HEAD~1' }}
         run: node --no-warnings tests/checks/health.ts
-      - name: Unit tests (uv run pytest)
+      - name: Python unit tests (uv run pytest)
         run: uv run --frozen pytest
 
   sql:
@@ -41,12 +42,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Throwaway database (same image as compose.yml)
+      - name: Start a throwaway database (the image compose.yml uses)
         run: |
           docker run -d --name pragmati-data-test -e POSTGRES_USER=ats -e POSTGRES_PASSWORD=x -e POSTGRES_DB=ats pgvector/pgvector:0.8.0-pg15
           for i in $(seq 1 60); do docker exec pragmati-data-test pg_isready -U ats -d ats && break; sleep 1; done
           sleep 2
-      - name: SQL tests (db/tests/run.sh), every line required, the third-client lines too
+      - name: Run the SQL tests (db/tests/run.sh); any FAIL fails, third-client lines must be there
         run: |
           sh db/tests/run.sh pragmati-data-test | tee sql.txt || true
           fails=$(grep -cE '^(FAIL|ERROR)|ERROR:' sql.txt || true)
@@ -60,9 +61,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Back-end image from the hashed lock (Dockerfile)
+      - name: Build the back-end image (Dockerfile: hashed Python lock, sample CV pool made by the generator)
         run: docker build -t pragmati-app:ci .
-      - name: Proxy image with the web build (deploy/proxy.Dockerfile)
+      - name: Build the proxy image with the web build (deploy/proxy.Dockerfile)
         run: docker build -f deploy/proxy.Dockerfile -t pragmati-proxy:ci .
 
   # The API tests, against the stack as compose.yml starts it: no .env, local-only defaults, the mock AI.
@@ -77,16 +78,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
-      - name: Start the stack (docker compose up, mock AI)
+      - name: Build and start the whole stack (docker compose up, mock AI), wait for /api/health
         run: |
           docker compose -p pragmati-ci up --build -d
           for i in $(seq 1 90); do curl -fsS http://localhost:8080/api/health >/dev/null 2>&1 && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
-      - name: Seed through the product's own routes (scripts/seed-demo.mjs)
+      - name: Seed the stack through the product's own routes (scripts/seed-demo.mjs)
         run: node scripts/seed-demo.mjs http://localhost:8080
-      - name: API tests (tests/api/run-all.mjs)
+      - name: Run the API tests against the stack (tests/api/run-all.mjs)
         run: node tests/api/run-all.mjs http://localhost:8080
-      - name: Service logs, when a step failed
+      - name: Print the service logs (only when a step above failed)
         if: failure()
         run: docker compose -p pragmati-ci logs --tail 150 init api jobs ai mocks
 
@@ -101,7 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Fast-forward live to this commit
+      - name: Move the live branch to this commit (fast-forward only)
         run: |
           if git fetch -q origin live 2>/dev/null; then
             if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then echo "live is already at or past $GITHUB_SHA"; exit 0; fi

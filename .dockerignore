@@ -7,8 +7,17 @@
 !evals/prompts/
 !evals/spike/out/
 !fixtures/seed/
+!fixtures/cvs/package.json
+!fixtures/cvs/package-lock.json
+!fixtures/cvs/generate.mjs
+!fixtures/cvs/lib/
+!fixtures/cvs/files/
+!fixtures/cvs/manifest.json
 !.git/HEAD
 !.git/refs/
 !.git/packed-refs
+**/node_modules
+fixtures/pool
+fixtures/cvs/variants
 **/__pycache__
 **/*.pyc
