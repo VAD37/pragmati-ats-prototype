@@ -18,7 +18,7 @@ function whyOf(e: unknown): Why {
   if (e.status === 0) return 'offline';
   const r = `${e.reason || ''} ${e.message}`.toLowerCase();
   if (/page has ended|open the link again/.test(r)) return 'session';
-  if (/taken[ _]back|taken this link back|withdrawn/.test(r)) return 'taken_back';
+  if (/taken[ _]back|took this link back|taken this link back|withdrawn/.test(r)) return 'taken_back';
   if (/locked|too many/.test(r)) return 'locked';
   if (/ended|expired/.test(r)) return 'ended';
   if (e.status === 401) return 'session';
