@@ -100,7 +100,7 @@ States, used the same way in every row:
 
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
-| O.1 | One self-contained site with tabs; Source tab; numbers open their Source row | `site/index.html` | Written, not proved | Built by `site/build.py`; link check in the report | Delivery |
+| O.1 | One self-contained site with tabs; Source tab; numbers open their Source row | `site/index.html` | Written, not proved | Built by `site/build.py`: 5 pages, 14 internal tabs, 148 in-page links, 0 unresolved, 0 prose warnings, 0 outside links, 0 script errors at 1280 px and 390 px. Numbers inside the Impact Statement sentences and arithmetic results are not linked one by one (their step maths rows are) | Delivery |
 | O.2 | Check 2 run line by line | `delivery-report.md` | Written | See the report | Delivery |
 | O.3 | Recommendation, cost, biggest risk in 30 seconds; strongest case against | Page Overview | Written, draft | Recommendation line marked draft: the wording is the owner's | Owner |
 | O.4 | Opens from the public link on a phone; nothing private | Page | Missing (not published) | Not published by rule; the orchestrator publishes after the owner's review | Owner, then orchestrator |

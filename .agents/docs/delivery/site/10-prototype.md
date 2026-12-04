@@ -208,7 +208,7 @@ Share of the back-end code in the shared core: [96.3%](#ref-SR-25) (403 of 10,93
 
 ## End-to-end proof
 
-**Not yet proved by the assignment check.** Gate 4 runs the story from a clean reset and follows one CV per client by its id. Until it reports, these are the latest runs:
+**Not yet proved by the assignment check.** It runs the story from a clean reset and follows one CV per client by its id. Until it reports, these are the latest runs:
 
 | Run | Result |
 |---|---|
@@ -217,7 +217,7 @@ Share of the back-end code in the shared core: [96.3%](#ref-SR-25) (403 of 10,93
 | Steps failing on live for at least one client | AI check page (no golden round stored); note and tags on a job; Silico: a fenced person found by another pod (seed), employer name in the anonymous view, erase rows, AI budget and filters while memory was full; operations page against the cost page; the reset on live |
 | Real AI, 10 CVs, local stack | [10 of 10 bands as expected; 77 of 77 quotes found in the CV text](#ref-SR-21) |
 
-**One CV followed per client (real AI run, local stack, 4 Dec).** Carbon Bank: a synthetic risk-analyst CV, uploaded to a risk job, read once with identity hidden, scored "strong" with 9 of 9 criteria as expected, [one AI call on the cheapest model costing $0.001251 in 4.5 seconds](#ref-SR-39). Silico: a synthetic frontend engineer, scored "strong", [one call costing $0.000468 in 2.9 seconds](#ref-SR-39). The activity log held the read, identity-hidden and scored events for each. The same chain on the live site, by CV id, is gate 4's check 2: not yet proved.
+**One CV followed per client (real AI run, local stack, 4 Dec).** Carbon Bank: a synthetic risk-analyst CV, uploaded to a risk job, read once with identity hidden, scored "strong" with 9 of 9 criteria as expected, [one AI call on the cheapest model costing $0.001251 in 4.5 seconds](#ref-SR-39). Silico: a synthetic frontend engineer, scored "strong", [one call costing $0.000468 in 2.9 seconds](#ref-SR-39). The activity log held the read, identity-hidden and scored events for each. The same chain on the live site, by CV id, is part of the assignment check: not yet proved.
 
 ## Left out, and assumptions
 

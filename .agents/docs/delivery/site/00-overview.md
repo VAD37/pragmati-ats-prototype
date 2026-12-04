@@ -16,7 +16,7 @@ Pragmati's AI hiring system is failing two pilot clients. Carbon Bank takes [46 
 | **Recommendation (draft, the owner's wording to come)** | Build the three picks: one shared CV screening engine for both clients, Carbon Bank's intake with a masked shortlist link for the bank manager, and Silico's one-click anonymous shortlist sent by a protected link |
 | **Cost** | AI: [$0.000788 per evaluation](#ref-SR-19) on the one real run of 10 CVs, against a [line of $0.08](#ref-SR-12). Spent so far: [$0.0152 of a $10 budget](#ref-SR-23). What the set gives up: Carbon Bank's approval stage, the largest one ([10 of 46 days](#ref-SR-14)), so no statement claims the [65% margin floor](#ref-SR-12) |
 | **Biggest risk** | It does not yet pass its own story on the live site: [12 of 23 steps pass for both clients](#ref-SR-24). One failure touches a veto: Silico's anonymous view still showed an employer name. It is reported fixed and not yet re-run on the live site |
-| **Proof** | The assignment check (gate 4) had not reported when this page was built. Every claim that the prototype does something is marked "not yet proved" until it does |
+| **Proof** | The assignment check (a cold run of every line the assignment asks for, with an example each) had not reported when this page was built. Every claim that the prototype does something is marked "not yet proved" until it does |
 
 ## At a glance
 
@@ -35,7 +35,7 @@ Pragmati's AI hiring system is failing two pilot clients. Carbon Bank takes [46 
 - **The real AI figure is thin.** One run, [10 CVs](#ref-SR-19), reads only. The live site runs a mock AI. The golden-set check page says "No check has run yet".
 - **It fails steps today.** [10 issues from the story run](#ref-SR-38) are not closed by a passing run, among them the anonymous view, the erase, the AI check round and a third client that cannot make a job.
 
-**What would change this reading:** gate 4 passing every must step on the live site for both clients; both recruiters finishing their tasks unaided with no reach for Excel, Word or Outlook; a 60-pair golden run at 60% or more same band; a Silico recruiter saying bench roll-off comes up weekly, which would reopen the selection.
+**What would change this reading:** the assignment check passing every must step on the live site for both clients; both recruiters finishing their tasks unaided with no reach for Excel, Word or Outlook; a 60-pair golden run at 60% or more same band; a Silico recruiter saying bench roll-off comes up weekly, which would reopen the selection.
 
 ## On the other tabs
 
