@@ -6,7 +6,7 @@ One block per must step in `.agents/DONE.md` section 3. Each proof is a number o
 
 "agent-set" means no source gives the line. It was set by the guide (`.agents/GUIDE.md`, section 3) or in `STAGES.md` section 2 on 4 Dec. Numbers and their sources: [number-check.md](number-check.md).
 
-Event names are plain words. The architecture owner fixes the final names in round 002.
+Event names are the final names in [events.md](../architecture/events.md). Role is the event's `actor_role` column. Free text (a reason, a comment, a note) is never in an event; it sits on a row tied to the person.
 
 ## Step 1
 
@@ -17,7 +17,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) screening runs started on a job with unconfirmed criteria; (b) AI calls for the repeated job text; (c) confirmed criteria rows with the confirmer's role; (d) Silico job saved with no position and no error shown; (e) Carbon Bank job row holds a position.
 **Pass line:** (a) 0; (b) 0; (c) yes; (d) yes; (e) yes.
 **Pass line from:** `DONE.md` step 1 and defaults 4, 32, 34. Yes or no, no number needed.
-**Events:** job made; criteria drafted by AI (with usage); criteria confirmed (role).
+**Events:** `job.made`; `criteria.drafted` (with `usage_id`); `criteria.confirmed` (`actor_role`).
 
 ## Step 2
 
@@ -25,10 +25,10 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Given:** A confirmed job and the 125-CV set split into three batches, from two job boards and referrals, each batch with its source and consent time.
 **When:** The recruiter uploads the three batches, as files or one ZIP. While the run is in progress, the recruiter opens another page.
 **Then:** Each batch is accepted at once. The run inbox shows the run with its stage: received, read, identity hidden, screened, done. The job shows a count per source.
-**Proof:** (a) accept time at the server for each batch; (b) one run row with a status per stage; (c) share of CVs whose pages read equal the pages in the file, shown on screen; (d) CVs with source and consent time; (e) time for another page to open while the run is in progress.
+**Proof:** (a) accept time for each batch, measured at the server from the last byte arriving to the answer leaving; (b) one run row with a status per stage; (c) share of CVs where pages read plus pages flagged "image, not read" equal the pages in the file, shown on screen; (d) CVs with source and consent time; (e) time for another page to open while the run is in progress.
 **Pass line:** (a) 250 ms or less for every batch; (b) yes; (c) 60% or more, and the rate is shown; (d) 125 of 125; (e) 2 seconds or less.
 **Pass line from:** (a) data room 3.3 and deck page 5, same value. (c) `DONE.md` line 44. (e) agent-set, `STAGES.md` section 2 (4 Dec). (b), (d) the must step's own wording.
-**Events:** batch received (source, count); CV read (pages found, pages read); run stage changed.
+**Events:** `run.received` (`source_id`, `files`); `cv.read` (`pages_found`, `pages_read`, `pages_image`); `run.stage_changed`; `run.finished`; `upload.refused`.
 
 ## Step 3
 
@@ -39,7 +39,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) AI calls made for the duplicates; (b) files skipped compared with planted repeats; (c) the person is one record holding both sources; (d) after the split, two person records exist.
 **Pass line:** (a) 0; (b) equal; (c) yes; (d) yes.
 **Pass line from:** `DONE.md` step 3 and default 3. Handout CB-F3 (duplicates by eye in Excel).
-**Events:** duplicate file skipped; person records merged; merge split (role).
+**Events:** `cv.duplicate_skipped`; `person.merged`; `person.split` (`actor_role`).
 
 ## Step 4
 
@@ -50,7 +50,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) planted names, phones, emails and ID numbers found by a scan of everything sent to the AI; (b) identity-hidden events compared with CVs sent to the AI.
 **Pass line:** (a) 0; (b) equal.
 **Pass line from:** `DONE.md` step 4. The miss rate on the real CVs is measured and shown, not a gate (`DONE.md` default 12).
-**Events:** identity hidden (counts by kind).
+**Events:** `cv.identity_hidden` (a count by kind); `ai.call_blocked`.
 
 ## Step 5
 
@@ -61,7 +61,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) share of shown quotes found word for word in the CV text; (b) CVs with a rejected status set by the AI; (c) the long senior CV shows a quote from page 3 or later; (d) usage events compared with CVs scored.
 **Pass line:** (a) 100%; (b) 0; (c) yes; (d) equal.
 **Pass line from:** `DONE.md` step 5 and default 2. Handout CB-F4 and SI-F4 (4,096-character cut). Quotes are checked by code, so no tolerance.
-**Events:** CV scored (model, tokens, cost, stored result reused or not).
+**Events:** `cv.scored` (`model`, tokens, `cost_usd`, `reused`).
 
 ## Step 6
 
@@ -72,7 +72,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) shown total minus the sum of stored usage events, in cents; (b) AI call refused at the budget limit; (c) the old-system figure carries the word "quoted"; (d) the recruiter can still open and act on the list after the refusal.
 **Pass line:** (a) 0 cents; (b) yes; (c) yes; (d) yes.
 **Pass line from:** `docs/ai-model-budget.md` ($10, refusal). Handout header ($4.12 a run, quoted only). No tolerance on the budget (`DONE.md` line 44).
-**Events:** AI usage (model, tokens, cost); AI call refused (budget).
+**Events:** `ai.call_refused` (`reason` budget); `budget.changed`; `budget.warned`. AI usage (model, tokens, cost) is a row of the usage table, not an event ([events.md](../architecture/events.md), section 4).
 
 ## Step 7
 
@@ -83,7 +83,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) filter events; (b) new AI calls; (c) added AI cost shown.
 **Pass line:** (a) 5; (b) 0; (c) $0.00.
 **Pass line from:** `DONE.md` step 7 and default 5. `docs/ai-model-budget.md`, "Ways to spend less".
-**Events:** filter changed; run repeated (stored results reused).
+**Events:** `list.filtered`; `run.repeated` (`reused`, `new_calls`).
 
 ## Step 8
 
@@ -94,7 +94,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) share of pairs with the same band as the golden set; (b) a stored evaluation run for each round; (c) CVs with a hidden instruction whose band differs from their golden band; (d) golden set stored once, with model and cost.
 **Pass line:** (a) 60% or more; (b) yes; (c) 0; (d) yes.
 **Pass line from:** (a) `DONE.md` lines 26 and 44, agent-set (`STAGES.md` section 2, 4 Dec). 85% same band and 97% within one band are aims, not gates. (c) the must step's own wording.
-**Events:** evaluation run stored (round, rate, cost); golden set stored (model, cost).
+**Events:** `eval.run_stored` (`round`, `same_band`, `cost_usd`); `golden.stored` (`model`, `cost_usd`); `cv.instruction_flagged`.
 
 ## Step 9
 
@@ -102,10 +102,10 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Given:** A screened list.
 **When:** The recruiter moves one CV up with a reason, and rejects one with a reason. Then tries to save a reason shorter than 20 characters, and tries to change a stored decision.
 **Then:** The AI band and the person's decision both show. A short reason is refused with a plain message.
-**Proof:** (a) decisions saved with a reason under 20 characters; (b) decision events with role, old value and new value; (c) rows changed by an edit to a stored decision event.
-**Pass line:** (a) 0; (b) 2; (c) 0.
-**Pass line from:** 20 characters: `DONE.md` step 9, agent-set (no outside source). Decision log: Session 6 Gemini notes, next steps.
-**Events:** decision made (role, old value, new value, reason).
+**Proof:** (a) decisions saved with a reason under 20 characters; (b) decision events, each with role, old value and new value; (c) rows changed by an edit to a stored decision or its event; (d) reason text found in any event; (e) reasons stored on add-only rows tied to the person.
+**Pass line:** (a) 0; (b) 2; (c) 0; (d) 0; (e) 2.
+**Pass line from:** 20 characters: `DONE.md` step 9, agent-set (no outside source). Decision log: Session 6 Gemini notes, next steps. Events hold no free text: conflict ticket 1.
+**Events:** `application.decided` (`actor_role`, `field`, `old`, `new`, `reason_chars`, `decision_id`). No free text. The reason is stored on a row of `decisions`, tied to the person.
 
 ## Step 10
 
@@ -116,7 +116,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) note text found in anything sent to the AI; (b) note text found on the guest link page; (c) the tag filter returns only tagged items; (d) note and tag events with the writer's role.
 **Pass line:** (a) 0; (b) 0; (c) yes; (d) yes.
 **Pass line from:** `DONE.md` step 10 and default 39.
-**Events:** note written (role); tag set (role).
+**Events:** `note.written` (`actor_role`, `chars`); `tag.set` (`actor_role`, `tag_id`).
 
 ## Step 11
 
@@ -127,7 +127,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) rows returned; (b) blocked-access events per search.
 **Pass line:** (a) 0; (b) 1.
 **Pass line from:** `DONE.md` step 11. No tolerance (`DONE.md` line 44).
-**Events:** access blocked (role, client, pod or pay band, no personal data).
+**Events:** `access.blocked` (`actor_role`, `reason` unit or pay band, `target_kind`; no personal data).
 
 ## Step 12
 
@@ -138,7 +138,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) planted details of the client's list left after hiding; (b) AI calls made; (c) hide events; (d) original CV still stored; (e) shortlist count shown.
 **Pass line:** (a) 0; (b) 0; (c) 5; (d) yes; (e) 5.
 **Pass line from:** `DONE.md` step 12 and default 13. No tolerance on a link showing more than its level (`DONE.md` line 44).
-**Events:** added to shortlist; identity hidden for sharing (counts by kind).
+**Events:** `shortlist.changed`; `share.view_made` (`level`, a count by kind).
 
 ## Step 13
 
@@ -149,7 +149,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) link-made event with level and end time; (b) link codes or passwords stored as plain text; (c) mock messages sent; (d) files exported or emailed; (e) the Silico link level offered is anonymous only.
 **Pass line:** (a) yes; (b) 0; (c) 2; (d) 0; (e) yes.
 **Pass line from:** `DONE.md` step 13 and defaults 23, 24.
-**Events:** link made (level, end time); mock message sent (kind: link or password).
+**Events:** `link.made` (`level`, `ends_at`, `reviewer_role`); `message.sent` (`kind` link or password).
 
 ## Step 14
 
@@ -157,10 +157,10 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Given:** A link sent in step 13.
 **When:** A reviewer with no account opens it, types the password, and records yes, hold or no with a comment for each of the 5 people. Then asks for an original CV through the link.
 **Then:** The shortlist shows at the link's level, with no sign-in. Nothing above that level opens.
-**Proof:** (a) opened events; (b) decision events, each with the reviewer's role; (c) original-CV content returned through the link.
-**Pass line:** (a) 1; (b) 5; (c) 0.
-**Pass line from:** `DONE.md` step 14 and default 24. No tolerance (`DONE.md` line 44).
-**Events:** link opened; reviewer decision (role, value).
+**Proof:** (a) opened events; (b) decision events, each with the reviewer's role and the value (yes, hold or no); (c) original-CV content returned through the link; (d) comment text found in any event; (e) comments stored on rows tied to the person.
+**Pass line:** (a) 1; (b) 5; (c) 0; (d) 0; (e) 5.
+**Pass line from:** `DONE.md` step 14 and default 24. No tolerance (`DONE.md` line 44). Events hold no free text: conflict ticket 1.
+**Events:** `link.opened` (`level`, `first`); `review.answered` (`actor_role`, `value`, `comment_chars`). No free text. The comment is stored on a row of `link_answers`, tied to the person.
 
 ## Step 15
 
@@ -171,7 +171,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) refusals, each with its event (locked, ended, taken back); (b) rows returned.
 **Pass line:** (a) 3 of 3; (b) 0.
 **Pass line from:** 72 hours: data room 5.4 section 2, handout, deck page 5, same value. 5 tries: owner default (`DONE.md` default 23).
-**Events:** link refused (reason: locked, ended, taken back).
+**Events:** `link.wrong_password` (`tries`); `link.refused` (`reason`: `locked`, `ended`, `taken_back`); `link.taken_back`.
 
 ## Step 16
 
@@ -182,7 +182,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) status changes with no recruiter click; (b) status events with the recruiter's role on the CV-to-job link; (c) CV rows changed; (d) duplicate checks run; (e) Silico: other-pod searches that still find the accepted person.
 **Pass line:** (a) 0; (b) equal to people accepted; (c) 0; (d) 0; (e) 0.
 **Pass line from:** `DONE.md` step 16 and section 2, architecture rules.
-**Events:** status changed (role, old, new); person hidden from other pods (Silico).
+**Events:** `review.confirmed` (`accepted`, `held`, `declined`); `application.status_changed` (`actor_role`, `old`, `new`, `via`); `person.fenced` (Silico).
 
 ## Step 17
 
@@ -193,7 +193,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) rows left for that person, per table; (b) erasure receipts; (c) personal fields in the receipt; (d) the open link shows the person.
 **Pass line:** (a) 0 in every table; (b) 1; (c) 0; (d) no.
 **Pass line from:** `DONE.md` step 17 and default 9. Data room 5.4 section 3.1 (erasure).
-**Events:** person erased (receipt id, no personal data).
+**Events:** `person.erased` (`receipt_id`, `tables`, `rows`; no personal data).
 
 ## Step 18
 
@@ -248,7 +248,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) accept time at the server; (b) run reaches "done"; (c) share of CVs read; (d) failed CVs listed compared with failed CVs counted; (e) time for another page to open during the run; (f) run time stored; (g) AI cost of the real run.
 **Pass line:** (a) 250 ms or less; (b) yes; (c) 60% or more; (d) equal; (e) 2 seconds or less; (f) no slower than the first working run; (g) $1 or less.
 **Pass line from:** (a) data room 3.3 and deck page 5. (c) `DONE.md` line 44. (e) agent-set, `STAGES.md` section 2 (4 Dec). (f) agent-set, guide section 3 baseline rule. (g) `DONE.md` line 43, owner estimate.
-**Events:** batch received; run stage changed; CV failed (reason); run finished (count, time, cost, failures).
+**Events:** `run.received`; `run.stage_changed`; `cv.failed` (`fail_code`); `run.finished` (`total`, `ok`, `skipped`, `failed`, `seconds`, `cost_usd`).
 
 ## Step P5
 
@@ -259,7 +259,7 @@ Event names are plain words. The architecture owner fixes the final names in rou
 **Proof:** (a) reset is one command with exit code 0 and no redeploy; (b) rows left from the last run; (c) step 1 passes right after the reset.
 **Pass line:** (a) yes; (b) 0; (c) yes.
 **Pass line from:** `DONE.md` step P5.
-**Events:** reset done.
+**Events:** `reset.done`.
 
 ## Done line 5
 
