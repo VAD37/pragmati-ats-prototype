@@ -156,7 +156,7 @@ function OpsBody({ o }: { o: Ops }) {
 /** The shared pick has a word of its own; any other pick is this client's own, shown under the client's name from the session. */
 const pickWord = (p: string, clientName: string) => (p === 'anchor' ? t('num.pick.anchor') : clientName);
 type Basis = 'measured' | 'projection' | 'quoted' | 'target' | 'not_measured';
-/** The label comes from the column a number is in, never from text the data carries: a projection cannot read as measured. */
+/** The label follows the column a number sits in, never from text the data carries: a projection cannot be taken for a measurement. */
 function BasisChip({ b }: { b: Basis }) {
   return <span className={`basis ${b}`}>{t(`num.basis.${b}` as 'num.basis.measured')}</span>;
 }
