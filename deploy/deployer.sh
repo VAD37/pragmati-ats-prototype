@@ -31,6 +31,7 @@ deploy() {
     log "deploy FAILED at $(git rev-parse --short HEAD)"
     echo "fail $(git rev-parse --short HEAD)" > "$STATUS"
   fi
+  docker buildx stop "$BUILDER" >/dev/null 2>&1   # free its RAM until the next build
 }
 
 log "deployer start, branch $DEPLOY_BRANCH, every ${POLL_SECONDS}s"
