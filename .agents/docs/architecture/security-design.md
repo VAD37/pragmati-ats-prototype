@@ -216,3 +216,7 @@ Holes from the security report that stay open for the demo, in whole or in part.
 | 9, in part | A planted line that no pattern matches and the model obeys can lift a band | Question 7, "Limit". One spike case, not a rate | Step 8 measures it |
 | 10, in part | A name or employer inside a quote that is not capitalised and that the masker did not find can show at the anonymous level | The miss rate is unknown until measured (question 3) | The measured rate on the AI check page |
 | 24, in part | A `jobs` part that has been taken over reads both clients' files and text as `r_jobs` | `jobs` must handle both clients' files. It has no way out to the internet and no user, guest or module role | A `jobs` part and a login per client |
+
+## Note, 5 Dec (gate 3 r2, rows 45 and 50): who sees employers
+
+`mask_cv` finds every kind (`mask_spans` keeps all, employers included) but the text sent to the AI (`cv_masked_lines`) hides only `mask.AI_KINDS`: the person's identity, not the employer (the scoring needs the roles; the AI's replies may not name an employer, `calls.check`). The employer kind is hidden from a guest by level: it is in the anonymous floor (`floors.LEVEL_FLOOR`), and `share.left_over` holds a person whose learned employer name (dash form or dated head) is still in the text at that level. A name after a bare "at" is hidden on its own line only, never carried to other lines ("Good at English"). Masking version `mask.v4`.
