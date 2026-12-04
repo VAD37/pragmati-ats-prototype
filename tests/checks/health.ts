@@ -4,13 +4,16 @@
 // a baseline that raises one fails row 14 unless HEALTH_ALLOW_RAISE="<why>" is set (hook) or the
 // commit message holds "Baseline raised: <why>" (CI).
 //   --fast     skip pyright (the slow row); used by the pre-commit hook
-//   --staged   skip rows whose files have no staged change (the hook: a commit is refused only for what it touches)
+//   --staged   judge the commit, not the working tree (the hook): a row runs only when the commit stages a file in its
+//              scope, a count fails only when the commit stages a file it counts, and the tools (tsc, ruff, pyright) run on
+//              a temporary checkout of the index, so another agent's unsaved or unstaged files are never read
 //   --tighten  write every ceiling that is above today's count down to today's count
 //   --json     print the rows as JSON
 //   --only 3,6 run only these rows (check scripts use it)
 // Rows follow .agents/runs/002-skeleton-and-slice-a/stack-review.md section 5 and core-schema-review.md section 7.
 // Rows 15, 18 and 23: gate3-server.md part (c). Rows 16, 17, 19 to 22 of that list are not built yet.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -40,11 +43,13 @@ const rel = (p: string): string => p.replace(/\\/g, '/');
 const read = (p: string): string => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n'); } catch { return ''; } };
 const exists = (p: string): boolean => fs.existsSync(path.join(ROOT, p));
 
+// Where the tools run: the repository itself, or (--staged) a temporary checkout of the index, made by makeWork().
+let WORK = ROOT;
 function run(cmd: string, argv: string[], timeoutMs = 120000): Promise<Run> {
   return new Promise((resolve) => {
     let out = ''; let err = '';
     let child;
-    try { child = spawn(cmd, argv, { cwd: ROOT, env: { ...process.env, NO_COLOR: '1' } }); } catch { resolve({ code: -1, out, err, missing: true }); return; }
+    try { child = spawn(cmd, argv, { cwd: WORK, env: { ...process.env, NO_COLOR: '1', UV_PROJECT_ENVIRONMENT: path.join(ROOT, '.venv') } }); } catch { resolve({ code: -1, out, err, missing: true }); return; }
     const timer = setTimeout(() => child.kill(), timeoutMs);
     child.stdout.on('data', (d: Buffer) => { out += d.toString(); });
     child.stderr.on('data', (d: Buffer) => { err += d.toString(); });
@@ -75,6 +80,9 @@ function textOf(f: string): string {
   try { if (fs.statSync(path.join(ROOT, f)).size > 2_000_000) return ''; } catch { return ''; }
   return read(f);
 }
+const INDEX = new Set(FILES);
+// A file the commit holds (--staged: the index; else the disk).
+const has = (p: string): boolean => (STAGED ? INDEX.has(p) : exists(p));
 const files = (re: RegExp, not?: RegExp): string[] => FILES.filter((f) => re.test(f) && f !== SELF && !(not && not.test(f)));
 function countIn(list: string[], re: RegExp): { n: number; where: string[] } {
   let n = 0; const where: string[] = [];
@@ -83,6 +91,17 @@ function countIn(list: string[], re: RegExp): { n: number; where: string[] } {
     if (m && m.length) { n += m.length; where.push(`${f} ${m.length}`); }
   }
   return { n, where };
+}
+// How much more of `re` the staged files in `list` hold than they held at HEAD (lines when `byLine`, else matches).
+const NL = String.fromCharCode(10);
+function grew(list: string[], re: RegExp, byLine = false, skip?: RegExp): number {
+  if (!STAGED) return 1;
+  const flat = new RegExp(re.source, re.flags.replace('g', ''));
+  const glob = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+  const n = (t: string): number => (byLine ? t.split(NL).filter((l) => flat.test(l) && !(skip && skip.test(l))).length : (t.match(glob) ?? []).length);
+  let d = 0;
+  for (const f of list) if (STAGED.includes(f)) d += n(textOf(f)) - n(git(['show', `HEAD:${f}`]));
+  return d;
 }
 function countLines(list: string[], re: RegExp, skip?: RegExp): number {
   let n = 0;
@@ -103,13 +122,21 @@ const measured: Record<string, number> = {};
 
 const rows: Row[] = [];
 const touched = (scope: RegExp): boolean => STAGED === null || STAGED.some((f) => scope.test(f));
+const stagedIn = (re: RegExp): boolean => STAGED === null || STAGED.some((f) => re.test(f));
 // Compare counts with their ceilings. A key with no ceiling yet has ceiling 0.
-function ceil(counts: Record<string, number>): { ok: boolean; text: string } {
+// `scopes` (hook only): a key can fail the commit only when the commit stages a file the key counts; otherwise it is
+// shown and never fails (CI judges every key on every push).
+// `own` (hook only): how much of the excess this commit adds (a count worse than HEAD, or hits in a file the commit
+// stages); a key over its ceiling because of earlier commits, with 0 from this one, shows and does not fail it.
+function ceil(counts: Record<string, number>, scopes: Record<string, RegExp> = {}, own: Record<string, () => number> = {}): { ok: boolean; text: string } {
   const parts: string[] = []; let ok = true;
   for (const [k, v] of Object.entries(counts)) {
     measured[k] = v;
     const c = base.ceilings[k] ?? 0;
-    if (v > c) { ok = false; parts.push(`${k} ${v} > ${c}`); } else parts.push(v < c ? `${k} ${v} (ceiling ${c}, can go down)` : `${k} ${v}`);
+    const sc = scopes[k];
+    if (v > c && sc && !stagedIn(sc)) parts.push(`${k} ${v} (ceiling ${c}; not in this commit)`);
+    else if (v > c && STAGED && own[k] && own[k]() <= 0) parts.push(`${k} ${v} (ceiling ${c}; not made worse by this commit)`);
+    else if (v > c) { ok = false; parts.push(`${k} ${v} > ${c}`); } else parts.push(v < c ? `${k} ${v} (ceiling ${c}, can go down)` : `${k} ${v}`);
   }
   return { ok, text: parts.join('; ') };
 }
@@ -124,11 +151,34 @@ function add(n: number, name: string, scope: RegExp, fn: () => { ok: boolean; te
 // ---- slow tools, started together
 const fast = args.has('--fast');
 const ALL = /./;
+const links: string[] = [];
+// --staged: the tools read a temporary checkout of the index (what the commit holds), with every installed
+// node_modules linked in, never the working tree. Removed before exit.
+function makeWork(): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'health-'));
+  const out = spawnSync('git', ['checkout-index', `--prefix=${rel(tmp)}/`, '-a'], { cwd: ROOT, encoding: 'utf8' });
+  if (out.status !== 0) { fs.rmSync(tmp, { recursive: true, force: true }); throw new Error(`git checkout-index failed: ${(out.stderr ?? '').trim().slice(0, 100)}`); }
+  for (const f of ['package.json', ...FILES.filter((x) => x.endsWith('/package.json'))]) {
+    const dir = path.posix.dirname(f); const nm = path.posix.join(dir === '.' ? '' : dir, 'node_modules');
+    if (!fs.existsSync(path.join(ROOT, nm)) || fs.existsSync(path.join(tmp, nm))) continue;
+    fs.mkdirSync(path.dirname(path.join(tmp, nm)), { recursive: true });
+    fs.symlinkSync(path.join(ROOT, nm), path.join(tmp, nm), 'junction'); links.push(path.join(tmp, nm));
+  }
+  if (fs.existsSync(path.join(ROOT, '.venv'))) { fs.symlinkSync(path.join(ROOT, '.venv'), path.join(tmp, '.venv'), 'junction'); links.push(path.join(tmp, '.venv')); }
+  WORK = tmp;
+  process.on('exit', cleanWork);
+}
+function cleanWork(): void {
+  if (WORK === ROOT) return;
+  for (const l of links) { try { fs.rmdirSync(l); } catch { try { fs.unlinkSync(l); } catch { /* left for the OS temp cleaner */ } } }
+  try { fs.rmSync(WORK, { recursive: true, force: true }); } catch { /* temp folder; the OS cleans it */ }
+}
 const SCRIPT_SCOPE = /^(tests|scripts|db\/tools|fixtures|evals|web\/scripts)\/.*\.(m?js|ts)$|^(tsconfig|package(-lock)?)\.json$/;
 const WEB_SCOPE = /^web\/(src\/|tsconfig\.json|package(-lock)?\.json)/;
 const PY_SCOPE = /^(app|evals)\/.*\.py$|^pyproject\.toml$|^uv\.lock$/;
 const want = (scope: RegExp, ...ns: number[]): boolean => touched(scope) && ns.some(asked);
-
+const TOOL_SCOPES: [number[], RegExp][] = [[[1], WEB_SCOPE], [[2], SCRIPT_SCOPE], [[3, 4, 5, 6], PY_SCOPE], [[8], /^(pyproject\.toml|uv\.lock|requirements\.lock\.txt|app\/requirements\.txt)$/]];
+if (STAGED && TOOL_SCOPES.some(([ns, sc]) => want(sc, ...ns))) makeWork();
 const missingTool = (r: Run, fix: string): string | null => (r.missing || /Cannot find module|ENOENT|No such file/.test(r.err) ? `tool missing: run ${fix}` : null);
 const pWeb = want(WEB_SCOPE, 1) && exists('web/node_modules/typescript/bin/tsc') ? node('web/node_modules/typescript/bin/tsc', ['--noEmit', '-p', 'web', '--pretty', 'false']) : Promise.resolve(null);
 const pTsc = want(SCRIPT_SCOPE, 2) && exists('node_modules/typescript/bin/tsc') ? node('node_modules/typescript/bin/tsc', ['-p', 'tsconfig.json', '--pretty', 'false']) : Promise.resolve(null);
@@ -155,16 +205,24 @@ const TSC_GROUPS = ['tests/checks', 'tests/api', 'tests/ux', 'scripts', 'db/tool
 add(2, 'script types (root tsconfig.json)', SCRIPT_SCOPE, () => {
   if (!rTsc) return { ok: false, text: 'node_modules missing: run npm ci' };
   const counts: Record<string, number> = { 'types.ts-files': 0 };
+  const inStaged: Record<string, number> = {};
   for (const g of TSC_GROUPS) counts[`types.${g}`] = 0;
   for (const l of rTsc.out.split('\n')) {
     const m = /^(.+?)\(\d+,\d+\): error TS\d+/.exec(l.trim());
     if (!m || !m[1]) continue;
     const f = rel(m[1]);
-    if (/\.m?ts$/.test(f)) { counts['types.ts-files'] = (counts['types.ts-files'] ?? 0) + 1; continue; }
-    const g = TSC_GROUPS.find((x) => f.startsWith(x + '/')) ?? 'other';
-    counts[`types.${g}`] = (counts[`types.${g}`] ?? 0) + 1;
+    const key = /\.m?ts$/.test(f) ? 'types.ts-files' : `types.${TSC_GROUPS.find((x) => f.startsWith(x + '/')) ?? 'other'}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+    if (STAGED?.includes(f)) inStaged[key] = (inStaged[key] ?? 0) + 1;
   }
-  const c = ceil(counts);
+  // A folder's count can fail the commit only when the commit stages a file of that folder (or the shared config).
+  const cfg = '|^(tsconfig|package(-lock)?)\\.json$';
+  const scopes: Record<string, RegExp> = { 'types.ts-files': new RegExp(`^(tests|scripts|db/tools|fixtures|evals|web/scripts)/.*\\.m?ts$${cfg}`), 'types.other': SCRIPT_SCOPE };
+  for (const g of TSC_GROUPS) scopes[`types.${g}`] = new RegExp(`^${g}/.*\\.(m?js|ts)$${cfg}`);
+  // a folder over its ceiling fails the commit only through errors in files the commit stages
+  const cfgStaged = Boolean(STAGED?.some((f) => /^(tsconfig|package(-lock)?)\.json$/.test(f)));
+  const own: Record<string, () => number> = Object.fromEntries(Object.keys(counts).map((k) => [k, () => (cfgStaged ? 1 : inStaged[k] ?? 0)]));
+  const c = ceil(counts, scopes, own);
   return { ok: c.ok && (rTsc.code === 0 || /error TS/.test(rTsc.out)), text: c.text };
 });
 
@@ -199,17 +257,31 @@ const TS = files(/\.(ts|tsx|mts)$/);
 const TS_NOT_FAKE = TS.filter((f) => !f.startsWith('web/src/fake/'));
 const PY = files(/\.py$/);
 const CODE = files(/\.(py|ts|tsx|mts|mjs|js|cjs)$/);
+const R_SILENT = /except\b[^\n]*:[ \t]*(?:#[^\n]*)?\n[ \t]*pass\b|except\b[^\n]*:[ \t]*pass\b/g;
+const R_ANY = /(?:[:<,|&(]\s*|\bas\s+)any\b(?!\s*[\w'"])/g;
+const R_CAST = /\bas\s+(?!const\b)[A-Za-z_{[(]/; const R_CAST_SKIP = /^\s*(import|export)\b/;
+const R_SUPP = /eslint-disable|#\s*noqa|type:\s*ignore|@ts-(?:ignore|expect-error|nocheck)|pyright:\s*ignore/g;
+const R_BODY = /\bbody:\s*dict\b/g; const R_CATCH = /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g;
+const APP_PY = PY.filter((f) => f.startsWith('app/')); const JS_ONLY = CODE.filter((f) => !f.endsWith('.py'));
 add(6, 'counts: any, casts, suppressions, dict bodies, built SQL, silent except', /\.(py|ts|tsx|mts|mjs|js|cjs)$/, () => {
   const counts: Record<string, number> = {
-    'ts.any': countIn(TS_NOT_FAKE, /(?:[:<,|&(]\s*|\bas\s+)any\b(?!\s*[\w'"])/g).n,
-    'ts.as-casts': countLines(TS, /\bas\s+(?!const\b)[A-Za-z_{[(]/, /^\s*(import|export)\b/),
-    'suppressions': countIn(CODE, /eslint-disable|#\s*noqa|type:\s*ignore|@ts-(?:ignore|expect-error|nocheck)|pyright:\s*ignore/g).n,
-    'py.body-dict': countIn(PY.filter((f) => f.startsWith('app/')), /\bbody:\s*dict\b/g).n,
-    'py.silent-except': countIn(PY, /except\b[^\n]*:[ \t]*(?:#[^\n]*)?\n[ \t]*pass\b|except\b[^\n]*:[ \t]*pass\b/g).n,
-    'js.empty-catch': countIn(CODE.filter((f) => !f.endsWith('.py')), /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g).n,
+    'ts.any': countIn(TS_NOT_FAKE, R_ANY).n,
+    'ts.as-casts': countLines(TS, R_CAST, R_CAST_SKIP),
+    'suppressions': countIn(CODE, R_SUPP).n,
+    'py.body-dict': countIn(APP_PY, R_BODY).n,
+    'py.silent-except': countIn(PY, R_SILENT).n,
+    'js.empty-catch': countIn(JS_ONLY, R_CATCH).n,
   };
   if (ruffHits) counts['py.sql-built'] = ruffHits.filter((h) => h.code === 'S608').length;
-  return ceil(counts);
+  const tsRe = /\.(ts|tsx|mts)$/; const codeRe = /\.(py|ts|tsx|mts|mjs|js|cjs)$/; const pyRe = /\.py$/;
+  return ceil(counts, {
+    'ts.any': /^(?!web\/src\/fake\/).*\.(ts|tsx|mts)$/, 'ts.as-casts': tsRe, 'suppressions': codeRe, 'py.body-dict': /^app\/.*\.py$/,
+    'py.silent-except': pyRe, 'js.empty-catch': /\.(ts|tsx|mts|mjs|js|cjs)$/, 'py.sql-built': pyRe,
+  }, {
+    'ts.any': () => grew(TS_NOT_FAKE, R_ANY), 'ts.as-casts': () => grew(TS, R_CAST, true, R_CAST_SKIP), 'suppressions': () => grew(CODE, R_SUPP),
+    'py.body-dict': () => grew(APP_PY, R_BODY), 'py.silent-except': () => grew(PY, R_SILENT), 'js.empty-catch': () => grew(JS_ONLY, R_CATCH),
+    'py.sql-built': () => (ruffHits ?? []).filter((h) => h.code === 'S608' && STAGED?.some((f) => rel(h.filename).endsWith('/' + f))).length,
+  });
 });
 
 // ---- 7. test wiring: every test file is reached from the check command and asserts something
@@ -257,8 +329,8 @@ add(8, 'pins and locks', /Dockerfile|compose[^/]*\.yml$|package(-lock)?\.json$|p
     const m = /^\s*image:\s*["']?([^"'\s#]+)/.exec(l);
     if (m && m[1] && (!/:[^/]+$/.test(m[1]) || /:latest$/.test(m[1]))) bad.push(`${f} image ${m[1]}`);
   }
-  for (const d of ['', 'web/', 'fixtures/cvs/', 'tests/ux/']) if (exists(`${d}package.json`) && !exists(`${d}package-lock.json`)) bad.push(`${d}package-lock.json missing`);
-  if (!exists('uv.lock')) bad.push('uv.lock missing');
+  for (const d of ['', 'web/', 'fixtures/cvs/', 'tests/ux/']) if (has(`${d}package.json`) && !has(`${d}package-lock.json`)) bad.push(`${d}package-lock.json missing`);
+  if (!has('uv.lock')) bad.push('uv.lock missing');
   // pyproject.toml and app/requirements.txt (the fallback install) name the same versions
   const pins = (t: string): string[] => [...t.matchAll(/^\s*"?([A-Za-z0-9_.\-[\]]+==[^",\s]+)"?,?\s*$/gm)].map((m) => (m[1] ?? '').toLowerCase()).sort();
   const pp = pins(textOf('pyproject.toml').split('[dependency-groups]')[0] ?? ''); const rq = pins(textOf('app/requirements.txt'));
@@ -333,14 +405,14 @@ function coverKey(f: string): string | null {
 }
 add(10, 'coverage map', ALL, () => {
   const unlisted = new Map<string, number>();
-  for (const f of FILES) {
+  for (const f of STAGED ? STAGED.filter((x) => INDEX.has(x)) : FILES) {
     if (coverKey(f)) continue;
     const parts = f.split('/'); const dir = parts.length > 2 ? `${parts[0]}/${parts[1]}` : parts.length > 1 ? parts[0] : '.';
     const ext = path.posix.extname(f) || path.posix.basename(f);
     const k = `${dir}/*${ext}`; unlisted.set(k, (unlisted.get(k) ?? 0) + 1);
   }
   const badValues = Object.entries(base.coverage).filter(([, v]) => !/^(row [\d, ]+|exempt: .{5,})/.test(v)).map(([k]) => k);
-  const c = ceil({ 'coverage.unlisted': unlisted.size, 'coverage.bad-entries': badValues.length });
+  const c = ceil({ 'coverage.unlisted': unlisted.size, 'coverage.bad-entries': badValues.length }, { 'coverage.bad-entries': /^tests\/checks\/health-baseline\.json$/ });
   return { ok: c.ok, text: c.text + (unlisted.size ? ` (add to coverage: ${[...unlisted.keys()].slice(0, 4).join(', ')})` : '') };
 });
 
@@ -367,12 +439,21 @@ const CORE_WEB = files(/^web\/src\/.*\.(ts|tsx|css)$/, /^web\/src\/fake\//);
 const CLIENT = /carbon|silico|\b(?:cb|si)_\w+|_(?:cb|si)_\w*/gi;
 const PILOT = /\bpods?\b|branch|\bbank|head_office|client_manager|hr[ _]position|fence|demo_lead/gi;
 add(12, 'general core (client names 0, pilot words not above today)', /^app\/|^db\/(schema|keep)\.sql$|^web\/src\//, () => {
-  const names = countIn([...CORE_APP, ...CORE_SQL, ...CORE_WEB], CLIENT);
+  // Names are counted only in the parts the commit stages (a commit in app/ is not refused for a name in web/src).
+  const part = (list: string[], re: RegExp): string[] => (stagedIn(re) ? list : []);
+  const names = countIn([...part(CORE_APP, /^app\/(?!modules\/).*\.py$/), ...part(CORE_SQL, /^db\/(schema|keep)\.sql$/), ...part(CORE_WEB, /^web\/src\/(?!fake\/).*\.(ts|tsx|css)$/)], CLIENT);
   const c = ceil({
     'core.client-names': names.n,
     'core.pilot-words.app': countIn(CORE_APP, PILOT).n,
     'core.pilot-words.schema': countIn(CORE_SQL, PILOT).n,
     'core.pilot-words.web': countIn(CORE_WEB, PILOT).n,
+  }, {
+    'core.client-names': /^(app\/(?!modules\/).*\.py|db\/(schema|keep)\.sql|web\/src\/(?!fake\/).*\.(ts|tsx|css))$/,
+    'core.pilot-words.app': /^app\/(?!modules\/).*\.py$/, 'core.pilot-words.schema': /^db\/(schema|keep)\.sql$/,
+    'core.pilot-words.web': /^web\/src\/(?!fake\/).*\.(ts|tsx|css)$/,
+  }, {
+    'core.client-names': () => grew([...CORE_APP, ...CORE_SQL, ...CORE_WEB], CLIENT),
+    'core.pilot-words.app': () => grew(CORE_APP, PILOT), 'core.pilot-words.schema': () => grew(CORE_SQL, PILOT), 'core.pilot-words.web': () => grew(CORE_WEB, PILOT),
   });
   return { ok: c.ok, text: c.text + (names.n ? ` (client names in ${names.where.slice(0, 3).join(', ')})` : '') };
 });
@@ -454,6 +535,7 @@ if (args.has('--tighten')) {
   fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(o, null, 2) + '\n');
   process.stderr.write(`tightened ${n} ceilings\n`);
 }
+cleanWork();
 rows.sort((a, b) => a.n - b.n);
 const failed = rows.filter((r) => r.status === 'fail');
 if (args.has('--json')) process.stdout.write(JSON.stringify({ rows, measured }, null, 1) + '\n');
