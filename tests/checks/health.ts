@@ -279,9 +279,21 @@ function pathLike(s: string): boolean {
 function resolves(doc: string, p: string): boolean {
   const q = p.replace(/:\d+(-\d+)?$/, '').replace(/\/$/, '');
   if (!q) return true;
-  const dir = path.posix.dirname(doc);
-  // From the root, from the doc's folder, or as the tail of a path in the repo (`cvs/`, `src/fake/data.json`).
-  return exists(q) || exists(path.posix.join(dir, q)) || FILES.some((f) => f === q || f.endsWith('/' + q) || f.startsWith(q + '/') || f.includes('/' + q + '/'));
+  const local = path.posix.join(path.posix.dirname(doc), q);
+  // Only what git holds counts, so a clean clone and this machine agree: from the root, from the doc's folder,
+  // or as the tail of a path in the repo (`cvs/`, `src/fake/data.json`). A path git ignores by design
+  // (`sources/`, `web/dist/`, `.agents/local/`) counts as true: it exists only on a working machine.
+  const inGit = (x: string): boolean => FILES.some((f) => f === x || f.startsWith(x + '/'));
+  return inGit(q) || inGit(local) || FILES.some((f) => f.endsWith('/' + q) || f.includes('/' + q + '/')) || ignored(q) || ignored(local);
+}
+const ignoredCache = new Map<string, boolean>();
+function ignored(p: string): boolean {
+  if (!ignoredCache.has(p)) {
+    // The path itself, or a file inside it (a folder git ignores need not exist on a clean clone).
+    const hit = (x: string): boolean => spawnSync('git', ['check-ignore', '-q', '--no-index', x], { cwd: ROOT }).status === 0;
+    ignoredCache.set(p, hit(p) || hit(`${p}/probe.txt`));
+  }
+  return ignoredCache.get(p) ?? false;
 }
 add(9, 'doc truth', /\.md$/, () => {
   const missing: string[] = []; const unbacked: string[] = [];
