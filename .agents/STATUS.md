@@ -30,6 +30,7 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 Running now:
 - `server-fix-3` (from 00:32, 90 minutes): rows 31, 36, 35 first, then the api's memory, 28, 30, 34, 37 and the scoring setting.
 - Gate 4 runner (Sonnet): the story from a clean reset on the current build, on its own stack.
+- `delivery` (Opus, from 01:20, brief `delivery-brief.md`): owns the Week 3 delivery: the ledger and the one page for Artifacts 10 to 12 under `.agents/docs/delivery/`. Takes its proof from gate 4. Not published (inbox item 5).
 - A session job checks every 20 minutes for agents with no sign of life.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
@@ -38,7 +39,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 5. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 

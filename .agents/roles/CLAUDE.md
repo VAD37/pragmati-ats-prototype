@@ -33,3 +33,4 @@ The checks each role works to are in [../checks/](../checks/CLAUDE.md). They are
 **Story**
 
 - [demo.md](demo.md): the demo story, the validation plan, the feedback log.
+- [delivery.md](delivery.md): the Week 3 delivery: the ledger of what is handed in and the one page that holds Artifacts 10 to 12 (owner, 5 Dec).
