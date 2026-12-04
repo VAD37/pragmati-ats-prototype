@@ -1,6 +1,6 @@
 # Status
 
-Updated: 4 Dec 2026, by the orchestrator. Round: 002, wave 2 running.
+Updated: 4 Dec 2026, by the orchestrator. Round: 002, waves 2 and 3 running.
 
 ## Now
 
@@ -10,22 +10,28 @@ Stage: 1 and 2 overlap. Stage 1 exit lines true: 5 of 9 (lines 1, 2, 3, 6, 7). S
 
 Wave 1 of round 002 is done and pushed: the stack (`compose.yml`, `app/`, deploy), the database (`db/`, 174 SQL tests), the screens in fake mode (`web/`), the attack on paper and its fixes, the criteria fixes and messages. The live site (https://pragmati-demo.vad37.com) serves the UI and the skeleton: sign-in, runs, upload, unpack and read work; every other route answers 501. Memory on the node: 513 MB used, limits 2,304 MB.
 
-Wave 2 is running (`runs/002-skeleton-and-slice-a/`):
-- AI part on the mock: done, both gates run (`ai-gate1.md`, `ai-gate2.md`), committed a916cac. Mock against the 60 expected pairs: same band 55 of 60.
-- Backend slice A (`backend-brief.md`): running. Also has: the module mechanism and core operations (`DONE.md` default 59), the demo lead sign-in (60), job templates (66).
-- UI owner-feedback pass (`ui2-brief.md`): running. Client logo and readable text (61), sign-in (60), making a job (66), motion (65).
+Wave 2 (`runs/002-skeleton-and-slice-a/`):
+- AI part on the mock: done, gates 1 and 2 run, committed a916cac. Gate 3 not run on it. Mock against the 60 expected pairs: same band 55 of 60.
+- Backend slice A (`backend-brief.md`, `backend-report.md`): steps 1 to 9 and 11 built with the module mechanism and core operations; 12 API tests and the seed script pass locally; the live run of both is the last open line of its report. No gate run yet.
+- UI owner-feedback pass (`ui2-brief.md`, `ui2-report.md`, gates in `ui2-gate1.md`, `ui2-gate2.md`): failed gate 1 on 4 items and gate 2 on 3; six fixes pushed in 168c0ca; gates not rerun yet.
 
-Owner feedback (`docs/feedbacks.md`, tracked in `owner-feedback.md`): 7 items; fixed 0, picked up 4 (1, 2, 6, 7), open 3 (3 and 5: demo data follows the data room, one recruiter across pods; 4: a Settings page where an admin edits everything loaded).
+Wave 3:
+- Fable reviews: `stack-review.md` (tooling) and `core-schema-review.md` (0 of 54 tables pilot-shaped, 14 pilot-shaped items, a third client fails on its first seed row).
+- Tooling (`tooling-brief.md`): running. Health command in TypeScript, baseline ceilings, `pyproject.toml` and `uv.lock`, pre-commit hook, CI, third-client SQL test. Phase 2 (scripts to `.ts`) waits for the orchestrator's word.
 
-Owner rules added 4 Dec: the Week 2 pictures are the core vision (`docs/architecture/vision.md`, moving to `.agents/docs/`); two cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step. Another session is moving agent-written docs from `docs/` to `.agents/docs/`: re-read paths before editing.
+Wave 4, not started: the general-core pass (`core-brief.md`): one schema push with the seed of defaults 60, 62, 64, 67, 68. Start it when the backend agent has handed back.
 
-Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 24%, pause at 40% (owner, 4 Dec).
+Owner feedback (`docs/feedbacks.md`, tracked in `owner-feedback.md`): 25 items. Fixed pending gates: 2 (rows 2, 6). Picked up: 5 (1, 7, 9, 10, 11). Open: 18. `DONE.md` defaults 59 to 82 hold each one.
+
+Owner rules added 4 Dec: the Week 2 pictures are the core vision (`.agents/docs/architecture/vision.md`); the core is general, client behaviour only in modules and settings (`platform-core.md`, default 70); three cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step; one recruiter per client, no personas, no admin split, no "demo" wording; scripts in TypeScript, uv with a lock, lint, types, tests, CI. Agent-written docs live in `.agents/docs/`; `docs/` is the owner's only.
+
+Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 26%, pause at 40% (owner, 4 Dec).
 
 A push is live in 2 to 3 minutes (`node scripts/deploy-check.mjs --path /api/health`); the site answers 502 for about 20 s during a deploy.
 
 ## Scoreboard
 
-From `node tests/checks/run.mjs`, 4 Dec, during wave 2. A check with no script counts as a fail, so most fails mean "no script yet".
+From `node tests/checks/run.mjs`, 4 Dec, during wave 2 (the table is from before the UI checks 11 to 13 and the gates file; the latest total is 142 checks, 9 pass, 132 fail, 1 parked). A check with no script counts as a fail, so most fails mean "no script yet".
 
 | Group | Role | Checks | Pass | Fail | Parked | Change since last round |
 |---|---|---|---|---|---|---|
@@ -51,11 +57,12 @@ Totals: 139 checks, 3 pass, 135 fail, 1 parked.
 
 A new orchestrator picks up here.
 
-1. If `backend-report.md` or `ui2-report.md` is missing from `runs/002-skeleton-and-slice-a/`, start that role again from its brief there. Run both gates (`checks/gates.md`, on Sonnet) on each report.
-2. When both are in: `node scripts/seed-demo.mjs` locally and against the live site. Fix what breaks before new work.
-3. Then the open owner-feedback rows: a seed pass (defaults 62 and 64: 42 branches, 12 Silico pods, a manager per unit, one recruiter across pods), then the Settings page (default 63). After that, while usage allows: a cold user-tester walk of slice A on the live site with the reviewer's screen gate; test owner's story scripts for steps 1 to 9 and 11 and the stage scripts for lines 4, 5, 8, 9; tag `slice-ok-A-1`.
-4. Real AI: only after the mock path passes. Add `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` to the node's `.env` first (`init` refuses real mode until they differ), then the 10-pair pilot ($2 cap). Steps 2 and 5 passing live with a real AI call passes stage 2.
-5. Slices B (steps 12 to 16) and C (10, 17, 18, P1 to P5) follow the same pattern.
+1. Reports in `runs/002-skeleton-and-slice-a/`: if `backend-report.md` still holds the words `LIVE_SECTION`, run `node scripts/seed-demo.mjs https://pragmati-demo.vad37.com` and `node tests/api/run-all.mjs https://pragmati-demo.vad37.com` yourself and write the result under it. If `tooling-report.md` is missing, start that role again from `tooling-brief.md` (its files are partly uncommitted in the working tree: `health.ts`, `pyproject.toml`, `uv.lock`, `tsconfig.json`).
+2. Gates (`checks/gates.md`): 1 and 2 on Sonnet for the backend report, the UI fixes (168c0ca) and the tooling report; gate 3 on Fable once for backend, UI and AI together. A fail goes back to the role.
+3. Start the general-core pass from `core-brief.md` (Fable, one agent). It wipes and reseeds the live data. After it: tell the UI owner its "Differences for the UI owner", then tooling phase 2 (scripts to `.ts`) and the deploy-on-green switch (`DEPLOY_BRANCH=live`, command in `tooling-report.md`).
+4. Then, in this order, while usage allows: Settings that edit (default 63); typed shapes (`app/core/contracts.py`, generated TypeScript types; stack review steps 6 to 13); the outbox with listeners and notifications (slice B, default 73); feedback rows 13 to 25; a cold user-tester walk of slice A on the live site; the story scripts for steps 1 to 9 and 11; tag `slice-ok-A-1`.
+5. Real AI: only after the mock path passes. Add `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` to the node's `.env` first (`init` refuses real mode until they differ), then the 10-pair pilot ($2 cap). Steps 2 and 5 passing live with a real AI call passes stage 2.
+6. Slices B (steps 12 to 16) and C (10, 17, 18, P1 to P5) follow the same pattern.
 
 Open stage 1 lines and who closes them: 4 (contract script: test), 5 (AI contract script: test), 8 (cold read of `DONE.md` and the flow sheets: reviewer), 9 (number-check script: test).
 
