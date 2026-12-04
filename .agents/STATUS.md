@@ -19,7 +19,7 @@ Owner feedback (`docs/feedbacks.md`, tracked in `owner-feedback.md`): 7 items; f
 
 Owner rules added 4 Dec: the Week 2 pictures are the core vision (`docs/architecture/vision.md`, moving to `.agents/docs/`); two cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step. Another session is moving agent-written docs from `docs/` to `.agents/docs/`: re-read paths before editing.
 
-Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 22%, pause at 30%.
+Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 24%, pause at 40% (owner, 4 Dec).
 
 A push is live in 2 to 3 minutes (`node scripts/deploy-check.mjs --path /api/health`); the site answers 502 for about 20 s during a deploy.
 
@@ -59,7 +59,7 @@ A new orchestrator picks up here.
 
 Open stage 1 lines and who closes them: 4 (contract script: test), 5 (AI contract script: test), 8 (cold read of `DONE.md` and the flow sheets: reviewer), 9 (number-check script: test).
 
-Left open on purpose: architecture still lists security row 29 under "Known and accepted" (overruled; the database has the filter). The usage pause line is close: at 30% stop, leave this file current.
+Left open on purpose: architecture still lists security row 29 under "Known and accepted" (overruled; the database has the filter). At 40% usage stop and leave this file current (`usage-check.ps1 -Max 40`).
 
 ## Conflicts
 
