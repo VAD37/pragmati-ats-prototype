@@ -13,8 +13,8 @@ How it all fits together: [../docs/deploy.md](../docs/deploy.md). The app stack 
 
 ## Deploy only when green
 
-CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only when code health, the SQL tests and both image builds pass. The node follows `main` until its `.env` says `DEPLOY_BRANCH=live`. The one command that flips it, from VADPC (Windows `ssh.exe`):
+CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only when code health, the SQL tests and both image builds pass. The node follows `live` since 4 Dec (`DEPLOY_BRANCH=live` in its `.env`). The one command that set it, from VADPC (Windows `ssh.exe`; the alias is `home-pi5`):
 
-    ssh rpi5 "cd ~/pragmati-ats-prototype && (grep -q '^DEPLOY_BRANCH=' .env && sed -i 's/^DEPLOY_BRANCH=.*/DEPLOY_BRANCH=live/' .env || echo DEPLOY_BRANCH=live >> .env) && docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d deployer"
+    ssh home-pi5 "cd ~/pragmati-ats-prototype && (grep -q '^DEPLOY_BRANCH=' .env && sed -i 's/^DEPLOY_BRANCH=.*/DEPLOY_BRANCH=live/' .env || echo DEPLOY_BRANCH=live >> .env) && docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d deployer"
 
-Back: the same with `main`. A push to `main` then reaches the site only after CI is green (about 5 minutes more).
+Back: the same with `main`. A push to `main` reaches the site only after CI is green (CI takes about 1 minute, measured 47 to 61 s on 4 Dec; the build on the node about 8 minutes).

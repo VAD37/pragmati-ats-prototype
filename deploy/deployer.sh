@@ -6,7 +6,7 @@ set -u
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 
 # True when every changed path is docs: under .agents/, docs/ or sources/, or a .md file, except evals/prompts/
-# (the AI prompts are .md files the image reads). The same rule is in scripts/deploy-check.mjs: keep them equal.
+# (the AI prompts are .md files the image reads). The same rule is in scripts/deploy-check.ts: keep them equal.
 docs_only() {
   [ -n "$1" ] || return 1
   printf '%s\n' "$1" | grep -q '^evals/prompts/' && return 1

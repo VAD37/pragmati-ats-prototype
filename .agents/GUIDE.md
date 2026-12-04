@@ -165,7 +165,7 @@ The result goes on the ticket in `conflicts.md` and in `decisions.md`: what was 
 
 - Several agents share one working tree and one index. Commit with explicit paths after the message (`git commit -m "..." -- <your paths>`), never a bare `git commit` and never `git add -A`. Never `git stash`, `git reset --hard` or `git checkout -- <file you do not own>`: it removes other agents' unsaved work while they write. To sync, `git pull --no-rebase --no-edit` (a merge works with a dirty tree), then `git push`.
 - Once per clone: `npm run setup` (installs and `git config core.hooksPath .githooks`); the pre-commit hook then refuses a commit that raises a code-health count (`tests/checks/health.ts`).
-- Work on `main` only. No feature branches. The orchestrator commits and pushes after each role's build step (owner's `docs/guide.md`). A push to `main` updates the live demo site.
+- Work on `main` only. No feature branches. The orchestrator commits and pushes after each role's build step (owner's `docs/guide.md`). A push to `main` reaches the live demo site once CI is green: CI moves the `live` branch, and the node follows `live` (`deploy/CLAUDE.md`). A change to docs only does not rebuild the site.
 - The live database may be wiped and its schema replaced at any time. Spend no effort on migrations or on staying compatible with an older deploy.
 - Never commit a secret. The `.env` files stay out of git.
 - Commit small, with a message that says what changed and which check it serves.

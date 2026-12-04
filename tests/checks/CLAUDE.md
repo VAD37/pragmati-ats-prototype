@@ -1,6 +1,6 @@
 # tests/checks/ index
 
-The check command: `node tests/checks/run.ts`. It reads `.agents/checks/*.md`, runs the script registered for each check, and prints one line per check, one per exit line of the current stage, then the scoreboard summary. No service, Docker or network. Exit 0 only if nothing fails (1 a fail, 2 a bad option). Options: `--json`, `--stage N`, `--role name`, `--save file`, `--prev file`.
+The check command: `node tests/checks/run.ts`. It reads `.agents/checks/*.md`, runs the script registered for each check, and prints one line per check, one per exit line of the current stage, then the scoreboard summary. No service, Docker or network, with two exceptions that print PARKED when theirs is absent: Test 10 (the SQL tests, through the `pragmati-data-test` container) and Test 11 (the API tests, against `API_BASE`). Exit 0 only if nothing fails (1 a fail, 2 a bad option). Options: `--json`, `--stage N`, `--role name`, `--save file`, `--prev file`.
 
 - [run.ts](run.ts): the command. `run.mjs` is a one-line shim to it, kept for old commands and permission lists.
 - [health.ts](health.ts): the code-health command, `node tests/checks/health.ts` (gate 3 part A): one line per row, then PASS or FAIL, about 15 seconds, no Docker. Needs `npm run setup` once. `--fast --staged` is the pre-commit hook (`.githooks/pre-commit`); CI runs it all on every push (`.github/workflows/ci.yml`).
