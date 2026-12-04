@@ -1,39 +1,27 @@
 # Status
 
-Updated: 4 Dec 2026, by the orchestrator. Round: 002, waves 2 and 3 running.
+Updated: 4 Dec 2026, about 18:20, by the orchestrator. Round: 003 (`runs/003-build-all/plan.md`), build wave running.
 
 ## Now
 
-Speed mode (owner, 4 Dec): the role loop is plan then build, stage 1 got one round, and the build runs beside its open lines. See the last rows of `decisions.md`.
+Mode (owner, 4 Dec): build everything left today, all builders at once on Sonnet, gates after the wave (Sonnet for gates 1 and 2, Opus for gate 3). The usage pause line is lifted for this run (global 90% holds). Builders write in caveman mode (rule 11 of the plan). No generated PDF in git.
 
-Stage: 1 and 2 overlap. Stage 1 exit lines true: 5 of 9 (lines 1, 2, 3, 6, 7). Stage 2 exit lines true: 0 of 3.
+Round 002 is closed on the build side: slice A (steps 1 to 9, 11) reproduced live; the general core reproduced; the gate 3 fix-now items of the server (4) and of the screens (3) are fixed by their own reports (`server-fix-report.md`, `ui4-report.md`) and **not yet re-gated**.
 
-Wave 1 of round 002 is done and pushed: the stack (`compose.yml`, `app/`, deploy), the database (`db/`, 174 SQL tests), the screens in fake mode (`web/`), the attack on paper and its fixes, the criteria fixes and messages. The live site (https://pragmati-demo.vad37.com) serves the UI and the skeleton: sign-in, runs, upload, unpack and read work; every other route answers 501. Memory on the node: 513 MB used, limits 2,304 MB.
+Round 003, eight builders (all were stopped once by the owner and started again with the same briefs; see "Restart" in the plan):
+- `server-m`: **done** (`server-m-report.md`, dd46ce0, c4ebdee): several modules per client (`client_modules`), `GET /api/modules`, the HCM module asks (409 `confirm_needed`, `confirmed: true` goes through with an event), `light_screen` sets `client.ui`, three Silico modules, the plain client Northwind Retail Group with no module. Its own numbers: 335 SQL tests pass, `modules.mjs` and `plain-client.mjs` pass. Not gated.
+- `tooling`: the hook judges only the commit (8b969b5); the sample CV pool is made inside the image build (81f9dab); report `tooling-report.md`. Still running.
+- `server-b` (steps 12 to 16, outbox), `server-c` (steps 10, 17, 18, P1 to P3, P5, Settings that edit, held CVs, import modules), `ui-b`, `ui-c`, `ui-m`, `data-volume`: running, each has pushed pieces.
 
-Round 002 (`runs/002-skeleton-and-slice-a/`), what is done and checked:
-- AI part on the mock: gates 1 and 2 run, committed a916cac. Mock against the 60 expected pairs: same band 55 of 60.
-- Backend slice A (steps 1 to 9 and 11): gate 2 reproduced it on the live site (12 of 12 API tests, seed script, manual walk; `backend-gate2.md`). Gate 1 failed on 14 items (`backend-gate1.md`): 1, 2, 4, 13 fixed by the core pass, 14 logged, 3 and 5 to 12 open (CV download route, 30-page cut-off with no flag, test gaps per step).
-- Tooling (`tooling-report.md`, `tooling-gates.md`): the health command (`node tests/checks/health.ts`, 14 rows, ceilings only go down), pre-commit hook, CI on every push, `uv.lock` with a hashed install, the check command in TypeScript. Gates found only stale doc lines; fixed.
-- General-core pass (`core-report.md`, commit 8009833, live): unit kinds and reviewer roles as settings, units inside units, `external_ref`, `person_scopes`, review routes per unit, no staff-role guards, the HR connector in the bank module, one recruiter per client, 6 main branches with 42 branches and 8 departments, 18 client pods, a third client seeded as rows. Its own numbers: 234 SQL tests pass, 13 of 13 API tests live, pilot words in the schema 0.
-- The live site follows the `live` branch: CI (about 1 minute) moves it only when green; docs-only commits do not rebuild.
+**Main is red and the site has not moved since c3a0507** (checked 18:15 on 682e4fd): `sql` 301 pass, 3 fail (`unit_make` does not exist: a test pushed without its schema block); `api`: `seed-demo` fails on `POST /api/runs` 500; `health` row 5 (pyright app 32 > 29). With the unsaved files in the tree six health rows are over their ceilings (2, 4, 5, 6, 7, 23). `server-c` and `server-b` have the fix as their first job; every builder was told to test its commit on a clean checkout before a push.
 
-Gates on the newest work (all results in the run folder):
-- Core pass: gates 1 and 2 reproduced it (`core-gates.md`); three minor items logged.
-- Server side, gate 3 on Fable (`gate3-server.md`): FAIL, 4 fix-now items: only 2 of 14 phone formats masked before the AI; one oversized ZIP or a row that always fails can stop the worker for good; events name a role, not the acting user; any user of any client can change the one AI budget.
-- Screens, gate 3 on Fable (`gate3-web.md`): FAIL, 3 fix-now items: no error boundary (one odd reply blanks the app); a session that ends is not handled; the UI writes pilot words ("Bank manager", "position", "Grade").
-- UI wave 4, gates 1 and 2 (`ui3-gates.md`): FAIL: saving tags on a CV answers 422 on live (no `unit_id` sent); tag dialog list covers Save; dark placeholders 3.56 to 1; "position POS-..." written by the UI; a sentence about the file never being sent while the file route still answers.
+After the wave: run `node scripts/seed-demo.mjs https://pragmati-demo.vad37.com` once `live` moves (the schema and seed changed, live data is wiped); gates on the whole wave and on the two un-gated fix passes; story scripts so must steps count; tag `slice-ok-A-1`; the real 10-pair AI pilot after the mock path passes.
 
-Running when this was written (4 Dec, about 17:30):
-- Server fix agent (`server-fix-brief.md`; report due in `server-fix-report.md`): the 4 fix-now items in one schema push, then tests that cannot fail, five unit tests, API tests in CI, the old `hr_position` names out, job `description` stored and returned, `employer`, `place`, `arrived_at` on list rows, tags in the seed, the CV file route.
-- UI fix agent (`ui4-brief.md` plus the items of `ui3-gates.md`; report due in `ui4-report.md`).
+Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Owner feedback (`owner-feedback.md`): 25 items; the owner emptied `docs/feedbacks.md` on 4 Dec and kept the lines in `docs/_old_feedback`. Rows 1, 3, 5, 8, 9, 10, 11, 12 have a build behind them and wait for their gates; rows 13 to 20 are in the UI wave; open with nothing built: 4 (Settings that edit), 16 (old CVs), 21 to 25 (reuse of held CVs, real volumes, 25 real CVs, 1,000 Silico CVs, import from sources).
+Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 0. AI spend: $0.0074 of $10 (mock only). Usage: 48% at 18:00.
 
-Owner rules added 4 Dec: the Week 2 pictures are the core vision (`.agents/docs/architecture/vision.md`); the core is general, client behaviour only in modules and settings (`platform-core.md`, default 70); three cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step; one recruiter per client, no personas, no admin split, no "demo" wording; scripts in TypeScript, uv with a lock, lint, types, tests, CI. Agent-written docs live in `.agents/docs/`; `docs/` is the owner's only. Shared tree: never stash; commit with explicit paths (guide, section 5).
-
-Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 34%, pause at 40% (owner, 4 Dec): start nothing new past the line. Check command: 147 checks, 13 pass.
-
-A push is live about 10 minutes after CI passes (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); the site answers 502 or a sign-in 503 for a minute or two during a deploy.
+A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
 ## Scoreboard
 
