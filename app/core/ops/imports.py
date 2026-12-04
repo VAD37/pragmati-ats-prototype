@@ -18,6 +18,7 @@ from app.core.ops import runs as run_ops
 from app.core.runstate import event
 
 TIMEOUT = 5.0
+ALL_WAITING = 100_000  # "take everything": more than any source holds; the mock sends only what it has
 URL = os.environ.get("SOURCES_MOCK_URL") or config.MOCKS_URL
 
 
@@ -94,7 +95,7 @@ def fetch_batch(pool: str, mock: str, held: list[str], count: int, repeat_in: in
 
 def count_of(spec: dict, fields: dict) -> int:
     if spec.get("pick") == "all_waiting":
-        return int(spec.get("max_per_pull") or 25)
+        return ALL_WAITING  # everything that waits; the source answers with what it holds
     try:
         n = int(fields.get("count") or spec.get("default_count") or 10)
     except (TypeError, ValueError):

@@ -8,6 +8,7 @@ refusal is one stored event (`link.refused`) and one plain message.
 from __future__ import annotations
 
 import secrets
+import threading
 import time
 from collections import defaultdict, deque
 from typing import Any
@@ -25,8 +26,8 @@ router = APIRouter()
 
 
 class OpenIn(BaseModel):
-    code: Any = None
-    password: Any = None
+    code: str | None = None
+    password: str | None = None
 
 
 class AnswerIn(BaseModel):
@@ -37,6 +38,11 @@ class AnswerIn(BaseModel):
 COOKIE = "gid"
 NIL = "00000000-0000-0000-0000-000000000000"
 OPENS_PER_MINUTE = 60  # per visitor address, per api process: stops a flood of guesses at unknown codes
+WRONG_CODES_MAX = 20  # per visitor address: unknown codes tried in WRONG_CODES_WINDOW seconds (security design, logged)
+WRONG_CODES_WINDOW = 600
+HASHES_AT_ONCE = 1  # per api process; the api runs 2 processes, so at most 2 hashes (16 MiB each) at once in all
+_hashing = threading.BoundedSemaphore(HASHES_AT_ONCE)
+_lock = threading.Lock()
 
 REFUSED = {
     "wrong": "The link or the password is wrong. Check both and try again.",
@@ -47,6 +53,7 @@ REFUSED = {
 }
 SESSION_ENDED = ApiError(403, "link_refused", "This page has ended. Open the link again with its password.")
 _recent: dict[str, deque] = defaultdict(deque)
+_wrong: dict[str, deque] = defaultdict(deque)
 
 
 def _refused(state: str) -> ApiError:
@@ -58,15 +65,39 @@ def _visitor(request: Request) -> str:
 
 
 def _throttle(request: Request) -> None:
-    q, now = _recent[_visitor(request)], time.monotonic()
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= OPENS_PER_MINUTE:
-        raise ApiError(429, "slow_down", "Too many tries from this address. Wait a minute and try again.")
-    q.append(now)
-    if len(_recent) > 5000:  # forget addresses that have been quiet
-        for k in [k for k, v in _recent.items() if not v or now - v[-1] > 60]:
-            _recent.pop(k, None)
+    who, now = _visitor(request), time.monotonic()
+    with _lock:
+        q, w = _recent[who], _wrong[who]
+        while q and now - q[0] > 60:
+            q.popleft()
+        while w and now - w[0] > WRONG_CODES_WINDOW:
+            w.popleft()
+        if len(w) >= WRONG_CODES_MAX:
+            raise ApiError(
+                429,
+                "slow_down",
+                "Too many wrong links from this address. Wait 10 minutes and try again.",
+                headers={"Retry-After": str(WRONG_CODES_WINDOW)},
+            )
+        if len(q) >= OPENS_PER_MINUTE:
+            raise ApiError(
+                429,
+                "slow_down",
+                "Too many tries from this address. Wait a minute and try again.",
+                headers={"Retry-After": "60"},
+            )
+        q.append(now)
+        if len(_recent) > 5000:  # forget addresses that have been quiet
+            for k in [k for k, v in _recent.items() if not v or now - v[-1] > 60]:
+                _recent.pop(k, None)
+        if len(_wrong) > 5000:
+            for k in [k for k, v in _wrong.items() if not v or now - v[-1] > WRONG_CODES_WINDOW]:
+                _wrong.pop(k, None)
+
+
+def _wrong_code(request: Request) -> None:
+    with _lock:
+        _wrong[_visitor(request)].append(time.monotonic())
 
 
 def _secure(request: Request) -> bool:
@@ -85,11 +116,23 @@ def open_link(body: OpenIn, request: Request, response: Response):
     with db.tx("r_gate") as cur:
         cur.execute("select * from link_gate(%s)", (ops.code_hash(code),))
         gate = cur.fetchone()
-    if gate:
-        ok, link_id = ops.pw_ok(password, gate["pw_salt"], gate["pw_hash"]), gate["link_id"]
-    else:
-        ops.pw_hash(password, "00" * 16)  # the same time for a code that does not exist
-        ok, link_id = False, NIL
+    if not _hashing.acquire(blocking=False):  # never wait: a full gate answers at once and keeps the api alive
+        raise ApiError(
+            429,
+            "slow_down",
+            "Too many people are opening links just now. Wait a few seconds and try again.",
+            headers={"Retry-After": "5"},
+        )
+    try:
+        if gate:
+            ok, link_id = ops.pw_ok(password, gate["pw_salt"], gate["pw_hash"]), gate["link_id"]
+        else:
+            ops.pw_hash(password, "00" * 16)  # the same time for a code that does not exist
+            ok, link_id = False, NIL
+    finally:
+        _hashing.release()
+    if not gate:
+        _wrong_code(request)
     with db.tx("r_gate") as cur:
         cur.execute("select link_result(%s::uuid, %s, %s) as r", (link_id, ok, token_hash(token)))
         res = cur.fetchone()["r"]

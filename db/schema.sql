@@ -259,6 +259,7 @@ CREATE TABLE runs (
   unit_id      uuid,
   source_id    uuid,
   consent_at   timestamptz,
+  consent_basis text CHECK (consent_basis IN ('stated','source_default')),  -- where the time came from; NULL with no time
   stage        text NOT NULL DEFAULT 'receiving' CHECK (stage IN ('receiving','received','read','identity_hidden','screened','done')),
   status       text NOT NULL DEFAULT 'running' CHECK (status IN ('running','done','failed','stopped')),
   total        int NOT NULL DEFAULT 0,
@@ -350,6 +351,7 @@ CREATE TABLE cvs (
   pages_read   int,
   source_id    uuid,
   consent_at   timestamptz,
+  consent_basis text CHECK (consent_basis IN ('stated','source_default')),
   run_id       uuid REFERENCES runs(id) ON DELETE SET NULL,
   state        text NOT NULL DEFAULT 'received' CHECK (state IN ('received','read','identity_hidden','profiled','failed')),
   fail_code    text,
@@ -370,6 +372,7 @@ CREATE TABLE person_sources (
   source_id   uuid,
   run_id      uuid REFERENCES runs(id) ON DELETE SET NULL,
   consent_at  timestamptz,
+  consent_basis text CHECK (consent_basis IN ('stated','source_default')),
   created_at  timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (person_id, client_id) REFERENCES persons(id, client_id) ON DELETE CASCADE,
   FOREIGN KEY (cv_id, client_id)     REFERENCES cvs(id, client_id)     ON DELETE CASCADE,
@@ -705,7 +708,20 @@ CREATE TABLE notification_seen (
 CREATE TABLE outbox_cursors (
   listener       text PRIMARY KEY,
   last_event_id  bigint NOT NULL DEFAULT 0,
+  last_tx        xid8 NOT NULL DEFAULT '0',   -- the cursor is the pair (last_tx, last_event_id)
   updated_at     timestamptz NOT NULL DEFAULT now()
+);
+
+-- An event a listener failed on. It is tried again up to a bound; then it is set aside (the cursor moves past it)
+-- with a code, and the operations page shows it. Functions only.
+CREATE TABLE outbox_failures (
+  listener   text NOT NULL,
+  event_id   bigint NOT NULL,
+  tries      int NOT NULL DEFAULT 0,
+  code       text NOT NULL,
+  set_aside  boolean NOT NULL DEFAULT false,
+  at         timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (listener, event_id)
 );
 
 -- Runs and work
@@ -881,10 +897,12 @@ CREATE TABLE events (
   actor_user   uuid,                -- the user who acted; set for every event a user causes (gate 3, 4 Dec)
   details      jsonb NOT NULL DEFAULT '{}',
   created_at   timestamptz NOT NULL DEFAULT now(),
+  tx           xid8 NOT NULL DEFAULT pg_current_xact_id(),  -- the transaction that stored it: the outbox reads by it
   CHECK (actor_kind <> 'user' OR actor_user IS NOT NULL),
   FOREIGN KEY (actor_user, client_id) REFERENCES users(id, client_id)
 );
 CREATE INDEX events_client_at ON events (client_id, at DESC);
+CREATE INDEX events_tx_id ON events (tx, id);
 CREATE INDEX events_run ON events (run_id) WHERE run_id IS NOT NULL;
 CREATE INDEX events_job ON events (job_id) WHERE job_id IS NOT NULL;
 
@@ -967,6 +985,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('tag.set','target_kind','code'),('tag.set','tag_id','code'),('tag.set','on','bool'),
  ('access.blocked','reason','code'),('access.blocked','target_kind','code'),
  ('shortlist.changed','on','bool'),('shortlist.changed','count','num'),
+ ('share.held','level','code'),('share.held','reason','code'),('share.held','count','num'),
  ('share.view_made','level','code'),('share.view_made','name','num'),('share.view_made','email','num'),('share.view_made','phone','num'),('share.view_made','id_number','num'),('share.view_made','link','num'),('share.view_made','address','num'),('share.view_made','birth_date','num'),('share.view_made','pay','num'),('share.view_made','employer','num'),
  ('link.made','level','code'),('link.made','ends_at','code'),('link.made','reviewer_role','code'),('link.made','people','num'),
  ('message.sent','kind','code'),
@@ -997,6 +1016,11 @@ BEGIN
   -- erase_person replaces an erased person's name, email or phone in the reason with [erased]
   IF TG_OP = 'UPDATE' AND TG_ARGV[0] = 'allow_person_move' AND current_setting('app.erasing', true) = 'on'
      AND (to_jsonb(NEW) - 'reason') = (to_jsonb(OLD) - 'reason') AND to_jsonb(NEW) ->> 'reason' LIKE '%[erased]%' THEN
+    RETURN NEW;
+  END IF;
+  -- erase_person replaces an erased person's name words, email or phone in an event's details with [erased]
+  IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'events' AND current_setting('app.erasing', true) = 'on'
+     AND (to_jsonb(NEW) - 'details') = (to_jsonb(OLD) - 'details') AND to_jsonb(NEW) ->> 'details' LIKE '%[erased]%' THEN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION 'add_only: % on % is refused', TG_OP, TG_TABLE_NAME USING ERRCODE = '42501';
@@ -1800,43 +1824,80 @@ END $$;
 
 -- Outbox ----------------------------------------------------------------
 -- The next events after a listener's cursor, those with a name it subscribed to; the cursor moves past everything
--- looked at. The cursor row is locked, so two workers never take the same event. An event stored less than 3 seconds
--- ago may belong to a transaction that has not committed: it waits (events are short transactions). p_replay false:
--- a listener new to the table starts at the newest event.
-CREATE FUNCTION outbox_take(p_listener text, p_names text[], p_limit int DEFAULT 100, p_replay boolean DEFAULT true)
+-- looked at. The cursor row is locked, so two workers never take the same event.
+-- The cursor is a position (transaction, event id) and only events of FINISHED transactions are read: those whose
+-- transaction number is below the oldest transaction still open (pg_snapshot_xmin). A transaction that stays open
+-- for a long time (an unpack) holds back everything after it, and nothing is skipped when it commits: an event can
+-- never appear behind the cursor. p_horizon is only for the tests. p_replay false: a listener new to the table
+-- starts at the newest event.
+CREATE FUNCTION outbox_take(p_listener text, p_names text[], p_limit int DEFAULT 100, p_replay boolean DEFAULT true,
+                            p_horizon xid8 DEFAULT NULL)
 RETURNS TABLE (id bigint, at timestamptz, client_id uuid, unit_id uuid, job_id uuid, run_id uuid, link_id uuid,
                name text, details jsonb)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 #variable_conflict use_column
-DECLARE last_id bigint; upto bigint;
+DECLARE cur_tx xid8; cur_id bigint; new_tx xid8; new_id bigint; horizon xid8;
 BEGIN
   IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
-  INSERT INTO outbox_cursors (listener, last_event_id)
-  VALUES (p_listener, CASE WHEN p_replay THEN 0 ELSE coalesce((SELECT max(e.id) FROM events e), 0) END)
+  INSERT INTO outbox_cursors (listener, last_event_id, last_tx)
+  SELECT p_listener, coalesce(x.id, 0), coalesce(x.tx, '0'::xid8)
+  FROM (SELECT 1) one LEFT JOIN LATERAL
+       (SELECT e.id, e.tx FROM events e WHERE NOT p_replay ORDER BY e.tx DESC, e.id DESC LIMIT 1) x ON true
   ON CONFLICT (listener) DO NOTHING;
-  SELECT c.last_event_id INTO last_id FROM outbox_cursors c WHERE c.listener = p_listener FOR UPDATE;
-  SELECT max(x.id) INTO upto FROM (SELECT e.id FROM events e
-    WHERE e.id > last_id AND e.at < now() - interval '3 seconds' ORDER BY e.id LIMIT greatest(p_limit, 1)) x;
-  IF upto IS NULL THEN RETURN; END IF;
-  UPDATE outbox_cursors c SET last_event_id = upto, updated_at = now() WHERE c.listener = p_listener;
+  SELECT c.last_tx, c.last_event_id INTO cur_tx, cur_id FROM outbox_cursors c WHERE c.listener = p_listener FOR UPDATE;
+  horizon := coalesce(p_horizon, pg_snapshot_xmin(pg_current_snapshot()));
+  SELECT x.tx, x.id INTO new_tx, new_id FROM (
+    SELECT e.tx, e.id FROM events e WHERE (e.tx, e.id) > (cur_tx, cur_id) AND e.tx < horizon
+    ORDER BY e.tx, e.id LIMIT greatest(p_limit, 1)) x ORDER BY x.tx DESC, x.id DESC LIMIT 1;
+  IF new_id IS NULL THEN RETURN; END IF;
+  UPDATE outbox_cursors c SET last_tx = new_tx, last_event_id = new_id, updated_at = now() WHERE c.listener = p_listener;
   RETURN QUERY
     SELECT e.id, e.at, e.client_id, e.unit_id, e.job_id, e.run_id, e.link_id, e.name, e.details
-    FROM events e WHERE e.id > last_id AND e.id <= upto AND e.name = ANY (p_names) ORDER BY e.id;
+    FROM events e WHERE (e.tx, e.id) > (cur_tx, cur_id) AND (e.tx, e.id) <= (new_tx, new_id) AND e.name = ANY (p_names)
+    ORDER BY e.tx, e.id;
 END $$;
 
--- Does this client have the module that owns a listener? (DONE default 83: the mock email and notification listener
--- is a module of both clients.) Reads the module list when it is built (server-m's client_modules); with no such
--- table, or a table that cannot be read this way, every client has it.
+-- A listener failed on one event. Counts the try. At p_max tries the event is set aside: the cursor moves past it,
+-- one row keeps the code, and the operations page lists it. -> true when it was set aside.
+CREATE FUNCTION outbox_fail(p_listener text, p_event bigint, p_code text, p_max int DEFAULT 5) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE n int; t xid8;
+BEGIN
+  IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  INSERT INTO outbox_failures (listener, event_id, tries, code) VALUES (p_listener, p_event, 1, left(p_code, 64))
+  ON CONFLICT (listener, event_id) DO UPDATE SET tries = outbox_failures.tries + 1, code = excluded.code, at = now()
+  RETURNING tries INTO n;
+  IF n < greatest(p_max, 1) THEN RETURN false; END IF;
+  UPDATE outbox_failures SET set_aside = true WHERE listener = p_listener AND event_id = p_event;
+  SELECT e.tx INTO t FROM events e WHERE e.id = p_event;
+  UPDATE outbox_cursors c SET last_tx = t, last_event_id = p_event, updated_at = now()
+    WHERE c.listener = p_listener AND (c.last_tx, c.last_event_id) < (t, p_event);
+  RETURN true;
+END $$;
+
+-- What was set aside for this client, for the operations page.
+CREATE FUNCTION outbox_set_aside() RETURNS TABLE (listener text, event_name text, code text, tries int, at timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  PERFORM _need_user();
+  RETURN QUERY SELECT f.listener, e.name, f.code, f.tries, f.at FROM outbox_failures f JOIN events e ON e.id = f.event_id
+    WHERE f.set_aside AND e.client_id = ctx_client() ORDER BY f.at DESC LIMIT 50;
+END $$;
+
+-- Does this client have the module that owns a listener, switched on? (DONE default 83: the mock email and notice
+-- listener is a module of both clients.) The role guard sits outside the handler so it is never swallowed; any other
+-- fault answers false: a fault never gives a client a module's mail.
 CREATE FUNCTION outbox_module_on(p_client uuid, p_module text) RETURNS boolean
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE yes boolean;
 BEGIN
   IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
-  IF to_regclass('public.client_modules') IS NULL THEN RETURN true; END IF;
-  EXECUTE 'SELECT EXISTS (SELECT 1 FROM client_modules WHERE client_id = $1 AND module = $2)' INTO yes USING p_client, p_module;
-  RETURN yes;
-EXCEPTION WHEN OTHERS THEN
-  RETURN true;
+  BEGIN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM client_modules WHERE client_id = $1 AND module = $2 AND enabled)' INTO yes USING p_client, p_module;
+    RETURN coalesce(yes, false);
+  EXCEPTION WHEN OTHERS THEN
+    RETURN false;
+  END;
 END $$;
 
 -- One feed row for one event. The same event twice is one row.
@@ -2149,6 +2210,68 @@ BEGIN
   END IF;
 END $$;
 
+-- Erasing a person from the free text of other rows (gate 3, next 1). `_erase_fold` writes a text with tone marks and
+-- other accents removed, one character for one, so a position in it is a position in the original. `_erase_text`
+-- replaces each whole-word match of the patterns with [erased]: "plan" is not a match for "Lan".
+CREATE FUNCTION _erase_fold(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$
+  SELECT lower(translate(t, 'àÀáÁạẠảẢãÃâÂầẦấẤậẬẩẨẫẪăĂằẰắẮặẶẳẲẵẴèÈéÉẹẸẻẺẽẼêÊềỀếẾệỆểỂễỄìÌíÍịỊỉỈĩĨòÒóÓọỌỏỎõÕôÔồỒốỐộỘổỔỗỖơƠờỜớỚợỢởỞỡỠùÙúÚụỤủỦũŨưƯừỪứỨựỰửỬữỮỳỲýÝỵỴỷỶỹỸđĐäåāąÄÅçćčÇëēęěËïîīÏñńÑöøōÖØšşŠüūůÜžźżŽÿ', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiioooooooooooooooooooooooooooooooooouuuuuuuuuuuuuuuuuuuuuuyyyyyyyyyyddaaaaaacccceeeeeiiiinnnooooosssuuuuzzzzy'))
+$f$;
+
+CREATE FUNCTION _erase_text(t text, pats text[]) RETURNS text LANGUAGE plpgsql IMMUTABLE AS $f$
+DECLARE out text := ''; rest text := t; f text := _erase_fold(t); m text[]; p text; best text[]; cut int;
+BEGIN
+  IF t IS NULL THEN RETURN NULL; END IF;
+  LOOP
+    best := NULL;
+    FOREACH p IN ARRAY pats LOOP
+      m := regexp_match(f, '^(.*?)(' || p || ')');
+      IF m IS NOT NULL AND (best IS NULL OR length(m[1]) < length(best[1])
+                            OR (length(m[1]) = length(best[1]) AND length(m[2]) > length(best[2]))) THEN
+        best := m;
+      END IF;
+    END LOOP;
+    EXIT WHEN best IS NULL OR length(best[2]) = 0;
+    cut := length(best[1]) + length(best[2]);
+    out := out || substr(rest, 1, length(best[1])) || '[erased]';
+    rest := substr(rest, cut + 1);
+    f := substr(f, cut + 1);
+  END LOOP;
+  RETURN out || rest;
+END $f$;
+
+-- The patterns for one person: the whole name, the email, the phone (digits with any separators, with or without
+-- the country code 84), and each name word of 3 letters or more. Whole words only.
+CREATE FUNCTION _erase_patterns(p_name text, p_email text, p_phone text) RETURNS text[]
+LANGUAGE plpgsql IMMUTABLE AS $f$
+DECLARE pats text[] := '{}'; w text; ws text[]; d text; core text; esc text := '([.^$*+?()\[\]{}|\\-])';
+BEGIN
+  IF p_name IS NOT NULL AND length(btrim(p_name)) >= 3 THEN
+    ws := regexp_split_to_array(btrim(_erase_fold(p_name)), '[^[:alnum:]]+');
+    ws := array_remove(ws, '');
+    IF cardinality(ws) > 1 THEN
+      pats := pats || ('(?<![[:alnum:]_])' || (SELECT string_agg(regexp_replace(x, esc, '\\\1', 'g'), '[^[:alnum:]]+') FROM unnest(ws) x)
+                       || '(?![[:alnum:]_])');
+    END IF;
+    FOREACH w IN ARRAY ws LOOP
+      IF length(w) >= 3 THEN
+        pats := pats || ('(?<![[:alnum:]_])' || regexp_replace(w, esc, '\\\1', 'g') || '(?![[:alnum:]_])');
+      END IF;
+    END LOOP;
+  END IF;
+  IF p_email IS NOT NULL AND length(btrim(p_email)) >= 3 THEN
+    pats := pats || ('(?<![[:alnum:]_])' || regexp_replace(_erase_fold(btrim(p_email)), esc, '\\\1', 'g') || '(?![[:alnum:]_])');
+  END IF;
+  IF p_phone IS NOT NULL THEN
+    d := regexp_replace(p_phone, '[^0-9]', '', 'g');
+    IF length(d) >= 8 THEN
+      core := regexp_replace(d, '^(84|0)', '');  -- the same number with 0, +84 or 84 in front
+      pats := pats || ('(?<![0-9])(?:\+?84|0)?[^0-9]*' || regexp_replace(core, '(.)', '\1[^0-9]*', 'g') || '(?![0-9])');
+      pats := pats || ('(?<![0-9])' || regexp_replace(d, '(.)', '\1[^0-9]*', 'g') || '(?![0-9])');
+    END IF;
+  END IF;
+  RETURN pats;
+END $f$;
+
 -- People ----------------------------------------------------------------------
 -- The erase walk (security design, question 2 and section 3). Any signed-in user (DONE.md default 68), for a
 -- person the caller can see, 10 an hour per client. Returns the receipt id. The receipt holds counts, never a personal field.
@@ -2156,7 +2279,7 @@ CREATE FUNCTION erase_person(p_person_id uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); pr persons; t record; n bigint; total bigint := 0; ntab int := 1;
         counts jsonb := '{}'; cv_ids uuid[]; run_ids uuid[]; blanked jsonb := '{}'; unlinked bigint; work_n bigint;
-        waiting bigint; rid uuid; v text; pat text; col record;
+        waiting bigint; rid uuid; pats text[]; col record;
 BEGIN
   PERFORM _need_user();
   SELECT * INTO pr FROM persons WHERE id = p_person_id AND client_id = c FOR UPDATE;
@@ -2192,22 +2315,23 @@ BEGIN
   GET DIAGNOSTICS work_n = ROW_COUNT;
   SELECT count(*) INTO unlinked FROM run_items WHERE cv_id = ANY (cv_ids);
 
-  -- 3. the person's name, email and phone written in the client's other rows: replaced with [erased]
+  -- 3. the person's name, name words, email and phone written in the client's other free text: replaced with [erased]
+  --    (whole words only; tone marks and case do not matter). Events hold no free text; they are checked all the same.
   PERFORM set_config('app.erasing', 'on', true);
-  FOR col IN SELECT * FROM (VALUES ('notes','body'), ('decisions','reason'), ('link_answers','comment'),
-                                   ('overrules','reason'), ('tags','name')) x(tbl, colname) LOOP
-    n := 0;
-    FOREACH v IN ARRAY ARRAY[pr.name, pr.email, pr.phone] LOOP
-      CONTINUE WHEN v IS NULL OR length(btrim(v)) < 3;
-      pat := regexp_replace(btrim(v), '([.^$*+?()\[\]{}|\\-])', '\\\1', 'g');
-      EXECUTE format('UPDATE %I SET %I = regexp_replace(%I, $1, ''[erased]'', ''gi'') '
-                     'WHERE client_id = $2 AND position(lower($3) IN lower(%I)) > 0', col.tbl, col.colname, col.colname, col.colname)
-        USING pat, c, btrim(v);
-      GET DIAGNOSTICS total = ROW_COUNT;
-      n := n + total;
+  pats := _erase_patterns(pr.name, pr.email, pr.phone);
+  IF cardinality(pats) > 0 THEN
+    FOR col IN SELECT * FROM (VALUES ('notes','body'), ('decisions','reason'), ('link_answers','comment'),
+                                     ('overrules','reason'), ('tags','name')) x(tbl, colname) LOOP
+      EXECUTE format('UPDATE %I SET %I = _erase_text(%I, $1) WHERE client_id = $2 AND _erase_fold(%I) ~ ANY ($1)',
+                     col.tbl, col.colname, col.colname, col.colname) USING pats, c;
+      GET DIAGNOSTICS n = ROW_COUNT;
+      IF n > 0 THEN blanked := blanked || jsonb_build_object(col.tbl, n); END IF;
     END LOOP;
-    IF n > 0 THEN blanked := blanked || jsonb_build_object(col.tbl, n); END IF;
-  END LOOP;
+    UPDATE events SET details = _erase_text(details::text, pats)::jsonb
+      WHERE client_id = c AND _erase_fold(details::text) ~ ANY (pats);
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF n > 0 THEN blanked := blanked || jsonb_build_object('events', n); END IF;
+  END IF;
   PERFORM set_config('app.erasing', '', true);
   SELECT sum((x.value)::bigint) INTO total FROM jsonb_each_text(counts) x;
 
@@ -2369,7 +2493,9 @@ GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean),
 GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text, text, int), link_take_back(uuid), link_confirm(uuid),
                           run_stop(uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text), guest_info() TO r_guest;
-GRANT EXECUTE ON FUNCTION outbox_take(text, text[], int, boolean), feed_put(bigint, text, uuid, uuid, uuid, uuid, uuid, timestamptz, jsonb),
+REVOKE EXECUTE ON FUNCTION outbox_set_aside() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION outbox_set_aside() TO r_user;
+GRANT EXECUTE ON FUNCTION outbox_take(text, text[], int, boolean, xid8), outbox_fail(text, bigint, text, int), feed_put(bigint, text, uuid, uuid, uuid, uuid, uuid, timestamptz, jsonb),
                           outbox_link_info(uuid), outbox_module_on(uuid, text) TO r_jobs;
 GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
@@ -2513,7 +2639,12 @@ BEGIN
 END $$;
 
 -- When the people of a source agreed to be held, as the source's own default (empty: the time of the upload).
+-- (server-fix-2) A consent time is stored only when someone stated it or a user set the source's default in Settings;
+-- with no time there is no basis. No time is ever made up from the upload clock.
 ALTER TABLE sources ADD COLUMN consent_default timestamptz;
+ALTER TABLE runs ADD CONSTRAINT runs_consent_pair CHECK ((consent_at IS NULL) = (consent_basis IS NULL));
+ALTER TABLE cvs ADD CONSTRAINT cvs_consent_pair CHECK ((consent_at IS NULL) = (consent_basis IS NULL));
+ALTER TABLE person_sources ADD CONSTRAINT person_sources_consent_pair CHECK ((consent_at IS NULL) = (consent_basis IS NULL));
 
 REVOKE EXECUTE ON FUNCTION unit_make(text, text, uuid), unit_edit(uuid, text, text, uuid, boolean), unit_drop(uuid),
                            run_add_items(uuid, uuid[]), ops_work_counts(), client_file_hashes() FROM PUBLIC;

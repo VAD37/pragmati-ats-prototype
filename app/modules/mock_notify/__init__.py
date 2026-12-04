@@ -1,7 +1,8 @@
 """Mock email and notifications (DONE.md default 83): a message on screen and a line in the log; nothing is really sent.
 
-Its listeners are the outbox's `feed` and `mail` (app/jobs/outbox.py, server-b's): they run only for a client that has
-this module on. This package names it for `GET /api/modules`; it runs no code of its own.
+Its listener is the outbox's `mail` (app/jobs/outbox.py): the notice in the sender's message box, only for a client
+that has this module on. The "Recent" feed and the bell are core (listener `feed`), the same for every client. This
+package names the module for `GET /api/modules`; it runs no code of its own.
 """
 
 NAME = "mock_notify"

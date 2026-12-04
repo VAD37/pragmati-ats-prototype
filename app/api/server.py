@@ -45,7 +45,7 @@ async def rules(request: Request, call_next):
 
 @app.exception_handler(ApiError)
 async def api_error(_: Request, e: ApiError):
-    return error(e.status, e.code, e.message, getattr(e, "field", None), getattr(e, "extra", None))
+    return error(e.status, e.code, e.message, getattr(e, "field", None), getattr(e, "extra", None), getattr(e, "headers", None))
 
 
 @app.exception_handler(RequestValidationError)

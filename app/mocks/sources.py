@@ -57,7 +57,7 @@ def waiting(pool: str, source: str, data: dict):
 
 @router.post("/mock/sources/{pool}/{source}/pull")
 def pull(pool: str, source: str, data: dict):
-    count = max(1, min(int(data.get("count") or 10), 50))
+    count = max(1, min(int(data.get("count") or 10), 5000))
     repeat_in = int(data.get("repeat_in") or 0)  # 0: a source that never sends a file twice
     new, held = held_of(manifest(pool), set(data.get("held") or []), source)
     rng = random.Random()

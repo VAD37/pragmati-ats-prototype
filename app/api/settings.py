@@ -4,6 +4,7 @@ Every write is a named operation in app/core/ops/settings.py; this file reads an
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Response
+from pydantic import BaseModel
 
 from app.api.bodies import Obj, fields
 from app.api.session import current, user_tx
@@ -85,6 +86,18 @@ def read(facts: dict = Depends(current)):
         "tags": tags,
         "templates": templates,
     }
+
+
+class LevelHidesIn(BaseModel):
+    """What each sharing level hides: level name -> kinds. The floor and the kind names are checked by the operation."""
+
+    value: dict[str, list[str]]
+
+
+@router.put("/api/settings/level_hides")
+def put_level_hides(payload: LevelHidesIn, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        return ops.set_value(cur, facts, "level_hides", payload.value)
 
 
 @router.put("/api/settings/{key}")

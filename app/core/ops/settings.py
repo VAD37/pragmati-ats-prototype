@@ -10,6 +10,8 @@ from datetime import datetime
 
 import psycopg
 
+from app.core import floors
+from app.core import mask as M
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.runstate import event
 
@@ -35,6 +37,10 @@ VALUE_KEYS = (
     "job_ref",
 )
 DEFAULTS = {"cv_max_age_months": 24, "cv_download": False}
+# Floors and ceilings in code, for the numbers that guard the data (any user of the client can set them: no staff-role
+# guard, DONE default 70). The screens read the same numbers from the refusal text.
+WRONG_MIN, WRONG_MAX = 3, 10
+IDLE_MIN, IDLE_MAX = 5, 240
 
 
 def _bad(message: str, field: str | None = None) -> Refused:
@@ -115,11 +121,11 @@ def set_value(cur, facts: dict, key: str, value) -> dict:
         if value not in (cur_values.get("link_levels_offered") or []):
             raise Refused(422, "level_not_offered", "The default level must be one of the levels offered.", "value")
     elif key == "link_hours":
-        value = _int(value, 1, 720)
+        value = _int(value, 1, 1440)  # the same range as `link_make` in the database (60 days)
     elif key == "link_max_wrong":
-        value = _int(value, 1, 20)
+        value = _int(value, WRONG_MIN, WRONG_MAX)  # 1 would lock a link on a typo; over 10 is no lock
     elif key == "session_idle_minutes":
-        value = _int(value, 1, 480)
+        value = _int(value, IDLE_MIN, IDLE_MAX)
     elif key == "cv_max_age_months":
         value = _int(value, 0, 600)
     elif key == "nice_half":
@@ -133,6 +139,19 @@ def set_value(cur, facts: dict, key: str, value) -> dict:
     elif key == "level_hides":
         if not isinstance(value, dict) or not value or any(not isinstance(v, list) for v in value.values()):
             raise _bad("This is a list of what each level hides.", "value")
+        for level, hidden in value.items():
+            if any(k not in M.KINDS for k in hidden):
+                raise _bad("A level hides only these: " + ", ".join(floors.KIND_WORDS.values()) + ".", "value")
+            lacking = floors.level_missing(level, hidden)
+            if lacking:
+                words = ", ".join(floors.KIND_WORDS[k] for k in lacking)
+                raise Refused(
+                    422,
+                    "level_below_floor",
+                    f"The {level} level must hide at least what the platform keeps hidden. Add to it: {words}.",
+                    "value",
+                    {"level": level, "missing": lacking},
+                )
         gone = set(cur_values.get("link_levels_offered") or []) - set(value)
         if gone:
             raise Refused(
@@ -341,11 +360,21 @@ def add_reviewer(cur, facts: dict, fields: dict) -> dict:
     return reviewer_row(cur, rid)
 
 
+def _reviewer_in_reach(cur, facts: dict, rid: str, lock: bool = False) -> None:
+    """The reviewer is in a unit the caller has, or has no unit (a client-wide row). Another unit's reviewer is not
+    found, the same answer as one that does not exist."""
+    if lock:
+        cur.execute("select unit_id from reviewers where id = %s for update", (rid,))
+    else:
+        cur.execute("select unit_id from reviewers where id = %s", (rid,))
+    r = cur.fetchone()
+    if not r or (r["unit_id"] and str(r["unit_id"]) not in {str(u) for u in facts.get("unit_ids") or []}):
+        raise NOT_FOUND
+
+
 def patch_reviewer(cur, facts: dict, rid: str, fields: dict) -> dict:
     rid = uid(rid)
-    cur.execute("select id from reviewers where id = %s for update", (rid,))
-    if not cur.fetchone():
-        raise NOT_FOUND
+    _reviewer_in_reach(cur, facts, rid, lock=True)
     f = _reviewer_fields(cur, facts, fields, True)
     cur.execute(
         """update reviewers set label = coalesce(%s, label), mock_address = coalesce(%s, mock_address),
@@ -360,6 +389,7 @@ def patch_reviewer(cur, facts: dict, rid: str, fields: dict) -> dict:
 
 def drop_reviewer(cur, facts: dict, rid: str) -> None:
     rid = uid(rid)
+    _reviewer_in_reach(cur, facts, rid)
     cur.execute("savepoint drop_rv")
     try:
         cur.execute("delete from reviewers where id = %s", (rid,))
@@ -405,9 +435,10 @@ def put_route(cur, facts: dict, unit_id: str, fields: dict) -> None:
         seen.add((step, rid))
         rows.append((step, rid, it["level"]))
     for _, rid, _l in rows:
-        cur.execute("select 1 from reviewers where id = %s", (rid,))
-        if not cur.fetchone():
-            raise _bad("A person in the route is not in the list of reviewers.", "items")
+        try:
+            _reviewer_in_reach(cur, facts, rid)
+        except Refused:
+            raise _bad("A person in the route is not in the list of reviewers.", "items") from None
     cur.execute("delete from review_routes where unit_id = %s", (unit_id,))
     for step, rid, level in rows:
         cur.execute(

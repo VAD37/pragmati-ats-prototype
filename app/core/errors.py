@@ -4,9 +4,11 @@ Texts follow .agents/docs/product/messages.md by code."""
 
 
 class Refused(Exception):
-    def __init__(self, status: int, code: str, message: str, field: str | None = None, extra: dict | None = None):
+    def __init__(self, status: int, code: str, message: str, field: str | None = None, extra: dict | None = None,
+                 headers: dict | None = None):
         super().__init__(code)
         self.status, self.code, self.message, self.field = status, code, message, field
+        self.headers = headers or {}   # answer headers, e.g. Retry-After on a 429
         self.extra = extra or {}   # more codes for the error object (confirm_needed: module, reason)
 
 

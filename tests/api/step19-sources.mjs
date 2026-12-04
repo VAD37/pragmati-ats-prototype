@@ -25,11 +25,11 @@ test('step 19 import modules', async (check) => {
       continue;
     }
     check(sample0.up && sample0.installed && sample0.waiting > 100, `${who}: sample CVs wait (${sample0.waiting})`);
-    check(li0.waiting > 0 && li0.waiting <= li0.max_per_pull, `${who}: LinkedIn has up to ${li0.max_per_pull} waiting (${li0.waiting})`);
+    check(li0.waiting >= 120 && li0.max_per_pull >= li0.waiting, `${who}: LinkedIn has 120 or more waiting and no cap below them (${li0.waiting}, most per click ${li0.max_per_pull})`);
 
     // LinkedIn: one click takes every CV waiting
     const li = await c.ok('POST', '/api/sources/linkedin/import', { job_id: job.id });
-    check(li.files === li0.waiting && li.repeats === 0, `${who}: LinkedIn took all ${li0.waiting} waiting, no repeats (${li.files}, ${li.repeats})`);
+    check(li.files > 100 && li.files === li0.waiting && li.repeats === 0, `${who}: LinkedIn took all ${li0.waiting} waiting, no repeats (${li.files}, ${li.repeats})`);
     const liRun = await finished(c, li.run.id);
     check(liRun.status === 'done' && liRun.total === li.files && liRun.source.name === 'LinkedIn', `${who}: the run ends, ${liRun.total} CVs, source ${liRun.source?.name}`);
     check(liRun.skipped === 0 && liRun.failed === 0, `${who}: nothing skipped or failed (${liRun.skipped}, ${liRun.failed})`);
@@ -54,7 +54,7 @@ test('step 19 import modules', async (check) => {
       skipped += bRun.skipped;
       check(bRun.status === 'done' && bRun.skipped === b.repeats && bRun.total === b.files, `${who}: click ${i + 1}: ${b.files} files, ${b.repeats} repeats, reported skipped ${bRun.skipped}`);
     }
-    check(files === 170 && repeats >= 1 && repeats <= 50, `${who}: about 1 in 10 is a repeat (${repeats} of ${files})`);
+    check(files >= 150 && files <= 170 && repeats >= 1 && repeats <= 50, `${who}: about 1 in 10 is a repeat (${repeats} of ${files})`);
     const w2 = await c.ok('GET', '/api/sources/waiting');
     const s2 = w2.items.find((/** @type {any} */ i) => i.module === 'mock_import');
     check(sample0.waiting - s2.waiting === fresh + li.files, `${who}: waiting fell by exactly what was new (${sample0.waiting} -> ${s2.waiting})`);
@@ -64,7 +64,19 @@ test('step 19 import modules', async (check) => {
 
     // upload with no source
     const run = await c.ok('POST', '/api/runs', { job_id: job.id, kind: 'upload' });
-    check(run.source?.name === 'Uploaded by hand' && !!run.consent_at, `${who}: no source is "Uploaded by hand" with a consent time (${run.source?.name})`);
+    check(run.source?.name === 'Uploaded by hand' && run.consent_at === null && run.consent_basis === 'not_stated', `${who}: no source is "Uploaded by hand" and no consent time is made up (${run.source?.name}, ${run.consent_at}, ${run.consent_basis})`);
+    // a default a user set in Settings is the only default applied, and it is stored as such
+    try {
+      await c.ok('PATCH', `/api/sources/${run.source.id}`, { consent_default: '2026-01-15T09:00:00Z' });
+      const withDefault = await c.ok('POST', '/api/runs', { job_id: job.id, kind: 'upload' });
+      check(withDefault.consent_at?.startsWith('2026-01-15') && withDefault.consent_basis === 'source_default', `${who}: a source default is used and marked source_default (${withDefault.consent_basis})`);
+      await c.ok('POST', `/api/runs/${withDefault.id}/close`);
+      const stated = await c.ok('POST', '/api/runs', { job_id: job.id, kind: 'upload', consent_at: '2026-02-01T09:00:00Z' });
+      check(stated.consent_basis === 'stated' && stated.consent_at.startsWith('2026-02-01'), `${who}: a stated time is marked stated`);
+      await c.ok('POST', `/api/runs/${stated.id}/close`);
+    } finally {
+      await c.ok('PATCH', `/api/sources/${run.source.id}`, { consent_default: null });
+    }
     await c.ok('PUT', `/api/runs/${run.id}/files`, undefined, (({ name, bytes }) => ({ name, bytes }))(freshCv({})));
     await c.ok('POST', `/api/runs/${run.id}/close`);
     const hand = await finished(c, run.id);

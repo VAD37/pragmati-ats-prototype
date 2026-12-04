@@ -20,7 +20,8 @@ test('step 63 settings that edit', async (check) => {
     const put = await c.ok('PUT', '/api/settings/link_hours', { value: 48 });
     check(put.value === 48, `${who}: link_hours saved`); await step('a value');
     check((await c.ok('GET', '/api/settings')).values.link_hours === 48, `${who}: and read back at once`);
-    check(await bad(c, 'PUT', '/api/settings/link_hours', { value: 721 }) === 'bad_request', `${who}: link_hours over 720 refused`);
+    check(await bad(c, 'PUT', '/api/settings/link_hours', { value: 1441 }) === 'bad_request', `${who}: link_hours over 1,440 (the database's own limit) refused`);
+    check((await c.call('PUT', '/api/settings/link_hours', { value: 1440 })).status === 200, `${who}: link_hours 1,440 accepted: screen and database agree`); await step('link_hours at its top');
     check(await bad(c, 'PUT', '/api/settings/link_default_level', { value: 'original' }) === 'level_not_offered', `${who}: a level not offered refused`);
     check(await bad(c, 'PUT', '/api/settings/brand', { value: { accent: 'red' } }) === 'bad_request', `${who}: a colour that is not #rrggbb refused`);
     check((await c.call('PUT', '/api/settings/sign_in_user', { value: 'x' })).status === 404, `${who}: a key that is not editable: 404`);

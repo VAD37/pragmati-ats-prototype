@@ -1,6 +1,7 @@
 // Steps 12 to 16 on the plain client (no module at all): the core runs the whole sharing story alone. A shortlist of 5,
 // hide identity, send to the people the unit names, the reviewer answers, the recruiter confirms. With no module there
-// is no feed and no notice (the outbox listeners belong to the module `mock_notify`) and no pod restriction.
+// is no notice in the message box (the `mail` listener belongs to the module `mock_notify`) and no pod restriction; the
+// "Recent" feed is core and is there.
 import { Client, sleep, test } from './lib.mjs';
 import { SHORT, jobWithCvs, freshShortlist, sendOne, reviewer, allEvents, eventsOf } from './lib/share.mjs';
 
@@ -27,7 +28,9 @@ test('step 16 on the plain client: the core alone', async (check) => {
   check((await allEvents(c, 'name=person.restricted')).length === restricted0, 'no module: nobody is kept to a pod');
   await sleep(9000);   // the listeners would have run by now
   const feed = await c.ok('GET', '/api/notifications?limit=50');
-  check(feed.total === 0 && feed.unread === 0, `no module: the feed is empty (${feed.total})`);
+  // "Recent" is core (gate 1, item 7): the plain client sees what happened; only the module's notices are missing
+  const kinds = new Set(feed.items.map((/** @type {any} */ i) => i.kind));
+  check(feed.total >= 1 && kinds.has('run_done') && kinds.has('confirmed'), `no module: the core feed still lists what happened (${feed.total}: ${[...kinds].join(', ')})`);
   const box = (await c.ok('GET', '/mock/messages')).items;
   check(!box.some((/** @type {any} */ m) => m.kind === 'notice'), 'no module: no notice in the message box');
 });

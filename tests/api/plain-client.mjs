@@ -70,6 +70,17 @@ test('plain client', async (check) => {
   const { run } = await runOf(c, job.id, files, { client: T, source: fx.sources[0].id });
   check(run.status === 'done' && run.total === files.length, `step 2: the run of ${files.length} CVs ends (${run.status}, failed ${run.failed}, skipped ${run.skipped})`);
 
+  // "Recent" is core (default 73): the bell works with no module. The feed is built from the events by a core listener.
+  let recent = { items: [], unread: 0, total: 0 };
+  for (let i = 0; i < 30; i++) {
+    recent = await c.ok('GET', '/api/notifications?limit=100');
+    if (recent.items.some((x) => x.kind === 'run_done' && x.run_id === run.id)) break;
+    await sleep(1000);
+  }
+  const kinds = new Set(recent.items.filter((x) => x.job?.id === job.id).map((x) => x.kind));
+  check(kinds.has('job_made') && kinds.has('run_done') && recent.unread > 0, `Recent: the plain client's bell shows its job and its finished run, with no module (${[...kinds].join(', ')}; ${recent.unread} unread)`);
+  check((await c.ok('POST', '/api/notifications/seen')).unread === 0 && (await c.ok('GET', '/api/notifications?limit=1')).unread === 0, 'Recent: seen empties the count');
+
   // Step 5: the screened list.
   const list = await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`);
   check(list.total > 0 && ['strong', 'good', 'partial', 'low'].every((b) => typeof list.bands[b] === 'number'), `step 5: the screened list has ${list.total} rows in four bands (${JSON.stringify(list.bands)})`);

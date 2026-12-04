@@ -15,6 +15,7 @@ import hmac
 import re
 import secrets
 
+from app.core import floors
 from app.core import mask as M
 from app.core import modules
 from app.core import patterns as P
@@ -81,7 +82,8 @@ def check_level(st: dict, level: str | None) -> str:
 
 def hides(st: dict, level: str) -> set[str]:
     v = (st.get("level_hides") or {}).get(level)
-    return {k for k in v if k in M.KINDS} if isinstance(v, list) else set(M.KINDS)
+    got = {k for k in v if k in M.KINDS} if isinstance(v, list) else set(M.KINDS)
+    return floors.with_floor(level, got)  # a level never shows more than the platform's floor, whatever the row says
 
 
 # ---------------------------------------------------------------- step 12: the shortlist
@@ -250,25 +252,69 @@ def _short_cv(cur, cv_id, rendered: dict) -> dict:
     return {"kind": "short", "roles": roles, "facts": fs}
 
 
+HELD_TEXT = {
+    "identity_step_missing": "Identity was not hidden for this CV yet, or no name was found in it, so it cannot be shown.",
+    "identity_left": "Some personal details could not be hidden fully, so this person is not shown to the reviewer.",
+}
+
+
+def _held_entry(p: dict, reason: str, kinds: list[str]) -> dict:
+    return {
+        "application_id": p["id"],
+        "name": p["name"] or "Name not found",
+        "reason": reason,
+        "reason_text": HELD_TEXT[reason],
+        "kinds": kinds,
+    }
+
+
+def judge(cur, p: dict, hidden: set[str]):
+    """Can this person be shown with these kinds hidden? -> (the masking row, the reason held or None, the kinds
+    left over, the lines at the level, the counts by kind)."""
+    cur.execute("select masking_version, scan_ok from cv_masked where cv_id = %s", (p["cv_id"],))
+    masked = cur.fetchone()
+    if not masked or ("name" in hidden and not masked["scan_ok"]):
+        return masked, "identity_step_missing", [], [], {}
+    lines, counts = lines_at(cur, p["cv_id"], hidden)
+    kinds = left_over(lines, p, hidden)
+    return masked, ("identity_left" if kinds else None), kinds, lines, counts
+
+
+def held_now(cur, job_id, level: str, st: dict) -> list[dict]:
+    """The shortlisted people who cannot be shown at this level right now, each with the reason. Writes nothing."""
+    hidden = hides(st, level)
+    out = []
+    for p in shortlisted(cur, job_id):
+        _, reason, kinds, _, _ = judge(cur, p, hidden)
+        if reason:
+            out.append(_held_entry(p, reason, kinds))
+    return out
+
+
 def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: dict) -> dict:
     """The shared view of each shortlisted person at each level: what a reviewer sees, made ready, so a guest never
     reads the CV tables. No AI call. One `share.view_made` event per CV and level, with counts by kind. A person
     whose text still holds something of a hidden kind after the replacement, or whose identity-hiding step has not
-    run, gets no view at that level and is counted in `held`. -> {level: {made, held}, ...}."""
+    run, gets no view at that level: they are not silently dropped. Each is counted in `held`, listed in
+    `held_people` with the reason, and written as one `share.held` event (default 24, gate 1 fail 6).
+    -> {level: {made, held, held_people}, ...}."""
     people = shortlisted(cur, job_id)
-    out = {lv: {"level": lv, "made": 0, "held": 0, "counts": {}} for lv in levels}
+    out = {lv: {"level": lv, "made": 0, "held": 0, "held_people": [], "counts": {}} for lv in levels}
     for p in people:
-        cur.execute("select masking_version, scan_ok from cv_masked where cv_id = %s", (p["cv_id"],))
-        masked = cur.fetchone()
         card_in = cards.get(str(p["cv_id"])) or {}
         for lv in levels:
             hidden = hides(st, lv)
-            if not masked or ("name" in hidden and not masked["scan_ok"]):
+            masked, reason, kinds, lines, counts = judge(cur, p, hidden)
+            if reason:
                 out[lv]["held"] += 1
-                continue
-            lines, counts = lines_at(cur, p["cv_id"], hidden)
-            if left_over(lines, p, hidden):
-                out[lv]["held"] += 1
+                out[lv]["held_people"].append(_held_entry(p, reason, kinds))
+                event(
+                    cur,
+                    "share.held",
+                    {"level": lv, "reason": reason, "count": len(kinds)},
+                    job_id=str(p["job_id"]),
+                    subject_key=str(p["event_key"]),
+                )
                 continue
             rendered = {x["id"]: x for x in lines}
             card = {"title": card_in.get("title"), "years": card_in.get("years")}
