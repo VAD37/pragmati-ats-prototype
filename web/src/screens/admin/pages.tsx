@@ -80,7 +80,7 @@ function OpsBody({ o }: { o: Ops }) {
     [t('ops.runsWaiting'), o.runs.running, true],
     [t('ops.filesWaiting'), o.runs.waiting_files, true],
     [t('ops.aiCalls'), o.ai.calls, true],
-    [t('ops.costOwn'), usdSmall(o.ai.cost_usd), false],
+    [t('ops.costOwn'), usdSmall(o.ai.own_usd ?? o.ai.cost_usd), false],
     [t('ops.errors'), errTotal, true],
   ];
   if (o.ai.outside_product_usd !== undefined) cards.splice(4, 0, [t('ops.costOutside'), usdSmall(o.ai.outside_product_usd), false]);
@@ -196,9 +196,21 @@ function BasisChip({ b }: { b: Basis }) {
   return <span className={`basis ${b}`}>{t(`num.basis.${b}` as 'num.basis.measured')}</span>;
 }
 const UNITS = ['days', 'hours', 'minutes', 'seconds', 'CVs', 'characters'];
-function val(v: number | null | undefined, unit: string, text?: string | null) {
+const SECS: Record<string, number> = { days: 86400, hours: 3600, minutes: 60, seconds: 1 };
+/** A measured duration is shown in the unit that fits its size; the stored value does not change. */
+function fitTime(v: number, unit: string): [number, string] {
+  const s = Math.abs(v) * SECS[unit];
+  const to = s >= 86400 ? 'days' : s >= 3600 ? 'hours' : s >= 60 ? 'minutes' : 'seconds';
+  const n = (v * SECS[unit]) / SECS[to];
+  return [Math.round(n * 100) / 100, to];
+}
+function val(v: number | null | undefined, unit: string, text?: string | null, fit = false) {
   if (v === null || v === undefined) return text || t('num.none');
   if (unit === 'usd') return usdSmall(v);
+  if (fit && SECS[unit]) {
+    const [n, to] = fitTime(v, unit);
+    return `${n.toLocaleString()} ${t(`num.unit.${to}` as 'num.unit.days')}`;
+  }
   const u = UNITS.includes(unit) ? t(`num.unit.${unit}` as 'num.unit.days') : unit;
   return `${v.toLocaleString()} ${u}`;
 }
@@ -238,7 +250,7 @@ export function NumbersPage() {
                     <td className="numcell">
                       {r.measured.value !== null && r.measured.value !== undefined ? (
                         <>
-                          <b>{val(r.measured.value, r.measured.unit || r.unit)}</b> <BasisChip b="measured" />
+                          <b>{val(r.measured.value, r.measured.unit || r.unit, null, true)}</b> <BasisChip b="measured" />
                           {r.measured.basis && <span className="hint">{r.measured.basis}</span>}
                         </>
                       ) : (
@@ -249,7 +261,7 @@ export function NumbersPage() {
                       )}
                       {r.projection && (
                         <div style={{ marginTop: 6 }}>
-                          <b>{val(r.projection.value, r.projection.unit || r.unit)}</b> <BasisChip b="projection" />
+                          <b>{val(r.projection.value, r.projection.unit || r.unit, null, true)}</b> <BasisChip b="projection" />
                           {r.projection.how && <span className="hint">{r.projection.how}</span>}
                         </div>
                       )}
