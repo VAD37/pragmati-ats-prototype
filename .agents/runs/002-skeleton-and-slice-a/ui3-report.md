@@ -1,30 +1,32 @@
 # Report: UI owner, round 002 wave 4 (ui3)
 
-Brief: `ui3-brief.md`. Commits: `a8d1e96` (part 1, gate fixes), `4e09e2a` (part 2, owner items 6 to 12), `ea15f86` (the new-job screen in both languages). All three are on `main` with CI green; live result below.
+Brief: `ui3-brief.md`, plus the orchestrator's follow-up the same wave (switch to the core pass names). Commits: `a8d1e96` (part 1, gate fixes), `4e09e2a` (part 2, owner items 6 to 12), `ea15f86` (the new-job screen in both languages), `bf3daf4` (the core pass names and fake data in the live shapes). All are on `main` with CI green; live results below.
 
 ## Check results
 
-Build (`cd web && npm run build`, after `ea15f86`):
+Build (`cd web && npm run build`, after `bf3daf4`):
 
 ```
-dist/assets/index-dD7jNRcX.js   280.00 kB   (main script; check 12 limit 300 KB)
+dist/assets/index-*.js         281.12 kB   (main script; check 12 limit 300 KB)
 dist/assets/en-*.js              15.0 kB    (English words, own chunk)
 dist/assets/vi-*.js              15.5 kB    (Vietnamese words, own chunk)
 ```
 
-`npm run typecheck`: 0 errors. Health (`node tests/checks/health.ts --fast`): `ts.as-casts` 50 (ceiling 54, was 53), `core.pilot-words.web` 24 (ceiling 30, was 25), `core.client-names` 0.
+`npm run typecheck`: 0 errors. Health (`node tests/checks/health.ts --fast`, the pre-commit hook): `ts.as-casts` 51 (ceiling 54, was 53), `core.pilot-words.web` 17 (ceiling 30, was 25), `core.client-names` 0, `types.web/scripts` 164 (ceiling 166).
 
 Scans, outside `web/src/fake/`:
 
 - `grep -rniE "carbon|silico|ten_" web/src --exclude-dir=fake`: 0 hits.
 - `download` or `cvFileUrl` in a `.tsx`: 1 hit, the comment in `CvReader.tsx` saying there is none. No download link on any screen.
 
-Screenshot run (`.agents/local/ui3/shots3.mjs all`, plus `new-job`, 1366 by 768, Chrome): 92 shots in `.agents/local/ui3/`, named `<screen>-<client>-<theme>-<lang>.png`. Each screen in both clients, light and dark, English and Vietnamese; sign-in in 4. Clipped text 0, sideways scroll 0, page errors 0 (one dev-mode warning seen once on a rerun of `cvs-text-silico-dark-en`, from the dev server's hot reload; gone on a clean rerun).
+Screenshot run (`.agents/local/ui3/shots3.mjs all`, 1366 by 768, Chrome, after `bf3daf4` on the regenerated fake data): 108 shots in `.agents/local/ui3/`, named `<screen>-<client>-<theme>-<lang>.png`. Each screen in both clients, light and dark, English and Vietnamese; sign-in in 4. Clipped text 0, sideways scroll 0, page errors 0.
 
 | Screen | Shots | Smallest font | Lowest contrast (where) |
 |---|---|---|---|
 | sign-in | 4 | 14 px | 5.67:1 (light, en) |
 | jobs list | 8 | 14 px | 5.67:1 (Silico, light) |
+| home (units line) | 8 | 14 px | 5.67:1 (Silico) |
+| settings (units list) | 8 | 14 px | 6.88:1 |
 | new job | 8 | 14 px | 6.88:1 (Silico, light) |
 | job, draft criteria with the description open | 8 | 14 px | 5.41:1 (bank, light) |
 | job, title being edited | 8 | 14 px | 5.67:1 (Silico, light) |
@@ -48,11 +50,11 @@ Per check:
 6. Not rerun (the user tester's walk).
 7. Pass. The bell reads on page change, no timer.
 8. Pass. Two themes from one set of tokens; the client colour is the accent in both.
-9. Partial. Translated: shell, sign-in, jobs list, new job, job page (criteria, screened list, quick look, CV text, actions and dialogs), CV library, bell. Not yet: Home, Upload, Runs, a run, AI cost, AI check, Activity log, Settings. Clipped text 0.
+9. Partial. Translated: shell, sign-in, jobs list, new job, job page (criteria, screened list, quick look, CV text, actions and dialogs), CV library, bell. Not yet: Home, Upload, Runs, a run, AI cost, AI check, Activity log, Settings. Clipped text 0. Unit words and the job reference label are data and show as sent (English in the seed).
 10. Pass. No download anywhere; the CV is read in the page.
 11. Pass. 0 hits; both clients shot.
 12. Pass. 280.00 kB; motion off under reduced motion as before.
-13. Pass. No new unit words.
+13. Pass. No unit word in code: `grep -rniE "(teams?|pods?|branch(es)?|HR position)" web/src --exclude-dir=fake` finds comments only.
 
 ## Live, after `ea15f86`
 
@@ -68,6 +70,34 @@ Live at `8009833` (it contains `ea15f86`), after the reseed that came with it, b
 - 12, language: VI makes the nav read "Trang chủ", "Vị trí tuyển dụng", "Kho CV", in light and dark.
 
 An early run of this script renamed two live jobs and could not undo them during the reseed. Both are back: "Nhân viên Kiểm soát Nội bộ" was restored by PATCH, and the reseed reset the other. The script now restores each title right after editing it.
+
+## Switch to the core pass names (`bf3daf4`, orchestrator's follow-up)
+
+Done against `core-report.md` "Differences for the UI owner":
+
+- `external_ref` and `GET /api/job-refs` only. The old-route fallback, `hr_position_id` and `hr_system` are gone from `web/src`; `HrPosition` stays as an alias of `JobRefItem` only because `client.ts` (the back end's file) names it.
+- `client.job_ref`: null shows no field. Otherwise the field and the tile carry its `label` ("Budgeted position" for the bank). With `lookup` it is a list from `/api/job-refs`, else a text box, required when `required`. "HR position" is on no screen.
+- Units: `kind_label` and `kind_label_plural` from data; lists of kinds are joined with the dictionary's "and" and "or" ("6 main branches, 42 branches and 8 departments"). Where the new-job form picks a unit, each main branch heads a group holding itself and its branches (`parent_id`); departments and pods stand alone.
+- `field` places every refusal; the word-matching fallback is removed.
+- Activity: `person.restricted` ("Person kept to N units"), hidden reason `person_scope`, run codes `work_failed` and `crash`; `fence` and the "pod" or "branch" words are gone.
+- Sign-in: already one card per client from `primary`.
+- `GET /api/units/{id}/review-route`: not used this wave, as told.
+
+Fake data: `web/scripts/make-fake.mjs` still runs on the new `fixtures/seed` shapes (exit 0). It used to flatten the bank's units to kind `unit` and drop `parent`; it now carries each unit's `kind`, `parent_id`, `kind_label` and `kind_label_plural` from `pods.json` `unit_kinds`, `primary` from `users.json` `sign_in`, and the client's `job_ref`, `unit_kinds`, accent and logo. `data.json` is regenerated: Carbon Bank has 6 main branches, 42 branches and 8 departments (56 units); Silico has 18 client pods. The fake server's overlays for these (brand, unit kinds, the cloned recruiter, `hr_system`) are removed, and its unit refusal uses the client's kind words.
+
+Live at `bf3daf4` (`live3.mjs`, page errors 0):
+
+- Bank: the new-job tiles are "A template", "Pasted text" and "Budgeted position", and "HR position" appears nowhere. The units line reads "6 main branches, 42 branches and 8 departments".
+- Silico: two tiles (its `job_ref` is null). The units line reads "18 client pods".
+- Items 6 to 12 pass again on the reseeded data:
+  - 6: the CV reads 1 page with 33 lines (bank) and 3 pages with 97 lines (Silico); 0 download links.
+  - 7: the title is edited and restored; a description edit says it was not kept.
+  - 8: typing finds 7 tags (bank) and 4 (Silico).
+  - 9: the bell shows 9+ with 15 lines.
+  - 10: the bank list has 2 same-name rows: "Giao dịch viên · Job board B · ref 4D8395".
+  - 11 and 12: dark and Vietnamese work as before.
+
+The gate agents' test jobs ("Must probe (gate core)" and an 80-character "yyyy..." title) are live data; this run edited their titles and restored them.
 
 ## Checks I shifted
 
@@ -90,7 +120,7 @@ Also in `.agents/decisions.md`.
 
 ## Decisions I made
 
-Also in `.agents/decisions.md` (11 rows dated 4 Dec, UI).
+Also in `.agents/decisions.md` (15 rows dated 4 Dec, UI; the last 4 are the switch).
 
 - Sign-in: one card per client, opens as the `primary` user: `DONE.md` 60. Undo: `SignIn.tsx`.
 - Met mark on `--strong-fill` (5.5:1): gate 2 note. Undo: one CSS line.
@@ -111,8 +141,6 @@ None. No clash with my checks.
 ## Needs from other roles
 
 - Backend: `PATCH /api/jobs/{id}` to take `description` and `GET /api/jobs/{id}` to return it (`app/core/ops/jobs.py` takes title, level, place, nice_half only). Until then the page shows the description as missing and says an edit was not kept. Blocks owner item 22 being fixed on live.
-- Backend: the 80-character title cap on create and patch (now 120), so the server and the UI agree.
-- Backend: `field` on 4xx error bodies; `client.job_ref` and `/api/job-refs`; `unit.kind_label`. The UI reads both old and new names until they land.
 - Backend: list cards to carry `employer`, `place` and `arrived_at`, so two people with one name differ by more than title and years.
 - Data: the live tags sit on few CVs, so a tag filter mostly shows 0 rows. Seed tags on screened CVs to make the filter visible in the demo.
 
