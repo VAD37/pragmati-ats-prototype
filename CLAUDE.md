@@ -19,7 +19,7 @@ This file is an index only. Detail lives in subfolders; each has its own `CLAUDE
 
 
 ## notes
-- Permission: agent can push, commit on mains and deployment
+- Permission: agent can push, commit on mains and deployment. Same with PR review and merge, worktree.
 - Permission: agent can verify live deployment works and debug deployment worker as they see fit
 - permission: tailscale access ssh
 - permission: docker deployment, local build, local test, CDP browser, automated testing
