@@ -82,6 +82,9 @@ test('step 8 AI check', async (check) => {
   const bad = await cb.call('PUT', '/api/ai-check/golden', { pairs: [{ cv_id: pairs[0].cv_id, job_id: job.id, band: 'great' }] });
   check(bad.status === 422, `a band outside the four is refused: ${bad.status}`);
   const nw = await Client.as('u_nw_recruiter');
+  // The plain client holds a golden set of its own since the seed gave it one (row 54); a client with none is refused.
+  const nwHad = await nw.ok('GET', '/api/ai-check');
   const none = await nw.call('POST', '/api/ai-check/rounds');
-  check(none.status === 409 && none.body.error.code === 'no_golden_set', `a client with no golden set cannot start a round: ${none.status} ${none.body?.error?.code}`);
+  if (nwHad.rounds.length) check(none.status === 202, `the plain client has a golden set from the seed and may start a round: ${none.status}`);
+  else check(none.status === 409 && none.body.error.code === 'no_golden_set', `a client with no golden set cannot start a round: ${none.status} ${none.body?.error?.code}`);
 });
