@@ -425,7 +425,7 @@ async function flow(card, theme, lang) {
       if (at >= 0) {
         const block = p.locator('.lvl-block').nth(at);
         await block.locator('summary').click();
-        await block.locator('label', { hasText: re('^Pay$', '^Lương$') }).locator('input').click();
+        await block.locator('label', { hasText: re('^Pay$', '^Mức lương$') }).locator('input').click();
         await block.locator('.field-msg.bad').waitFor({ timeout: 8000 });
         expect(true, 'a level below the floor is refused, beside the level, naming the kind');
         const after = (await api('GET', '/api/settings')).body.values.level_hides;

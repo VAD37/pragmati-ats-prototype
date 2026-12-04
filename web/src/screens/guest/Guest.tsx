@@ -58,6 +58,22 @@ export default function Guest() {
     }
   }, []);
 
+  // A reload keeps the visit (the cookie lasts): read the list once, quietly. A refusal here only means the password is asked.
+  useEffect(() => {
+    let live = true;
+    guest.shortlist().then(
+      (l) => {
+        if (!live) return;
+        setList(l);
+        if (l.client) setClient(l.client);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+
   useEffect(() => {
     document.title = client ? `${client.name}, ${t('g.brandLine')}` : t('g.brandLine');
   }, [client]);
