@@ -47,7 +47,7 @@ export async function step2(c: Ctx): Promise<string> {
   const done1 = await waitText(page, /\d+ files? accepted/, 120000, 'batch 1');
   eq('files accepted at once (30 loose + 1 ZIP)', num(/(\d+) files? accepted/.exec(done1)?.[1]), 31);
   const ms = num(/accepted in (\d+) ms/.exec(done1)?.[1]);
-  ok('each file accepted in 250 ms or less', ms <= 250, ms);
+  const slowAccept = ms > 250 ? ms : 0; // said at the end of the step, so a slow node still shows the rest of the story
   await page.getByRole('link', { name: 'Watch this run' }).click();
   await page.waitForURL(/\/runs\//);
   const runPage = await waitText(page, /Identity hidden/, 15000, 'run page');
@@ -131,5 +131,6 @@ export async function step2(c: Ctx): Promise<string> {
   const jp = await waitText(page, /From /, 15000, 'job page source counts');
   for (const s of bySource) ok(`job page shows ${s.name} ${s.count}`, new RegExp(`${s.name.replace(/[()]/g, '\\$&')}\\s+${s.count}\\b`).test(jp), jp.slice(0, 400));
   void bodyText;
+  ok('each file accepted in 250 ms or less', slowAccept === 0, slowAccept);
   return `${runs.length} runs, ${all} CVs (hand 50 in 31 files with one ZIP, LinkedIn ${linkedIn}, sample ${by('Sample CVs')}), accept ${ms} ms or less, page opens in ${open} ms during the run, pages add up on ${checked} CVs (${flagged} with flagged pages), job shows ${bySource.map((s: Json) => `${s.name} ${s.count}`).join(', ')}`;
 }

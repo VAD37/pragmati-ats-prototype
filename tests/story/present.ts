@@ -37,13 +37,19 @@ await scene('sign in', 2500, async () => {
 });
 await scene('home', 8000, async () => { await menu(page, 'Home').click(); await page.getByRole('heading').first().waitFor(); });
 await scene('jobs', 6000, async () => { await menu(page, 'Jobs').click(); await page.getByRole('row').nth(1).waitFor(); });
-await scene('a job: criteria and counts per source', 9000, async () => {
-  await page.getByRole('row').nth(1).getByRole('link').first().click();
-  await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/);
-});
-await scene('who fits: bands, reasons, quoted lines', 12000, async () => {
-  await page.getByRole('link', { name: /See who fits|Ranked|Who fits/ }).first().click();
-  await page.locator('ul.cvlist li').first().waitFor();
+await scene('a job with its ranked list: bands, reasons, quoted lines', 22000, async () => {
+  // the first job on the list may hold no CVs yet: the first one that lists people is the one shown
+  const n = await page.getByRole('row').count();
+  for (let i = 1; i < Math.min(n, 8); i++) {
+    await page.getByRole('row').nth(i).getByRole('link').first().click();
+    await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/);
+    if (await page.locator('ul.cvlist li').first().waitFor({ timeout: 5000 }).then(() => true, () => false)) break;
+    await menu(page, 'Jobs').click();
+    await page.getByRole('row').nth(1).waitFor();
+  }
+  await sleep(4000);
+  await page.mouse.wheel(0, 380);
+  await sleep(3000);
   await page.locator('ul.cvlist li').first().click();
 });
 await scene('runs', 8000, async () => { await menu(page, 'Runs').click(); await page.getByRole('row').nth(1).waitFor(); });

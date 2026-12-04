@@ -60,7 +60,7 @@ export async function stepP1(c: Ctx): Promise<string> {
   const byStage = (await c.api('GET', '/api/activity?by=stage')).items;
   const db = new Map(sql(c, `select stage, count(*) from events where client_id = (select id from clients where code = '${c.client.code}') and stage is not null group by 1`).split(/\r?\n/).filter(Boolean).map((l): [string, string] => [l.split('|')[0] ?? '', l.split('|')[1] ?? '0']));
   for (const s of byStage) eq(`events in stage ${s.stage}: screen route against the database`, s.events, Number(db.get(s.stage) ?? 0));
-  const stageSel = page.getByLabel('Stage');
+  const stageSel = page.getByLabel('Stage', { exact: true });
   await stageSel.selectOption({ label: 'Identity hidden' });
   await sleep(1200);
   const idRows = await page.locator('tbody tr').count();

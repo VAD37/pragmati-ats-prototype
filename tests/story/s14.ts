@@ -32,6 +32,10 @@ export async function step14(c: Ctx): Promise<string> {
     ok('the page asks for the password', /Open the shortlist/.test(before));
     await g.getByLabel('Password', { exact: true }).fill(s.password);
     await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
+    if (await g.getByText(/Too many tries just now/).first().waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+      await sleep(6500);
+      await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
+    }
     const first = await waitText(g, /0 of 5 answered/, 20000, 'the shortlist after the password');
     ok('the page names the level', new RegExp(`You see: ${level === 'masked' ? 'Masked' : 'Anonymous'}`).test(first), first.slice(0, 300));
     const people = g.locator('li.g-person');

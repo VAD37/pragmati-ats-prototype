@@ -30,7 +30,10 @@ export async function newJobFromText(c: Ctx, title: string, text: string, place:
   await page.getByLabel('Job text').fill(text);
   await page.getByLabel('Job title').fill(title);
   await page.getByRole('button', { name: 'Create job' }).click();
-  await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/);
+  await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/, { timeout: 20000 }).catch(async () => {
+    const said = (await page.locator('.field-msg.bad, [role=alert], [class*="bad"], [class*="error"]').allInnerTexts()).join(' / ');
+    fail(`the form did not make the job: ${said || 'no message on the page'}`);
+  });
   return where;
 }
 /** New job, "Upload a file instead": the job text is a PDF or Word file from fixtures/jobs. Returns once the criteria are drafted. */

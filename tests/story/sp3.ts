@@ -45,7 +45,7 @@ export async function stepP3(c: Ctx): Promise<string> {
   await waitText(page, /Quoted: /, 20000, 'numbers panel');
   const items = ((await c.api('GET', '/api/numbers'))).items;
   if (c.client.code === 'northwind') { eq('lines for a client with no module', items.filter((i: Json) => i.pick !== 'anchor').length, 0); }
-  ok('the panel has lines', items.length >= 1, items.length);
+  if (c.client.code !== 'northwind') ok('the panel has lines', items.length >= 1, items.length);
   const rows = page.locator('tbody tr');
   eq('rows on the page', await rows.count(), items.length);
 

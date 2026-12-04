@@ -42,6 +42,11 @@ export async function step6(c: Ctx): Promise<string> {
   const limit0 = cost0.limit_usd;
   await page.getByLabel(/New limit, in dollars/).fill('0');
   await page.getByRole('button', { name: 'Set the limit' }).click();
+  // the node's clock may differ from this machine's: when it says to wait a minute, wait and press again
+  if (await page.getByText(/Wait a minute and try again/).first().waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+    await sleep(65000);
+    await page.getByRole('button', { name: 'Set the limit' }).click();
+  }
   let refused = '';
   try {
     await waitText(page, /Limit set to \$0\.00/, 10000, 'limit set');

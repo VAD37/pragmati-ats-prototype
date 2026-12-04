@@ -49,7 +49,7 @@ export async function step4(c: Ctx): Promise<string> {
 
   // the activity log says it, per CV
   await menu(page, 'Activity log').click();
-  await page.getByLabel('Stage').selectOption({ label: 'Identity hidden' });
+  await page.getByLabel('Stage', { exact: true }).selectOption({ label: 'Identity hidden' });
   const txt = await waitText(page, /Hidden before the AI: /, 15000, 'activity log lines');
   const rows = (txt.match(/Hidden before the AI: [^\n]+/g) ?? []);
   ok('log lines say which kinds were replaced', rows.length > 0 && rows.every(r => /\d+ (names?|emails?|phones?|ID numbers?|profile links?|addresses|addresses?|employers?)/.test(r) || /nothing/i.test(r)), rows.slice(0, 3));

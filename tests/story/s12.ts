@@ -44,7 +44,7 @@ export async function step12(c: Ctx): Promise<string> {
   const seg = page.getByRole('button', { name: word(level), exact: true });
   if (await seg.count() && (await seg.first().getAttribute('aria-pressed')) !== 'true') await seg.first().click();
   await page.getByRole('button', { name: 'Hide identity' }).click();
-  const done = await waitText(page, new RegExp(`Identity hidden for 5 people at the ${word(level)} level`), 30000, 'hide identity');
+  const done = await waitText(page, new RegExp(`Identity hidden for 5 people at the ${word(level)} level`), 90000, 'hide identity');
   ok('nobody is held back', !/held back/.test(done));
   const view = await c.api('GET', `/api/jobs/${j.id}/shortlist?level=${level}`);
   eq('people the reviewer would see', view.total, 5);

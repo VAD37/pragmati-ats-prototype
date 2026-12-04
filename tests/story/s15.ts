@@ -29,10 +29,17 @@ async function guestPage(c: Ctx, s: Sent): Promise<{ g: Page; gctx: BrowserConte
 
 async function tryPassword(g: Page, pw: string): Promise<string> {
   await g.getByLabel('Password', { exact: true }).fill(pw);
-  await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
-  await g.locator('#g-pw-msg, .g-msg.bad').first().waitFor({ timeout: 15000 });
-  await sleep(250);
-  return ((await g.locator('#g-pw-msg').first().innerText().catch(() => '')) || (await g.locator('.g-msg.bad').first().innerText())).trim();
+  let said = '';
+  // the node slows quick repeats down ("Too many tries just now. Try again in 5 seconds."): wait, press again
+  for (let i = 0; i < 4; i++) {
+    await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
+    await g.locator('#g-pw-msg, .g-msg.bad').first().waitFor({ timeout: 15000 });
+    await sleep(250);
+    said = ((await g.locator('#g-pw-msg').first().innerText().catch(() => '')) || (await g.locator('.g-msg.bad').first().innerText())).trim();
+    if (!/Too many tries just now/.test(said)) break;
+    await sleep(6500);
+  }
+  return said;
 }
 
 export async function step15(c: Ctx): Promise<string> {
