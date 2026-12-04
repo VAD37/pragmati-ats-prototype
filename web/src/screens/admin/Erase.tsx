@@ -90,7 +90,7 @@ function EraseDialog({ personId, name, onClose, onDone }: { personId: string; na
 // What a receipt counts: a number per table, the matches replaced in other people's rows, and a few totals. A table with no word
 // here shows under its own name. Numbers only: a receipt never holds a name.
 const TABLE_WORDS = ['persons', 'cvs', 'cv_files', 'cv_text_lines', 'search_entries', 'ai_results', 'applications', 'notes', 'reasons', 'comments'] as const;
-const tableWord = (k: string) => (TABLE_WORDS.includes(k as (typeof TABLE_WORDS)[number]) ? t(`erase.table.${k}` as 'erase.table.cvs') : k.replace(/_/g, ' '));
+const tableWord = (k: string) => (TABLE_WORDS.includes(k as (typeof TABLE_WORDS)[number]) ? t(`erase.table.${k}` as 'erase.table.cvs') : (k.split('.').pop() || k).replace(/_/g, ' '));
 
 export function ReceiptCounts({ counts }: { counts: Receipt['counts'] }) {
   const group = (title: string, m?: Record<string, number>) =>
