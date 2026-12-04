@@ -3,6 +3,8 @@
 The check command: `node tests/checks/run.mjs`. It reads `.agents/checks/*.md`, runs the script registered for each check, and prints one line per check, one per exit line of the current stage, then the scoreboard summary. No service, Docker or network. Exit 0 only if nothing fails (1 a fail, 2 a bad option). Options: `--json`, `--stage N`, `--role name`, `--save file`, `--prev file`.
 
 - [run.mjs](run.mjs): the command.
+- [health.ts](health.ts): the code-health command, `node tests/checks/health.ts` (gate 3 part A): one line per row, then PASS or FAIL, about 15 seconds, no Docker. Needs `npm run setup` once. `--fast --staged` is the pre-commit hook (`.githooks/pre-commit`); CI runs it all on every push (`.github/workflows/ci.yml`).
+- [health-baseline.json](health-baseline.json): its ceilings (may only go down: `--tighten` after a fix; raising one needs "Baseline raised: <why>" in the commit) and the coverage map (every folder and file ending, with the row that checks it or "exempt: <why>"). A new folder or file ending fails row 10 until it is listed here.
 - [lib.mjs](lib.mjs): shared readers (check tables, must step ids, guards, criteria).
 - [guards.json](guards.json): which must steps a check guards, `"<checks file>/<n>": "ids"`. Used only when the checks file does not say (`Guards: ...` in the row, or a Guards column). Kept by the test owner.
 - [scripts/CLAUDE.md](scripts/CLAUDE.md): one script per check, by role.
@@ -11,4 +13,4 @@ The check command: `node tests/checks/run.mjs`. It reads `.agents/checks/*.md`, 
 
 ## Register a script (no file to edit)
 
-Put it at `scripts/<checks file name without .md>/<check number>.mjs`, for example `scripts/api/3.mjs`. Plain Node. It runs from the repo root with `CHECK_ROLE`, `CHECK_ID` and `REPO_ROOT` set, 60 seconds at most. Its last stdout line is `PASS`, `FAIL` or `PARKED`, then a reason of 100 characters or fewer. No such line, a crash or a timeout prints fail. No file prints fail, missing. A check passes only when all of it does. A role that renumbers a check moves its script.
+Put it at `scripts/<checks file name without .md>/<check number>.ts`, for example `scripts/api/3.ts`. TypeScript run directly by Node 23.6+ (no enums or namespaces; `import type` for types); 0 errors under the root `tsconfig.json`. Older scripts are `.mjs`; a `.ts` file wins over a `.mjs` of the same number. It runs from the repo root with `CHECK_ROLE`, `CHECK_ID` and `REPO_ROOT` set, 60 seconds at most. Its last stdout line is `PASS`, `FAIL` or `PARKED`, then a reason of 100 characters or fewer. No such line, a crash or a timeout prints fail. No file prints fail, missing. A check passes only when all of it does. A role that renumbers a check moves its script.

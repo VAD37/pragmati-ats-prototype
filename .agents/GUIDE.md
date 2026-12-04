@@ -163,6 +163,7 @@ The result goes on the ticket in `conflicts.md` and in `decisions.md`: what was 
 
 ## 5. Git and the live site
 
+- Once per clone: `npm run setup` (installs and `git config core.hooksPath .githooks`); the pre-commit hook then refuses a commit that raises a code-health count (`tests/checks/health.ts`).
 - Work on `main` only. No feature branches. The orchestrator commits and pushes after each role's build step (owner's `docs/guide.md`). A push to `main` updates the live demo site.
 - The live database may be wiped and its schema replaced at any time. Spend no effort on migrations or on staying compatible with an older deploy.
 - Never commit a secret. The `.env` files stay out of git.

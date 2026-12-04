@@ -1,0 +1,84 @@
+# CI on every push: code health, SQL tests (with the third-client measure), both images built.
+# When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
+# once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
+name: ci
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.13.10" }
+      - name: Install (root, web, fixtures, ux walks, Python env)
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix web
+          npm ci --no-audit --no-fund --ignore-scripts --prefix fixtures/cvs
+          npm ci --no-audit --no-fund --ignore-scripts --prefix tests/ux
+          uv sync --frozen
+      - name: Code health (node tests/checks/health.ts)
+        env:
+          # Row 14 compares the baseline with the one before this push.
+          HEALTH_BASE_REF: ${{ github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'HEAD~1' }}
+        run: node --no-warnings tests/checks/health.ts
+
+  sql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Throwaway database (same image as compose.yml)
+        run: |
+          docker run -d --name pragmati-data-test -e POSTGRES_USER=ats -e POSTGRES_PASSWORD=x -e POSTGRES_DB=ats pgvector/pgvector:0.8.0-pg15
+          for i in $(seq 1 60); do docker exec pragmati-data-test pg_isready -U ats -d ats && break; sleep 1; done
+          sleep 2
+      - name: SQL tests (db/tests/run.sh); the third-client lines are reported, not required, until the schema pass
+        run: |
+          sh db/tests/run.sh pragmati-data-test | tee sql.txt || true
+          other=$(grep -E '^(FAIL|ERROR)|ERROR:' sql.txt | grep -vc 'third client:' || true)
+          third=$(grep -E '^FAIL' sql.txt | grep -c 'third client:' || true)
+          pass=$(grep -c '^PASS' sql.txt || true)
+          echo "::notice title=Third-client test::${third} third-client checks fail (expected until the general-core schema pass)"
+          echo "SQL: ${pass} pass, ${other} other fails"
+          [ "$pass" -gt 0 ] && [ "$other" -eq 0 ]
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Back-end image from the hashed lock (Dockerfile)
+        run: docker build -t pragmati-app:ci .
+      - name: Proxy image with the web build (deploy/proxy.Dockerfile)
+        run: docker build -f deploy/proxy.Dockerfile -t pragmati-proxy:ci .
+
+  live:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [health, sql, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: { group: live-branch, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Fast-forward live to this commit
+        run: |
+          if git fetch -q origin live 2>/dev/null; then
+            if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then echo "live is already at or past $GITHUB_SHA"; exit 0; fi
+            if ! git merge-base --is-ancestor FETCH_HEAD "$GITHUB_SHA"; then echo "live has commits main lacks: not moved"; exit 1; fi
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/live"
+          echo "live -> $GITHUB_SHA"

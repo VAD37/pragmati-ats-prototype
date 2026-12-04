@@ -1,0 +1,52 @@
+# The back end's Python project: locked packages (uv.lock) and tool settings (ruff, pyright).
+# The image does not run uv: the Dockerfile installs the hashed list `uv export --frozen --no-dev` gives
+# (requirements.lock.txt) with pip --require-hashes --only-binary=:all:.
+# Change a package here, then: uv lock && uv export --frozen --no-dev --no-emit-project -o requirements.lock.txt
+[project]
+name = "pragmati-ats"
+version = "0.1.0"
+description = "Pragmati ATS prototype back end (FastAPI)."
+requires-python = "==3.11.*"
+dependencies = [
+  "fastapi==0.115.6",
+  "starlette==0.41.3",
+  "pydantic==2.10.4",
+  "pydantic-core==2.27.2",
+  "uvicorn==0.34.0",
+  "psycopg[binary]==3.2.3",
+  "psycopg-pool==3.2.4",
+  "httpx==0.28.1",
+  "prometheus-client==0.21.1",
+  "pymupdf==1.25.1",
+]
+
+[dependency-groups]
+# Dev machine and CI only. pyright runs from the root package.json (npm), with this project's .venv.
+dev = ["ruff==0.15.15"]
+
+[tool.uv]
+package = false
+# The image is linux on arm64 (Pi) and amd64 (CI, dev); Windows is the dev machine.
+environments = [
+  "sys_platform == 'linux' and platform_machine == 'aarch64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "sys_platform == 'win32'",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["."]
+extend-exclude = ["sources", "web", "fixtures", "node_modules"]
+
+[tool.ruff.lint]
+# Default rules (E4, E7, E9, F). Wider rules come in as the count reaches 0 (tests/checks/health-baseline.json).
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pyright]
+include = ["app", "evals"]
+exclude = ["**/__pycache__", "**/node_modules", "sources"]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"
+venvPath = "."
+venv = ".venv"

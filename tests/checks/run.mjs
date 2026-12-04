@@ -18,12 +18,15 @@ for (let i = 0; i < args.length; i++) {
 
 const one = s => String(s).replace(/\s+/g, ' ').replace(/\|/g, '/').trim().slice(0, 100);
 
+// A check script is <name>.ts (Node 23.6+ runs it directly) or, until converted, <name>.mjs. The .ts file wins.
+const pick = (/** @type {string} */ stem) => (exists(stem + '.ts') ? stem + '.ts' : stem + '.mjs');
+
 function runScript(rel, role, id) {
   if (!exists(rel) || process.env.CHECK_NO_SCRIPTS) return { status: 'fail', reason: 'missing: no script' };
   if (process.env.CHECK_NESTED && rel.startsWith('tests/checks/scripts/test/')) return { status: 'fail', reason: 'nested: skipped' };
   let r;
   try {
-    r = spawnSync(process.execPath, [path.join(ROOT, rel)], {
+    r = spawnSync(process.execPath, [...(rel.endsWith('.ts') ? ['--no-warnings'] : []), path.join(ROOT, rel)], {
       cwd: ROOT, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
       env: { ...process.env, CHECK_ROLE: role, CHECK_ID: String(id), REPO_ROOT: ROOT },
     });
@@ -92,7 +95,7 @@ for (const r of shown) {
     const gl = row.guards ? row.guards.label : '?';
     let status; let reason;
     if (row.parked) { status = 'parked'; reason = `parked: ${row.parked}`; }
-    else { const s = runScript(`tests/checks/scripts/${r.stem}/${row.n}.mjs`, r.role, row.n); status = s.status; reason = s.reason; }
+    else { const s = runScript(pick(`tests/checks/scripts/${r.stem}/${row.n}`), r.role, row.n); status = s.status; reason = s.reason; }
     if (row.badGuards) reason += ' (guards name an unknown step)';
     checkStatus[key] = status; guardsOf[key] = row.guards ? row.guards.ids : [];
     add(row.n, status, gl, reason, row.title);
@@ -104,13 +107,13 @@ if (!want) {
   const els = exitLines(stage);
   if (!els.length) stageLines.push({ n: 0, status: 'fail', reason: 'no exit lines found in STAGES.md', text: '' });
   for (const e of els) {
-    const s = runScript(`tests/checks/stages/${stage}-${e.n}.mjs`, `stage ${stage}`, e.n);
+    const s = runScript(pick(`tests/checks/stages/${stage}-${e.n}`), `stage ${stage}`, e.n);
     stageLines.push({ n: e.n, status: s.status, reason: s.reason, text: e.text.slice(0, 120) });
   }
   exitTotal = els.length; exitTrue = stageLines.filter(l => l.status === 'pass').length;
 
   for (const id of ids) {
-    const s = runScript(`tests/checks/steps/${id}.mjs`, 'step', id);
+    const s = runScript(pick(`tests/checks/steps/${id}`), 'step', id);
     const blockers = Object.keys(guardsOf).filter(k => guardsOf[k].includes(id) && checkStatus[k] === 'fail');
     const pass = s.status === 'pass' && !blockers.length;
     steps.push({ id, status: pass ? 'pass' : 'fail', script: s.status, scriptReason: s.reason, guardFails: blockers.length });
@@ -122,14 +125,14 @@ if (!want) {
 const rowKeys = new Set(); for (const r of roles) for (const w of r.rows) rowKeys.add(`${r.stem}/${w.n}`);
 const orphans = [];
 for (const d of list('tests/checks/scripts')) for (const f of list(`tests/checks/scripts/${d}`)) {
-  const m = /^(\d+)\.mjs$/.exec(f); if (m && !rowKeys.has(`${d}/${Number(m[1])}`)) orphans.push(`scripts/${d}/${f}`);
+  const m = /^(\d+)\.(?:mjs|ts)$/.exec(f); if (m && !rowKeys.has(`${d}/${Number(m[1])}`)) orphans.push(`scripts/${d}/${f}`);
 }
 const elNums = new Set(exitLines(stage).map(e => e.n));
 for (const f of list('tests/checks/stages')) {
-  const m = /^(\d+)-(\d+)\.mjs$/.exec(f); if (m && Number(m[1]) === stage && !elNums.has(Number(m[2]))) orphans.push(`stages/${f}`);
+  const m = /^(\d+)-(\d+)\.(?:mjs|ts)$/.exec(f); if (m && Number(m[1]) === stage && !elNums.has(Number(m[2]))) orphans.push(`stages/${f}`);
 }
 for (const f of list('tests/checks/steps')) {
-  const m = /^(P?\d+)\.mjs$/.exec(f); if (m && !ids.includes(m[1])) orphans.push(`steps/${f}`);
+  const m = /^(P?\d+)\.(?:mjs|ts)$/.exec(f); if (m && !ids.includes(m[1])) orphans.push(`steps/${f}`);
 }
 const unknownGuards = lines.filter(l => l.guards === '?').length;
 

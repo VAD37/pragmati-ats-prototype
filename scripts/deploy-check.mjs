@@ -48,6 +48,14 @@ const head = git('rev-parse', 'origin/main');
 if (head !== want) console.log(`note: origin/main is at ${head.slice(0, 7)}; the site will show that commit, not ${want.slice(0, 7)}`);
 const target = head;
 
+// The deployer skips the build when every changed path is docs (deploy/deployer.sh, docs_only: keep the two equal).
+// Then /deploy-version keeps showing the last built commit, and that counts as live.
+function docsOnlySince(/** @type {string} */ live) {
+  let files;
+  try { files = git('diff', '--name-only', live, target).split('\n').filter(Boolean); } catch { return false; }
+  return files.length > 0 && files.every((f) => !f.startsWith('evals/prompts/') && (/^(\.agents|docs|sources)\//.test(f) || f.endsWith('.md')));
+}
+
 async function get(path) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);
@@ -73,6 +81,10 @@ for (;;) {
     last = seen;
   }
   if (seen === target) break;
+  if (/^[0-9a-f]{40}$/.test(seen) && docsOnlySince(seen)) {
+    console.log(`      ${seen.slice(0, 7)}..${target.slice(0, 7)} changes docs only: the node skips that build`);
+    break;
+  }
   if (secs() >= opt.timeout) {
     fail(1, `after ${secs()}s the site shows "${/^[0-9a-f]{40}$/.test(seen) ? seen.slice(0, 7) : seen}", not ${target.slice(0, 7)}. ` +
       'The build failed on the node, or the deployer is down. The old version keeps running.');

@@ -1,0 +1,31 @@
+{
+  // Type check for every script outside web/ (web/ has its own tsconfig.json). Run: npx tsc -p tsconfig.json
+  // New scripts are .ts, run directly by Node 23.6+ (type stripping): no enums, no namespaces, `import type` for types.
+  // Plain .mjs files are checked in place (checkJs); their error count is a ceiling in tests/checks/health-baseline.json.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "tests/**/*.ts", "tests/**/*.mjs", "tests/**/*.js",
+    "scripts/**/*.ts", "scripts/**/*.mjs",
+    "db/tools/**/*.ts", "db/tools/**/*.mjs",
+    "fixtures/**/*.mjs",
+    "evals/**/*.mjs", "evals/**/*.ts",
+    "web/scripts/**/*.mjs"
+  ],
+  "exclude": ["**/node_modules", "web/src", "sources"]
+}

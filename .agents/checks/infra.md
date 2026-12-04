@@ -13,7 +13,8 @@ Last reviewed: round 002, by the platform builder, against the first running sta
 | 3 | A failed deploy leaves the old version running | Push a broken build on purpose. The site still answers | general |
 | 4 | One command goes back to the previous version | Run it. The site shows the old version | general |
 | 5 | One command resets the demo data on the live site, with no redeploy, and keeps AI spend | On the node: `docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset`. Then `/api/health` is 200 and the spend total is unchanged | general; `system-map.md` section 8 |
-| 6 | No secret in git. The `.env` files stay untracked | Automated scan. Hits: 0 | general |
+| 6 | No secret in git. The `.env` files stay untracked | Automated scan: row 11 of `node tests/checks/health.ts` (no `.env` file in git, no key-shaped line; it prints file and line, never the value). Hits: 0 | general |
+| 7 | Nothing unchecked reaches the live site: CI runs the code-health command, the SQL tests and the image build on every push, and moves the `live` branch only when all pass | `gh run list --limit 3`: the last push is green and `git rev-parse origin/live` equals it. The node follows `live` once `DEPLOY_BRANCH=live` is set (`deploy/CLAUDE.md`). Guards: none. Parked: until the owner flips the node to `live`. | owner feedback 11; stack review section 5 |
 
 ## Watch for
 

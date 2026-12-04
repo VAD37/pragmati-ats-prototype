@@ -1,6 +1,24 @@
 #!/bin/sh
 # Runs inside the deployer container (uid 1000). Polls GitHub with the read-only deploy key and redeploys on change.
 set -u
+# The branch to follow. main today; `live` (moved by CI only when every check passes) once the node's .env says
+# DEPLOY_BRANCH=live. See deploy/CLAUDE.md for the one command that flips it.
+DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
+
+# True when every changed path is docs: under .agents/, docs/ or sources/, or a .md file, except evals/prompts/
+# (the AI prompts are .md files the image reads). The same rule is in scripts/deploy-check.mjs: keep them equal.
+docs_only() {
+  [ -n "$1" ] || return 1
+  printf '%s\n' "$1" | grep -q '^evals/prompts/' && return 1
+  ! printf '%s\n' "$1" | grep -qvE '^(\.agents|docs|sources)/|\.md$'
+}
+
+# Dry run of the rule, anywhere: sh deploy/deployer.sh --docs-only-test <from> <to>
+if [ "${1:-}" = "--docs-only-test" ]; then
+  if docs_only "$(git diff --name-only "$2" "$3")"; then echo "skip: docs only"; else echo "build"; fi
+  exit 0
+fi
+
 cd "$REPO_DIR"
 
 export GIT_SSH_COMMAND="ssh -i /run/secrets/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$REPO_DIR/deploy/github_known_hosts -o StrictHostKeyChecking=yes"
@@ -45,6 +63,12 @@ while :; do
     changed=$(git diff --name-only HEAD FETCH_HEAD)
     git reset -q --hard FETCH_HEAD   # .env and other ignored files are kept
     log "new commit $(git rev-parse --short HEAD)"
+    # Docs-only push after a good deploy: no rebuild. /deploy-version keeps showing the last built commit.
+    if docs_only "$changed" && grep -q '^ok' "$STATUS" 2>/dev/null; then
+      log "deployed $(git rev-parse --short HEAD) skipped: docs only (running build stays $(cut -d' ' -f2 "$STATUS"))"
+      touch "$STATUS"
+      continue
+    fi
     deploy
     if echo "$changed" | grep -qE '^deploy/(deployer\.(sh|Dockerfile)|compose\.yml)$'; then
       log "NOTE: deploy files changed; if the deployer itself changed, run on the node: docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d --build deployer"

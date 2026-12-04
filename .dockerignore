@@ -1,6 +1,7 @@
 # Build context for the root Dockerfile (the back-end image). Allow-list: everything else stays out.
 *
 !app/
+!requirements.lock.txt
 !db/
 !evals/ledger.jsonl
 !evals/prompts/

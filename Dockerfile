@@ -8,9 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_
 RUN apt-get update \
  && apt-get install -y --no-install-recommends postgresql-client \
  && rm -rf /var/lib/apt/lists/*
-COPY app/requirements.txt /tmp/requirements.txt
+# Every package, with its hash, from uv.lock (pyproject.toml has the line that writes this file). uv does not run here.
 # Ready-made wheels only: no compiler on the node, a missing arm64 wheel fails here plainly.
-RUN pip install --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# Fallback if a hash or wheel ever fails on the node: install app/requirements.txt (same direct pins, no hashes).
+COPY requirements.lock.txt /tmp/requirements.lock.txt
+RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.lock.txt && rm /tmp/requirements.lock.txt
 
 # Everything the filter lets through, plus empty folders for the parts other roles have not written yet.
 FROM base AS src

@@ -1,0 +1,21 @@
+{
+  "name": "pragmati-ats-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Repo tooling only: the type checker for scripts and tests, and pyright. The product's own packages live in web/package.json and pyproject.toml.",
+  "engines": {
+    "node": ">=23.6.0"
+  },
+  "scripts": {
+    "setup": "npm ci && npm ci --prefix web && npm ci --ignore-scripts --prefix fixtures/cvs && npm ci --ignore-scripts --prefix tests/ux && uv sync --frozen && git config core.hooksPath .githooks",
+    "health": "node tests/checks/health.ts",
+    "health:fast": "node tests/checks/health.ts --fast",
+    "typecheck": "tsc -p tsconfig.json",
+    "checks": "node tests/checks/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "pyright": "1.1.414",
+    "typescript": "5.9.3"
+  }
+}

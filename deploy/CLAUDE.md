@@ -7,6 +7,14 @@ How it all fits together: [../docs/deploy.md](../docs/deploy.md). The app stack 
 - `Caddyfile`: hostname routing behind the Cloudflare tunnel: `/deploy-version`, `/api/*` to api, `GET /mock/messages` to mocks, the front end. Baked into the proxy image, so a change goes live on the next push.
 - `proxy.Dockerfile`, `proxy.Dockerfile.dockerignore`: the proxy image: builds `web/` when it is there (else `placeholder.html`), adds Caddy, the Caddyfile and the commit id, served at `/deploy-version`.
 - `placeholder.html`: the one-line page served when `web/` is not in the build.
-- `deployer.sh`: pull-and-redeploy loop run by the `deployer` container.
+- `deployer.sh`: pull-and-redeploy loop run by the `deployer` container. Follows `DEPLOY_BRANCH` (default `main`). Skips the build when every changed path is under `.agents/`, `docs/`, `sources/` or ends `.md` (not `evals/prompts/`): the site then shows the last built commit, and `scripts/deploy-check.mjs` counts that as live. Dry run: `sh deploy/deployer.sh --docs-only-test <from> <to>`.
 - `deployer.Dockerfile`: the deployer image (docker CLI + git, uid 1000).
 - `github_known_hosts`: GitHub's pinned ed25519 host key for the deployer.
+
+## Deploy only when green
+
+CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only when code health, the SQL tests and both image builds pass. The node follows `main` until its `.env` says `DEPLOY_BRANCH=live`. The one command that flips it, from VADPC (Windows `ssh.exe`):
+
+    ssh rpi5 "cd ~/pragmati-ats-prototype && (grep -q '^DEPLOY_BRANCH=' .env && sed -i 's/^DEPLOY_BRANCH=.*/DEPLOY_BRANCH=live/' .env || echo DEPLOY_BRANCH=live >> .env) && docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d deployer"
+
+Back: the same with `main`. A push to `main` then reaches the site only after CI is green (about 5 minutes more).
