@@ -14,4 +14,4 @@ The Week 3 delivery: what is handed in on Sun 6 Dec (Artifacts 10, 11, 12 and th
 
 **Rebuild** from the repo root: `uv run .agents/docs/delivery/site/build.py`. It prints the page count, every `#link` that does not resolve and every prose warning. Done means 0 unresolved and 0 warnings.
 
-**Rules.** Every number on a page links to its Source row: `[46 days](#ref-SR-01)`. A new number gets a new row in `90-source.md` first. A claim that the prototype does something says "not yet proved" until gate 4 (`../../runs/003-build-all/gate4.md`) proves it. Not published: the owner reviews the page, then the orchestrator publishes it.
+**Rules.** Every number on a page links to its Source row: `[46 days](#ref-SR-01)`. A new number gets a new row in `90-source.md` first. A claim that the prototype does something takes its proof from gate 4 (`../../runs/003-build-all/gate4.md`) and names the commit it was checked at; a fix made after that commit is "fixed, not yet re-proved". Not published: the owner reviews the page, then the orchestrator publishes it.

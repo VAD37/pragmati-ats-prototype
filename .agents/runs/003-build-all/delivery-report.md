@@ -65,3 +65,35 @@ Tab 10 "End-to-end proof" (story count, one CV followed per client on live by id
 ## Commits
 
 57ef488 ledger; 33d81cd page sources; d8650f0 builder, template, page, coverage; e603e8b screenshots, links; last commit: CLAUDE.md files, report, ledger update.
+
+## Resume 1: gate 4 landed (5d743f1), proof step
+
+Every verdict pinned at efead90; a fix after it is "fixed by its builder, not yet re-proved", never a pass.
+
+- Ledger rewritten from gate 4 Part 1 and Part 3: 50 rows (added P.9, the CISO veto: what reaches the AI). Proved (efead90) 13; proved, limited 12; failing or failing in part 9 (10.1, 10.2c, H.1, W.2, W.4, 12.1, P.3, P.6, P.8); not run 1 (11.3); written, not proved 5; missing 3; left out 5; delivery's own 1; owner only 1. Fixed after efead90, not re-proved: 6 rows.
+- Page: "not yet proved" sections replaced. Overview: proof line (13 of 18 check lines pass, 3 limited; 4 fail; 1 not run in full), biggest risk (14 of 23; pod wall and employer mask), case against now lists every failing step, the third client, the AI-down screen, employer names in the AI text (written as "employer names reach the AI; names, contacts and ids do not", owner judges) and what was not run. Tab 10 "End-to-end proof": check table with pass and fail, one CV followed per client (A, B), masked text (F), override (E), guest open (H), blocked read (I), recoveries (L, fail). Tab 12: PII scan (N), live console (P), formulas (O), cost (Q). Tab 11: D1 reading and the gate's walk (R). Shared core now 95.8% at efead90 (gate 4), and H.1 shown as failing on the third client.
+- Source: SR-44 to SR-56 added (56 rows).
+- Check 2 line 3 fix: every number inside the four Impact Statement sentences and every step-maths cell links to Source (SR-55 holds the arithmetic).
+- Build: 5 pages, 14 internal tabs, 194 #links, 0 unresolved, 0 prose warnings, 784 KB; 0 script errors at 1280 and 390 px.
+
+### Check 2, rerun
+
+1. 30 s recommendation, cost, biggest risk: PASS.
+2. Each tab alone, no outside link: PASS.
+3. Every number opens its Source row: PASS, limited. All prose, statement and table numbers link; numbers inside screenshots and inside the masked-text and JSON code blocks do not. Data-room match taken from the product role's number check, not re-verified by me.
+4. Guess shown as guess: PASS.
+5. Strongest case against, what would change it: PASS (now with gate 4 fails and "not run").
+6. No codes, bracket marks, file names in prose: PASS by lint (0).
+7. Interactive default stated: PASS (no sliders).
+8. Every part asked for is there: FAIL (clinic rows, collision blocks, screen-action field; two simulators left out and shown so).
+9. Public link on a phone, nothing private: FAIL until published (phone render passes locally; no handle; synthetic names only).
+10. Owner explains every number: owner only.
+
+### Gaps added by gate 4
+
+- Silico pod wall as seeded, employer mask, erase seed, numbers panel, third client job: fixed by builders after efead90; test reruns gate 4 on live.
+- "The AI is down" line on the run page (check 9): server and screens.
+- Image-only page recovery not proven: test.
+- Employer names in the AI request text for Silico: owner decides whether it is a leak.
+- Silico clinic walk and every live walk (check 13): demo and validation.
+- Activity log stage filter (story P1, strict selector): test or screens.

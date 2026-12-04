@@ -42,7 +42,7 @@ A pass line marked "guess" has no source; the owner may move it. Clicks and seco
 
 | # | We assume | Pass | Fail | Reading today | If it fails, we change |
 |---|---|---|---|---|---|
-| D1 | The security vetoes are cleared | Every probe refused or hidden, [at least 3](#ref-SR-33): a branch manager looking for executive pay, one pod looking for a person fenced to another, a wrong password five times | One probe gets through | Story steps for these exist; Silico's pod fence failed on a seed error, reported fixed | The row filter or the link rule, first |
+| D1 | The security vetoes are cleared | Every probe refused or hidden, [at least 3](#ref-SR-33): a branch manager looking for executive pay, one pod looking for a person fenced to another, a wrong password five times | One probe gets through | Assignment check: the bank's pay-band probe returned [0 rows](#ref-SR-49) and stored a refusal; the wrong-password lock held; the Silico pod probe got through as seeded (fixed since, not yet re-proved) | The row filter or the link rule, first |
 | D2 | The AI costs far under the line | At or under [$0.08 an evaluation](#ref-SR-12) on a real run | Above | [$0.000788](#ref-SR-19), 10 CVs, reads only | The model, the cache, the number of calls |
 | D3 | Each number can be traced | 3 numbers picked at random, each traced to step, events and route in 1 minute (guess) | Fewer than 3 of 3 | Not measured | The trace table or the log filters |
 | D4 | Projections are never shown as measured | 0 numbers on screen labelled measured that the trace marks projected | 1 or more | The numbers screen labels each figure quoted, target, measured or projection | The label on the page |
@@ -51,7 +51,7 @@ A pass line marked "guess" has no source; the owner may move it. Clicks and seco
 
 ## The clinic script
 
-Three hands-on tasks per client, read aloud in the recruiter's words, with no button named. The facilitator writes clicks, seconds, hints, where they stopped, and every reach for an outside tool. [Five of the six tasks](#ref-SR-37) were walked to the end on live; Silico's first task was blocked by an AI limit of $0 left by a test, since set back and not walked again.
+Three hands-on tasks per client, read aloud in the recruiter's words, with no button named. The facilitator writes clicks, seconds, hints, where they stopped, and every reach for an outside tool. [Five of the six tasks](#ref-SR-37) were walked to the end on live; Silico's first task was blocked by an AI limit of $0 left by a test, since set back and not walked again. The assignment check walked Carbon Bank's first two tasks on its own stack in [5 and 6 clicks](#ref-SR-54); its walker stopped in task 3, and it did not walk Silico or the live site.
 
 | Task | Goal, in the recruiter's words | Finished when | Shortest walk |
 |---|---|---|---|

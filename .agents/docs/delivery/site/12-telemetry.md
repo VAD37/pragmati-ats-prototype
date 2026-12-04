@@ -20,7 +20,7 @@ Every action in the prototype stores an event in the database, and the activity 
 | Tenant context | Client and unit (branch, department or client pod), on every row. A user reads only their own client's events | None |
 | Properties | A small object of numbers, true or false, and short codes; only the keys listed for that name | None |
 
-No personal data: an event never holds a name, email, phone, file name, note, reason or comment. A reason sits on a separate row tied to the person, so it is erased with them; the event holds only its length. A scan of the [4,055 events](#ref-SR-31) the two sign-in users could read on live found 0 email- or phone-shaped strings. That was the drafter's scan, not the assignment check's: **not yet proved**.
+No personal data: an event never holds a name, email, phone, file name, note, reason or comment. A reason sits on a separate row tied to the person, so it is erased with them; the event holds only its length. A scan of the [4,055 events](#ref-SR-31) the two sign-in users could read on live found 0 email- or phone-shaped strings. The assignment check then scanned [every stored event, AI usage row and AI call row with its request text: 0 hits](#ref-SR-51) for emails, phones, ID numbers, profile links, pay, addresses and every seeded name. Employer names do appear in Silico's AI request texts: see the Prototype tab, End-to-end proof.
 
 [One stored event, copied from live on 4 Dec](#ref-SR-42): the end of an upload of three CVs during the clinic rehearsal.
 
@@ -42,7 +42,7 @@ No personal data: an event never holds a name, email, phone, file name, note, re
 }
 ```
 
-**Live console.** The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. The assignment check times one action to its event: **not yet proved**.
+**Live console.** The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. Checked on the live site: a tag set on a CV showed as a line on the activity log [1.4 seconds after the click for Carbon Bank, 1.1 seconds for Silico](#ref-SR-52).
 
 ![The activity log on the live site: what happened, who, and the stored fields of each event](img/carbon-log.jpg)
 
@@ -65,7 +65,7 @@ Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45,
 | 3, Silico | [4 switches to 0](#ref-SR-09) | None | As above | None | Projected |
 | 3, Silico | 0 CV files sent outside the product | As flow 2 | As flow 2 | [0 files](#ref-SR-30) | Measured, same limit |
 
-No row joins two clients. The assignment check runs each formula on the stored events: **not yet proved**.
+No row joins two clients. The assignment check re-ran three formulas on its own stored events and got the same figures as the product; it passes with a limit, because Carbon Bank's numbers panel showed no rows at the checked version (a fix came after, not yet re-proved).
 
 ![The numbers screen for Silico: each figure labelled quoted, target, measured or projection](img/silico-numbers.jpg)
 
@@ -107,6 +107,6 @@ One evaluation is one CV against one job. The only real calls made through the p
 | Calls that read the prompt cache | [7 of 10](#ref-SR-20) |
 | 1,000 new CVs read once | [$0.65 to $0.79](#ref-SR-22), projected from these 10 |
 
-**Limits.** Ten CVs is one small run. All 10 calls were CV reads; the fit was worked out in code from stored facts, so there were no judge calls. The 1,000-CV run on the real model has not been made, and the 60-pair golden run has not been run. The old system's [$4.12 a run](#ref-SR-11) is a per-run figure and is never compared with this per-CV figure. The assignment check recomputes the cost from the stored rows: **not yet proved**.
+**Limits.** Ten CVs is one small run. All 10 calls were CV reads; the fit was worked out in code from stored facts, so there were no judge calls. The 1,000-CV run on the real model has not been made, and the 60-pair golden run has not been run. The old system's [$4.12 a run](#ref-SR-11) is a per-run figure and is never compared with this per-CV figure. The assignment check summed the same 10 stored rows and got the same total: [$0.0007875 per evaluation, about 101 times under the line](#ref-SR-19).
 
 **A signal for the test owner.** On 4 Dec the AI calls page listed [116 calls for Carbon Bank where the operations page counted 673](#ref-SR-35). A later fix changed the operations page to count what the caller may see; not re-read here.

@@ -53,7 +53,7 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 | Part of a CV cannot be read | Pages read out of pages in the file | The recruiter opens that CV by hand |
 | One person merged wrongly | One record with two sources | The recruiter splits it |
 | The AI budget is used up | "The AI budget is used up. Screen this CV by hand." | The recruiter carries on by hand |
-| The AI service fails mid-run | The run shows the failure | The run waits and carries on |
+| The AI service fails mid-run | Designed: the run shows the failure. Checked: the screen said only "Running" (see Proof) | The run waits and carries on (checked: it does) |
 
 **Leading indicator:** screening time per batch.
 
@@ -120,46 +120,46 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 
 In the course wording. Every days or hours figure is the case's own figure and target, so each statement ends "projection". What the prototype measures beside each is on the Telemetry tab.
 
-**Flow 1, Carbon Bank.** By implementing bulk upload with whole-CV AI screening, quoted evidence and identity hidden before the AI call for the Carbon Bank recruiter, we eliminate the hand scan of every PDF and the Excel shortlist sheet, improving screening time from 6 days to 2, driving 4 of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection).
+**Flow 1, Carbon Bank.** By implementing bulk upload with whole-CV AI screening, quoted evidence and identity hidden before the AI call for the Carbon Bank recruiter, we eliminate the hand scan of every PDF and the Excel shortlist sheet, improving screening time from [6 days to 2](#ref-SR-02), driving [4 of the 22 days](#ref-SR-55) Carbon Bank must cut to bring time-to-offer from [46 days to 24](#ref-SR-01) (projection).
 
 | Step maths | Value |
 |---|---|
 | Removed: the hand PDF scan and the Excel notes | [2 outside tools to 0](#ref-SR-09) |
 | Stage "Manual CV Scan" | [6 days to 2](#ref-SR-02): minus 4 days |
 | Days to cut in all | [46 minus 24 = 22](#ref-SR-01) |
-| Share this flow gives | 4 of 22 |
+| Share this flow gives | [4 of 22](#ref-SR-55) |
 
-**Flow 1, Silico.** By implementing bulk upload with whole-CV AI screening, quoted evidence and stored results for the Silico offshore recruiter, we eliminate split uploads across browser tabs and hand ranking in Excel, improving bulk ingest and screening time from 11.5 hours a batch to 1.25, driving 10.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection).
+**Flow 1, Silico.** By implementing bulk upload with whole-CV AI screening, quoted evidence and stored results for the Silico offshore recruiter, we eliminate split uploads across browser tabs and hand ranking in Excel, improving bulk ingest and screening time from [11.5 hours a batch to 1.25](#ref-SR-04), driving [10.25 of the 36.5 hours](#ref-SR-55) Silico must cut to bring JD-to-shortlist from [40 hours to 3.5](#ref-SR-03) (projection).
 
 | Step maths | Value |
 |---|---|
 | Removed: split uploads and hand ranking | [3 outside tools to 0](#ref-SR-09) |
 | Stage "Bulk Ingest and AI Scan" | [11.5 hours to 1.25](#ref-SR-04): minus 10.25 hours |
 | Hours to cut in all | [40 minus 3.5 = 36.5](#ref-SR-03) |
-| Share this flow gives | 10.25 of 36.5 |
+| Share this flow gives | [10.25 of 36.5](#ref-SR-55) |
 
-**Flow 2, Carbon Bank.** By implementing sourced bulk intake with one record per person, notes and tags in the product, and a protected masked shortlist link for the Carbon Bank recruiter and bank manager, we eliminate the local folder, the personal Excel sheet, chunked uploads and the Outlook packet of unredacted CVs, improving shortlist review time from 7 days to 3 and tool switches from 5 to 0, driving 4 more of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection), with 0 CV files sent by email.
+**Flow 2, Carbon Bank.** By implementing sourced bulk intake with one record per person, notes and tags in the product, and a protected masked shortlist link for the Carbon Bank recruiter and bank manager, we eliminate the local folder, the personal Excel sheet, chunked uploads and the Outlook packet of unredacted CVs, improving shortlist review time from [7 days to 3](#ref-SR-05) and tool switches from [5 to 0](#ref-SR-55), driving [4 more of the 22 days](#ref-SR-55) Carbon Bank must cut to bring time-to-offer from [46 days to 24](#ref-SR-01) (projection), with [0 CV files sent by email](#ref-SR-30).
 
 | Step maths | Value |
 |---|---|
 | Removed at intake: local folder, personal Excel, chunked uploads | [3 switches to 0](#ref-SR-09) |
 | Removed at review: Outlook packet, Excel answers | [2 outside tools to 0](#ref-SR-09) |
-| Switches in all | 3 + 2 = 5, to 0 |
+| Switches in all | [3 + 2 = 5, to 0](#ref-SR-55) |
 | Stage "Shortlist and Risk Gate" | [7 days to 3](#ref-SR-05): minus 4 days |
-| Share this flow gives | 4 of 22; with flow 1, 8 of 22 |
+| Share this flow gives | [4 of 22; with flow 1, 8 of 22](#ref-SR-55) |
 | Intake lag | [2 to 4 days](#ref-SR-08) today; days saved unknown, so not in the statement |
 | CV files sent by email | Measured: [0 files](#ref-SR-30), because no route sends a file |
 
-**Flow 3, Silico.** By implementing one-click anonymous CVs and a protected anonymous shortlist link for the Silico recruiter and the client manager, we eliminate hand redaction in Word and the PDF packet sent over Slack and email, improving time to send a shortlist from 9.5 hours to 0.25 and tool switches from 4 to 0, driving 9.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection), with 0 CV files sent outside the product.
+**Flow 3, Silico.** By implementing one-click anonymous CVs and a protected anonymous shortlist link for the Silico recruiter and the client manager, we eliminate hand redaction in Word and the PDF packet sent over Slack and email, improving time to send a shortlist from [9.5 hours to 0.25](#ref-SR-07) and tool switches from [4 to 0](#ref-SR-09), driving [9.25 of the 36.5 hours](#ref-SR-55) Silico must cut to bring JD-to-shortlist from [40 hours to 3.5](#ref-SR-03) (projection), with [0 CV files sent outside the product](#ref-SR-30).
 
 | Step maths | Value |
 |---|---|
 | Removed: Word redaction and local PDFs | [5.5 hours](#ref-SR-06) |
 | Removed: the Slack and email packet | [4 hours](#ref-SR-07) |
 | Today in all; after | [5.5 + 4 = 9.5 hours; 0.25 hours](#ref-SR-07) |
-| Saved | 9.5 minus 0.25 = 9.25 hours |
+| Saved | [9.5 minus 0.25 = 9.25 hours](#ref-SR-55) |
 | Switches | [4 to 0](#ref-SR-09) |
-| Share this flow gives | 9.25 of 36.5; with flow 1, 19.5 of 36.5 |
+| Share this flow gives | [9.25 of 36.5; with flow 1, 19.5 of 36.5](#ref-SR-55) |
 
 The handout's stage 5 figure for Silico (7.5 hours) is not used: it includes pod locks, which this set gives up. No statement claims the under-4-hours target or the 65% margin floor: 40 hours minus every hour in this set still leaves more than 4.
 
@@ -190,7 +190,7 @@ Each mock has fail switches (down, slow, and for the AI, budget and malformed re
 |---|---|---|
 | Jobs and criteria, upload queue, reading, identity hiding, scoring and bands, stored results, budget guard, decisions, notes and tags, shortlist, protected link, guest page, "Needs you" and "Waiting", erase, activity log | A job is tied to a budgeted HR position. Pay-band fence. Link level: masked. Reviewer: bank manager. Next stage: "Ready for HR" | No HR system. Pod fence. Link level: anonymous only, employers hidden. Reviewer: client manager. Next stage: "Interview". Module hides an accepted person from other pods |
 
-Share of the back-end code in the shared core: [96.3%](#ref-SR-25) (403 of 10,933 lines in modules), against a line of 80%. A third client with no module runs on rows and settings; on screen it cannot yet make a job, because the job form has no pay-band field.
+Share of the back-end code outside client modules: [95.8% (411 of 9,844 lines in modules)](#ref-SR-45), against a line of [80%](#ref-SR-56), and no client name in the core. The constraint still **fails** at the checked version: the plain third client could not make a job, because the job form needs a pay band and it has none, so [20 of its 23 steps fail](#ref-SR-45). A server fix (a job takes the client's lowest band) came after; the form still has no band field; not yet re-proved.
 
 **The screens.** Taken from the live site on 5 Dec at about 01:28 Vietnam time, read only, right after a reset and seed; synthetic data and a mock AI.
 
@@ -208,16 +208,61 @@ Share of the back-end code in the shared core: [96.3%](#ref-SR-25) (403 of 10,93
 
 ## End-to-end proof
 
-**Not yet proved by the assignment check.** It runs the story from a clean reset and follows one CV per client by its id. Until it reports, these are the latest runs:
+The assignment check ran the whole story cold on its own stack, reset and seeded by the documented commands, with a mock AI, on 4 Dec at an **earlier version** than the one now live. Fixes made after that version are written "fixed, not yet re-proved". It did not run the story on the live site; a rerun there comes before the clinic.
 
-| Run | Result |
+| What was checked | Result at the checked version |
 |---|---|
-| Story run, 23 must steps, local stack, mock AI, clean reset | [15 of 23 pass for both clients](#ref-SR-24) |
-| Same story on the live site | [12 of 23 pass for both clients](#ref-SR-24) |
-| Steps failing on live for at least one client | AI check page (no golden round stored); note and tags on a job; Silico: a fenced person found by another pod (seed), employer name in the anonymous view, erase rows, AI budget and filters while memory was full; operations page against the cost page; the reset on live |
-| Real AI, 10 CVs, local stack | [10 of 10 bands as expected; 77 of 77 quotes found in the CV text](#ref-SR-21) |
+| The 23 must steps, both clients | **Fail.** [14 of 23 pass for both clients](#ref-SR-44) (Carbon Bank 18, Silico 15) |
+| Steps failing for at least one client | The AI check page (no golden round stored); a note and tags on a job; Silico: the override list did not show the CV in time, the pod wall did not hold as seeded, employer names stayed at the anonymous level, the erase left rows; both: the activity log's stage filter, operations against the cost page; Carbon Bank: the numbers panel. Pod wall, employer mask, erase seed and numbers: fixed by their builders since, not yet re-proved |
+| The plain third client | **Fail.** It could not make a job: [20 of 23 steps fail](#ref-SR-45) |
+| Mocks, the 202 queue, the guest link | **Pass.** All four mocks answer and fail on their switches; upload accepted in [13 ms](#ref-SR-46) |
+| Seeded data | **Pass.** Bilingual long CVs, duplicates, executive-band records, 18 pods. Long CVs are a minority of the set |
+| The AI never rejects; a recruiter overrides | **Pass.** AI rejects 0; the override event names the user and stores the [reason's length](#ref-SR-47), not its text |
+| The vetoes | **Fail, in part.** The bank's pay-band wall holds; Silico runs with no HR module; names, contacts and ID numbers never reach the AI. The Silico pod wall did not hold as seeded, and Silico employer names reach the AI (see below) |
+| The recovery path | **Fail.** With the AI off, the run page said only "Running" for [25 seconds](#ref-SR-50); it finished by itself when the AI came back. An empty file is refused with a plain line; an unreadable file fails with a plain line. An image-only page was not proven |
 
-**One CV followed per client (real AI run, local stack, 4 Dec).** Carbon Bank: a synthetic risk-analyst CV, uploaded to a risk job, read once with identity hidden, scored "strong" with 9 of 9 criteria as expected, [one AI call on the cheapest model costing $0.001251 in 4.5 seconds](#ref-SR-39). Silico: a synthetic frontend engineer, scored "strong", [one call costing $0.000468 in 2.9 seconds](#ref-SR-39). The activity log held the read, identity-hidden and scored events for each. The same chain on the live site, by CV id, is part of the assignment check: not yet proved.
+**One CV followed per client, by its id.**
+
+| Step | Carbon Bank: a 5-page bilingual CV, branch manager | Silico: a 6-page bilingual engineer's CV |
+|---|---|---|
+| Upload | Accepted at once, [13 ms](#ref-SR-46) | Accepted at once, [7 ms](#ref-SR-46) |
+| Run | Received, read, identity hidden, screened, done in [9 s](#ref-SR-46) | The same stages, done in [3 s](#ref-SR-46) |
+| Band and evidence | Good fit; three quoted lines for its first criterion, from pages 1 and 4 | Low fit, missing musts named; quoted lines from pages 1, 2 and 4 |
+| Activity log | [10 events](#ref-SR-46) for the run, ending in "run finished" | Run-finished event stored |
+| AI call | One mock call row: model, tokens in and out, cost $0, [76 ms](#ref-SR-46) | One row marked "reused": a stored reply, no new call, $0 |
+
+On the live site every test CV was already held, so a fresh chain there was not shown; it is a rerun item.
+
+**What the AI receives**, the first lines of the Carbon Bank CV above as sent:
+
+```
+p1.01: [NAME]
+p1.02: Giám đốc phòng giao dịch
+p1.03: Điện thoại: [PHONE]
+p1.04: Email: [EMAIL]
+p1.05: [ADDRESS]
+p1.06: [BIRTH DATE]
+p1.07: Thông tin chung
+p1.08: 12 năm kinh nghiệm quản lý đơn vị kinh doanh
+p1.12: Giám đốc phòng giao dịch - [EMPLOYER]
+```
+
+For Silico, names, contacts, links and pay are hidden the same way, but employer names reach the AI: [144 stored requests](#ref-SR-51) hold a seeded employer name. Names, contacts and ID numbers do not. The check counted the employer as a leak; the assignment's line is about what identifies a person and the executive pay band, so the owner judges.
+
+**The guest link, opened** (Carbon Bank, masked level, [12-character password, 72 hours](#ref-SR-48)):
+
+| Action | Answer |
+|---|---|
+| Wrong password | Refused; the try is counted |
+| Right password | Opened, with no account; [2 people](#ref-SR-48) at the masked level, phones hidden |
+| Ask for the original CV | Refused: "The original CV is not offered on this link." |
+| Recruiter takes the link back, then open again | Refused: taken back |
+
+The Silico link at the anonymous level showed title and years only.
+
+**A blocked read.** A branch manager searched for a person in the executive pay band: [0 rows](#ref-SR-49), where the HR director finds one; a direct read answered "Nothing found". Two "access blocked" events were stored, reason pay band, with no name in them.
+
+**The real AI, separately** (10 CVs, local stack, before the check): [10 of 10 bands as expected; 77 of 77 quotes found in the CV text](#ref-SR-21). One Carbon Bank CV: [one call costing $0.001251 in 4.5 seconds](#ref-SR-39); one Silico CV: [$0.000468 in 2.9 seconds](#ref-SR-39).
 
 ## Left out, and assumptions
 
