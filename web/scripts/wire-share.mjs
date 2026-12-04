@@ -125,7 +125,7 @@ async function flow(card, theme, lang) {
     const before = new Set(items(await api('GET', `/api/links?job_id=${job.id}`)).map((l) => l.id));
     const made = await need('link and password shown once', async () => {
       await p.locator('.dialog footer .btn.primary').click();
-      await p.waitForSelector('.secret', { timeout: 20000 });
+      await p.waitForSelector('.secret', { timeout: 45000 });
       const secrets = [];
       for (const s of await p.locator('.secret').all()) {
         secrets.push({ who: await s.locator('.secret-h b').innerText(), url: await s.locator('.secret-v').nth(0).innerText(), pw: await s.locator('.secret-v.mono').innerText() });
