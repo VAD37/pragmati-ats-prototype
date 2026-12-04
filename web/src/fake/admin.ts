@@ -497,7 +497,7 @@ export function adminRoute(c: Ctx): Reply | null {
     if (!cards.length || !cards.every((x: any) => c.cvVisible(user, x))) return notFound();
     const hour = Date.now() - 3600000;
     S.erased = S.erased.filter((x) => x > hour);
-    if (S.erased.length >= 10) return err(429, 'slow_down', 'Ten people were erased in the last hour. Wait a little, then go on.');
+    if (S.erased.length >= 10) return err(429, 'slow_down', 'Too many erases this hour. Wait a few minutes and try again.');
     S.erased.push(Date.now());
     const cvIds = new Set(cards.map((x: any) => x.cv_id));
     let apps = 0;
