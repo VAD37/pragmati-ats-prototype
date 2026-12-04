@@ -56,7 +56,12 @@ export async function step17(c: Ctx): Promise<string> {
   const receipt = await page.getByRole('dialog').innerText();
   ok('the receipt on screen holds no name', !receipt.includes(name) && !fold(receipt).includes(ascii), receipt.slice(0, 200));
   ok('the receipt lists rows by table', /CVs/.test(receipt) && /Rows in all/.test(receipt), receipt.slice(0, 300));
-  await page.getByRole('dialog').getByRole('link', { name: 'Open receipts' }).click();
+  const toReceipts = page.getByRole('dialog').getByRole('link', { name: 'Open receipts' });
+  const reached = await toReceipts.click({ timeout: 4000 }).then(() => true, () => false);
+  if (!reached) {
+    const box = await page.getByRole('dialog').boundingBox();
+    fail(`the erase receipt is taller than the screen (${Math.round(box?.height ?? 0)} px in a ${page.viewportSize()?.height} px window) and does not scroll: its buttons "Open receipts" and "Done" cannot be reached`);
+  }
   await page.waitForURL(/\/erasures/);
   await sleep(600);
   const rt = await page.locator('main, .page').first().innerText();

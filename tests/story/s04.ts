@@ -1,6 +1,6 @@
 // Step 4: identity is hidden before any AI call; the activity log says which kinds of detail were replaced, per CV.
 import type { Ctx, Json } from './lib.ts';
-import { fail, ok, eq, storyJob, waitText } from './lib.ts';
+import { fail, ok, eq, storyJob, waitText, allItems } from './lib.ts';
 import { plantedOf, fold } from './data.ts';
 import { menu } from './ui.ts';
 
@@ -15,11 +15,11 @@ export async function step4(c: Ctx): Promise<string> {
   // one event per CV read, with counts by kind; the AI sees the masked text only
   let cvs = 0; let scanned = 0; const left: string[] = []; const kinds = new Set<string>();
   for (const r of runs) {
-    const ev = (await c.api('GET', `/api/events?run_id=${r.id}&limit=1000`)).items;
+    const ev = await allItems(c, `/api/events?run_id=${r.id}`);
     const hidden = ev.filter((e: Json) => e.name === 'cv.identity_hidden');
     const read = ev.filter((e: Json) => e.name === 'cv.read');
     eq(`identity-hidden events equal CVs read in run ${r.id.slice(0, 8)}`, hidden.length, read.length);
-    const items = ((await c.api('GET', `/api/runs/${r.id}/items?limit=200`)).items).filter((i: Json) => i.outcome === 'ok' && i.cv);
+    const items = (await allItems(c, `/api/runs/${r.id}/items`)).filter((i: Json) => i.outcome === 'ok' && i.cv);
     const reading = items.filter((i: Json) => hidden.some((h: Json) => h.item_no === i.no));
     eq(`CVs read in run ${r.id.slice(0, 8)} each have one hidden event`, reading.length, hidden.length);
     for (const h of hidden) {

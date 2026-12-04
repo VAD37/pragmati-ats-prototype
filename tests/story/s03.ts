@@ -1,6 +1,6 @@
 // Step 3: the repeated file is skipped, the person in two files is one record, a count shows, a wrong merge can be split.
 import type { Ctx, Json } from './lib.ts';
-import { fail, ok, eq, storyJob, waitText, bodyText } from './lib.ts';
+import { fail, ok, eq, storyJob, waitText, bodyText, allItems } from './lib.ts';
 import { PEOPLE } from './data.ts';
 import { menu, num } from './ui.ts';
 
@@ -24,7 +24,7 @@ export async function step3(c: Ctx): Promise<string> {
   ok('the planted byte copy is skipped for being a repeated file', dups.length === 1, dups.length);
   await waitText(page, /Skipped, a repeat/, 10000, 'the file list');
   // the copy cost nothing: no AI read or score event for its item number, only the skip
-  const ev = (await c.api('GET', `/api/events?run_id=${run.id}&limit=1000`)).items;
+  const ev = await allItems(c, `/api/events?run_id=${run.id}`);
   const forCopy = ev.filter((e: Json) => e.item_no === dups[0].no);
   ok('the copy has one event, the skip', forCopy.length === 1 && forCopy[0].name === 'cv.duplicate_skipped', forCopy.map((e: Json) => e.name));
   for (const r of repeats) {
@@ -39,6 +39,8 @@ export async function step3(c: Ctx): Promise<string> {
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await waitText(page, /CVs? found/, 15000, 'library search');
   const cards = page.locator('ul.cards button.cvcard').filter({ hasText: who.merged });
+  await cards.first().waitFor({ timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(400);
   const n = await cards.count();
   ok('the two files of the person are listed', n === 2, n);
   await cards.first().click();

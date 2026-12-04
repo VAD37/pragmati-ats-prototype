@@ -70,7 +70,7 @@ export async function step12(c: Ctx): Promise<string> {
     const original = await c.api('GET', `/api/cvs/${a.card.cv_id}/text`);
     ok(`the original CV of ${a.card.name} is still stored`, original.pages.length > 0);
   }
-  eq('planted details left at the level', left.length, 0);
+  eq('planted details left at the level', left.join(', '), '');
   const ev = ((await c.api('GET', `/api/events?name=share.view_made&job_id=${j.id}&limit=50`)).items);
   ok('one event per CV', ev.length >= 5, ev.length);
   const cost1 = (await c.api('GET', '/api/cost')).spent_usd;

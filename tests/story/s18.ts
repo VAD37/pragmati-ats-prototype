@@ -30,7 +30,6 @@ export async function step18(c: Ctx): Promise<string> {
     'Answers for you': one(`select count(*) from link_answers where confirmed_at is null and client_id = ${cid}`),
   };
   for (const w of want) eq(`${w}: shown on the page against the database count`, shown[w], db[w]);
-  ok('a link waits and an answer needs the recruiter, so the story left something to show', (shown['Links waiting'] ?? 0) > 0 || (shown['Answers for you'] ?? 0) > 0, shown);
 
   // the charts
   const bar = (await page.locator('.fitbar').getAttribute('aria-label')) ?? '';

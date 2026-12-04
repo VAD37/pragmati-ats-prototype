@@ -20,10 +20,10 @@ export async function step16(c: Ctx): Promise<string> {
   const cvOf = async (a: App): Promise<string> => { const t = await c.api('GET', `/api/cvs/${a.card.cv_id}/text`); return JSON.stringify(t); };
   const cvBefore = new Map<string, string>();
   for (const a of before) cvBefore.set(a.card.name, await cvOf(a));
-  const dupBefore = await dupEvents(c);
+  const dupBefore = await dupEvents(c, j.id);
   const movedBefore = await evCount(c, 'application.status_changed', j.id);
   const confirmedBefore = await evCount(c, 'review.confirmed', j.id);
-  // Silico: the other pod can still find the people before the confirm
+  // Silico: the other pod (EU) can still find the people before the confirm
   const wall = c.client.code === 'silico' ? await podWall(c, yes) : null;
   if (wall) eq('people the other pod finds before the confirm', wall.before, yes.length);
 
@@ -65,7 +65,7 @@ export async function step16(c: Ctx): Promise<string> {
 
   // the CV itself is unchanged and no duplicate check ran
   for (const a of after) eq(`the CV of ${a.card.name} is unchanged`, fold(await cvOf(a)) === fold(cvBefore.get(a.card.name) ?? ''), true);
-  eq('duplicate checks run by the confirm', (await dupEvents(c)) - dupBefore, 0);
+  eq('duplicate checks run by the confirm', (await dupEvents(c, j.id)) - dupBefore, 0);
 
   // Silico: a module hides each accepted person from the other pods
   let wallNote = '';
@@ -78,15 +78,15 @@ export async function step16(c: Ctx): Promise<string> {
   return `Needs you line "${lineText.slice(0, 90)}"; nothing moved before the click (${before.length} statuses, 0 events); confirm moved ${yes.length} (${yes.join(', ')}), ${others.length} stay; stage named; ${moved} status events with role, 1 confirm event, CVs unchanged, 0 duplicate checks${wallNote}`;
 }
 
-async function dupEvents(c: Ctx): Promise<number> {
-  const a = (await c.api('GET', '/api/events?name=cv.duplicate_skipped&limit=1')).total;
-  const b = (await c.api('GET', '/api/events?name=cv.merged&limit=1')).total;
+async function dupEvents(c: Ctx, jobId: string): Promise<number> {
+  const a = (await c.api('GET', `/api/events?name=cv.duplicate_skipped&job_id=${jobId}&limit=1`)).total;
+  const b = (await c.api('GET', `/api/events?name=cv.merged&job_id=${jobId}&limit=1`)).total;
   return a + b;
 }
 
 /** How many of these people a recruiter of the other pod finds by name. Leaves that recruiter's session signed in. */
 async function podWall(c: Ctx, names: string[]): Promise<{ before: number; after: number }> {
-  await c.api('POST', '/api/session', { user_code: 'u_si_recruiter_us' });
+  await c.api('POST', '/api/session', { user_code: 'u_si_recruiter_eu' });
   let n = 0;
   for (const name of names) n += ((await c.api('GET', `/api/cvs?q=${encodeURIComponent(name)}&limit=20`)).items).filter((x: Json) => x.name === name).length;
   await c.signIn();

@@ -18,7 +18,7 @@ export type Client = {
 // What the story needs to know about each client. Everything a screen shows comes from the page, not from here.
 export const CLIENTS: Client[] = [
   { code: 'carbon', name: 'Carbon Bank', card: /Open Carbon/, fixture: 'bank', user: 'u_cb_recruiter', jobFile: 'cb_ops.txt', jobTitle: 'Payment Operations Specialist', shortlistRoles: ['ops'], picks: { main: /Payment Operations/, tpl: /Teller/, file: /AML/ } },
-  { code: 'silico', name: 'Silico', card: /Open Silico/, fixture: 'silico', user: 'u_si_recruiter', jobFile: 'si_frontend_react.txt', jobTitle: 'Senior Frontend Engineer (React)', shortlistRoles: ['frontend'], picks: { main: /EU Fintech/, tpl: /SG Logistics/, file: /US Core Payments/ } },
+  { code: 'silico', name: 'Silico', card: /Open Silico/, fixture: 'silico', user: 'u_si_recruiter', jobFile: 'si_frontend_react.txt', jobTitle: 'Senior Frontend Engineer (React)', shortlistRoles: ['frontend'], picks: { main: /US Core Payments/, tpl: /SG Logistics/, file: /EU Fintech/ } },
   { code: 'northwind', name: 'Northwind', card: /Open Northwind/, fixture: 'silico', user: 'u_nw_recruiter', jobFile: 'si_frontend_react.txt', jobTitle: 'Senior Frontend Engineer (React)', shortlistRoles: ['frontend'], picks: { main: /Harbour Street/, tpl: /Mill Lane/, file: /Quayside/ } },
 ];
 
@@ -115,4 +115,14 @@ export async function storyJob(c: Ctx): Promise<{ id: string; title: string }> {
   if (!j) fail('no story job: run step 1 first');
   c.state.jobId = j.id; c.state.jobTitle = j.title;
   return { id: j.id, title: j.title };
+}
+
+/** Every item of a list route, page after page (a page holds 200 at most). */
+export async function allItems(c: Ctx, p: string): Promise<Json[]> {
+  const out: Json[] = [];
+  for (let off = 0; ; off += 200) {
+    const r = await c.api('GET', `${p}${p.includes('?') ? '&' : '?'}limit=200&offset=${off}`);
+    out.push(...r.items);
+    if (off + 200 >= r.total || r.items.length === 0) return out;
+  }
 }

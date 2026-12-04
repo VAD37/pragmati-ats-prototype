@@ -56,7 +56,7 @@ export async function stepP4(c: Ctx): Promise<string> {
   ok('a page opened within 2 seconds each time during the run', times.length >= 1 && worst <= 2000, { times, worst });
 
   // what came out: counts against what the set holds
-  const items = ((await c.api('GET', `/api/runs/${run2.id}/items?limit=200&status=failed`)));
+  const items = ((await c.api('GET', `/api/runs/${run2.id}/items?limit=1&outcome=failed`)));
   const read = run2.total - run2.skipped - run2.failed;
   ok('60% or more of the CVs were read', read >= 0.6 * run2.total, { read, total: run2.total });
   ok('every byte copy is skipped (others the product already held may be skipped too)', run2.skipped >= (m.expect.skipped_duplicate ?? 0), [run2.skipped, m.expect.skipped_duplicate ?? 0]);
@@ -64,8 +64,14 @@ export async function stepP4(c: Ctx): Promise<string> {
   eq('failed files listed by the run', items.total, run2.failed);
   await page.goto(`${c.base}/runs/${run2.id}`);
   await waitText(page, /Failed|failed/, 20000, 'run page');
-  const text = await page.locator('body').innerText();
+  await page.getByRole('button', { name: /^Problems/ }).click().catch(() => undefined);
   const bad = m.files.filter((r: Json) => r.bad_kind);
+  let text = '';
+  for (let i = 0; i < 40; i++) {
+    text = await page.locator('body').innerText();
+    if (bad.some((r: Json) => text.includes(r.file))) break;
+    await sleep(1000);
+  }
   const named = bad.filter((r: Json) => text.includes(r.file)).length;
   ok('every failed CV is listed by name on the run page', named === bad.length || named >= Math.min(bad.length, 20), `${named} of ${bad.length} named`);
   const finished = ((await c.api('GET', `/api/events?name=run.finished&run_id=${run2.id}&limit=1`)).items)[0];

@@ -11,14 +11,14 @@ const KEEP = ['keep.ai_usage', 'keep.ai_calls', 'keep.golden_pairs', 'keep.eval_
 function reset(c: Ctx): void {
   const local = /^http:\/\/localhost:8095/.test(c.base);
   if (process.env.STORY_RESET_CMD) execSync(process.env.STORY_RESET_CMD, { stdio: 'pipe', timeout: 300000 });
-  else if (local) execFileSync('docker', ['compose', '-p', 'stories', '-f', 'compose.yml', '-f', '.agents/local/stories/override.yml', 'run', '--rm', 'init', 'reset'], { stdio: 'pipe', timeout: 300000 });
+  else if (local) execFileSync('docker', ['compose', '-p', 'stories', '-f', process.env.STORY_COMPOSE ?? 'compose.yml', '-f', '.agents/local/stories/override.yml', 'run', '--rm', 'init', 'reset'], { stdio: 'pipe', timeout: 300000 });
   else fail('no reset command for this stack: set STORY_RESET_CMD to the node\'s reset (docker compose run --rm init reset)');
 }
 
 function seed(c: Ctx): void {
   const local = /^http:\/\/localhost:8095/.test(c.base);
   if (process.env.STORY_SEED_CMD) execSync(process.env.STORY_SEED_CMD, { stdio: 'pipe', timeout: 600000 });
-  else if (local) execFileSync('node', ['scripts/seed-demo.mjs', c.base], { stdio: 'pipe', timeout: 600000 });
+  else if (local) execFileSync('node', [process.env.STORY_SEED_JS ?? 'scripts/seed-demo.mjs', c.base], { stdio: 'pipe', timeout: 600000 });
 }
 
 export async function stepP5(c: Ctx): Promise<string> {

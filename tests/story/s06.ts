@@ -1,6 +1,6 @@
 // Step 6: the cost panel: measured cost per CV and per run beside the quoted figure, spent against the budget; at the limit the AI is refused.
 import type { Ctx, Json } from './lib.ts';
-import { fail, ok, eq, storyJob, waitText, sleep, ApiError } from './lib.ts';
+import { fail, ok, eq, storyJob, waitText, sleep, ApiError, allItems } from './lib.ts';
 import { menu } from './ui.ts';
 import { openUpload } from './s02.ts';
 import { uniquePdf } from './pdf.ts';
@@ -29,7 +29,7 @@ export async function step6(c: Ctx): Promise<string> {
   // the shown cost equals the stored usage: every run's cost is the sum of its scoring events
   let runsChecked = 0;
   for (const r of cost0.runs.slice(0, 12)) {
-    const ev = ((await c.api('GET', `/api/events?run_id=${r.run_id}&limit=1000`)).items).filter((e: Json) => e.name === 'cv.scored');
+    const ev = (await allItems(c, `/api/events?run_id=${r.run_id}`)).filter((e: Json) => e.name === 'cv.scored');
     const sum = ev.reduce((a: Json, e: Json) => a + Number(e.details.cost_usd ?? 0), 0);
     ok(`cost of run ${r.run_id.slice(0, 8)} equals its scoring events`, Math.abs(sum - r.cost_usd) < 1e-6, [sum, r.cost_usd]);
     runsChecked++;

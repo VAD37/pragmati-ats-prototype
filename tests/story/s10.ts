@@ -2,6 +2,7 @@
 import type { Ctx, Json } from './lib.ts';
 import { fail, ok, eq, storyJob, waitText, sleep } from './lib.ts';
 import { openJobList } from './s05.ts';
+import { pickAction } from './ui.ts';
 
 export async function step10(c: Ctx): Promise<string> {
   const { page } = c;
@@ -12,8 +13,7 @@ export async function step10(c: Ctx): Promise<string> {
   // a tag on a CV, from its actions menu
   const row = page.locator('ul.cvlist li').nth(3);
   const name = (await row.locator('.cv-l1 b').innerText()).trim();
-  await row.getByRole('button', { name: `Actions for ${name}` }).click();
-  await page.getByRole('menuitem', { name: /^Tags/ }).click();
+  await pickAction(page, row.getByRole('button', { name: `Actions for ${name}` }), /^Tags/);
   const picker = page.getByRole('dialog').getByRole('combobox').or(page.getByRole('dialog').getByRole('textbox')).first();
   await picker.fill(tag);
   await picker.press('Enter');

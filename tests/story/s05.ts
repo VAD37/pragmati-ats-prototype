@@ -1,7 +1,7 @@
 // Step 5: the screened list: four bands, per criterion met / partly met / not found with a quote, missing must-haves first.
 import path from 'node:path';
 import type { Ctx, Json } from './lib.ts';
-import { fail, ok, eq, storyJob, waitText, sleep, ROOT } from './lib.ts';
+import { fail, ok, eq, storyJob, waitText, sleep, ROOT, allItems } from './lib.ts';
 import { newJobFromFile, jobIdOf } from './s01.ts';
 import { menu, jobRow, num } from './ui.ts';
 import { expectedBand, manifestRows, fold } from './data.ts';
@@ -72,7 +72,7 @@ export async function step5(c: Ctx): Promise<string> {
   const runs = ((await c.api('GET', `/api/runs?job_id=${j.id}&kind=upload&limit=100`)).items);
   let scored = 0;
   for (const r of runs) {
-    const ev = ((await c.api('GET', `/api/events?run_id=${r.id}&limit=1000`)).items).filter((e: Json) => e.name === 'cv.scored');
+    const ev = (await allItems(c, `/api/events?run_id=${r.id}`)).filter((e: Json) => e.name === 'cv.scored');
     eq(`scoring events equal CVs screened in run ${r.id.slice(0, 8)}`, ev.length, r.stages.screened);
     for (const e of ev) for (const k of ['model', 'input_tokens', 'output_tokens', 'cost_usd', 'reused']) if (!(k in e.details)) fail(`scoring event ${e.id} has no ${k}`);
     scored += ev.length;
