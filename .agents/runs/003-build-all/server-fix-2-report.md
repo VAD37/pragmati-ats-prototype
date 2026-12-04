@@ -115,6 +115,10 @@ Also: `keep.ai_usage.fail_code` (a code for a failed call: `timeout`, `down`, `m
 | 4 run events name no user | Group D, `run.started` (done, pushed `e309611`) |
 | Noise seen on the node | `permission denied for table jobs` for `select nice_half from jobs` in the db log: `app/ai/scoring.py` asks as `r_ai`, which cannot read jobs; the code catches it and uses 0.5. Not a failure; the AI role may grant the column or pass the number |
 
+## Live, after the last push (node on `e69dba8`, which holds `c138a9a`; api limit 448 MiB)
+
+`seed-demo` exit 0 (Northwind resumed, 14 s). The first `seed-demo` right after the group D push failed at the link send (503 `outside_system_down`): the Pi was building the next commit and the mock message box did not answer in 8 s; it passed when the build ended. `run-all`: the first run met a deploy of another commit (502 on all). The second run: 32 of 37 files pass. The five that failed are state of a shared site, not the code: `step13`, `step14` (another agent's story run clears the shortlist of the same carbon job while the test runs), `step19` (the LinkedIn pool is used up: 0 waiting), `step87` (cannot find a card in used data), `step65` (my check compared ops `calls` with the list's calls made; ops `calls` leaves out failed and refused: 3 failed on the node; the check is fixed). No OOM kill since the new limit; the node kernel log showed 17 before it. One watch: the node's CPU load is 7 to 8 during a build, and the mock message box then answers slowly; a send or a take-back made during a build can fail.
+
 ## What is left
 
 - Deadlock: the API test cannot fail on the old code every time; see the table.

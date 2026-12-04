@@ -319,7 +319,7 @@ AiCalls = {
 }
 ```
 
-Never the prompt, the reply or any CV text. `calls` counts the calls made (ok, failed, refused); `reused` counts stored replies. A bad `run_id` or `job_id`: 404. Another client's run: an empty list. `GET /api/ops` `ai`: `{calls, reused, refused, failed, cost_usd, outside_product_usd, mode, model}`; `cost_usd` is this client's own spend; `outside_product_usd` is the site's spend outside any client (the evaluation ledger), the same for every client; `mode` and `model` as on a run. A real round for the AI check page is a row of `keep.eval_runs` with `mode = 'real'`, written by the AI role (`evals/`), not by a route.
+Never the prompt, the reply or any CV text. `calls` counts the calls made (ok, failed and refused: on `GET /api/ops` `ai`, `calls` + `failed` + `refused` is the same number); `reused` counts stored replies. The list shows what the user may see (jobs and units the user has); the operations counts are the whole client's. A bad `run_id` or `job_id`: 404. Another client's run: an empty list. `GET /api/ops` `ai`: `{calls, reused, refused, failed, cost_usd, outside_product_usd, mode, model}`; `cost_usd` is this client's own spend; `outside_product_usd` is the site's spend outside any client (the evaluation ledger), the same for every client; `mode` and `model` as on a run. A real round for the AI check page is a row of `keep.eval_runs` with `mode = 'real'`, written by the AI role (`evals/`), not by a route.
 
 ### Events
 
