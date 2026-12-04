@@ -69,7 +69,7 @@ def sweep_uploads() -> int:
                         " where id = %s and state = 'spooled' returning id", (code, s["upload_id"]))
             if not cur.fetchone():
                 continue
-            cur.execute("select job_id from runs where id = %s for update", (s["run_id"],))
+            cur.execute("select job_id from runs where id = %s for no key update", (s["run_id"],))
             job_id = (cur.fetchone() or {}).get("job_id")
             cur.execute("select coalesce(max(no), 0) + 1 as no from run_items where run_id = %s", (s["run_id"],))
             no = cur.fetchone()["no"]

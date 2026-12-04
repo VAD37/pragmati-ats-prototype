@@ -22,8 +22,9 @@ def event(cur, name: str, details: dict, **kw) -> None:
 
 
 def advance(cur, run_id) -> None:
-    cur.execute("select id, job_id, stage, status, closed_at, created_at, total from runs where id = %s for update",
-                (run_id,))
+    # not `for update`: see app/core/ops/runs.py _run
+    cur.execute("select id, job_id, stage, status, closed_at, created_at, total from runs where id = %s"
+                " for no key update", (run_id,))
     run = cur.fetchone()
     if not run or run["status"] != "running":
         return
