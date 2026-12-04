@@ -17,6 +17,8 @@ Owner, 4 Dec evening: "focus on spawning agents to build first. I want project t
 9. **Tests with the build:** each must step you build gets `tests/api/stepNN-*.mjs` (server) that fails when the step is broken (exact counts, not `>=`), added to `tests/api/run-all.mjs`.
 10. **Report:** `.agents/runs/003-build-all/<name>-report.md`, shape of `.agents/runs/_report-template.md`: what works per step and client with pasted command output, what is stubbed, differences from `api.md`, decisions you made (the orchestrator logs them), what you need from another builder. If stuck, take the default nearest `DONE.md`, write it down, move on. Ship in small pushes; hand back when your list is done or blocked.
 
+11. **Caveman mode (owner, 4 Dec, to save output tokens).** Write as few words as you can everywhere a person does not read the product: no narration between tool calls, no plans or recaps in chat, no restating of the brief. Reports and final messages: short lines, facts only (what works, command and its last lines, commit ids, what is left). No pasted long logs: the last 5 lines and the exit code. Commit messages one line. This does not touch what users read: screen words, both dictionaries, error texts and docs under `.agents/docs/` keep the plain full-sentence style of the guide.
+
 ## The five builders
 
 | Name | Builds | Own files | Shared files (single lines only) |
