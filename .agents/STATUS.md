@@ -25,10 +25,11 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `wire-2` (`wire-2-report.md`, done 00:40, last push cc33eb5): the server's shape changes on the screens, the AI calls page (filter by run and job), a mock or real mark on runs, cost, operations and AI check rounds, notes and tags on a job, split a wrong merge (proved on the fake only: no seeded person has two CVs), dialogs that fit 768 px. Walks: local 852 and 528 ok, 0 failed; live 516 ok and 411 ok with 2 failed during a redeploy. Not gated. Left: the bell still reads events; step 10 on live disagrees with the story (row 39), settled by gate 4's story run.
 
+`written` (`written-report.md`, done 00:52, last commit 281424a): `.agents/docs/telemetry/trace.md`, `validation/plan.md`, `clinic-hands-on.md`, `clinic-questions.md`, `change-log.md`, `demo/demo-sheet.md`, each an agent draft. 4 Impact Statements, 14 numbers: 12 projected, 2 measured with a limit. Cost per evaluation $0.000788 from the real run. Five of six clinic tasks walked to the end on live (5 to 8 clicks); Silico's upload task was blocked by an AI limit of $0 left by a story step (set back to $10 at 00:55, not walked again). Not gated. Signals: no `ui_trigger` field and no collision event; AI calls 116 against 673 on operations; 0.0 days shown for a 4-second run.
+
 Running now:
 - `server-fix-3` (from 00:32, 90 minutes): rows 31, 36, 35 first, then the api's memory, 28, 30, 34, 37 and the scoring setting.
 - Gate 4 runner (Sonnet): the story from a clean reset on the current build, on its own stack.
-- `written`: the validation plan, clinic sheets, change log, trace table and demo sheet under `.agents/docs/`.
 - A session job checks every 20 minutes for agents with no sign of life.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
