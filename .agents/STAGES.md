@@ -51,9 +51,9 @@ A stage is passed when every exit line is true in check output. No person approv
 
 ## 2b. Gates on every piece of work (owner, 4 Dec)
 
-Two cold checks run on every role's report before the orchestrator commits it, and on everything built in a stage before its exit: the **source drift check** and the **validator check**. Their lines are in [checks/gates.md](checks/gates.md). A stage exit line counts as true only when both gates pass on it. A role's work that fails a gate goes back to that role; it is not committed.
+Three cold checks run on every role's report before the orchestrator commits it, and on everything built in a stage before its exit: the **source drift check**, the **validator check** and the **production review**. Their lines, and when each runs, are in [checks/gates.md](checks/gates.md). A stage exit line counts as true only when every gate that applies passes on it. A role's work that fails a gate goes back to that role; it is not committed.
 
-The drift check is what keeps the build on the case: every screen, user, role, permission, setting and service must trace to a source line (`.agents/case-brief.md` gives the lines), and silent areas stay out. The validator check reruns what the report claims.
+The drift check is what keeps the build on the case: every screen, user, role, permission, setting and service must trace to a source line (`.agents/case-brief.md` gives the lines), and silent areas stay out. The validator check reruns what the report claims. The production review asks whether a careful engineer would keep, extend and deploy the work for years: types, lint, tests, locks, a general core, boundaries, deploy safety.
 
 ## 3. When a stage is stuck
 
@@ -105,6 +105,7 @@ Every review is cold. The reviewer sees the output, never the builder's notes or
 | Stage 4 | Reviewer, as 4 user types and 4 decision-makers | The live site | Reviewer checks 7 and 8 | Issue list, feedback log as simulated |
 | Every role report, every stage exit | Drift checker (gate 1) | The diff, `.agents/case-brief.md`, owner `docs/`, `sources/` | `checks/gates.md`, gate 1 | Issue list. The work is not committed until it passes |
 | Every role report, every stage exit | Validator (gate 2) | The report, the repo, the running stack, the check command | `checks/gates.md`, gate 2 | Issue list. The work is not committed until it passes |
+| Every role report, every stage exit | Production reviewer (gate 3), on Fable | The diff, the repo, tool output | `checks/gates.md`, gate 3 | "Fix now" blocks the commit; "fix soon" to the issue list; "note" to `lessons.md` |
 | Stage 7 | A reviewer new to the work | The written parts and the live site | A cold reader can say the recommendation, its cost and its biggest risk in 30 seconds. A guess is shown as a guess. The strongest case against is on the page. No codes or file names in the prose | Issue list |
 
 A finding closes only when its check passes. A finding with no check gets one.
