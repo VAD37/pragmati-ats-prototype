@@ -2242,8 +2242,10 @@ BEGIN
 END $f$;
 
 -- The patterns for one person: the whole name, the email, the phone (digits with any separators, with or without
--- the country code 84), and each name word of 3 letters or more. Whole words only.
-CREATE FUNCTION _erase_patterns(p_name text, p_email text, p_phone text) RETURNS text[]
+-- the country code 84), and each name word of 3 letters or more. Whole words only. A word in `p_shared` (folded; a word
+-- another person of the client also carries, as the family name "Nguyen" or the middle name "Thi") is not a pattern
+-- on its own: erasing one person never rewrites another's name. The whole name as a phrase still goes.
+CREATE FUNCTION _erase_patterns(p_name text, p_email text, p_phone text, p_shared text[] DEFAULT '{}') RETURNS text[]
 LANGUAGE plpgsql IMMUTABLE AS $f$
 DECLARE pats text[] := '{}'; w text; ws text[]; d text; core text; esc text := '([.^$*+?()\[\]{}|\\-])';
 BEGIN
@@ -2255,7 +2257,7 @@ BEGIN
                        || '(?![[:alnum:]_])');
     END IF;
     FOREACH w IN ARRAY ws LOOP
-      IF length(w) >= 3 THEN
+      IF length(w) >= 3 AND (cardinality(ws) = 1 OR NOT (w = ANY (coalesce(p_shared, '{}')))) THEN   -- a one-word name is the full name
         pats := pats || ('(?<![[:alnum:]_])' || regexp_replace(w, esc, '\\\1', 'g') || '(?![[:alnum:]_])');
       END IF;
     END LOOP;
@@ -2281,7 +2283,7 @@ CREATE FUNCTION erase_person(p_person_id uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); pr persons; t record; n bigint; total bigint := 0; ntab int := 1;
         counts jsonb := '{}'; cv_ids uuid[]; run_ids uuid[]; blanked jsonb := '{}'; unlinked bigint; work_n bigint;
-        waiting bigint; rid uuid; pats text[]; col record;
+        waiting bigint; rid uuid; pats text[]; col record; shared text[];
 BEGIN
   PERFORM _need_user();
   SELECT * INTO pr FROM persons WHERE id = p_person_id AND client_id = c FOR UPDATE;
@@ -2320,7 +2322,10 @@ BEGIN
   -- 3. the person's name, name words, email and phone written in the client's other free text: replaced with [erased]
   --    (whole words only; tone marks and case do not matter). Events hold no free text; they are checked all the same.
   PERFORM set_config('app.erasing', 'on', true);
-  pats := _erase_patterns(pr.name, pr.email, pr.phone);
+  SELECT coalesce(array_agg(DISTINCT w), '{}') INTO shared
+    FROM persons o, regexp_split_to_table(_erase_fold(o.name), '[^[:alnum:]]+') w
+    WHERE o.client_id = c AND o.id <> pr.id AND o.name IS NOT NULL AND w <> '';
+  pats := _erase_patterns(pr.name, pr.email, pr.phone, shared);
   IF cardinality(pats) > 0 THEN
     FOR col IN SELECT * FROM (VALUES ('notes','body'), ('decisions','reason'), ('link_answers','comment'),
                                      ('overrules','reason'), ('tags','name')) x(tbl, colname) LOOP

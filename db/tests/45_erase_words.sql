@@ -1,6 +1,7 @@
 -- db/tests/45_erase_words.sql: what erase writes in other free text (gate 3, next 1). Whole words only: erasing "Lan" never turns
 -- "plan" into "p[erased]". The first name and each name word of 3 letters or more go too, with or without tone marks;
--- a phone matches with any separators and with 0, +84 or 84 in front; an email matches whole.
+-- a phone matches with any separators and with 0, +84 or 84 in front; an email matches whole. A name word another person of
+-- the client carries is no pattern (88_erase_shared.sql); here no one shares a word.
 DO $$
 DECLARE pats text[]; r text; bad text := '';
 BEGIN
