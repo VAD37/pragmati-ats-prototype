@@ -1,0 +1,1495 @@
+{
+ "meta": {
+  "rule": "as pairs.json meta.rule",
+  "job": "nw_platform_engineer",
+  "per_band": {
+   "low": 15,
+   "strong": 4,
+   "partial": 1
+  },
+  "pairs": 20,
+  "golden": 8
+ },
+ "pairs": [
+  {
+   "pair_id": "N01",
+   "client": "northwind",
+   "cv_id": "si-049",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N02",
+   "client": "northwind",
+   "cv_id": "si-048",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N03",
+   "client": "northwind",
+   "cv_id": "si-047",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N04",
+   "client": "northwind",
+   "cv_id": "si-046",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N05",
+   "client": "northwind",
+   "cv_id": "si-045",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N06",
+   "client": "northwind",
+   "cv_id": "si-044",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "partly"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N07",
+   "client": "northwind",
+   "cv_id": "si-043",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N08",
+   "client": "northwind",
+   "cv_id": "si-042",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N09",
+   "client": "northwind",
+   "cv_id": "si-041",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N10",
+   "client": "northwind",
+   "cv_id": "si-040",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N11",
+   "client": "northwind",
+   "cv_id": "si-032",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "strong",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "met"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N12",
+   "client": "northwind",
+   "cv_id": "si-031",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "strong",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "partly"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N13",
+   "client": "northwind",
+   "cv_id": "si-030",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "strong",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "not_found"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N14",
+   "client": "northwind",
+   "cv_id": "si-029",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N15",
+   "client": "northwind",
+   "cv_id": "si-028",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "strong",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "met"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N16",
+   "client": "northwind",
+   "cv_id": "si-027",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "met"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N17",
+   "client": "northwind",
+   "cv_id": "si-026",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "partial",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "partly"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "partly"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "partly"
+    }
+   ],
+   "in_golden_set": true
+  },
+  {
+   "pair_id": "N18",
+   "client": "northwind",
+   "cv_id": "si-025",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N19",
+   "client": "northwind",
+   "cv_id": "si-024",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  },
+  {
+   "pair_id": "N20",
+   "client": "northwind",
+   "cv_id": "si-023",
+   "job_id": "nw_platform_engineer",
+   "expected_band": "low",
+   "hidden_instruction": false,
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found"
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found"
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met"
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found"
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "expected": "met"
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "not_found"
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "not_found"
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly"
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found"
+    }
+   ],
+   "in_golden_set": false
+  }
+ ]
+}

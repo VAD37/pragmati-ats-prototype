@@ -44,6 +44,24 @@ const jobList = [...(Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs), ...json('fix
 const manifest = json('fixtures/cvs/manifest.json');
 const cvList = Array.isArray(manifest) ? manifest : Object.values(manifest).find(Array.isArray);
 
+// The api answers 503 then 502 for about a minute after a reset (the tables are being made, the proxy has no api yet): wait
+// for the health route to say ok with the schema built before the first call, and again try a read that met a gateway error.
+async function waitReady(limitS = 240) {
+  const t = Date.now();
+  let last = '';
+  while (Date.now() - t < limitS * 1000) {
+    try {
+      const r = await fetch(`${BASE}/api/health`);
+      const b = r.ok ? await r.json().catch(() => null) : null;
+      if (b && b.ok === true && b.schema === 'built') { console.log(`ready       health ok, schema built, after ${Math.round((Date.now() - t) / 1000)} s`); return; }
+      last = `${r.status} ${b ? JSON.stringify(b) : ''}`;
+    } catch (e) { last = String(e.message || e); }
+    await sleep(2000);
+  }
+  throw new Error(`the api is not ready after ${limitS} s: ${last}`);
+}
+const GATEWAY = new Set([502, 503, 504]);
+
 const jar = new Map();  // every cookie the product sets: the session and the message box
 async function call(method, path, body, raw, cookies = jar) {
   const headers = { 'X-Requested-With': 'app' };
@@ -57,7 +75,16 @@ async function call(method, path, body, raw, cookies = jar) {
     data = JSON.stringify(body);
     headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch(BASE + path, { method, headers, body: data, redirect: 'manual' });
+  let res;
+  for (let tries = 0; ; tries++) {   // a read that met a gateway error or a dropped connection is tried again for a minute
+    try { res = await fetch(BASE + path, { method, headers, body: data, redirect: 'manual' }); } catch (e) {
+      if (method !== 'GET' || tries >= 20) throw e;
+      await sleep(3000);
+      continue;
+    }
+    if (method === 'GET' && GATEWAY.has(res.status) && tries < 20) { await res.arrayBuffer(); await sleep(3000); continue; }
+    break;
+  }
   const set = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
   for (const c of set) {
     const [pair] = c.split(';');
@@ -175,15 +202,31 @@ async function seedClient(c) {
     line(c.name, 'upload', `${picked.length} CVs into run ${run.id.slice(0, 8)}, slowest accept ${slowest} ms`);
   }
 
-  const t = Date.now();
-  while (run && run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000) {
-    await sleep(2000);
-    run = await call('GET', `/api/runs/${run.id}`);
-  }
-  if (run && run.status !== 'done') throw new Error(`run ${run.id}: ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
-  if (run) line(c.name, 'run', `done in ${Math.round((Date.now() - t) / 1000)} s: total ${run.total}, screened ${run.stages.done}, skipped ${run.skipped}, failed ${run.failed}, ${run.ai_calls} AI calls, $${run.cost_usd.toFixed(4)}`);
+  const waitRun = async (/** @type {any} */ r) => {
+    const t = Date.now();
+    while (r && r.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000) {
+      await sleep(2000);
+      r = await call('GET', `/api/runs/${r.id}`);
+    }
+    if (r && r.status !== 'done') throw new Error(`run ${r.id}: ${r.status} at ${r.stage} after ${WAIT_RUN_S} s`);
+    if (r) line(c.name, 'run', `done in ${Math.round((Date.now() - t) / 1000)} s: total ${r.total}, screened ${r.stages.done}, skipped ${r.skipped}, failed ${r.failed}, ${r.ai_calls} AI calls, $${r.cost_usd.toFixed(4)}`);
+    return r;
+  };
+  run = await waitRun(run);
 
-  const list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  let list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  // A run that an earlier seed left half made (the upload stopped on a gateway error) holds fewer than the 20: the CVs it
+  // lacks go up in one more run of the same source, so the people the next steps need (the fenced person, the golden set) are there.
+  const names = new Set(list.items.map((/** @type {any} */ r) => r.card.name));
+  const lacking = picked.filter((x) => { const p = x.planted.find((/** @type {any} */ q) => q.kind === 'name'); return p && !names.has(p.value); });
+  if (lacking.length && lacking.length < picked.length) {
+    let more = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${c.source || sourceKey}`), consent_at, kind: 'upload' });
+    for (const x of lacking) await call('PUT', `/api/runs/${more.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
+    more = await call('POST', `/api/runs/${more.id}/close`);
+    line(c.name, 'upload', `${lacking.length} CVs the job lacked, into run ${more.id.slice(0, 8)}`);
+    await waitRun(more);
+    list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  }
   if (!list.total) throw new Error(`screened list of ${job.id} is empty`);
   const b = list.bands;
   line(c.name, 'screened', `${list.total} on the list: strong ${b.strong}, good ${b.good}, partial ${b.partial}, low ${b.low}`);
@@ -209,24 +252,25 @@ async function seedClient(c) {
 
 // The AI check (DONE step 8): a small golden set per pilot client, the expected bands of fixtures/expected/pairs.json for the
 // CVs just uploaded on the client's first job, stored through PUT /api/ai-check/golden; then one round through
-// POST /api/ai-check/rounds (the AI part stores it; the stack's mode marks it mock or real). A client with no pairs of its
-// own in the fixtures (the plain client takes other people's CVs) gets none. Safe to run again: pairs are set again, a round
+// POST /api/ai-check/rounds (the AI part stores it; the stack's mode marks it mock or real). The plain client has pairs of its
+// own (fixtures/expected/northwind-pairs.json), none of them with a hidden instruction. Safe to run again: pairs are set again, a round
 // is made only when the client has none.
 const pairsFx = json('fixtures/expected/pairs.json').pairs;
 /** @param {any} c @param {any} job @param {any} list */
 async function goldenSet(c, job, list) {
-  if (c.apart_from) { line(c.name, 'ai check', 'no golden set: this client has no pairs of its own in the fixtures'); return; }
   const byName = new Map(list.items.map((/** @type {any} */ r) => [r.card.name, r.card.cv_id]));
   const pairs = [];
   let hiddenIn = 0;   // CVs of the set that carry a hidden instruction (the fixtures mark them): kept in the set at their expected fit
-  for (const x of pairsFx.filter((/** @type {any} */ p) => p.client === c.fixture && p.job_id === c.jobs[0])) {
+  // The plain client has its own: fixtures/expected/northwind-pairs.json (the people of its run, the fits of its first job text).
+  const own = c.apart_from ? json('fixtures/expected/northwind-pairs.json').pairs.filter((/** @type {any} */ p) => p.in_golden_set && p.job_id === c.jobs[0]) : null;
+  for (const x of own || pairsFx.filter((/** @type {any} */ p) => p.client === c.fixture && p.job_id === c.jobs[0])) {
     const cv = (cvList || []).find((/** @type {any} */ m) => m.id === x.cv_id);
     const planted = cv && cv.planted.find((/** @type {any} */ q) => q.kind === 'name');
     const cv_id = planted && byName.get(planted.value);
     if (cv_id) { pairs.push({ cv_id, job_id: job.id, band: x.expected_band }); if (cv.hidden_instruction) hiddenIn++; }
   }
   if (!pairs.length) throw new Error(`no golden pair of ${c.name} matches a screened CV`);
-  if (!hiddenIn) throw new Error(`no golden pair of ${c.name} is a CV with a hidden instruction (step 8 counts them)`);
+  if (!hiddenIn && !own) throw new Error(`no golden pair of ${c.name} is a CV with a hidden instruction (step 8 counts them)`);
   const have = await call('GET', '/api/ai-check');
   await call('PUT', '/api/ai-check/golden', { pairs });
   // The golden pairs and the rounds outlive a reset: a round counts as current when it has the pairs of now and has seen the
@@ -309,6 +353,7 @@ async function shareStory(c, job, list, skipName) {
   line(c.name, 'confirm', `needs you ${needs.items.length}; accepted ${done.accepted}, held ${done.held}, declined ${done.declined}, next stage "${done.next_stage_label}"`);
 }
 
+try { await waitReady(); } catch (e) { line('seed-demo', 'FAILED', e.message); process.exit(1); }
 for (const c of CLIENTS) {
   try {
     await seedClient(c);
