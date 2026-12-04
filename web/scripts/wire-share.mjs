@@ -219,9 +219,11 @@ async function flow(card, theme, lang) {
       }
     });
     await gshot('3-answered');
-    await need('reload asks for the password again, then the answers are still there', async () => {
-      await open(guestUrl(code), first.pw, false);
+    await need('a reload keeps the visit: the answers are still there, no password asked', async () => {
+      await gp.reload({ waitUntil: 'networkidle' });
+      await gp.waitForSelector('.g-answered', { timeout: 10000 });
       if ((await gp.locator('.g-answered').count()) !== 3) throw new Error('answered ' + (await gp.locator('.g-answered').count()));
+      if ((await gp.locator('input[type=password]').count()) !== 0) throw new Error('the password was asked again');
     });
     // locked after 5
     const lockLink = must(extra[0]);
