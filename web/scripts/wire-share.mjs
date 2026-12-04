@@ -174,6 +174,7 @@ async function flow(card, theme, lang) {
     const gshot = (/** @type {string} */ n) => gp.screenshot({ path: join(out, `${tag}-g-${n}.png`) }).catch(() => {});
     /** @param {string} url @param {string} pw @param {boolean} expectBad */
     const open = async (url, pw, expectBad) => {
+      await gp.goto('about:blank');
       await gp.goto(url, { waitUntil: 'networkidle' });
       await gp.waitForSelector('#g-pw', { timeout: 10000 });
       await gp.fill('#g-pw', pw);
@@ -182,7 +183,7 @@ async function flow(card, theme, lang) {
       await gp.waitForSelector('.g-person', { timeout: 10000 });
       return '';
     };
-    const guestUrl = (/** @type {string} */ c) => `${BASE}/r/${c}`;
+    const guestUrl = (/** @type {string} */ c) => `${BASE}/r/#${c}`;
     await need('reviewer page: wrong password is refused in plain words', async () => {
       const m = await open(guestUrl(code), 'wrong-pass-1', true);
       if (!m || /undefined|\[object|^\s*$/.test(m)) throw new Error('message "' + m + '"');

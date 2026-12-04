@@ -5,6 +5,7 @@ import { calls, FieldError } from '../api/calls';
 import { makeJobAsking, type ConfirmNeeded } from '../api/modules';
 import type { NewJob as NewJobBody, Template } from '../api/types';
 import { useMe } from '../session';
+import { store } from '../ui/store';
 import { Dialog, toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
 import { unitLabel, unitTree } from '../ui/brand';
@@ -49,7 +50,7 @@ export function NewJob() {
   const unitKey = `lastUnit:${me.client.code}`;
   const [unit, setUnit] = useState(() => {
     if (me.units.length === 1) return me.units[0].id;
-    const last = localStorage.getItem(unitKey);
+    const last = store.get(unitKey);
     return me.units.find((u) => u.id === last)?.id ?? '';
   });
   const [pos, setPos] = useState('');
@@ -109,7 +110,7 @@ export function NewJob() {
       }
       const job = r.job;
       if (body.made_from === 'file' && f) await api.jobFile(job.id, f);
-      if (me.units.length > 1) localStorage.setItem(unitKey, body.unit_id);
+      if (me.units.length > 1) store.set(unitKey, body.unit_id);
       markNew(job.id);
       toast(t('nj.made', { title: job.title }));
       nav(`/jobs/${job.id}`);
@@ -408,12 +409,12 @@ export function NewJob() {
       </form>
       {ask && (
         <Dialog
-          title={t('hcm.title')}
+          title={t('ask.title')}
           onClose={pickAnother}
           footer={
             <>
               <button className="btn" onClick={pickAnother}>
-                {t('hcm.back')}
+                {t('ask.back')}
               </button>
               <button
                 className="btn primary"
@@ -423,14 +424,14 @@ export function NewJob() {
                   void send({ ...a.body, confirmed: true }, a.file);
                 }}
               >
-                {t('hcm.go')}
+                {t('ask.go')}
               </button>
             </>
           }
         >
           <p>{ask.q.question}</p>
           <p className="hint" style={{ marginTop: 8 }}>
-            {t('hcm.note')}
+            {t('ask.note')}
           </p>
         </Dialog>
       )}

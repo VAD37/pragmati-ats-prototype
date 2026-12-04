@@ -15,6 +15,7 @@ export default function Links() {
   const [filter, setFilter] = useState<LinkState | ''>('');
   const [n, setN] = useState(0);
   const [back, setBack] = useState<LinkRow | null>(null);
+  const [backing, setBacking] = useState(false);
   const load = useLoad(() => share.links({ job_id: jobId }), [jobId, n]);
   const rows = useMemo(() => (load.data?.items || []).filter((r) => !filter || r.state === filter), [load.data, filter]);
   const counts = useMemo(() => {
@@ -136,7 +137,10 @@ export default function Links() {
               </button>
               <button
                 className="btn danger"
+                disabled={backing}
                 onClick={async () => {
+                  if (backing) return;
+                  setBacking(true);
                   try {
                     await share.takeBack(back.id);
                     toast(t('lk.takenBack'));
@@ -145,6 +149,7 @@ export default function Links() {
                   } catch (e) {
                     toast(msg(e));
                   }
+                  setBacking(false);
                 }}
               >
                 {t('lk.takeBack')}

@@ -81,9 +81,10 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
     <Dialog
       title={t('send.title')}
       onClose={onClose}
+      modal={busy}
       footer={
         <>
-          <button className="btn ghost" onClick={onClose}>
+          <button className="btn ghost" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </button>
           <button className="btn primary" onClick={go} disabled={busy || !picks?.length || !levels.length}>
@@ -185,6 +186,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
     <Dialog
       title={t('sent.title')}
       onClose={onClose}
+      modal
       footer={
         <>
           {made.length > 0 && (

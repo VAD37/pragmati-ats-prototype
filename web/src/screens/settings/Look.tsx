@@ -8,8 +8,8 @@ import { InlineText, SaveNote, Section, useSave } from './parts';
 // The client's words for its units and its next stage, the levels a link may offer, and the brand colour.
 // Each is saved when changed; the session is read again so the sidebar, the forms and the colours show it at once.
 
-const levelName = (l: string) => (l === 'masked' ? t('lvl.masked') : l === 'anonymous' ? t('lvl.anonymous') : l === 'full' ? t('lvl.full') : l);
-const levelHint = (l: string) => (l === 'masked' ? t('lvl.maskedHint') : l === 'anonymous' ? t('lvl.anonymousHint') : l === 'full' ? t('lvl.fullHint') : '');
+const levelName = (l: string) => (l === 'masked' ? t('lvls.masked') : l === 'anonymous' ? t('lvls.anonymous') : l === 'full' ? t('lvls.full') : l);
+const levelHint = (l: string) => (l === 'masked' ? t('lvls.maskedHint') : l === 'anonymous' ? t('lvls.anonymousHint') : l === 'full' ? t('lvls.fullHint') : '');
 
 export function Words() {
   const { load, put } = useSettings();
@@ -56,10 +56,10 @@ export function LinkLevels() {
   const s = load.data?.values;
   const all = s ? Object.keys(s.level_hides) : [];
   return (
-    <Section title={t('lvl.title')} lede={t('lvl.lede')}>
+    <Section title={t('lvls.title')} lede={t('lvls.lede')}>
       {load.error ? <Failed error={load.error} retry={load.reload} /> : !s ? <Loading rows={3} /> : (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack">
-          <legend className="sr">{t('lvl.title')}</legend>
+          <legend className="sr">{t('lvls.title')}</legend>
           {all.map((l) => {
             const on = s.link_levels_offered.includes(l);
             const last = on && s.link_levels_offered.length === 1;
@@ -74,13 +74,13 @@ export function LinkLevels() {
                 <span>
                   <b>{levelName(l)}</b>
                   <span className="hint">{levelHint(l)}</span>
-                  {last && <span className="hint">{t('lvl.lastOne')}</span>}
+                  {last && <span className="hint">{t('lvls.lastOne')}</span>}
                 </span>
               </label>
             );
           })}
           <div className="rowline">
-            <label htmlFor="lvl-default" className="field-label" style={{ margin: 0 }}>{t('lvl.default')}</label>
+            <label htmlFor="lvl-default" className="field-label" style={{ margin: 0 }}>{t('lvls.default')}</label>
             <select id="lvl-default" className="sel" value={s.link_default_level} onChange={(e) => void save.run(() => put('link_default_level', e.target.value))}>
               {s.link_levels_offered.map((l) => (
                 <option key={l} value={l}>
@@ -89,7 +89,7 @@ export function LinkLevels() {
               ))}
             </select>
           </div>
-          <p className="hint">{t('lvl.original')}</p>
+          <p className="hint">{t('lvls.original')}</p>
           <SaveNote st={save.st} />
         </fieldset>
       )}

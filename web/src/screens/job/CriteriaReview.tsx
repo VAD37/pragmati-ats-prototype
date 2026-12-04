@@ -157,12 +157,12 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       {blank && <p className="field-msg bad">{t('crit.blank')}</p>}
       {ask && (
         <Dialog
-          title={t('hcm.title')}
+          title={t('ask.title')}
           onClose={() => setAsk(null)}
           footer={
             <>
               <button className="btn" onClick={() => setAsk(null)}>
-                {t('hcm.back')}
+                {t('ask.back')}
               </button>
               <button
                 className="btn primary"
@@ -171,14 +171,14 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
                   void confirm(true);
                 }}
               >
-                {t('hcm.go')}
+                {t('ask.go')}
               </button>
             </>
           }
         >
           <p>{ask}</p>
           <p className="hint" style={{ marginTop: 8 }}>
-            {t('hcm.note')}
+            {t('ask.note')}
           </p>
         </Dialog>
       )}

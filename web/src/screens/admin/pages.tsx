@@ -146,7 +146,7 @@ function OpsBody({ o }: { o: Ops }) {
             </div>
           );
         })}
-        <p className="hint" style={{ marginTop: 8 }}>{o.scope === 'site' ? t('ops.scopeSite') : ''} {t('ops.readAt', { at: when(o.at) })}</p>
+        <p className="hint" style={{ marginTop: 8 }}>{o.scope === 'site' ? t('ops.scopeSite') : ''} {t('ops.readAt', { at: when(new Date(o.at * 1000).toISOString()) })}</p>
       </section>
     </>
   );

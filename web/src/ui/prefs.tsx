@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { getLang, setLang, t } from '../i18n';
+import { store } from './store';
 
 // DONE 78: light or dark; the client's colour stays the accent in both. DONE 77: English or Vietnamese.
 // Both choices are kept in this browser (localStorage `theme`, `lang`).
 export type Theme = 'light' | 'dark';
 
 export function startTheme() {
-  const saved = localStorage.getItem('theme');
+  const saved = store.get('theme');
   const theme: Theme = saved === 'dark' || saved === 'light' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = theme;
 }
@@ -17,7 +18,7 @@ function useTheme(): [Theme, (x: Theme) => void] {
     cur,
     (x: Theme) => {
       document.documentElement.dataset.theme = x;
-      localStorage.setItem('theme', x);
+      store.set('theme', x);
       setCur(x);
     },
   ];

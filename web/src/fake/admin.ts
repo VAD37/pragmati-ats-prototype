@@ -385,7 +385,8 @@ export function adminRoute(c: Ctx): Reply | null {
     return null;
   };
   if (p === '/job-templates' && method === 'GET') {
-    const items = D.templates.filter((t: any) => t._client === ck).map(tplRow);
+    // the real list carries no `unit` (it is in GET /settings); the fake sends the same
+    const items = D.templates.filter((t: any) => t._client === ck).map(tplRow).map(({ unit: _unit, ...row }: any) => row);
     return ok({ items, total: items.length });
   }
   if (p === '/job-templates' && method === 'POST') {
@@ -541,7 +542,7 @@ export function adminRoute(c: Ctx): Reply | null {
     const failedItems = rs.reduce((s, r) => s + r.failed, 0);
     const wob = (mb: number) => Math.round((mb + Math.sin(Date.now() / 7000) * 3) * 1048576);
     return ok({
-      at: new Date().toISOString(),
+      at: Date.now() / 1000,
       runs: { running: running.length, waiting_files: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.done), 0) },
       work: [
         { kind: 'read', ready: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.read), 0), running: running.length ? 2 : 0, failed: failedItems },
@@ -674,7 +675,7 @@ export function adminRoute(c: Ctx): Reply | null {
   if (p === '/sources/waiting' && method === 'GET') {
     const items = MODS.map((x) => {
       const src = sourceOf(x.title);
-      return { module: x.module, title: x.title, source: { id: src?.id ?? null, name: x.title, kind: x.kind }, waiting: waitingNow(x.module), max_per_pull: x.max, last: S.last[x.module] ?? null, up: true, installed: true };
+      return { module: x.module, title: x.title, source: { id: src?.id ?? null, name: x.title, kind: x.kind }, waiting: waitingNow(x.module), max_per_pull: x.max, pick: x.module === 'mock_import' ? 'count' : 'all', last: S.last[x.module] ?? null, up: true, installed: true };
     });
     return ok({ items, total: items.length });
   }

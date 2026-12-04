@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { restore, snapshot, type Snap } from './keep';
 import type { Key } from './en';
+import { store } from '../ui/store';
 
 export type Lang = 'en' | 'vi';
 export type Dict = Record<Key, string>;
@@ -36,7 +37,7 @@ export function tn(k: PluralKey, n: number, v?: Vars): string {
 async function load(l: Lang): Promise<Dict> {
   return l === 'vi' ? (await import('./vi')).vi : (await import('./en')).en;
 }
-const saved = (): Lang => (localStorage.getItem('lang') === 'vi' ? 'vi' : 'en');
+const saved = (): Lang => (store.get('lang') === 'vi' ? 'vi' : 'en');
 
 /** Call before the first render, so a saved choice shows from the first paint. */
 export async function startLang() {
@@ -64,7 +65,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
     void load(l).then((d) => {
       dict = d;
       lang = l;
-      localStorage.setItem('lang', l);
+      store.set('lang', l);
       document.documentElement.lang = l;
       setCur(l);
     });

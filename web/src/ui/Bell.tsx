@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { Event } from '../api/types';
 import { t, tn } from '../i18n';
 import { ago, useLoad } from './kit';
+import { store } from './store';
 import { useNeeds } from '../screens/share/useNeeds';
 import { NeedLine } from '../screens/share/NeedLine';
 
@@ -49,7 +50,7 @@ function line(e: Event): Line | null {
 export function Bell({ userCode }: { userCode: string }) {
   const loc = useLocation();
   const key = `recentSeen:${userCode}`;
-  const [seen, setSeen] = useState(() => localStorage.getItem(key) || '');
+  const [seen, setSeen] = useState(() => store.get(key) || '');
   const [since, setSince] = useState(seen); // what was seen before this opening: those lines are not marked new
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -66,7 +67,7 @@ export function Bell({ userCode }: { userCode: string }) {
   const toggle = () => {
     if (!open && lines[0]) {
       setSince(seen);
-      localStorage.setItem(key, lines[0].e.at);
+      store.set(key, lines[0].e.at);
       setSeen(lines[0].e.at);
     }
     setOpen(!open);

@@ -42,7 +42,6 @@ function App() {
         <Routes>
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/r" element={<GuestPage />} />
-          <Route path="/r/:code" element={<GuestPage />} />
           <Route
             element={
               <RequireSession>

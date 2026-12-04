@@ -52,7 +52,7 @@ export const smallProblems = (p) => p.evaluate(() => ({
 /** A context with the theme and the language set. @param {Browser} browser @param {string} theme @param {string} lang @param {{width: number, height: number}} [vp] */
 export const newCtx = async (browser, theme, lang, vp = { width: 1366, height: 768 }) => {
   const ctx = await browser.newContext({ viewport: vp });
-  await ctx.addInitScript((/** @type {string[]} */ [th, l]) => { localStorage.setItem('theme', th ?? ''); localStorage.setItem('lang', l ?? ''); }, [theme, lang]);
+  await ctx.addInitScript((/** @type {string[]} */ [th, l]) => { try { localStorage.setItem('theme', th ?? ''); localStorage.setItem('lang', l ?? ''); } catch { /* about:blank has no storage */ } }, [theme, lang]);
   return ctx;
 };
 

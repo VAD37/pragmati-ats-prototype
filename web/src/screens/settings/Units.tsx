@@ -10,7 +10,7 @@ import { ConfirmRemove, InlineText, PickSave, SaveNote, Section, useSave } from 
 // DONE 63 and 67: every unit with its manager and the people who check its shortlists, in order, at a level.
 // Each change is saved when it is made. The sidebar and the forms read the new units at once (the session is read again).
 
-const levelWord = (l: string) => (l === 'masked' ? t('lvl.masked') : l === 'anonymous' ? t('lvl.anonymous') : l === 'full' ? t('lvl.full') : l);
+const levelWord = (l: string) => (l === 'masked' ? t('lvls.masked') : l === 'anonymous' ? t('lvls.anonymous') : l === 'full' ? t('lvls.full') : l);
 
 export function Units() {
   const me = useMe();
