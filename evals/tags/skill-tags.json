@@ -1,0 +1,2376 @@
+{
+ "version": 1,
+ "note": "One skill tag list per client. Made by evals/tags/make-tags.mjs from db/seed/040 and evals/tags/extra.json.",
+ "aliases": {
+  "go": "golang",
+  "postgres": "postgresql",
+  "rest_api": "rest-api",
+  "ci_cd": "ci-cd",
+  "credit_risk": "credit-risk",
+  "stress_testing": "stress-testing",
+  "core_banking": "core-banking",
+  "kyc": "aml-kyc",
+  "en": "english",
+  "banking": "commercial-banking",
+  "unit_testing": "test-automation",
+  "team_leadership": "team-lead",
+  "risk": "credit-risk"
+ },
+ "clients": {
+  "carbon": [
+   {
+    "id": "acca",
+    "kind": "certificate",
+    "names": [
+     "ACCA"
+    ],
+    "implies": []
+   },
+   {
+    "id": "agile",
+    "kind": "skill",
+    "names": [
+     "Agile",
+     "Scrum",
+     "Kanban"
+    ],
+    "implies": []
+   },
+   {
+    "id": "alm",
+    "kind": "skill",
+    "names": [
+     "ALM",
+     "asset-liability management",
+     "tài sản nợ - tài sản có"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aml",
+    "kind": "skill",
+    "names": [
+     "AML",
+     "anti-money laundering",
+     "phòng chống rửa tiền",
+     "counter-terrorist-financing",
+     "tài trợ khủng bố"
+    ],
+    "implies": [
+     "aml-basic"
+    ]
+   },
+   {
+    "id": "aml-basic",
+    "kind": "skill",
+    "names": [
+     "AML screening",
+     "suspicious transactions",
+     "giao dịch đáng ngờ",
+     "sàng lọc AML"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aml-kyc",
+    "kind": "skill",
+    "names": [
+     "KYC",
+     "know your customer",
+     "xác minh danh tính",
+     "identity checks"
+    ],
+    "implies": []
+   },
+   {
+    "id": "api-testing",
+    "kind": "skill",
+    "names": [
+     "API testing",
+     "Postman",
+     "REST Assured"
+    ],
+    "implies": []
+   },
+   {
+    "id": "appium",
+    "kind": "skill",
+    "names": [
+     "Appium"
+    ],
+    "implies": [
+     "test-automation",
+     "mobile-testing"
+    ]
+   },
+   {
+    "id": "aws",
+    "kind": "skill",
+    "names": [
+     "AWS",
+     "Amazon Web Services"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aws-saa",
+    "kind": "certificate",
+    "names": [
+     "AWS Solutions Architect",
+     "AWS SAA",
+     "AWS Certified Solutions Architect"
+    ],
+    "implies": [
+     "aws"
+    ]
+   },
+   {
+    "id": "azure",
+    "kind": "skill",
+    "names": [
+     "Azure",
+     "Microsoft Azure"
+    ],
+    "implies": []
+   },
+   {
+    "id": "basel",
+    "kind": "skill",
+    "names": [
+     "Basel II",
+     "Basel III",
+     "Basel"
+    ],
+    "implies": []
+   },
+   {
+    "id": "board-reporting",
+    "kind": "skill",
+    "names": [
+     "to the board",
+     "board reporting",
+     "Hội đồng quản trị"
+    ],
+    "implies": []
+   },
+   {
+    "id": "branch-mgmt",
+    "kind": "skill",
+    "names": [
+     "branch management",
+     "Branch Manager",
+     "Branch Director",
+     "quản lý đơn vị kinh doanh",
+     "quản lý chi nhánh",
+     "Giám đốc chi nhánh",
+     "Giám đốc phòng giao dịch",
+     "Phó phòng giao dịch",
+     "Trưởng phòng giao dịch",
+     "Transaction Office"
+    ],
+    "implies": []
+   },
+   {
+    "id": "branch-pnl",
+    "kind": "skill",
+    "names": [
+     "Branch P&L",
+     "branch profit and loss",
+     "kết quả kinh doanh và kế hoạch chi phí"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cams",
+    "kind": "certificate",
+    "names": [
+     "CAMS",
+     "ACAMS"
+    ],
+    "implies": [
+     "aml"
+    ]
+   },
+   {
+    "id": "cash-handling",
+    "kind": "skill",
+    "names": [
+     "cash handling",
+     "cash deposits",
+     "tiền mặt",
+     "cân quỹ",
+     "balanced the till"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cfa",
+    "kind": "certificate",
+    "names": [
+     "CFA",
+     "Chartered Financial Analyst"
+    ],
+    "implies": [
+     "financial-analysis"
+    ]
+   },
+   {
+    "id": "ci-cd",
+    "kind": "skill",
+    "names": [
+     "CI/CD",
+     "GitHub Actions",
+     "GitLab CI",
+     "Jenkins"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cka",
+    "kind": "certificate",
+    "names": [
+     "CKA",
+     "Certified Kubernetes Administrator"
+    ],
+    "implies": [
+     "kubernetes"
+    ]
+   },
+   {
+    "id": "commercial-banking",
+    "kind": "field",
+    "names": [
+     "Commercial bank",
+     "ngân hàng thương mại",
+     "retail banking",
+     "commercial banking",
+     "retail and SME banking",
+     "SME banking",
+     "ngân hàng bán lẻ",
+     "ngân hàng bán lẻ và SME"
+    ],
+    "implies": []
+   },
+   {
+    "id": "compliance",
+    "kind": "skill",
+    "names": [
+     "compliance",
+     "tuân thủ",
+     "Compliance Officer"
+    ],
+    "implies": []
+   },
+   {
+    "id": "core-banking",
+    "kind": "skill",
+    "names": [
+     "Core banking",
+     "T24",
+     "Temenos",
+     "Flexcube",
+     "ngân hàng lõi",
+     "core banking system",
+     "hệ thống core banking"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cpa",
+    "kind": "certificate",
+    "names": [
+     "CPA"
+    ],
+    "implies": []
+   },
+   {
+    "id": "credit-approval",
+    "kind": "skill",
+    "names": [
+     "credit approval",
+     "approved retail loans",
+     "credit authority",
+     "phê duyệt khoản vay"
+    ],
+    "implies": []
+   },
+   {
+    "id": "credit-risk",
+    "kind": "skill",
+    "names": [
+     "Credit risk",
+     "rủi ro tín dụng",
+     "credit risk management",
+     "credit and risk analysis",
+     "phân tích rủi ro",
+     "rủi ro và tín dụng",
+     "Risk Analyst",
+     "Credit Analyst",
+     "chuyên viên rủi ro",
+     "thẩm định tín dụng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "credit-scoring",
+    "kind": "skill",
+    "names": [
+     "Credit scoring",
+     "scorecard",
+     "chấm điểm tín dụng",
+     "PD model"
+    ],
+    "implies": [
+     "credit-risk"
+    ]
+   },
+   {
+    "id": "cross-sell",
+    "kind": "skill",
+    "names": [
+     "cross-selling",
+     "cross-sold",
+     "cross-sell",
+     "bán chéo"
+    ],
+    "implies": []
+   },
+   {
+    "id": "csharp",
+    "kind": "skill",
+    "names": [
+     "C#",
+     ".NET",
+     "dotnet",
+     "ASP.NET"
+    ],
+    "implies": []
+   },
+   {
+    "id": "customer-service",
+    "kind": "skill",
+    "names": [
+     "customer service",
+     "customer complaints",
+     "khiếu nại của khách hàng",
+     "chăm sóc khách hàng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cypress",
+    "kind": "skill",
+    "names": [
+     "Cypress"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "django",
+    "kind": "skill",
+    "names": [
+     "Django"
+    ],
+    "implies": [
+     "python"
+    ]
+   },
+   {
+    "id": "docker",
+    "kind": "skill",
+    "names": [
+     "Docker",
+     "container"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ecommerce",
+    "kind": "field",
+    "names": [
+     "E-commerce",
+     "thương mại điện tử",
+     "online retail"
+    ],
+    "implies": []
+   },
+   {
+    "id": "english",
+    "kind": "language",
+    "names": [
+     "English",
+     "tiếng Anh",
+     "IELTS",
+     "TOEIC",
+     "TOEFL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "excel-advanced",
+    "kind": "skill",
+    "names": [
+     "Advanced Excel",
+     "pivot tables",
+     "macros",
+     "Excel nâng cao",
+     "pivot và macro"
+    ],
+    "implies": []
+   },
+   {
+    "id": "excel-vba",
+    "kind": "skill",
+    "names": [
+     "Excel VBA",
+     "VBA",
+     "advanced Excel"
+    ],
+    "implies": []
+   },
+   {
+    "id": "fastapi",
+    "kind": "skill",
+    "names": [
+     "FastAPI"
+    ],
+    "implies": [
+     "python"
+    ]
+   },
+   {
+    "id": "financial-analysis",
+    "kind": "skill",
+    "names": [
+     "Financial analysis",
+     "phân tích tài chính",
+     "financial statement analysis"
+    ],
+    "implies": []
+   },
+   {
+    "id": "fintech",
+    "kind": "field",
+    "names": [
+     "Fintech",
+     "payments",
+     "e-wallet",
+     "ví điện tử",
+     "thanh toán"
+    ],
+    "implies": []
+   },
+   {
+    "id": "frm",
+    "kind": "certificate",
+    "names": [
+     "FRM",
+     "Financial Risk Manager"
+    ],
+    "implies": [
+     "credit-risk",
+     "market-risk"
+    ]
+   },
+   {
+    "id": "fx-ops",
+    "kind": "skill",
+    "names": [
+     "foreign exchange",
+     "foreign currency",
+     "ngoại tệ"
+    ],
+    "implies": []
+   },
+   {
+    "id": "gcp",
+    "kind": "skill",
+    "names": [
+     "GCP",
+     "Google Cloud"
+    ],
+    "implies": []
+   },
+   {
+    "id": "git",
+    "kind": "skill",
+    "names": [
+     "Git"
+    ],
+    "implies": []
+   },
+   {
+    "id": "golang",
+    "kind": "skill",
+    "names": [
+     "Go",
+     "Golang"
+    ],
+    "implies": []
+   },
+   {
+    "id": "grpc",
+    "kind": "skill",
+    "names": [
+     "gRPC"
+    ],
+    "implies": []
+   },
+   {
+    "id": "healthcare",
+    "kind": "field",
+    "names": [
+     "Healthcare",
+     "y tế",
+     "health tech"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ifrs9",
+    "kind": "skill",
+    "names": [
+     "IFRS 9",
+     "IFRS9",
+     "ECL",
+     "expected credit loss"
+    ],
+    "implies": []
+   },
+   {
+    "id": "insurance",
+    "kind": "field",
+    "names": [
+     "Insurance",
+     "bảo hiểm",
+     "insurtech"
+    ],
+    "implies": []
+   },
+   {
+    "id": "internal-control",
+    "kind": "skill",
+    "names": [
+     "Internal control or audit"
+    ],
+    "implies": []
+   },
+   {
+    "id": "istqb-atm",
+    "kind": "certificate",
+    "names": [
+     "ISTQB Advanced Test Manager",
+     "ISTQB CTAL-TM",
+     "CTAL-TM"
+    ],
+    "implies": [
+     "test-management",
+     "istqb-fl"
+    ]
+   },
+   {
+    "id": "istqb-fl",
+    "kind": "certificate",
+    "names": [
+     "ISTQB Foundation",
+     "ISTQB CTFL",
+     "ISTQB Foundation Level"
+    ],
+    "implies": []
+   },
+   {
+    "id": "japanese",
+    "kind": "language",
+    "names": [
+     "Japanese",
+     "tiếng Nhật",
+     "JLPT"
+    ],
+    "implies": []
+   },
+   {
+    "id": "java",
+    "kind": "skill",
+    "names": [
+     "Java",
+     "J2EE",
+     "Java EE"
+    ],
+    "implies": []
+   },
+   {
+    "id": "javascript",
+    "kind": "skill",
+    "names": [
+     "JavaScript",
+     "JS",
+     "ECMAScript"
+    ],
+    "implies": []
+   },
+   {
+    "id": "jira",
+    "kind": "skill",
+    "names": [
+     "Jira",
+     "Zephyr",
+     "Xray"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kafka",
+    "kind": "skill",
+    "names": [
+     "Kafka",
+     "Apache Kafka"
+    ],
+    "implies": []
+   },
+   {
+    "id": "korean",
+    "kind": "language",
+    "names": [
+     "Korean",
+     "tiếng Hàn",
+     "TOPIK"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kotlin",
+    "kind": "skill",
+    "names": [
+     "Kotlin"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kubernetes",
+    "kind": "skill",
+    "names": [
+     "Kubernetes",
+     "K8s",
+     "EKS",
+     "GKE"
+    ],
+    "implies": [
+     "docker"
+    ]
+   },
+   {
+    "id": "linux",
+    "kind": "skill",
+    "names": [
+     "Linux",
+     "Ubuntu",
+     "CentOS"
+    ],
+    "implies": []
+   },
+   {
+    "id": "liquidity-mgmt",
+    "kind": "skill",
+    "names": [
+     "liquidity",
+     "LCR",
+     "thanh khoản"
+    ],
+    "implies": []
+   },
+   {
+    "id": "liquidity-risk",
+    "kind": "skill",
+    "names": [
+     "Liquidity risk",
+     "rủi ro thanh khoản"
+    ],
+    "implies": []
+   },
+   {
+    "id": "loan-appraisal",
+    "kind": "skill",
+    "names": [
+     "Loan appraisal",
+     "thẩm định tín dụng",
+     "credit appraisal",
+     "thẩm định khoản vay"
+    ],
+    "implies": [
+     "credit-risk"
+    ]
+   },
+   {
+    "id": "logistics",
+    "kind": "field",
+    "names": [
+     "Logistics",
+     "supply chain",
+     "chuỗi cung ứng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "manual-testing",
+    "kind": "skill",
+    "names": [
+     "Manual testing",
+     "kiểm thử thủ công",
+     "manual test"
+    ],
+    "implies": []
+   },
+   {
+    "id": "market-risk",
+    "kind": "skill",
+    "names": [
+     "Market risk",
+     "rủi ro thị trường"
+    ],
+    "implies": []
+   },
+   {
+    "id": "microservices",
+    "kind": "skill",
+    "names": [
+     "Microservices",
+     "micro-services",
+     "kiến trúc microservice"
+    ],
+    "implies": []
+   },
+   {
+    "id": "mobile-testing",
+    "kind": "skill",
+    "names": [
+     "Mobile testing",
+     "kiểm thử di động"
+    ],
+    "implies": []
+   },
+   {
+    "id": "model-validation",
+    "kind": "skill",
+    "names": [
+     "model validation",
+     "validated scorecard",
+     "probability-of-default models",
+     "thẩm định mô hình",
+     "PD models"
+    ],
+    "implies": []
+   },
+   {
+    "id": "mysql",
+    "kind": "skill",
+    "names": [
+     "MySQL",
+     "MariaDB"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "nodejs",
+    "kind": "skill",
+    "names": [
+     "Node.js",
+     "NodeJS",
+     "Node"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "operational-risk",
+    "kind": "skill",
+    "names": [
+     "Operational risk",
+     "rủi ro hoạt động",
+     "operational risk self-assessments"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ops",
+    "kind": "skill",
+    "names": [
+     "banking operations",
+     "vận hành ngân hàng",
+     "Operations Officer",
+     "Operations Specialist",
+     "chuyên viên vận hành",
+     "vận hành"
+    ],
+    "implies": []
+   },
+   {
+    "id": "oracle-db",
+    "kind": "skill",
+    "names": [
+     "Oracle Database",
+     "Oracle DB"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "outsourcing",
+    "kind": "field",
+    "names": [
+     "IT outsourcing",
+     "software outsourcing",
+     "gia công phần mềm"
+    ],
+    "implies": []
+   },
+   {
+    "id": "payments-ops",
+    "kind": "skill",
+    "names": [
+     "payment operations",
+     "SWIFT",
+     "thanh toán quốc tế",
+     "thanh toán trong nước",
+     "Payments Officer"
+    ],
+    "implies": []
+   },
+   {
+    "id": "performance-testing",
+    "kind": "skill",
+    "names": [
+     "Performance testing",
+     "JMeter",
+     "k6",
+     "load testing",
+     "kiểm thử hiệu năng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "playwright",
+    "kind": "skill",
+    "names": [
+     "Playwright"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "pmp",
+    "kind": "certificate",
+    "names": [
+     "PMP",
+     "Project Management Professional"
+    ],
+    "implies": []
+   },
+   {
+    "id": "pnl-ownership",
+    "kind": "skill",
+    "names": [
+     "division P&L",
+     "P&L ownership",
+     "ngân sách năm của khối",
+     "annual budget"
+    ],
+    "implies": []
+   },
+   {
+    "id": "policy-drafting",
+    "kind": "skill",
+    "names": [
+     "policy drafting",
+     "compliance policies",
+     "chính sách tuân thủ"
+    ],
+    "implies": []
+   },
+   {
+    "id": "postgresql",
+    "kind": "skill",
+    "names": [
+     "PostgreSQL",
+     "Postgres",
+     "PG"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "power-bi",
+    "kind": "skill",
+    "names": [
+     "Power BI",
+     "PowerBI"
+    ],
+    "implies": []
+   },
+   {
+    "id": "process-improvement",
+    "kind": "skill",
+    "names": [
+     "process improvement",
+     "manual steps",
+     "new procedures",
+     "thao tác thủ công",
+     "quy trình mới"
+    ],
+    "implies": []
+   },
+   {
+    "id": "python",
+    "kind": "skill",
+    "names": [
+     "Python",
+     "Python3"
+    ],
+    "implies": []
+   },
+   {
+    "id": "python-sql",
+    "kind": "skill",
+    "names": [
+     "Python and SQL",
+     "Python và SQL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "r-lang",
+    "kind": "skill",
+    "names": [
+     "R",
+     "RStudio"
+    ],
+    "implies": []
+   },
+   {
+    "id": "rabbitmq",
+    "kind": "skill",
+    "names": [
+     "RabbitMQ"
+    ],
+    "implies": []
+   },
+   {
+    "id": "react",
+    "kind": "skill",
+    "names": [
+     "React",
+     "ReactJS",
+     "React.js"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "reconciliation",
+    "kind": "skill",
+    "names": [
+     "reconciliation",
+     "reconciled",
+     "nostro",
+     "đối chiếu"
+    ],
+    "implies": []
+   },
+   {
+    "id": "redis",
+    "kind": "skill",
+    "names": [
+     "Redis"
+    ],
+    "implies": []
+   },
+   {
+    "id": "regulatory-capital",
+    "kind": "skill",
+    "names": [
+     "capital adequacy",
+     "ICAAP",
+     "an toàn vốn",
+     "regulatory capital"
+    ],
+    "implies": []
+   },
+   {
+    "id": "regulatory-reporting",
+    "kind": "skill",
+    "names": [
+     "regulatory reporting",
+     "central bank",
+     "Ngân hàng Nhà nước",
+     "periodic reports"
+    ],
+    "implies": []
+   },
+   {
+    "id": "rest-api",
+    "kind": "skill",
+    "names": [
+     "REST",
+     "RESTful API",
+     "REST API"
+    ],
+    "implies": []
+   },
+   {
+    "id": "risk-reporting",
+    "kind": "skill",
+    "names": [
+     "risk reporting",
+     "risk dashboard",
+     "báo cáo rủi ro"
+    ],
+    "implies": []
+   },
+   {
+    "id": "saas",
+    "kind": "field",
+    "names": [
+     "SaaS",
+     "B2B software"
+    ],
+    "implies": []
+   },
+   {
+    "id": "sales-target",
+    "kind": "skill",
+    "names": [
+     "sales targets",
+     "chỉ tiêu huy động",
+     "vượt chỉ tiêu"
+    ],
+    "implies": []
+   },
+   {
+    "id": "sanctions",
+    "kind": "skill",
+    "names": [
+     "sanctions",
+     "cấm vận"
+    ],
+    "implies": []
+   },
+   {
+    "id": "sas",
+    "kind": "skill",
+    "names": [
+     "SAS"
+    ],
+    "implies": []
+   },
+   {
+    "id": "selenium",
+    "kind": "skill",
+    "names": [
+     "Selenium",
+     "WebDriver"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "spring",
+    "kind": "skill",
+    "names": [
+     "Spring",
+     "Spring Boot",
+     "SpringBoot"
+    ],
+    "implies": [
+     "java"
+    ]
+   },
+   {
+    "id": "sql",
+    "kind": "skill",
+    "names": [
+     "SQL",
+     "T-SQL",
+     "PL/SQL",
+     "SQL queries",
+     "truy vấn SQL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "stress-testing",
+    "kind": "skill",
+    "names": [
+     "Stress testing",
+     "kiểm tra sức chịu đựng",
+     "stress tests",
+     "sức chịu đựng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "tableau",
+    "kind": "skill",
+    "names": [
+     "Tableau"
+    ],
+    "implies": []
+   },
+   {
+    "id": "team-lead",
+    "kind": "skill",
+    "names": [
+     "Team lead",
+     "led a team",
+     "trưởng nhóm",
+     "managed a team",
+     "Led and coached",
+     "coached a team",
+     "dẫn dắt",
+     "huấn luyện nhóm",
+     "led a team of"
+    ],
+    "implies": []
+   },
+   {
+    "id": "teller",
+    "kind": "skill",
+    "names": [
+     "teller",
+     "giao dịch viên",
+     "counter service",
+     "dịch vụ quầy"
+    ],
+    "implies": []
+   },
+   {
+    "id": "terraform",
+    "kind": "skill",
+    "names": [
+     "Terraform"
+    ],
+    "implies": []
+   },
+   {
+    "id": "test-automation",
+    "kind": "skill",
+    "names": [
+     "Test automation",
+     "automated testing",
+     "kiểm thử tự động",
+     "automation test"
+    ],
+    "implies": []
+   },
+   {
+    "id": "test-management",
+    "kind": "skill",
+    "names": [
+     "Test management",
+     "test planning",
+     "quản lý kiểm thử",
+     "test strategy"
+    ],
+    "implies": []
+   },
+   {
+    "id": "trade-finance",
+    "kind": "skill",
+    "names": [
+     "trade finance",
+     "letters of credit",
+     "L/C",
+     "tài trợ thương mại",
+     "thư tín dụng",
+     "nhờ thu"
+    ],
+    "implies": []
+   },
+   {
+    "id": "treasury",
+    "kind": "skill",
+    "names": [
+     "treasury",
+     "balance-sheet management",
+     "quản lý nguồn vốn",
+     "nguồn vốn",
+     "Treasurer"
+    ],
+    "implies": []
+   },
+   {
+    "id": "typescript",
+    "kind": "skill",
+    "names": [
+     "TypeScript",
+     "TS"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "vietnamese",
+    "kind": "language",
+    "names": [
+     "Vietnamese",
+     "tiếng Việt"
+    ],
+    "implies": []
+   }
+  ],
+  "silico": [
+   {
+    "id": "acca",
+    "kind": "certificate",
+    "names": [
+     "ACCA"
+    ],
+    "implies": []
+   },
+   {
+    "id": "accessibility",
+    "kind": "skill",
+    "names": [
+     "Accessibility",
+     "WCAG",
+     "khả năng truy cập"
+    ],
+    "implies": []
+   },
+   {
+    "id": "agile",
+    "kind": "skill",
+    "names": [
+     "Agile",
+     "Scrum",
+     "Kanban"
+    ],
+    "implies": []
+   },
+   {
+    "id": "airflow",
+    "kind": "skill",
+    "names": [
+     "Airflow"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aml-kyc",
+    "kind": "skill",
+    "names": [
+     "AML",
+     "KYC",
+     "anti-money laundering",
+     "phòng chống rửa tiền"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ansible",
+    "kind": "skill",
+    "names": [
+     "Ansible"
+    ],
+    "implies": []
+   },
+   {
+    "id": "api-testing",
+    "kind": "skill",
+    "names": [
+     "API testing",
+     "Postman",
+     "REST Assured",
+     "API checks",
+     "Kiểm thử REST API"
+    ],
+    "implies": []
+   },
+   {
+    "id": "appium",
+    "kind": "skill",
+    "names": [
+     "Appium"
+    ],
+    "implies": [
+     "test-automation",
+     "mobile-testing"
+    ]
+   },
+   {
+    "id": "architect",
+    "kind": "skill",
+    "names": [
+     "Architect",
+     "Solution Architect",
+     "Software Architect",
+     "software and solution architecture",
+     "kiến trúc phần mềm",
+     "kiến trúc sư"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aws",
+    "kind": "skill",
+    "names": [
+     "AWS",
+     "Amazon Web Services"
+    ],
+    "implies": []
+   },
+   {
+    "id": "aws-saa",
+    "kind": "certificate",
+    "names": [
+     "AWS Solutions Architect",
+     "AWS SAA",
+     "AWS Certified Solutions Architect"
+    ],
+    "implies": [
+     "aws"
+    ]
+   },
+   {
+    "id": "aws-sap",
+    "kind": "certificate",
+    "names": [
+     "Solutions Architect - Professional",
+     "AWS SAP"
+    ],
+    "implies": [
+     "aws",
+     "aws-saa"
+    ]
+   },
+   {
+    "id": "azure",
+    "kind": "skill",
+    "names": [
+     "Azure",
+     "Microsoft Azure"
+    ],
+    "implies": []
+   },
+   {
+    "id": "backend",
+    "kind": "skill",
+    "names": [
+     "backend",
+     "back-end",
+     "Backend Engineer",
+     "Backend Developer",
+     "phát triển backend"
+    ],
+    "implies": []
+   },
+   {
+    "id": "basel",
+    "kind": "skill",
+    "names": [
+     "Basel II",
+     "Basel III",
+     "Basel"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cfa",
+    "kind": "certificate",
+    "names": [
+     "CFA",
+     "Chartered Financial Analyst"
+    ],
+    "implies": [
+     "financial-analysis"
+    ]
+   },
+   {
+    "id": "ci-cd",
+    "kind": "skill",
+    "names": [
+     "CI/CD",
+     "GitHub Actions",
+     "GitLab CI",
+     "Jenkins"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cka",
+    "kind": "certificate",
+    "names": [
+     "CKA",
+     "Certified Kubernetes Administrator"
+    ],
+    "implies": [
+     "kubernetes"
+    ]
+   },
+   {
+    "id": "commercial-banking",
+    "kind": "field",
+    "names": [
+     "Commercial bank",
+     "ngân hàng thương mại",
+     "retail banking",
+     "commercial banking"
+    ],
+    "implies": []
+   },
+   {
+    "id": "core-banking",
+    "kind": "skill",
+    "names": [
+     "Core banking",
+     "T24",
+     "Temenos",
+     "Flexcube",
+     "ngân hàng lõi"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cost-optimization",
+    "kind": "skill",
+    "names": [
+     "cloud spend",
+     "cloud cost",
+     "chi phí đám mây"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cpa",
+    "kind": "certificate",
+    "names": [
+     "CPA"
+    ],
+    "implies": []
+   },
+   {
+    "id": "credit-risk",
+    "kind": "skill",
+    "names": [
+     "Credit risk",
+     "rủi ro tín dụng",
+     "credit risk management"
+    ],
+    "implies": []
+   },
+   {
+    "id": "credit-scoring",
+    "kind": "skill",
+    "names": [
+     "Credit scoring",
+     "scorecard",
+     "chấm điểm tín dụng",
+     "PD model"
+    ],
+    "implies": [
+     "credit-risk"
+    ]
+   },
+   {
+    "id": "csharp",
+    "kind": "skill",
+    "names": [
+     "C#",
+     ".NET",
+     "dotnet",
+     "ASP.NET"
+    ],
+    "implies": []
+   },
+   {
+    "id": "css",
+    "kind": "skill",
+    "names": [
+     "Modern CSS",
+     "CSS"
+    ],
+    "implies": []
+   },
+   {
+    "id": "cypress",
+    "kind": "skill",
+    "names": [
+     "Cypress"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "data",
+    "kind": "skill",
+    "names": [
+     "data engineering",
+     "Data Engineer",
+     "kỹ thuật dữ liệu",
+     "data pipelines"
+    ],
+    "implies": []
+   },
+   {
+    "id": "dbt",
+    "kind": "skill",
+    "names": [
+     "dbt",
+     "Dbt"
+    ],
+    "implies": []
+   },
+   {
+    "id": "devops",
+    "kind": "skill",
+    "names": [
+     "DevOps",
+     "SRE",
+     "Site Reliability",
+     "DevOps Engineer",
+     "hạ tầng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "django",
+    "kind": "skill",
+    "names": [
+     "Django"
+    ],
+    "implies": [
+     "python"
+    ]
+   },
+   {
+    "id": "docker",
+    "kind": "skill",
+    "names": [
+     "Docker",
+     "container"
+    ],
+    "implies": []
+   },
+   {
+    "id": "e2e-automation",
+    "kind": "skill",
+    "names": [
+     "end-to-end",
+     "Cypress",
+     "Playwright",
+     "Selenium"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ecommerce",
+    "kind": "field",
+    "names": [
+     "E-commerce",
+     "thương mại điện tử",
+     "online retail"
+    ],
+    "implies": []
+   },
+   {
+    "id": "english",
+    "kind": "language",
+    "names": [
+     "English",
+     "tiếng Anh",
+     "IELTS",
+     "TOEIC",
+     "TOEFL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "event-driven",
+    "kind": "skill",
+    "names": [
+     "event-driven",
+     "hướng sự kiện",
+     "message queues"
+    ],
+    "implies": []
+   },
+   {
+    "id": "excel-vba",
+    "kind": "skill",
+    "names": [
+     "Excel VBA",
+     "VBA",
+     "advanced Excel"
+    ],
+    "implies": []
+   },
+   {
+    "id": "fastapi",
+    "kind": "skill",
+    "names": [
+     "FastAPI"
+    ],
+    "implies": [
+     "python"
+    ]
+   },
+   {
+    "id": "financial-analysis",
+    "kind": "skill",
+    "names": [
+     "Financial analysis",
+     "phân tích tài chính",
+     "financial statement analysis"
+    ],
+    "implies": []
+   },
+   {
+    "id": "fintech",
+    "kind": "field",
+    "names": [
+     "Fintech",
+     "payments",
+     "e-wallet",
+     "ví điện tử",
+     "thanh toán"
+    ],
+    "implies": []
+   },
+   {
+    "id": "frm",
+    "kind": "certificate",
+    "names": [
+     "FRM",
+     "Financial Risk Manager"
+    ],
+    "implies": [
+     "credit-risk",
+     "market-risk"
+    ]
+   },
+   {
+    "id": "frontend",
+    "kind": "skill",
+    "names": [
+     "frontend",
+     "front-end",
+     "Frontend Engineer",
+     "Frontend Developer",
+     "phát triển frontend"
+    ],
+    "implies": []
+   },
+   {
+    "id": "gcp",
+    "kind": "skill",
+    "names": [
+     "GCP",
+     "Google Cloud"
+    ],
+    "implies": []
+   },
+   {
+    "id": "git",
+    "kind": "skill",
+    "names": [
+     "Git"
+    ],
+    "implies": []
+   },
+   {
+    "id": "golang",
+    "kind": "skill",
+    "names": [
+     "Go",
+     "Golang"
+    ],
+    "implies": []
+   },
+   {
+    "id": "graphql",
+    "kind": "skill",
+    "names": [
+     "GraphQL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "grpc",
+    "kind": "skill",
+    "names": [
+     "gRPC"
+    ],
+    "implies": []
+   },
+   {
+    "id": "healthcare",
+    "kind": "field",
+    "names": [
+     "Healthcare",
+     "y tế",
+     "health tech"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ifrs9",
+    "kind": "skill",
+    "names": [
+     "IFRS 9",
+     "IFRS9",
+     "ECL",
+     "expected credit loss"
+    ],
+    "implies": []
+   },
+   {
+    "id": "insurance",
+    "kind": "field",
+    "names": [
+     "Insurance",
+     "bảo hiểm",
+     "insurtech"
+    ],
+    "implies": []
+   },
+   {
+    "id": "istqb",
+    "kind": "certificate",
+    "names": [
+     "ISTQB"
+    ],
+    "implies": []
+   },
+   {
+    "id": "istqb-atm",
+    "kind": "certificate",
+    "names": [
+     "ISTQB Advanced Test Manager",
+     "ISTQB CTAL-TM",
+     "CTAL-TM"
+    ],
+    "implies": [
+     "test-management",
+     "istqb-fl"
+    ]
+   },
+   {
+    "id": "istqb-fl",
+    "kind": "certificate",
+    "names": [
+     "ISTQB Foundation",
+     "ISTQB CTFL",
+     "ISTQB Foundation Level"
+    ],
+    "implies": []
+   },
+   {
+    "id": "japanese",
+    "kind": "language",
+    "names": [
+     "Japanese",
+     "tiếng Nhật",
+     "JLPT"
+    ],
+    "implies": []
+   },
+   {
+    "id": "java",
+    "kind": "skill",
+    "names": [
+     "Java",
+     "J2EE",
+     "Java EE"
+    ],
+    "implies": []
+   },
+   {
+    "id": "javascript",
+    "kind": "skill",
+    "names": [
+     "JavaScript",
+     "JS",
+     "ECMAScript"
+    ],
+    "implies": []
+   },
+   {
+    "id": "jira",
+    "kind": "skill",
+    "names": [
+     "Jira",
+     "Zephyr",
+     "Xray"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kafka",
+    "kind": "skill",
+    "names": [
+     "Kafka",
+     "Apache Kafka"
+    ],
+    "implies": []
+   },
+   {
+    "id": "korean",
+    "kind": "language",
+    "names": [
+     "Korean",
+     "tiếng Hàn",
+     "TOPIK"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kotlin",
+    "kind": "skill",
+    "names": [
+     "Kotlin"
+    ],
+    "implies": []
+   },
+   {
+    "id": "kubernetes",
+    "kind": "skill",
+    "names": [
+     "Kubernetes",
+     "K8s",
+     "EKS",
+     "GKE"
+    ],
+    "implies": [
+     "docker"
+    ]
+   },
+   {
+    "id": "linux",
+    "kind": "skill",
+    "names": [
+     "Linux",
+     "Ubuntu",
+     "CentOS"
+    ],
+    "implies": []
+   },
+   {
+    "id": "liquidity-risk",
+    "kind": "skill",
+    "names": [
+     "Liquidity risk",
+     "rủi ro thanh khoản"
+    ],
+    "implies": []
+   },
+   {
+    "id": "loan-appraisal",
+    "kind": "skill",
+    "names": [
+     "Loan appraisal",
+     "thẩm định tín dụng",
+     "credit appraisal",
+     "thẩm định khoản vay"
+    ],
+    "implies": [
+     "credit-risk"
+    ]
+   },
+   {
+    "id": "logistics",
+    "kind": "field",
+    "names": [
+     "Logistics",
+     "supply chain",
+     "chuỗi cung ứng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "manual-testing",
+    "kind": "skill",
+    "names": [
+     "Manual testing",
+     "kiểm thử thủ công",
+     "manual test"
+    ],
+    "implies": []
+   },
+   {
+    "id": "market-risk",
+    "kind": "skill",
+    "names": [
+     "Market risk",
+     "rủi ro thị trường"
+    ],
+    "implies": []
+   },
+   {
+    "id": "microservices",
+    "kind": "skill",
+    "names": [
+     "Microservices",
+     "micro-services",
+     "kiến trúc microservice",
+     "microservice"
+    ],
+    "implies": []
+   },
+   {
+    "id": "ml-basic",
+    "kind": "skill",
+    "names": [
+     "ML models",
+     "machine learning",
+     "học máy"
+    ],
+    "implies": []
+   },
+   {
+    "id": "mobile-testing",
+    "kind": "skill",
+    "names": [
+     "Mobile testing",
+     "kiểm thử di động"
+    ],
+    "implies": []
+   },
+   {
+    "id": "mysql",
+    "kind": "skill",
+    "names": [
+     "MySQL",
+     "MariaDB"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "nextjs",
+    "kind": "skill",
+    "names": [
+     "Next.js"
+    ],
+    "implies": []
+   },
+   {
+    "id": "nodejs",
+    "kind": "skill",
+    "names": [
+     "Node.js",
+     "NodeJS",
+     "Node"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "operational-risk",
+    "kind": "skill",
+    "names": [
+     "Operational risk",
+     "rủi ro hoạt động"
+    ],
+    "implies": []
+   },
+   {
+    "id": "oracle-db",
+    "kind": "skill",
+    "names": [
+     "Oracle Database",
+     "Oracle DB"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "outsourcing",
+    "kind": "field",
+    "names": [
+     "IT outsourcing",
+     "software outsourcing",
+     "gia công phần mềm"
+    ],
+    "implies": []
+   },
+   {
+    "id": "performance-testing",
+    "kind": "skill",
+    "names": [
+     "Performance testing",
+     "JMeter",
+     "k6",
+     "load testing",
+     "kiểm thử hiệu năng",
+     "load tests",
+     "kiểm thử tải"
+    ],
+    "implies": []
+   },
+   {
+    "id": "playwright",
+    "kind": "skill",
+    "names": [
+     "Playwright"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "pmp",
+    "kind": "certificate",
+    "names": [
+     "PMP",
+     "Project Management Professional"
+    ],
+    "implies": []
+   },
+   {
+    "id": "postgresql",
+    "kind": "skill",
+    "names": [
+     "PostgreSQL",
+     "Postgres",
+     "PG"
+    ],
+    "implies": [
+     "sql"
+    ]
+   },
+   {
+    "id": "power-bi",
+    "kind": "skill",
+    "names": [
+     "Power BI",
+     "PowerBI"
+    ],
+    "implies": []
+   },
+   {
+    "id": "prometheus",
+    "kind": "skill",
+    "names": [
+     "Prometheus",
+     "Grafana",
+     "monitoring",
+     "giám sát"
+    ],
+    "implies": []
+   },
+   {
+    "id": "psm",
+    "kind": "certificate",
+    "names": [
+     "Professional Scrum Master",
+     "PSM"
+    ],
+    "implies": []
+   },
+   {
+    "id": "python",
+    "kind": "skill",
+    "names": [
+     "Python",
+     "Python3"
+    ],
+    "implies": []
+   },
+   {
+    "id": "qa",
+    "kind": "skill",
+    "names": [
+     "QA",
+     "Tester",
+     "Test Engineer",
+     "quality assurance",
+     "QA Engineer",
+     "kiểm thử và tự động hóa kiểm thử",
+     "QA and test automation"
+    ],
+    "implies": []
+   },
+   {
+    "id": "r-lang",
+    "kind": "skill",
+    "names": [
+     "R",
+     "RStudio"
+    ],
+    "implies": []
+   },
+   {
+    "id": "rabbitmq",
+    "kind": "skill",
+    "names": [
+     "RabbitMQ"
+    ],
+    "implies": []
+   },
+   {
+    "id": "react",
+    "kind": "skill",
+    "names": [
+     "React",
+     "ReactJS",
+     "React.js"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "redis",
+    "kind": "skill",
+    "names": [
+     "Redis"
+    ],
+    "implies": []
+   },
+   {
+    "id": "rest-api",
+    "kind": "skill",
+    "names": [
+     "REST",
+     "RESTful API",
+     "REST API"
+    ],
+    "implies": []
+   },
+   {
+    "id": "saas",
+    "kind": "field",
+    "names": [
+     "SaaS",
+     "B2B software"
+    ],
+    "implies": []
+   },
+   {
+    "id": "sas",
+    "kind": "skill",
+    "names": [
+     "SAS"
+    ],
+    "implies": []
+   },
+   {
+    "id": "security-arch",
+    "kind": "skill",
+    "names": [
+     "security architecture",
+     "threat models",
+     "kiến trúc bảo mật"
+    ],
+    "implies": []
+   },
+   {
+    "id": "selenium",
+    "kind": "skill",
+    "names": [
+     "Selenium",
+     "WebDriver"
+    ],
+    "implies": [
+     "test-automation"
+    ]
+   },
+   {
+    "id": "spark",
+    "kind": "skill",
+    "names": [
+     "Spark"
+    ],
+    "implies": []
+   },
+   {
+    "id": "spring",
+    "kind": "skill",
+    "names": [
+     "Spring",
+     "Spring Boot",
+     "SpringBoot"
+    ],
+    "implies": [
+     "java"
+    ]
+   },
+   {
+    "id": "sql",
+    "kind": "skill",
+    "names": [
+     "SQL",
+     "T-SQL",
+     "PL/SQL",
+     "SQL queries",
+     "truy vấn SQL"
+    ],
+    "implies": []
+   },
+   {
+    "id": "stress-testing",
+    "kind": "skill",
+    "names": [
+     "Stress testing",
+     "kiểm tra sức chịu đựng"
+    ],
+    "implies": []
+   },
+   {
+    "id": "system-design",
+    "kind": "skill",
+    "names": [
+     "system design",
+     "thiết kế hệ thống"
+    ],
+    "implies": []
+   },
+   {
+    "id": "tableau",
+    "kind": "skill",
+    "names": [
+     "Tableau"
+    ],
+    "implies": []
+   },
+   {
+    "id": "team-lead",
+    "kind": "skill",
+    "names": [
+     "Team lead",
+     "led a team",
+     "trưởng nhóm",
+     "managed a team",
+     "Led and coached",
+     "coached a team",
+     "dẫn dắt",
+     "huấn luyện nhóm",
+     "led a team of"
+    ],
+    "implies": []
+   },
+   {
+    "id": "terraform",
+    "kind": "skill",
+    "names": [
+     "Terraform"
+    ],
+    "implies": []
+   },
+   {
+    "id": "test-automation",
+    "kind": "skill",
+    "names": [
+     "Test automation",
+     "automated testing",
+     "kiểm thử tự động",
+     "automation test",
+     "unit and integration tests",
+     "unit tests",
+     "kiểm thử đơn vị",
+     "integration tests"
+    ],
+    "implies": []
+   },
+   {
+    "id": "test-management",
+    "kind": "skill",
+    "names": [
+     "Test management",
+     "test planning",
+     "quản lý kiểm thử",
+     "test strategy"
+    ],
+    "implies": []
+   },
+   {
+    "id": "test-planning",
+    "kind": "skill",
+    "names": [
+     "test plans",
+     "test planning",
+     "kế hoạch kiểm thử",
+     "test cases"
+    ],
+    "implies": []
+   },
+   {
+    "id": "testing-js",
+    "kind": "skill",
+    "names": [
+     "UI testing",
+     "Jest",
+     "Testing Library",
+     "kiểm thử thành phần giao diện"
+    ],
+    "implies": []
+   },
+   {
+    "id": "tf",
+    "kind": "certificate",
+    "names": [
+     "Terraform Associate"
+    ],
+    "implies": [
+     "terraform"
+    ]
+   },
+   {
+    "id": "typescript",
+    "kind": "skill",
+    "names": [
+     "TypeScript",
+     "TS"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "vietnamese",
+    "kind": "language",
+    "names": [
+     "Vietnamese",
+     "tiếng Việt"
+    ],
+    "implies": []
+   },
+   {
+    "id": "vue",
+    "kind": "skill",
+    "names": [
+     "Vue",
+     "Vue.js",
+     "Pinia"
+    ],
+    "implies": [
+     "javascript"
+    ]
+   },
+   {
+    "id": "warehouse",
+    "kind": "skill",
+    "names": [
+     "Cloud data warehouse",
+     "data warehouse",
+     "BigQuery",
+     "Snowflake"
+    ],
+    "implies": []
+   }
+  ]
+ }
+}

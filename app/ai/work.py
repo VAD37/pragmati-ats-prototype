@@ -1,0 +1,441 @@
+"""The ai part's work kinds: ai_read, ai_draft, ai_judge. Each runs as r_ai with app.client_id from the work row.
+
+Payloads (ids only):
+    ai_read   {"cv_id", "run_id"?, "job_id"?, "item_no"?}  read one masked CV into roles, facts and the card
+    ai_draft  {"job_id"}                                    draft criteria from the job's stored text
+    ai_judge  {"cv_id", "job_id", "run_id"?}                ask about the job's criteria that no stored fact answers
+
+After ai_read with a job_id, and after every ai_judge, a `score` work row is added for the backend:
+    score     {"cv_id", "job_id", "run_id"?}  key "score:<job_id>:<cv_id>[:<suffix>]"
+
+The order of one call (AI contract 4, brief step 1): masked text only -> last scan -> reuse a stored reply under the
+call key -> hold the money -> call the mock or the provider -> schema check -> store usage and the reply under the
+call key -> only then the facts, the card and the criteria.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import uuid
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+
+import psycopg
+
+from app.ai import budget, calls, client, dates, patterns, scoring
+from app.ai.tags import TagList, from_rows
+from app.core import db, queue
+
+log = logging.getLogger("ai.work")
+ROLE = "r_ai"
+LANG = ("basic", "working", "fluent", "native")
+YM = re.compile(r"^(?:19|20)\d{2}(?:-(?:0[1-9]|1[0-2]))?$")
+
+
+class Stop(Exception):
+    """A plain end to one work item. retry=False: the item fails at once with `code`."""
+
+    def __init__(self, code: str, retry: bool = False):
+        super().__init__(code)
+        self.code, self.retry = code, retry
+
+
+@dataclass
+class Result:
+    reply: dict
+    call_key: str
+    usage_id: str | None
+    reused: bool
+    model: str
+
+
+def tx(client_id: str):
+    return db.tx(ROLE, client_id=client_id)
+
+
+def event(cur, name: str, details: dict, **kw) -> None:
+    cur.execute("select event_add(%s, %s::jsonb, %s::uuid, %s::uuid, null, %s, %s::uuid, %s)",
+                (name, json.dumps(details), kw.get("job_id"), kw.get("run_id"), kw.get("item_no"),
+                 kw.get("subject_key"), kw.get("stage")))
+
+
+def tag_list(cur) -> TagList:
+    cur.execute("select coalesce(max(list_version), 1) as v from skill_tags")
+    v = cur.fetchone()["v"]
+    cur.execute("select tag_id, kind, names, implies from skill_tags where list_version = %s order by tag_id", (v,))
+    return from_rows([dict(r) for r in cur.fetchall()], v)
+
+
+# ---------------------------------------------------------------- one call
+def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None, job_id=None, run_id=None,
+            subject_key=None, tag_list_version=None, masking_version=None) -> Result:
+    pv = calls.PROMPT[kind]
+    purpose = calls.PURPOSE[kind]
+    m = client.mode()
+    model = client.answering_model(req, m)
+    key = calls.call_key(kind, pv, model, req)
+    sent_text = calls.request_text(req)
+    base = {"purpose": purpose, "call_key": key, "model": model, "prompt_version": pv, "run_id": run_id,
+            "subject_key": subject_key}
+
+    with tx(client_id) as cur:  # a stored reply: 0 calls, $0
+        cur.execute("select reply, usage_id::text from keep.ai_calls where call_key = %s", (key,))
+        row = cur.fetchone()
+        if row and row["reply"] is not None:
+            uid = budget.settle(cur, "reuse:" + uuid.uuid4().hex, {**base, "status": "reused", "cost_usd": 0})
+            return Result(row["reply"], key, uid, True, model)
+
+    hits = patterns.layer1_hits(sent_text, ("email", "phone", "id_number", "link"))
+    if hits:  # the last scan (security design question 3): block the call, one event
+        with tx(client_id) as cur:
+            event(cur, "ai.call_blocked", {"reason": hits[0], "purpose": purpose}, job_id=job_id, run_id=run_id,
+                  subject_key=subject_key)
+        raise Stop("ai_call_blocked")
+
+    worst = calls.worst_case(calls.MODEL if model == "mock" else model, req)
+    with tx(client_id) as cur:
+        ok, _ = budget.hold(cur, key, worst)
+        if not ok:  # stored as a refusal at $0; the raise comes after the commit
+            budget.settle(cur, "refused:" + uuid.uuid4().hex, {**base, "status": "refused", "cost_usd": 0})
+            event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id, run_id=run_id,
+                  subject_key=subject_key)
+    if not ok:
+        raise Stop("ai_budget_reached")
+
+    sent = client.send(kind, pv, req, m)
+    price_model = sent.model if sent.model in calls.PRICE else model
+    usd = calls.cost(price_model, sent.usage) if model != "mock" else 0.0
+    use = {**base, "model": sent.model or model, "ms": sent.ms, "cost_usd": usd,
+           "origin": "mock" if model == "mock" else "product",
+           "input_tokens": sent.usage.get("input_tokens", 0), "output_tokens": sent.usage.get("output_tokens", 0),
+           "cache_read_tokens": sent.usage.get("cache_read_input_tokens", 0),
+           "cache_write_tokens": sent.usage.get("cache_creation_input_tokens", 0)}
+
+    if sent.status != "ok":
+        if sent.status == "timeout" and model != "mock":
+            use["cost_usd"] = worst  # a real call that timed out may still be billed: keep the hold as spent
+        status = "refused" if sent.status == "refused" else "failed"
+        with tx(client_id) as cur:
+            budget.settle(cur, key, {**use, "status": status})
+            if sent.status == "refused":
+                event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id,
+                      run_id=run_id, subject_key=subject_key)
+        budget.spend_file({**use, "status": status})
+        if sent.status == "refused":
+            raise Stop("ai_budget_reached")
+        if sent.status in ("down", "timeout"):
+            raise Stop("ai_unavailable", retry=True)
+        if sent.status == "malformed":
+            log.info("%s reply failed the schema check: %s", kind, "; ".join(sent.faults))
+            raise Stop("ai_reply_malformed")
+        raise Stop("ai_request_refused")
+
+    with tx(client_id) as cur:
+        uid = budget.settle(cur, key, {**use, "status": "ok"})
+        budget.maybe_warn(cur)
+    budget.spend_file({**use, "status": "ok"})
+    try:  # the reply, stored under its call key before anything else
+        with tx(client_id) as cur:
+            cur.execute(
+                """insert into keep.ai_calls (client_id, call_key, purpose, person_id, cv_id, job_id, request_text,
+                       reply, prompt_version, model, tag_list_version, masking_version, usage_id)
+                   values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s, %s, %s)
+                   on conflict (client_id, call_key) do nothing""",
+                (client_id, key, purpose, person_id, cv_id, job_id, sent_text, json.dumps(sent.reply), pv,
+                 sent.model or model, tag_list_version, masking_version, uid))
+    except psycopg.errors.ForeignKeyViolation:
+        raise Stop("person_erased")  # erased meanwhile: drop the reply, never retry (architecture, AI item 6)
+    return Result(sent.reply, key, uid, False, sent.model or model)
+
+
+# ---------------------------------------------------------------- checks on a read reply
+def clean_read(reply: dict, ids: list[str], tl: TagList) -> dict:
+    """Code checks every reply before it is stored (AI contract 3.3, security design question 7)."""
+    idset = set(ids)
+    instr = [i for i in reply.get("instruction_lines") or [] if i in idset]
+    bad = set(instr)
+
+    def keep_lines(ls):
+        good = [x for x in ls or [] if x in idset and x not in bad]
+        return good, len(good) != len(ls or [])
+
+    roles = []
+    for r in reply.get("roles") or []:
+        ls, _ = keep_lines(r.get("lines"))
+        start, end = (r.get("start") or "").strip(), (r.get("end") or "").strip().lower()
+        if not YM.match(start):
+            continue
+        if end != "present" and not YM.match(end):
+            end = start
+        tags = []
+        for t in r.get("tags") or []:
+            mt = tl.map_tag(t)
+            if mt and mt not in tags:
+                tags.append(mt)
+        roles.append({"title": patterns.safe_field(r.get("title"), 80),
+                      "employer_kind": patterns.safe_field(r.get("employer_kind"), 40),
+                      "start": start, "end": end, "tags": tags, "lines": ls})
+    facts: dict[str, dict] = {}
+    for f in reply.get("facts") or []:
+        tag = tl.map_tag(f.get("tag", ""))
+        if tag.startswith("new:"):
+            name = patterns.safe_field(tag[4:], 40)
+            tag = "new:" + name if name else ""
+        if not tag:
+            continue
+        ls, flagged = keep_lines(f.get("lines"))
+        if flagged and not ls:
+            continue  # its only evidence was a missing line or an instruction line: no fact
+        kind = f.get("kind") if f.get("kind") in ("skill", "certificate", "language", "field") else "skill"
+        level = (f.get("level") or "").strip().lower()
+        if kind == "language":
+            level = level if level in LANG else ""
+        elif level != "partial":
+            level = level if kind == "certificate" and re.fullmatch(r"(19|20)\d{2}", level) else ""
+        old = facts.get(tag)
+        if old and not (old["level"] == "partial" and level != "partial"):
+            old["lines"] = (old["lines"] + [x for x in ls if x not in old["lines"]])[:3]
+            continue
+        facts[tag] = {"kind": kind, "tag": tag, "level": level, "lines": ls[:3], "flagged": flagged}
+    return {"roles": roles, "facts": list(facts.values()), "instruction_lines": instr,
+            "short_line": patterns.safe_field(reply.get("short_line"), 90)}
+
+
+def card(clean: dict, tl: TagList, today: date) -> dict:
+    roles = sorted(clean["roles"], key=lambda r: (r["end"] == "present", r["end"], r["start"]), reverse=True)
+    years = dates.months([(r["start"], r["end"]) for r in clean["roles"]], today) / 12
+    tags = [f["tag"] for f in clean["facts"] if f["level"] != "partial" and f["kind"] in ("skill", "certificate")]
+    return {"short_line": clean["short_line"] or None, "title": roles[0]["title"] if roles else None,
+            "years": round(years, 1), "tags": tags[:6], "flagged": bool(clean["instruction_lines"])}
+
+
+# ---------------------------------------------------------------- ai_read
+def handle_read(work: dict) -> None:
+    c = str(work["client_id"])
+    p = work.get("payload") or {}
+    cv_id, run_id, job_id = p.get("cv_id"), p.get("run_id") or work.get("run_id"), p.get("job_id")
+    if not cv_id:
+        raise Stop("bad_payload")
+    with tx(c) as cur:
+        cur.execute("select person_id::text, masking_version from cv_masked where cv_id = %s", (cv_id,))
+        m = cur.fetchone()
+        if not m:
+            raise Stop("identity_not_hidden")  # no masked text this role may read (scan failed or not run)
+        cur.execute("select line_id, text from cv_masked_lines where cv_id = %s order by page, line", (cv_id,))
+        lines = [(r["line_id"], r["text"]) for r in cur.fetchall()]
+        tl = tag_list(cur)
+        cur.execute("select call_id from cv_reads where cv_id = %s", (cv_id,))
+        prev = cur.fetchone()
+    if not lines:
+        raise Stop("no_text_to_read")
+    req = calls.read_request(lines, tl.prompt_block())
+    key = calls.call_key("read", calls.PROMPT["read"], client.answering_model(req), req)
+    if prev and prev["call_id"] == key:  # read before from the same text, prompt and list: nothing to do
+        _after(c, "read", cv_id, job_id, run_id, key)
+        return
+    res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, run_id=run_id,
+                  tag_list_version=tl.version, masking_version=m["masking_version"])
+    today = date.today()
+    clean = clean_read(res.reply, [i for i, _ in lines], tl)
+    versions = {"prompt_version": calls.PROMPT["read"], "model": res.model, "tag_list_version": tl.version,
+                "masking_version": m["masking_version"]}
+    with tx(c) as cur:
+        cur.execute("delete from facts where cv_id = %s and source = 'read'", (cv_id,))
+        cur.execute("delete from cv_roles where cv_id = %s and source = 'read'", (cv_id,))
+        for r in clean["roles"]:
+            cur.execute("""insert into cv_roles (client_id, person_id, cv_id, title, employer_kind, start_ym, end_ym,
+                               tags, lines, source) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'read')""",
+                        (c, m["person_id"], cv_id, r["title"], r["employer_kind"], r["start"], r["end"], r["tags"],
+                         r["lines"]))
+        for f in clean["facts"]:
+            cur.execute("""insert into facts (client_id, person_id, cv_id, kind, tag, status, level, lines, source,
+                               asked_at_tag_list_version, call_id, prompt_version, model, tag_list_version,
+                               masking_version, flagged)
+                           values (%s, %s, %s, %s, %s, 'found', %s, %s, 'read', %s, %s, %s, %s, %s, %s, %s)""",
+                        (c, m["person_id"], cv_id, f["kind"], f["tag"], f["level"], f["lines"], tl.version, res.call_key,
+                         versions["prompt_version"], versions["model"], tl.version, versions["masking_version"],
+                         f["flagged"]))
+        cur.execute("""insert into cv_reads (cv_id, client_id, person_id, model, prompt_version, tag_list_version,
+                           masking_version, read_at, usage_id, call_id, instruction_lines, card)
+                       values (%s, %s, %s, %s, %s, %s, %s, now(), %s, %s, %s, %s::jsonb)
+                       on conflict (cv_id) do update set model = excluded.model,
+                           prompt_version = excluded.prompt_version, tag_list_version = excluded.tag_list_version,
+                           masking_version = excluded.masking_version, read_at = excluded.read_at,
+                           usage_id = excluded.usage_id, call_id = excluded.call_id,
+                           instruction_lines = excluded.instruction_lines, card = excluded.card""",
+                    (cv_id, c, m["person_id"], versions["model"], versions["prompt_version"], tl.version,
+                     versions["masking_version"], res.usage_id, res.call_key, clean["instruction_lines"],
+                     json.dumps(card(clean, tl, today))))
+        if clean["instruction_lines"]:
+            event(cur, "cv.instruction_flagged", {"lines": len(clean["instruction_lines"]), "by": "ai"},
+                  run_id=run_id, item_no=p.get("item_no"))
+    _after(c, "read", cv_id, job_id, run_id, res.call_key)
+
+
+def _after(client_id: str, kind: str, cv_id: str, job_id: str | None, run_id: str | None, key: str) -> None:
+    """Hand the CV to the backend's score kind when there is a job to score against."""
+    if not job_id:
+        return
+    suffix = "" if kind == "read" else ":" + key[:12]
+    with tx(client_id) as cur:
+        queue.add(cur, "score", f"score:{job_id}:{cv_id}{suffix}",
+                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {})}, run_id)
+
+
+# ---------------------------------------------------------------- ai_draft
+def handle_draft(work: dict) -> None:
+    c = str(work["client_id"])
+    job_id = (work.get("payload") or {}).get("job_id")
+    if not job_id:
+        raise Stop("bad_payload")
+    with tx(c) as cur:
+        cur.execute("select source_text, source_text_hash, criteria_state from job_texts where job_id = %s", (job_id,))
+        jt = cur.fetchone()
+        if not jt:
+            raise Stop("job_not_found")
+        cur.execute("select count(*) as n from criteria where job_id = %s and drafted_by = 'ai'", (job_id,))
+        if jt["criteria_state"] == "drafted" and cur.fetchone()["n"]:
+            return  # drafted before: 0 calls
+        text, dropped = patterns.clean_job_text(jt["source_text"])
+        tl = tag_list(cur)
+        h = jt["source_text_hash"]
+        reuse = None
+        if h:  # the same text at this client: copy its drafted criteria, 0 calls (DONE.md default 4)
+            cur.execute("""select c.job_id, c.must, c.kind, c.tag, c.any_of, c.level, c.text, c.ai_draft
+                           from job_texts t join criteria c on c.job_id = t.job_id
+                           where t.source_text_hash = %s and t.job_id <> %s and c.drafted_by = 'ai'
+                             and t.criteria_state = 'drafted'
+                           order by t.created_at, c.job_id, c.position""", (h, job_id))
+            rows = [dict(r) for r in cur.fetchall()]
+            if rows:  # one job's set only
+                reuse = [r for r in rows if r["job_id"] == rows[0]["job_id"]]
+        cur.execute("select count(*) as n from criteria where job_id = %s and (drafted_by = 'person' or edited)",
+                    (job_id,))
+        if cur.fetchone()["n"]:
+            raise Stop("criteria_already_set")
+    if not text.strip():
+        raise Stop("no_text_to_read")
+    if reuse:
+        _write_criteria(c, job_id, reuse, reused=True, usage_id=None)
+        return
+    req = calls.draft_request(text, tl.prompt_block())
+    try:
+        res = ai_call(c, "draft", req, job_id=job_id, tag_list_version=tl.version)
+    except Stop as e:
+        if not e.retry:
+            with tx(c) as cur:
+                cur.execute("update job_texts set criteria_state = 'failed' where job_id = %s", (job_id,))
+        raise
+    out = []
+    for cr in res.reply.get("criteria") or []:
+        tag = tl.map_tag(cr.get("tag", ""))
+        if not tag:
+            continue
+        kind = cr.get("kind") if cr.get("kind") in ("skill", "years", "certificate", "language", "field") else "skill"
+        level = str(cr.get("level") or "").strip()
+        if kind == "years":
+            m = re.search(r"\d+", level)
+            level = m.group(0) if m else "1"
+        elif kind == "language":
+            level = level.lower() if level.lower() in LANG else "working"
+        else:
+            level = ""
+        any_of = [t for t in (tl.map_tag(x) for x in cr.get("any_of") or []) if t and t != tag][:5]
+        line = re.sub(r"\s+", " ", cr.get("text") or "").strip()[:90] or tag
+        out.append({"must": bool(cr.get("must")), "kind": kind, "tag": tag, "any_of": any_of, "level": level,
+                    "text": line, "ai_draft": cr})
+    musts = 0
+    for o in out:  # code enforces at most 8 must-haves: the extra become nice-to-haves
+        if o["must"]:
+            musts += 1
+            o["must"] = musts <= 8
+    _write_criteria(c, job_id, out, reused=False, usage_id=res.usage_id)
+
+
+def _write_criteria(c: str, job_id: str, rows: list[dict], reused: bool, usage_id: str | None) -> None:
+    with tx(c) as cur:
+        cur.execute("delete from criteria where job_id = %s and drafted_by = 'ai' and not edited", (job_id,))
+        for i, r in enumerate(rows, 1):
+            cur.execute("""insert into criteria (client_id, job_id, position, must, kind, tag, any_of, level, text,
+                               drafted_by, edited, ai_draft) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'ai', false,
+                               %s::jsonb)""",
+                        (c, job_id, i, r["must"], r["kind"], r["tag"], list(r.get("any_of") or []), r["level"],
+                         r["text"], json.dumps(r.get("ai_draft"))))
+        cur.execute("update job_texts set criteria_state = 'drafted' where job_id = %s", (job_id,))
+        event(cur, "criteria.drafted", {"count": len(rows), "must_count": sum(1 for r in rows if r["must"]),
+                                        "reused": reused, "usage_id": usage_id}, job_id=job_id)
+
+
+# ---------------------------------------------------------------- ai_judge
+def pick_lines(lines: list[tuple[str, str]], roles: list[dict], open_crit: list[dict], tl: TagList
+               ) -> list[tuple[str, str]]:
+    """Lines holding a spelling of an open criterion's tag, plus every role header line; fewer than 5 matched:
+    every role line too (AI contract 4.3)."""
+    pats = []
+    for cr in open_crit:
+        for t in [cr["tag"], *(cr.get("any_of") or [])]:
+            pats += tl.spellings(t)
+    matched = {i for i, t in lines if any(p.search(t) for p in pats)}
+    heads = {r["lines"][0] for r in roles if r.get("lines")}
+    pick = matched | heads
+    if len(matched) < 5:
+        for r in roles:
+            pick |= set(r.get("lines") or [])
+    return [(i, t) for i, t in lines if i in pick]
+
+
+def handle_judge(work: dict) -> None:
+    c = str(work["client_id"])
+    p = work.get("payload") or {}
+    cv_id, job_id, run_id = p.get("cv_id"), p.get("job_id"), p.get("run_id") or work.get("run_id")
+    if not cv_id or not job_id:
+        raise Stop("bad_payload")
+    with tx(c) as cur:
+        inp = scoring.load(cur, cv_id, job_id)
+        cur.execute("select person_id::text, masking_version from cv_masked where cv_id = %s", (cv_id,))
+        m = cur.fetchone()
+        if not m:
+            raise Stop("identity_not_hidden")
+        cur.execute("select line_id, text from cv_masked_lines where cv_id = %s order by page, line", (cv_id,))
+        lines = [(r["line_id"], r["text"]) for r in cur.fetchall()]
+    tl = inp["tl"]
+    result = scoring.score(inp["criteria"], inp["roles"], inp["facts"], tl, inp["read_tags"], inp["nice_half"])
+    open_ids = set(result["open"])
+    open_crit = [cr for cr in inp["criteria"] if cr["id"] in open_ids]
+    if not open_crit:  # every criterion has a stored answer: 0 calls
+        _after(c, "judge", cv_id, job_id, run_id, "nothing-open")
+        return
+    picked = pick_lines(lines, inp["roles"], open_crit, tl)
+    ask = [{"id": f"c{n}", "kind": cr["kind"], "tag": cr["tag"], "text": cr["text"],
+            "names": (tl.tags.get(cr["tag"]) or {}).get("names") or [cr["tag"].removeprefix("new:")]}
+           for n, cr in enumerate(open_crit, 1)]
+    by_ask = {a["id"]: cr for a, cr in zip(ask, open_crit)}
+    req = calls.judge_request(ask, picked)
+    res = ai_call(c, "judge", req, person_id=m["person_id"], cv_id=cv_id, job_id=job_id, run_id=run_id,
+                  tag_list_version=tl.version, masking_version=m["masking_version"])
+    sent_ids = {i for i, _ in picked}
+    with tx(c) as cur:
+        for r in res.reply.get("results") or []:
+            cr = by_ask.get(r.get("id"))
+            if not cr:
+                continue
+            judged = r.get("result") if r.get("result") in ("met", "partly", "not_found") else "not_found"
+            ls = [x for x in r.get("lines") or [] if x in sent_ids][:3]
+            kind = cr["kind"] if cr["kind"] != "years" else "skill"
+            cur.execute("delete from facts where cv_id = %s and tag = %s and source = 'judge'", (cv_id, cr["tag"]))
+            cur.execute("""insert into facts (client_id, person_id, cv_id, kind, tag, status, judged, level, lines,
+                               source, asked_at_tag_list_version, call_id, prompt_version, model, tag_list_version,
+                               masking_version, flagged)
+                           values (%s, %s, %s, %s, %s, %s, %s, '', %s, 'judge', %s, %s, %s, %s, %s, %s, %s)""",
+                        (c, m["person_id"], cv_id, kind, cr["tag"], "not_found" if judged == "not_found" else "found",
+                         judged, ls, tl.version, res.call_key, calls.PROMPT["judge"], res.model, tl.version,
+                         m["masking_version"], len(ls) != len(r.get("lines") or [])))
+    _after(c, "judge", cv_id, job_id, run_id, res.call_key)
+
+
+KINDS = {"ai_read": handle_read, "ai_draft": handle_draft, "ai_judge": handle_judge}
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")

@@ -2,7 +2,7 @@
 
 Guidelines drafted by agents. They are not rules and they are expected to shift. This role rewrites them when the goals, the project or the data room change (`../GUIDE.md`, section 3).
 
-Last reviewed: round 001, plan step (4 Dec), against the fourth `DONE.md` (23 must steps; defaults 2, 4, 5, 14, 15, 26, 31 to 38, 41 to 44) and `docs/ai-model-budget.md`. Not yet tested against code: none exists. Each check ends with "Guards:" and the must step ids from `DONE.md` section 3 it guards, or "none".
+Last reviewed: round 002 (4 Dec), against the code in `app/ai/` and `evals/`. No check text changed. Scripts: `tests/checks/scripts/ai/<n>.mjs`; they read `evals/runs/latest-mock.json` (`python evals/run.py`) and `evals/runs/e2e-latest.json` (`python evals/e2e.py`), so rerun those after a change to `app/ai/`. Each check ends with "Guards:" and the must step ids from `DONE.md` section 3 it guards, or "none".
 
 ## Checks
 
@@ -35,3 +35,9 @@ Last reviewed: round 001, plan step (4 Dec), against the fourth `DONE.md` (23 mu
 - Vietnamese text uses more tokens per page than English. Estimate from counted tokens, not from characters.
 - Haiku 5.5 thinks at effort `medium` by default, and thinking is billed as output. Set the effort on every call.
 - A cache marker on a prefix that is too short caches nothing. Check that cache read tokens are above 0.
+- Two-column CVs put sidebar headings (SKILLS, LANGUAGES) between jobs. Only an education heading may stop role reading, or roles vanish.
+- A bullet line in capitals with a year ("• ACAMS CAMS, 2025") is not a heading.
+- A mock rate is tuned on the same generated CVs as the tag list: it says the plumbing works, not that the model reads well. Only the golden set says that.
+- The image starts with `python -m app`; ad hoc runs need `--entrypoint python`. Rebuilding `ai` alone does not rebuild `pragmati-app:local`: build `api` (it owns the build) first.
+- A new tag spelling of 3 letters or less, or all capitals, matches case-sensitive. A short lower-case spelling ("go", "data") matches too much.
+- The seed generator rewrites `db/seed/040_skill_tags.sql`; run `node evals/tags/make-tags.mjs` after it, or the extra tags are lost.

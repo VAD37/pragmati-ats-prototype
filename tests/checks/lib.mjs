@@ -102,7 +102,7 @@ export function roleIndex() {
 export function loadChecks(ids = mustIds()) {
   const gj = guardsJson();
   const idx = roleIndex();
-  const present = list('.agents/checks').filter(f => f.endsWith('.md') && f !== 'CLAUDE.md').map(f => f.slice(0, -3));
+  const present = list('.agents/checks').filter(f => f.endsWith('.md') && f !== 'CLAUDE.md' && f !== 'gates.md').map(f => f.slice(0, -3));
   const order = idx.map(r => r.stem);
   for (const p of present) if (!order.includes(p)) order.push(p);
   const roles = [];

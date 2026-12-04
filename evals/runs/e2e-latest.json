@@ -1,0 +1,175 @@
+{
+ "steps": {
+  "draft": [
+   {
+    "id": 1,
+    "kind": "ai_draft",
+    "outcome": "ok"
+   }
+  ],
+  "read": [
+   {
+    "id": 2,
+    "kind": "ai_read",
+    "outcome": "ok"
+   }
+  ],
+  "score_1": {
+   "band": null,
+   "open": 1,
+   "results": [
+    "met",
+    "not_checked",
+    "not_found"
+   ]
+  },
+  "judge": [
+   {
+    "id": 4,
+    "kind": "ai_judge",
+    "outcome": "ok"
+   }
+  ],
+  "score_2": {
+   "band": "low",
+   "open": 0
+  },
+  "budget_zero": [
+   {
+    "id": 8,
+    "kind": "ai_read",
+    "outcome": "ai_budget_reached"
+   }
+  ]
+ },
+ "first_pass": {
+  "before": {
+   "ai_calls": 0,
+   "usage_rows": 0,
+   "usage_ok": 0,
+   "usage_usd": 0.0
+  },
+  "after": {
+   "ai_calls": 3,
+   "usage_rows": 3,
+   "usage_ok": 3,
+   "usage_usd": 0.0
+  }
+ },
+ "score_rows_added_by_ai": [
+  {
+   "kind": "score",
+   "key": "score:b5fd0f4c-5be4-721e-fb17-73914bc27d79:69e68e44-34de-4fc3-895b-ffd384f546f7",
+   "state": "ready"
+  },
+  {
+   "kind": "score",
+   "key": "score:b5fd0f4c-5be4-721e-fb17-73914bc27d79:69e68e44-34de-4fc3-895b-ffd384f546f7:dfeaf475b549",
+   "state": "ready"
+  }
+ ],
+ "repeat": {
+  "new_calls": 0,
+  "new_usage_rows": 0,
+  "new_usd": 0.0
+ },
+ "reuse_after_reset": {
+  "new_calls": 0,
+  "new_usage_rows": 1,
+  "last_usage": {
+   "status": "reused",
+   "cost_usd": 0.0
+  },
+  "facts_back": 12
+ },
+ "budget_zero": {
+  "work": {
+   "kind": "ai_read",
+   "state": "failed",
+   "attempts": 1,
+   "last_error_code": "ai_budget_reached"
+  },
+  "usage": {
+   "status": "refused",
+   "cost_usd": 0.0,
+   "purpose": "read_cv"
+  },
+  "event": {
+   "name": "ai.call_refused",
+   "details": {
+    "reason": "budget",
+    "purpose": "read_cv"
+   }
+  },
+  "calls_made": 0
+ },
+ "switches": {
+  "malformed": {
+   "outcome": [
+    {
+     "id": 9,
+     "kind": "ai_read",
+     "outcome": "ai_reply_malformed"
+    }
+   ],
+   "work": {
+    "state": "failed",
+    "attempts": 1,
+    "last_error_code": "ai_reply_malformed"
+   },
+   "seconds": 0.1
+  },
+  "down": {
+   "outcome": [
+    {
+     "id": 10,
+     "kind": "ai_read",
+     "outcome": "ai_unavailable"
+    }
+   ],
+   "work": {
+    "state": "ready",
+    "attempts": 1,
+    "last_error_code": "ai_unavailable"
+   },
+   "seconds": 0.1
+  },
+  "down_then_back": [
+   {
+    "id": 10,
+    "kind": "ai_read",
+    "outcome": "ok"
+   }
+  ],
+  "slow": {
+   "outcome": [
+    {
+     "id": 11,
+     "kind": "ai_read",
+     "outcome": "ok"
+    }
+   ],
+   "work": {
+    "state": "done",
+    "attempts": 1,
+    "last_error_code": null
+   },
+   "seconds": 2.2
+  }
+ },
+ "leak_scan": {
+  "requests": 5,
+  "planted_found": 0,
+  "job_and_cv_together": 0
+ },
+ "versions_missing": {
+  "missing": 0,
+  "n": 39
+ },
+ "final": {
+  "ai_calls": 5,
+  "usage_rows": 9,
+  "usage_ok": 5,
+  "usage_usd": 0.0
+ }
+}

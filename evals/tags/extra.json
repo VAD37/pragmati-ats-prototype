@@ -1,0 +1,601 @@
+{
+ "note": "AI owner's additions to the skill tag list of db/seed/040_skill_tags.sql (round 002). make-tags.mjs merges them into one list per client and rewrites 040. `set` replaces a tag's names; `add` appends; a tag that is missing is created with `kind`. `aliases` map the test data's tag ids (fixtures/jobs/jobs.json, fixtures/cvs/manifest.json) to list ids: the same map as db/tools/make-seed.mjs, then '_' to '-'.",
+ "aliases": {
+  "go": "golang",
+  "postgres": "postgresql",
+  "rest_api": "rest-api",
+  "ci_cd": "ci-cd",
+  "credit_risk": "credit-risk",
+  "stress_testing": "stress-testing",
+  "core_banking": "core-banking",
+  "kyc": "aml-kyc",
+  "en": "english",
+  "banking": "commercial-banking",
+  "unit_testing": "test-automation",
+  "team_leadership": "team-lead",
+  "risk": "credit-risk"
+ },
+ "both": {
+  "english": {
+   "add": [
+    "English",
+    "tiếng Anh",
+    "IELTS",
+    "TOEIC"
+   ]
+  },
+  "team-lead": {
+   "add": [
+    "Led and coached",
+    "coached a team",
+    "dẫn dắt",
+    "huấn luyện nhóm",
+    "team lead",
+    "led a team of"
+   ]
+  },
+  "sql": {
+   "add": [
+    "SQL queries",
+    "truy vấn SQL"
+   ]
+  },
+  "python": {
+   "add": [
+    "Python"
+   ]
+  }
+ },
+ "carbon": {
+  "teller": {
+   "set": [
+    "teller",
+    "giao dịch viên",
+    "counter service",
+    "dịch vụ quầy"
+   ]
+  },
+  "cash-handling": {
+   "set": [
+    "cash handling",
+    "cash deposits",
+    "tiền mặt",
+    "cân quỹ",
+    "balanced the till"
+   ]
+  },
+  "aml-kyc": {
+   "set": [
+    "KYC",
+    "know your customer",
+    "xác minh danh tính",
+    "identity checks"
+   ]
+  },
+  "aml": {
+   "kind": "skill",
+   "set": [
+    "AML",
+    "anti-money laundering",
+    "phòng chống rửa tiền",
+    "counter-terrorist-financing",
+    "tài trợ khủng bố"
+   ],
+   "implies": [
+    "aml-basic"
+   ]
+  },
+  "aml-basic": {
+   "set": [
+    "AML screening",
+    "suspicious transactions",
+    "giao dịch đáng ngờ",
+    "sàng lọc AML"
+   ]
+  },
+  "core-banking": {
+   "add": [
+    "core banking system",
+    "hệ thống core banking"
+   ]
+  },
+  "commercial-banking": {
+   "add": [
+    "retail and SME banking",
+    "SME banking",
+    "ngân hàng bán lẻ",
+    "ngân hàng bán lẻ và SME"
+   ]
+  },
+  "cross-sell": {
+   "set": [
+    "cross-selling",
+    "cross-sold",
+    "cross-sell",
+    "bán chéo"
+   ]
+  },
+  "customer-service": {
+   "set": [
+    "customer service",
+    "customer complaints",
+    "khiếu nại của khách hàng",
+    "chăm sóc khách hàng"
+   ]
+  },
+  "credit-risk": {
+   "add": [
+    "credit and risk analysis",
+    "phân tích rủi ro",
+    "rủi ro và tín dụng",
+    "Risk Analyst",
+    "Credit Analyst",
+    "chuyên viên rủi ro",
+    "thẩm định tín dụng"
+   ]
+  },
+  "python-sql": {
+   "set": [
+    "Python and SQL",
+    "Python và SQL"
+   ]
+  },
+  "stress-testing": {
+   "add": [
+    "stress tests",
+    "sức chịu đựng"
+   ]
+  },
+  "model-validation": {
+   "set": [
+    "model validation",
+    "validated scorecard",
+    "probability-of-default models",
+    "thẩm định mô hình",
+    "PD models"
+   ]
+  },
+  "ops": {
+   "set": [
+    "banking operations",
+    "vận hành ngân hàng",
+    "Operations Officer",
+    "Operations Specialist",
+    "chuyên viên vận hành",
+    "vận hành"
+   ]
+  },
+  "payments-ops": {
+   "set": [
+    "payment operations",
+    "SWIFT",
+    "thanh toán quốc tế",
+    "thanh toán trong nước",
+    "Payments Officer"
+   ]
+  },
+  "reconciliation": {
+   "set": [
+    "reconciliation",
+    "reconciled",
+    "nostro",
+    "đối chiếu"
+   ]
+  },
+  "excel-advanced": {
+   "set": [
+    "Advanced Excel",
+    "pivot tables",
+    "macros",
+    "Excel nâng cao",
+    "pivot và macro"
+   ]
+  },
+  "process-improvement": {
+   "set": [
+    "process improvement",
+    "manual steps",
+    "new procedures",
+    "thao tác thủ công",
+    "quy trình mới"
+   ]
+  },
+  "trade-finance": {
+   "set": [
+    "trade finance",
+    "letters of credit",
+    "L/C",
+    "tài trợ thương mại",
+    "thư tín dụng",
+    "nhờ thu"
+   ]
+  },
+  "branch-mgmt": {
+   "set": [
+    "branch management",
+    "Branch Manager",
+    "Branch Director",
+    "quản lý đơn vị kinh doanh",
+    "quản lý chi nhánh",
+    "Giám đốc chi nhánh",
+    "Giám đốc phòng giao dịch",
+    "Phó phòng giao dịch",
+    "Trưởng phòng giao dịch",
+    "Transaction Office"
+   ]
+  },
+  "branch-pnl": {
+   "set": [
+    "Branch P&L",
+    "branch profit and loss",
+    "kết quả kinh doanh và kế hoạch chi phí"
+   ]
+  },
+  "sales-target": {
+   "set": [
+    "sales targets",
+    "chỉ tiêu huy động",
+    "vượt chỉ tiêu"
+   ]
+  },
+  "credit-approval": {
+   "set": [
+    "credit approval",
+    "approved retail loans",
+    "credit authority",
+    "phê duyệt khoản vay"
+   ]
+  },
+  "risk-reporting": {
+   "kind": "skill",
+   "set": [
+    "risk reporting",
+    "risk dashboard",
+    "báo cáo rủi ro"
+   ]
+  },
+  "fx-ops": {
+   "kind": "skill",
+   "set": [
+    "foreign exchange",
+    "foreign currency",
+    "ngoại tệ"
+   ]
+  },
+  "treasury": {
+   "kind": "skill",
+   "set": [
+    "treasury",
+    "balance-sheet management",
+    "quản lý nguồn vốn",
+    "nguồn vốn",
+    "Treasurer"
+   ]
+  },
+  "alm": {
+   "kind": "skill",
+   "set": [
+    "ALM",
+    "asset-liability management",
+    "tài sản nợ - tài sản có"
+   ]
+  },
+  "liquidity-mgmt": {
+   "kind": "skill",
+   "set": [
+    "liquidity",
+    "LCR",
+    "thanh khoản"
+   ]
+  },
+  "regulatory-capital": {
+   "kind": "skill",
+   "set": [
+    "capital adequacy",
+    "ICAAP",
+    "an toàn vốn",
+    "regulatory capital"
+   ]
+  },
+  "board-reporting": {
+   "kind": "skill",
+   "set": [
+    "to the board",
+    "board reporting",
+    "Hội đồng quản trị"
+   ]
+  },
+  "pnl-ownership": {
+   "kind": "skill",
+   "set": [
+    "division P&L",
+    "P&L ownership",
+    "ngân sách năm của khối",
+    "annual budget"
+   ]
+  },
+  "compliance": {
+   "kind": "skill",
+   "set": [
+    "compliance",
+    "tuân thủ",
+    "Compliance Officer"
+   ]
+  },
+  "sanctions": {
+   "kind": "skill",
+   "set": [
+    "sanctions",
+    "cấm vận"
+   ]
+  },
+  "regulatory-reporting": {
+   "kind": "skill",
+   "set": [
+    "regulatory reporting",
+    "central bank",
+    "Ngân hàng Nhà nước",
+    "periodic reports"
+   ]
+  },
+  "policy-drafting": {
+   "kind": "skill",
+   "set": [
+    "policy drafting",
+    "compliance policies",
+    "chính sách tuân thủ"
+   ]
+  },
+  "cams": {
+   "kind": "certificate",
+   "set": [
+    "CAMS",
+    "ACAMS"
+   ],
+   "implies": [
+    "aml"
+   ]
+  },
+  "operational-risk": {
+   "add": [
+    "operational risk self-assessments"
+   ]
+  },
+  "market-risk": {
+   "add": [
+    "market risk"
+   ]
+  }
+ },
+ "silico": {
+  "backend": {
+   "set": [
+    "backend",
+    "back-end",
+    "Backend Engineer",
+    "Backend Developer",
+    "phát triển backend"
+   ]
+  },
+  "frontend": {
+   "set": [
+    "frontend",
+    "front-end",
+    "Frontend Engineer",
+    "Frontend Developer",
+    "phát triển frontend"
+   ]
+  },
+  "data": {
+   "set": [
+    "data engineering",
+    "Data Engineer",
+    "kỹ thuật dữ liệu",
+    "data pipelines"
+   ]
+  },
+  "devops": {
+   "set": [
+    "DevOps",
+    "SRE",
+    "Site Reliability",
+    "DevOps Engineer",
+    "hạ tầng"
+   ]
+  },
+  "qa": {
+   "kind": "skill",
+   "set": [
+    "QA",
+    "Tester",
+    "Test Engineer",
+    "quality assurance",
+    "QA Engineer",
+    "kiểm thử và tự động hóa kiểm thử",
+    "QA and test automation"
+   ]
+  },
+  "architect": {
+   "kind": "skill",
+   "set": [
+    "Architect",
+    "Solution Architect",
+    "Software Architect",
+    "software and solution architecture",
+    "kiến trúc phần mềm",
+    "kiến trúc sư"
+   ]
+  },
+  "test-automation": {
+   "add": [
+    "unit and integration tests",
+    "unit tests",
+    "kiểm thử đơn vị",
+    "integration tests"
+   ]
+  },
+  "testing-js": {
+   "set": [
+    "UI testing",
+    "Jest",
+    "Testing Library",
+    "kiểm thử thành phần giao diện"
+   ]
+  },
+  "e2e-automation": {
+   "kind": "skill",
+   "set": [
+    "end-to-end",
+    "Cypress",
+    "Playwright",
+    "Selenium"
+   ]
+  },
+  "api-testing": {
+   "add": [
+    "API checks",
+    "Kiểm thử REST API"
+   ]
+  },
+  "test-planning": {
+   "kind": "skill",
+   "set": [
+    "test plans",
+    "test planning",
+    "kế hoạch kiểm thử",
+    "test cases"
+   ]
+  },
+  "performance-testing": {
+   "add": [
+    "load tests",
+    "kiểm thử tải"
+   ]
+  },
+  "istqb": {
+   "kind": "certificate",
+   "set": [
+    "ISTQB"
+   ]
+  },
+  "system-design": {
+   "kind": "skill",
+   "set": [
+    "system design",
+    "thiết kế hệ thống"
+   ]
+  },
+  "aws-sap": {
+   "kind": "certificate",
+   "set": [
+    "Solutions Architect - Professional",
+    "AWS SAP"
+   ],
+   "implies": [
+    "aws",
+    "aws-saa"
+   ]
+  },
+  "event-driven": {
+   "kind": "skill",
+   "set": [
+    "event-driven",
+    "hướng sự kiện",
+    "message queues"
+   ]
+  },
+  "security-arch": {
+   "kind": "skill",
+   "set": [
+    "security architecture",
+    "threat models",
+    "kiến trúc bảo mật"
+   ]
+  },
+  "cost-optimization": {
+   "kind": "skill",
+   "set": [
+    "cloud spend",
+    "cloud cost",
+    "chi phí đám mây"
+   ]
+  },
+  "vue": {
+   "kind": "skill",
+   "set": [
+    "Vue",
+    "Vue.js",
+    "Pinia"
+   ],
+   "implies": [
+    "javascript"
+   ]
+  },
+  "tf": {
+   "kind": "certificate",
+   "set": [
+    "Terraform Associate"
+   ],
+   "implies": [
+    "terraform"
+   ]
+  },
+  "ml-basic": {
+   "kind": "skill",
+   "set": [
+    "ML models",
+    "machine learning",
+    "học máy"
+   ]
+  },
+  "psm": {
+   "kind": "certificate",
+   "set": [
+    "Professional Scrum Master",
+    "PSM"
+   ]
+  },
+  "prometheus": {
+   "set": [
+    "Prometheus",
+    "Grafana",
+    "monitoring",
+    "giám sát"
+   ]
+  },
+  "accessibility": {
+   "add": [
+    "WCAG",
+    "khả năng truy cập"
+   ]
+  },
+  "warehouse": {
+   "add": [
+    "data warehouse",
+    "BigQuery",
+    "Snowflake"
+   ]
+  },
+  "css": {
+   "add": [
+    "CSS"
+   ]
+  },
+  "microservices": {
+   "add": [
+    "microservice"
+   ]
+  },
+  "aws": {
+   "add": [
+    "AWS"
+   ]
+  },
+  "dbt": {
+   "set": [
+    "dbt",
+    "Dbt"
+   ]
+  }
+ }
+}

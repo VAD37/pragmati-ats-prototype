@@ -5,3 +5,9 @@ One row per item of the owner's `docs/feedbacks.md`. Any agent adds or updates a
 | # | Item, in a few words | Added | State | Role | Commit | Proof | What was done |
 |---|---|---|---|---|---|---|---|
 | 1 | Sign-in page: ten names nobody remembers, roles and pods unexplained. The owner knows two clients and wants one user per client who can do everything on the happy path | 4 Dec | picked up | Backend (seed, sign-in list), UI (the page) | | | `DONE.md` default 60. Sent to the running backend agent |
+| 2 | Text is hard to read. No sign of which client the demo is in; no made-up logo | 4 Dec | picked up | UI | | | `DONE.md` default 61. In the UI brief of wave 2 (`ui2-brief.md`) |
+| 3 | Mock data does not follow the data room: the bank has 42 branches, main branches and departments; Silico has more than 10 clients; "team" means nothing; who manages and signs for each unit | 4 Dec | open | Test data, data | | | `DONE.md` default 62. Next agent after the backend reports (it is editing the seed now) |
+| 4 | Who can edit the loaded data live? An admin should, with no support and no code change. Anything that costs support time is a fault | 4 Dec | open | Backend, UI | | | `DONE.md` default 63: one Settings page. After slice A |
+| 5 | Why several sign-ins for several pods? One user handles many clients' data | 4 Dec | open | Test data, data, backend | | | `DONE.md` default 64. With item 3 |
+| 6 | Wants a Hyperplexed-style role for UI and UX: animation and fun. Can his skills be used? | 4 Dec | picked up | UI | | | `DONE.md` default 65. In `ui2-brief.md` |
+| 7 | Could not make a job and see where it went. Where are the templates? | 4 Dec | picked up | Backend (templates route, create returns the job), UI (the flow) | | | `DONE.md` default 66. Sent to the backend agent; in `ui2-brief.md` |

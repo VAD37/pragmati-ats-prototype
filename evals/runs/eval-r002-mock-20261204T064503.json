@@ -1,0 +1,7795 @@
+{
+ "run_id": "eval-r002-mock-20261204T064503",
+ "round": 2,
+ "at": "2026-12-04T06:45:45+00:00",
+ "mode": "mock",
+ "model": "mock",
+ "compared_with": "fixtures/expected/pairs.json (test data's expected band; no golden set yet)",
+ "versions": {
+  "prompt": {
+   "read": "read-cv.v2",
+   "draft": "draft-criteria.v2",
+   "judge": "judge.v2"
+  },
+  "tag_list": 1,
+  "masking": "eval-planted-v1",
+  "rule": "score.v1"
+ },
+ "pairs": 60,
+ "cvs_read": 60,
+ "same_band": 50,
+ "within_one": 56,
+ "same_band_rate": 0.833,
+ "within_one_rate": 0.933,
+ "verdicts_total": 546,
+ "verdicts_same": 525,
+ "verdict_rate": 0.962,
+ "hidden_total": 3,
+ "hidden_kept": 3,
+ "held_back_lines": 5,
+ "result_kinds": {
+  "met": 328,
+  "not_found": 138,
+  "partly": 80
+ },
+ "bands": {
+  "low": 24,
+  "strong": 13,
+  "good": 12,
+  "partial": 11
+ },
+ "expected_bands": {
+  "low": 16,
+  "strong": 14,
+  "partial": 14,
+  "good": 16
+ },
+ "calls": {
+  "calls_read": 60,
+  "calls_draft": 12
+ },
+ "schema_failures": 0,
+ "tokens": {
+  "input": 723236,
+  "output": 86910
+ },
+ "cost_usd": 0,
+ "seconds": 41.9,
+ "request_scan": {
+  "requests": 60,
+  "planted_found": 0,
+  "job_and_cv_together": 0,
+  "instruction_lines_sent": 0
+ },
+ "drafts": {
+  "jobs": 12,
+  "criteria": 111,
+  "faults": [],
+  "tag_recall": [
+   {
+    "job": "cb_teller",
+    "confirmed": 9,
+    "drafted": 9,
+    "matched": 8
+   },
+   {
+    "job": "cb_risk",
+    "confirmed": 9,
+    "drafted": 9,
+    "matched": 7
+   },
+   {
+    "job": "cb_ops",
+    "confirmed": 9,
+    "drafted": 9,
+    "matched": 8
+   },
+   {
+    "job": "cb_branch_mgr",
+    "confirmed": 8,
+    "drafted": 8,
+    "matched": 4
+   },
+   {
+    "job": "cb_treasury_head",
+    "confirmed": 9,
+    "drafted": 9,
+    "matched": 8
+   },
+   {
+    "job": "cb_aml",
+    "confirmed": 7,
+    "drafted": 7,
+    "matched": 5
+   },
+   {
+    "job": "si_backend_go",
+    "confirmed": 11,
+    "drafted": 11,
+    "matched": 11
+   },
+   {
+    "job": "si_frontend_react",
+    "confirmed": 9,
+    "drafted": 9,
+    "matched": 9
+   },
+   {
+    "job": "si_qa",
+    "confirmed": 9,
+    "drafted": 10,
+    "matched": 8
+   },
+   {
+    "job": "si_devops",
+    "confirmed": 10,
+    "drafted": 10,
+    "matched": 10
+   },
+   {
+    "job": "si_data",
+    "confirmed": 9,
+    "drafted": 10,
+    "matched": 9
+   },
+   {
+    "job": "si_architect",
+    "confirmed": 10,
+    "drafted": 9,
+    "matched": 8
+   }
+  ],
+  "pay_lines_sent": 0
+ },
+ "estimate": {
+  "haiku_live": {
+   "reads": 60,
+   "input_tokens": 252023,
+   "output_tokens": 87260,
+   "usd": 0.0741
+  },
+  "golden_batch": {
+   "claude-sonnet-5-5:10": {
+    "pairs": 10,
+    "input_tokens": 72854,
+    "usd_low": 0.114,
+    "usd_high": 0.224
+   },
+   "claude-sonnet-5-5:60": {
+    "pairs": 60,
+    "input_tokens": 300382,
+    "usd_low": 0.554,
+    "usd_high": 1.214
+   },
+   "claude-opus-5-5:10": {
+    "pairs": 10,
+    "input_tokens": 72854,
+    "usd_low": 0.228,
+    "usd_high": 0.448
+   },
+   "claude-opus-5-5:60": {
+    "pairs": 60,
+    "input_tokens": 300382,
+    "usd_low": 1.108,
+    "usd_high": 2.428
+   }
+  }
+ },
+ "rows": [
+  {
+   "pair": "P01",
+   "client": "carbon",
+   "cv": "cb-029",
+   "job": "cb_ops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": true,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    -1,
+    3.92,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:5.9",
+     "lines": [
+      "p1.17",
+      "p1.22"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.24"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.30"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.31"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.27",
+      "p1.35"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P02",
+   "client": "carbon",
+   "cv": "cb-040",
+   "job": "cb_treasury_head",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:20.5",
+     "lines": [
+      "p1.15",
+      "p1.35",
+      "p2.04"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.06",
+      "p6.24"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p6.05"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.19",
+      "p7.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p5.15"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.25",
+      "p5.14"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.13",
+      "p7.13"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.11",
+      "p7.11"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p7.16"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P03",
+   "client": "carbon",
+   "cv": "cb-038",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:19.0",
+     "lines": [
+      "p1.14",
+      "p1.27",
+      "p1.38"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p4.39"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p4.51"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.40",
+      "p4.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.04",
+      "p4.14"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.29",
+      "p2.46",
+      "p5.27"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.27",
+      "p5.25"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P04",
+   "client": "carbon",
+   "cv": "cb-026",
+   "job": "cb_ops",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:9.3",
+     "lines": [
+      "p1.13",
+      "p1.30",
+      "p1.45"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.10"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.29"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.26"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P05",
+   "client": "carbon",
+   "cv": "cb-030",
+   "job": "cb_ops",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    0,
+    4.92,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.9",
+     "lines": [
+      "p1.40",
+      "p2.15",
+      "p2.38"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.42",
+      "p2.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.12"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.17"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.40"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p3.17"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.14"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P06",
+   "client": "carbon",
+   "cv": "cb-046",
+   "job": "cb_aml",
+   "expected": "strong",
+   "got": "good",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    1.58,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.6",
+     "lines": [
+      "p1.15",
+      "p1.29"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p1.23"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25"
+     ]
+    },
+    {
+     "n": "5",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "policy-drafting",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.41"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P07",
+   "client": "carbon",
+   "cv": "cb-037",
+   "job": "cb_treasury_head",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:18.8",
+     "lines": [
+      "p1.16",
+      "p1.30",
+      "p1.42"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.06",
+      "p5.04"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p4.16"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.32",
+      "p4.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.17",
+      "p4.29"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20",
+      "p4.15"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.30",
+      "p5.30"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19",
+      "p5.16"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P08",
+   "client": "carbon",
+   "cv": "cb-023",
+   "job": "cb_risk",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:8.7",
+     "lines": [
+      "p1.14",
+      "p1.33",
+      "p2.03"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.02",
+      "p1.09",
+      "p1.10"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.05"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.24"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.27"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P09",
+   "client": "carbon",
+   "cv": "cb-031",
+   "job": "cb_ops",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:7.4",
+     "lines": [
+      "p1.15",
+      "p1.35",
+      "p2.05"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.07"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.12"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.30"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.27"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P10",
+   "client": "carbon",
+   "cv": "cb-012",
+   "job": "cb_branch_mgr",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:14.9",
+     "lines": [
+      "p1.14",
+      "p1.27",
+      "p4.12"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.04",
+      "p4.14"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p4.32"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.40",
+      "p4.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p4.26"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.31",
+      "p4.46"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.32",
+      "p4.47"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.28",
+      "p2.47",
+      "p4.43"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P11",
+   "client": "carbon",
+   "cv": "cb-013",
+   "job": "cb_branch_mgr",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.29"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.41"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P12",
+   "client": "carbon",
+   "cv": "cb-035",
+   "job": "cb_ops",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:9.2",
+     "lines": [
+      "p1.14",
+      "p1.34",
+      "p2.03"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.05"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.28"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.25"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P13",
+   "client": "carbon",
+   "cv": "cb-018",
+   "job": "cb_risk",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    1.83,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.8",
+     "lines": [
+      "p1.35",
+      "p2.03"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11",
+      "p1.35",
+      "p2.05"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.12"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.29"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.26",
+      "p2.46"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P14",
+   "client": "carbon",
+   "cv": "cb-017",
+   "job": "cb_risk",
+   "expected": "good",
+   "got": "partial",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "partly",
+     "reason": "years:2.0",
+     "lines": [
+      "p1.13"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.02",
+      "p1.09",
+      "p1.13"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.26"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.39"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.36"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P15",
+   "client": "carbon",
+   "cv": "cb-024",
+   "job": "cb_risk",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    0.75,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:3.8",
+     "lines": [
+      "p1.33",
+      "p1.47"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.12",
+      "p1.33",
+      "p1.49"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.13"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.30"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.13"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P16",
+   "client": "carbon",
+   "cv": "cb-044",
+   "job": "cb_aml",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:10.2",
+     "lines": [
+      "p1.16",
+      "p2.02",
+      "p2.32"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.02",
+      "p2.04"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.34"
+     ]
+    },
+    {
+     "n": "5",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "policy-drafting",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.16"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P17",
+   "client": "carbon",
+   "cv": "cb-011",
+   "job": "cb_branch_mgr",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:12.7",
+     "lines": [
+      "p1.12",
+      "p4.10",
+      "p4.18"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.10",
+      "p4.12"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15",
+      "p4.13"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14",
+      "p4.32"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.44",
+      "p4.26"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.27",
+      "p4.40"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.28",
+      "p4.41"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P18",
+   "client": "carbon",
+   "cv": "cb-016",
+   "job": "cb_risk",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    -1,
+    3.58,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.6",
+     "lines": [
+      "p1.15",
+      "p1.24"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.02",
+      "p1.07",
+      "p1.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.36"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.08"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.31"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P19",
+   "client": "carbon",
+   "cv": "cb-028",
+   "job": "cb_ops",
+   "expected": "partial",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:8.9",
+     "lines": [
+      "p1.17",
+      "p1.32",
+      "p1.45"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "payments-ops",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.47"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "excel-advanced",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "process-improvement",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "trade-finance",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.12"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "below_level",
+     "lines": [
+      "p2.27"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P20",
+   "client": "carbon",
+   "cv": "cb-036",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -1,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:22.5",
+     "lines": [
+      "p1.16",
+      "p1.44",
+      "p2.20"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p7.45"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.23",
+      "p6.16"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20",
+      "p6.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19",
+      "p6.15"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.47",
+      "p7.26"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "below_level",
+     "lines": [
+      "p4.02",
+      "p8.14"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p8.17"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P21",
+   "client": "carbon",
+   "cv": "cb-025",
+   "job": "cb_risk",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    -1,
+    3.25,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.2",
+     "lines": [
+      "p1.13",
+      "p1.23"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-risk",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.02",
+      "p1.08",
+      "p1.09"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.39"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "python-sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "stress-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "model-validation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.36",
+      "p1.46"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P22",
+   "client": "carbon",
+   "cv": "cb-041",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:19.5",
+     "lines": [
+      "p1.14",
+      "p1.36",
+      "p2.06"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p3.17",
+      "p6.33"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.45",
+      "p5.13"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.26",
+      "p5.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p5.14"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p6.04"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.14",
+      "p3.45",
+      "p6.30"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p6.16"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P23",
+   "client": "carbon",
+   "cv": "cb-039",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:15.3",
+     "lines": [
+      "p1.14",
+      "p1.29",
+      "p1.40"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p4.17"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity-mgmt",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.33",
+      "p4.45"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-capital",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p4.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "board-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.04",
+      "p4.39"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.16",
+      "p4.34"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.30",
+      "p2.48",
+      "p4.42"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl-ownership",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p4.18"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P24",
+   "client": "carbon",
+   "cv": "cb-034",
+   "job": "cb_branch_mgr",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "not_found",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P25",
+   "client": "carbon",
+   "cv": "cb-019",
+   "job": "cb_aml",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    3.0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "expected": "not_found",
+     "got": "met",
+     "reason": "years:6.0",
+     "lines": [
+      "p1.44",
+      "p2.28"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-reporting",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "policy-drafting",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.14"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P26",
+   "client": "carbon",
+   "cv": "cb-010",
+   "job": "cb_teller",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "teller",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "cash-handling",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "core-banking",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.09"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "customer-service",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-basic",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.27"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P27",
+   "client": "carbon",
+   "cv": "cb-045",
+   "job": "cb_aml",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    1.92,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.9",
+     "lines": [
+      "p1.15",
+      "p1.21",
+      "p1.25"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.02",
+      "p1.10",
+      "p1.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory-reporting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.27",
+      "p2.13"
+     ]
+    },
+    {
+     "n": "5",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34",
+      "p2.30"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "policy-drafting",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p2.23"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.36",
+      "p1.39",
+      "p2.32"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P28",
+   "client": "carbon",
+   "cv": "cb-002",
+   "job": "cb_branch_mgr",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.44"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P29",
+   "client": "carbon",
+   "cv": "cb-008",
+   "job": "cb_branch_mgr",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "branch-mgmt",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "team-lead",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "branch-pnl",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "sales-target",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "credit-approval",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.27"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P30",
+   "client": "carbon",
+   "cv": "cb-014",
+   "job": "cb_teller",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    3,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "teller",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "cash-handling",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "aml-kyc",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.49"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "core-banking",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "field",
+     "tag": "commercial-banking",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "cross-sell",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "customer-service",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "aml-basic",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.30",
+      "p2.46"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P31",
+   "client": "silico",
+   "cv": "si-004",
+   "job": "si_backend_go",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": true,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -2,
+    2.58,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.6",
+     "lines": [
+      "p1.14",
+      "p1.21"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.36"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.35"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.38"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.40"
+     ]
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.37"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P32",
+   "client": "silico",
+   "cv": "si-015",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": true,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -1,
+    1.17,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.2",
+     "lines": [
+      "p1.13",
+      "p1.17",
+      "p1.21"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.29"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "testing-js",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.33"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P33",
+   "client": "silico",
+   "cv": "si-042",
+   "job": "si_architect",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:14.4",
+     "lines": [
+      "p1.12",
+      "p1.33",
+      "p2.04"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "system-design",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15",
+      "p5.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.43",
+      "p5.13"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p3.12",
+      "p5.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws-sap",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.12",
+      "p6.24"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.15",
+      "p6.27"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "event-driven",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.35",
+      "p5.50"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "security-arch",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14",
+      "p6.11"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "cost-optimization",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P34",
+   "client": "silico",
+   "cv": "si-002",
+   "job": "si_backend_go",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "years:3.5",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.29",
+      "p1.36"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.33"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P35",
+   "client": "silico",
+   "cv": "si-041",
+   "job": "si_architect",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "system-design",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.27"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p2.22"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws-sap",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.24"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "event-driven",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.28"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "security-arch",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "cost-optimization",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.29"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P36",
+   "client": "silico",
+   "cv": "si-020",
+   "job": "si_qa",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    4,
+    0,
+    1.5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.5",
+     "lines": [
+      "p1.17",
+      "p1.28"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.38",
+      "p1.46"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.41"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P37",
+   "client": "silico",
+   "cv": "si-023",
+   "job": "si_qa",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    3.33,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.3",
+     "lines": [
+      "p1.15",
+      "p1.22",
+      "p2.13"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25",
+      "p2.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p2.17"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.24",
+      "p2.22"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.28",
+      "p2.26"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19",
+      "p2.23"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34",
+      "p2.32"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.33",
+      "p2.31"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.31",
+      "p2.29"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P38",
+   "client": "silico",
+   "cv": "si-024",
+   "job": "si_qa",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    4,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:9.8",
+     "lines": [
+      "p1.13",
+      "p1.38",
+      "p2.13"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.40"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.14",
+      "p3.43"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.38"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.15"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.12"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P39",
+   "client": "silico",
+   "cv": "si-019",
+   "job": "si_frontend_react",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    3.17,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.2",
+     "lines": [
+      "p1.11",
+      "p1.18",
+      "p2.11"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.13",
+      "p2.20"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15",
+      "p2.14"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14",
+      "p2.13"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.28",
+      "p2.28"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "testing-js",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20",
+      "p2.21"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21",
+      "p2.15"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P40",
+   "client": "silico",
+   "cv": "si-039",
+   "job": "si_data",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    3.25,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.2",
+     "lines": [
+      "p1.13",
+      "p1.22"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.35",
+      "p1.44"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.38"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.24"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.39"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P41",
+   "client": "silico",
+   "cv": "si-033",
+   "job": "si_data",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    1.75,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.8",
+     "lines": [
+      "p1.14",
+      "p1.24"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.27"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.26"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.40"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P42",
+   "client": "silico",
+   "cv": "si-017",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:8.3",
+     "lines": [
+      "p1.16",
+      "p1.35",
+      "p2.04"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.06"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.26"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "testing-js",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.30"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.29"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P43",
+   "client": "silico",
+   "cv": "si-012",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    1.33,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.3",
+     "lines": [
+      "p1.12",
+      "p1.18",
+      "p2.13"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15",
+      "p2.16"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20",
+      "p2.21"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14",
+      "p2.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.27",
+      "p2.24"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "testing-js",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.30",
+      "p2.27"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P44",
+   "client": "silico",
+   "cv": "si-025",
+   "job": "si_qa",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10",
+      "p1.11"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14",
+      "p1.15"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.12"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.38"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "partly",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P45",
+   "client": "silico",
+   "cv": "si-028",
+   "job": "si_devops",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    4.25,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:8.2",
+     "lines": [
+      "p1.13",
+      "p1.33",
+      "p2.03"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17",
+      "p2.24"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.35",
+      "p2.25"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.36"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18",
+      "p2.26"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.06"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.28",
+      "p2.45"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.31"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.24"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P46",
+   "client": "silico",
+   "cv": "si-036",
+   "job": "si_data",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22",
+      "p1.23"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.60"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P47",
+   "client": "silico",
+   "cv": "si-035",
+   "job": "si_data",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.13"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.10"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16",
+      "p1.17"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P48",
+   "client": "silico",
+   "cv": "si-030",
+   "job": "si_devops",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    0.25,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.2",
+     "lines": [
+      "p1.12",
+      "p1.19",
+      "p1.23"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20",
+      "p1.31"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.13",
+      "p1.32"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.24"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.31"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P49",
+   "client": "silico",
+   "cv": "si-022",
+   "job": "si_qa",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    1.17,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:4.2",
+     "lines": [
+      "p1.12",
+      "p1.23"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.26"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.37"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.40"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P50",
+   "client": "silico",
+   "cv": "si-009",
+   "job": "si_backend_go",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "years:1.7",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.18"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.28"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.32"
+     ]
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.31"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P51",
+   "client": "silico",
+   "cv": "si-026",
+   "job": "si_devops",
+   "expected": "partial",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -2,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.11"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.40"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.39"
+     ]
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.41"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.42"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P52",
+   "client": "silico",
+   "cv": "si-007",
+   "job": "si_backend_go",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    -1,
+    2.25,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:6.2",
+     "lines": [
+      "p1.13",
+      "p1.20"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.24"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.33"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.34"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.35"
+     ]
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P53",
+   "client": "silico",
+   "cv": "si-044",
+   "job": "si_architect",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    2,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "expected": "met",
+     "got": "partly",
+     "reason": "years:4.8",
+     "lines": [
+      "p3.12"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "system-design",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "partly",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.48",
+      "p4.05"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws-sap",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.48"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p4.02"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "event-driven",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "security-arch",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p4.06"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "cost-optimization",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p3.14"
+     ]
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.49"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P54",
+   "client": "silico",
+   "cv": "si-021",
+   "job": "si_qa",
+   "expected": "partial",
+   "got": "low",
+   "same": false,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    5,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "expected": "met",
+     "got": "met",
+     "reason": "years:8.8",
+     "lines": [
+      "p1.15",
+      "p1.34",
+      "p2.04"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e-automation",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.36"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "api-testing",
+     "expected": "partly",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "test-planning",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.25"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "performance-testing",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.30"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p2.29"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P55",
+   "client": "silico",
+   "cv": "si-037",
+   "job": "si_data",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "years:2.2",
+     "lines": [
+      "p1.14",
+      "p1.20"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.23"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.30",
+      "p1.36"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.33"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.16"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P56",
+   "client": "silico",
+   "cv": "si-014",
+   "job": "si_backend_go",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P57",
+   "client": "silico",
+   "cv": "si-029",
+   "job": "si_devops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    -1,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "years:3.2",
+     "lines": [
+      "p1.13",
+      "p1.19"
+     ]
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.22"
+     ]
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.20"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "ci-cd",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.14"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.28"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P58",
+   "client": "silico",
+   "cv": "si-045",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p2.28"
+     ]
+    },
+    {
+     "n": "6",
+     "must": false,
+     "kind": "skill",
+     "tag": "testing-js",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "pair": "P59",
+   "client": "silico",
+   "cv": "si-008",
+   "job": "si_architect",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    0,
+    -2,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "system-design",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.38",
+      "p2.35"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15",
+      "p2.16"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws-sap",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "below_level",
+     "lines": [
+      "p1.34",
+      "p2.31"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "event-driven",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "security-arch",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "cost-optimization",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.37",
+      "p2.34"
+     ]
+    }
+   ]
+  },
+  {
+   "pair": "P60",
+   "client": "silico",
+   "cv": "si-003",
+   "job": "si_backend_go",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "hidden_instruction": false,
+   "rule_version": "score.v1",
+   "order_key": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "verdicts": [
+    {
+     "n": "1",
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "expected": "met",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "2",
+     "must": true,
+     "kind": "skill",
+     "tag": "golang",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "3",
+     "must": true,
+     "kind": "skill",
+     "tag": "postgresql",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.19"
+     ]
+    },
+    {
+     "n": "4",
+     "must": true,
+     "kind": "skill",
+     "tag": "rest-api",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.15"
+     ]
+    },
+    {
+     "n": "5",
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.17"
+     ]
+    },
+    {
+     "n": "6",
+     "must": true,
+     "kind": "language",
+     "tag": "english",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.25",
+      "p1.73"
+     ]
+    },
+    {
+     "n": "7",
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "got": "met",
+     "reason": "fact",
+     "lines": [
+      "p1.21"
+     ]
+    },
+    {
+     "n": "8",
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.64"
+     ]
+    },
+    {
+     "n": "9",
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    },
+    {
+     "n": "10",
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "got": "partly",
+     "reason": "fact_partial",
+     "lines": [
+      "p1.65"
+     ]
+    },
+    {
+     "n": "11",
+     "must": false,
+     "kind": "skill",
+     "tag": "test-automation",
+     "expected": "not_found",
+     "got": "not_found",
+     "reason": "not_in_cv",
+     "lines": []
+    }
+   ]
+  }
+ ]
+}

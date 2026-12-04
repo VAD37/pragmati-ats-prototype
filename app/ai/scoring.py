@@ -1,0 +1,214 @@
+"""The scoring rule: code, never the AI (AI contract 3.4, DONE.md default 36).
+
+Pure: the same facts, roles, criteria and tag list always give the same results, band and order key.
+
+    result = score(criteria, roles, facts, tl, read_tags, nice_half=0.5, today=date(2026, 12, 4))
+    result["band"]          strong | good | partial | low | None (None: a must-have is not checked yet)
+    result["order_key"]     numbers; sort descending inside a band, then by upload time
+    result["verdicts"]      per criterion: id, result (met, partly, not_found, not_checked), lines, reason, fact_ids
+    result["open"]          criterion ids with no stored answer: what an ai_judge call would ask
+
+`load(cur, cv_id, job_id)` reads the inputs as r_jobs or r_ai (both may read criteria, facts, cv_roles, cv_reads,
+skill_tags, jobs is r_jobs only: nice_half falls back to 0.5 when it cannot be read).
+"""
+from __future__ import annotations
+
+import math
+from datetime import date
+
+from app.ai import dates
+from app.ai.tags import TagList
+
+RULE_VERSION = "score.v1"
+LANG_RANK = {"basic": 1, "working": 2, "fluent": 3, "native": 4}
+BANDS = ("strong", "good", "partial", "low")
+
+
+def _num(level) -> float:
+    try:
+        return float(str(level).strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str], today: date) -> dict:
+    S = {c["tag"], *(c.get("any_of") or [])}
+    S.discard("")
+
+    def matches(tag: str) -> str | None:
+        if tag in S:
+            return "fact"
+        hit = tl.implied(tag) & S
+        return f"implied_by:{tag}" if hit else None
+
+    asked = S <= read_tags
+    judged = [f for f in facts if f.get("source") == "judge" and f["tag"] in S]
+    if judged:
+        asked = True
+    read_found = [f for f in facts if f.get("source", "read") == "read" and f.get("status", "found") == "found"
+                  and matches(f["tag"])]
+
+    def out(result, reason, used):
+        lines: list[str] = []
+        for f in used:
+            for ln in f.get("lines") or []:
+                if ln not in lines:
+                    lines.append(ln)
+        return {"id": c.get("id"), "result": result, "reason": reason, "lines": lines[:3],
+                "fact_ids": [f["id"] for f in used if f.get("id")]}
+
+    kind = c["kind"]
+    if kind == "years":
+        level = _num(c.get("level"))
+        judge_heads = {ln for f in judged if f.get("judged") in ("met", "partly") for ln in (f.get("lines") or [])}
+        spans, used = [], []
+        for r in roles:
+            if any(matches(t) for t in r.get("tags") or []) or (r.get("lines") and r["lines"][0] in judge_heads):
+                spans.append((r.get("start") or r.get("start_ym"), r.get("end") or r.get("end_ym")))
+                used.append({"id": r.get("id"), "lines": (r.get("lines") or [])[:1]})
+        y = dates.months(spans, today) / 12
+        res = out("met" if y >= level and y > 0 else "partly" if y > 0 else "not_found", f"years:{y:.1f}", used)
+        res["fact_ids"] = []
+        res["years"] = round(y, 2)
+        if y > 0:
+            return res
+        if judged:
+            j = judged[0]
+            if j.get("judged") in ("met", "partly"):  # a judge saw the work but named no role header
+                return out("partly", "judge", judged)
+            return out("not_found", "judge", judged)
+        return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
+
+    if kind == "language":
+        want = LANG_RANK.get(str(c.get("level") or "working"), 2)
+        if read_found:
+            best = max(read_found, key=lambda f: LANG_RANK.get(f.get("level") or "working", 2))
+            have = LANG_RANK.get(best.get("level") or "working", 2)
+            return out("met", matches(best["tag"]), [best]) if have >= want else out("partly", "below_level", [best])
+        if judged:
+            return out(judged[0]["judged"] or "not_found", "judge", judged)
+        return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
+
+    # skill, certificate, field
+    full = [f for f in read_found if (f.get("level") or "") != "partial"]
+    if full:
+        return out("met", matches(full[0]["tag"]), full)
+    jm = [f for f in judged if f.get("judged") == "met"]
+    if jm:
+        return out("met", "judge", jm)
+    partial = [f for f in read_found if (f.get("level") or "") == "partial"]
+    jp = [f for f in judged if f.get("judged") == "partly"]
+    if partial or jp:
+        return out("partly", "fact_partial" if partial else "judge", partial or jp)
+    if judged:
+        return out("not_found", "judge", judged)
+    return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
+
+
+def band_of(criteria: list[dict], verdicts: list[dict], nice_half: float) -> str | None:
+    musts = [v for c, v in zip(criteria, verdicts) if c.get("must")]
+    nices = [v for c, v in zip(criteria, verdicts) if not c.get("must")]
+    if any(v["result"] == "not_found" for v in musts):
+        return "low"
+    if any(v["result"] == "partly" for v in musts):
+        return "partial"
+    if any(v["result"] == "not_checked" for v in musts):
+        return None
+    if not nices:
+        return "strong"
+    met = sum(1 for v in nices if v["result"] == "met")
+    return "strong" if met >= math.ceil(nice_half * len(nices)) else "good"
+
+
+def score(criteria: list[dict], roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str],
+          nice_half: float = 0.5, today: date | None = None) -> dict:
+    today = today or date.today()
+    vs = [verdict(c, roles, facts, tl, read_tags, today) for c in criteria]
+    band = band_of(criteria, vs, nice_half)
+    nice_met = sum(1 for c, v in zip(criteria, vs) if not c.get("must") and v["result"] == "met")
+    musts_partly = sum(1 for c, v in zip(criteria, vs) if c.get("must") and v["result"] == "partly")
+    over = sum(min(max(v.get("years", 0) - _num(c.get("level")), 0), 5)
+               for c, v in zip(criteria, vs) if c["kind"] == "years")
+    not_checked = sum(1 for v in vs if v["result"] == "not_checked")
+    return {
+        "band": band, "verdicts": vs, "rule_version": RULE_VERSION,
+        "order_key": [nice_met, -musts_partly, round(over, 2), -not_checked],
+        "missing_musts": sum(1 for c, v in zip(criteria, vs) if c.get("must") and v["result"] in ("not_found",
+                                                                                                  "not_checked")),
+        "not_checked": not_checked,
+        "open": [v["id"] for v in vs if v["result"] == "not_checked"],
+    }
+
+
+def band_distance(a: str | None, b: str | None) -> int | None:
+    if a not in BANDS or b not in BANDS:
+        return None
+    return abs(BANDS.index(a) - BANDS.index(b))
+
+
+# ---------------------------------------------------------------- reading the inputs from the database
+def load(cur, cv_id: str, job_id: str) -> dict:
+    """Inputs for score() from the tables, in the caller's transaction (r_jobs or r_ai, app.client_id set)."""
+    from app.ai import tags as tagmod
+
+    cur.execute("select id::text, must, kind, tag, any_of, level, text from criteria where job_id = %s "
+                "order by position", (job_id,))
+    criteria = [dict(r) for r in cur.fetchall()]
+    cur.execute("select id::text, start_ym as start, end_ym as \"end\", tags, lines, source from cv_roles "
+                "where cv_id = %s order by created_at, id", (cv_id,))
+    roles = [dict(r) for r in cur.fetchall()]
+    cur.execute("select id::text, kind, tag, status, judged, level, lines, source from facts where cv_id = %s",
+                (cv_id,))
+    facts = [dict(r) for r in cur.fetchall()]
+    cur.execute("select tag_list_version from cv_reads where cv_id = %s", (cv_id,))
+    row = cur.fetchone()
+    read_version = row["tag_list_version"] if row else None
+    cur.execute("select coalesce(max(list_version), 1) as v from skill_tags")
+    version = cur.fetchone()["v"]
+    cur.execute("select tag_id, kind, names, implies from skill_tags where list_version = %s", (version,))
+    tl = tagmod.from_rows([dict(r) for r in cur.fetchall()], version)
+    read_tags: set[str] = set()
+    if read_version is not None:
+        cur.execute("select tag_id from skill_tags where list_version = %s", (read_version,))
+        read_tags = {r["tag_id"] for r in cur.fetchall()}
+    nice_half = 0.5
+    try:
+        cur.execute("savepoint nh")
+        cur.execute("select nice_half from jobs where id = %s", (job_id,))
+        r = cur.fetchone()
+        if r and r["nice_half"] is not None:
+            nice_half = float(r["nice_half"])
+        cur.execute("release savepoint nh")
+    except Exception:  # noqa: BLE001 - r_ai cannot read jobs; the default half is used
+        cur.execute("rollback to savepoint nh")
+    return {"criteria": criteria, "roles": roles, "facts": facts, "tl": tl, "read_tags": read_tags,
+            "nice_half": nice_half}
+
+
+def apply(cur, cv_id: str, job_id: str, today: date | None = None) -> dict:
+    """The backend's `score` work kind can call this as r_jobs: scores one CV against one job from stored facts
+    and writes the application's band, order key and counts, and one verdict row per criterion. No AI call.
+    Returns score()'s result plus `application_id`. `open` lists criteria to send to ai_judge (screening runs)."""
+    inp = load(cur, cv_id, job_id)
+    res = score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"], inp["nice_half"], today)
+    cur.execute("select person_id, client_id from cvs where id = %s", (cv_id,))
+    cv = cur.fetchone()
+    cur.execute("""insert into applications (client_id, job_id, cv_id, person_id, status, band, order_key, missing_musts,
+                       not_checked, rule_version, scored_at)
+                   values (%s, %s, %s, %s, 'screened', %s, %s, %s, %s, %s, now())
+                   on conflict (job_id, cv_id) do update set band = excluded.band, order_key = excluded.order_key,
+                       missing_musts = excluded.missing_musts, not_checked = excluded.not_checked,
+                       rule_version = excluded.rule_version, scored_at = excluded.scored_at,
+                       status = case when applications.status = 'new' then 'screened' else applications.status end
+                   returning id::text""",
+                (cv["client_id"], job_id, cv_id, cv["person_id"], res["band"], res["order_key"], res["missing_musts"],
+                 res["not_checked"], res["rule_version"]))
+    app_id = cur.fetchone()["id"]
+    cur.execute("delete from verdicts where application_id = %s", (app_id,))
+    for v in res["verdicts"]:
+        cur.execute("""insert into verdicts (application_id, criterion_id, client_id, job_id, cv_id, person_id, result,
+                           lines, reason, fact_ids, rule_version)
+                       values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::uuid[], %s)""",
+                    (app_id, v["id"], cv["client_id"], job_id, cv_id, cv["person_id"], v["result"], v["lines"],
+                     v["reason"], [f for f in v["fact_ids"] if len(f) == 36], res["rule_version"]))
+    return {**res, "application_id": app_id}

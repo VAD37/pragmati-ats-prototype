@@ -3,7 +3,11 @@
 Owned by the AI evaluation owner. The contract these serve: [../docs/ai/ai-contract.md](../docs/ai/ai-contract.md).
 
 - `ledger.jsonl`: one line per real AI call made outside the product (spikes, evaluation runs). The product counts it as money already spent against the $10 budget. Append only.
-- `prompts/`: the prompts the backend starts from. `read-cv.v1.md`, `draft-criteria.v1.md`, `judge.v1.md`. The tag list is appended to the first two at run time. Fixes planned for v2 are in the contract, section 4.4.
-- `spike/`: round 001 spike. `spike.py` (run: `uv run --with anthropic python evals/spike/spike.py` from the repo root; reads the key from `.env`, stops at $0.40 in the ledger), `tags.json` (made-up tag list), `cvs/` and `jobs/` (made-up texts, identity already masked), `out/` (recorded replies and `results.json`; the first mock fixtures).
+- `prompts/`: the prompts the backend starts from. v2 is used by `app/ai/`; v1 is the spike's. The tag list is appended to read and draft at run time.
+- `run.py`: the evaluation over the 60 pairs in `fixtures/` on the mock; prints same-band and within-one rates, writes `runs/<run id>.json` and `runs/latest-mock.json`. `--store` saves to `keep.eval_runs`. `--real` prints the estimate and refuses without `--yes` (cap `--max-usd`, 0.50); real replies go to `replies/`. `--golden` prints the golden-set estimate. Run: `docker run --rm --entrypoint python -v <repo>:/repo -w /repo pragmati-app:local evals/run.py`.
+- `e2e.py`: the ai part end to end on a throwaway database (read, draft, judge, score, repeat, budget $0, mock switches); writes `runs/e2e-latest.json`. Its docstring gives the env it needs.
+- `runs/`: evaluation and end-to-end evidence; the AI check scripts read the two `latest` files.
+- `tags/`: `extra.json` (tags and spellings added to the seed's lists) and `make-tags.mjs` (writes `db/seed/040_skill_tags.sql` and `skill-tags.json`).
+- `spike/`: round 001 spike. `spike.py`, `tags.json`, `cvs/`, `jobs/`, `out/` (recorded real replies).
 
 Rules: `claude-haiku-5-5` only unless a run is flagged as golden set or benchmark. Made-up or masked text only. Never write the API key into a file or output.

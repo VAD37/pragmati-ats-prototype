@@ -2,7 +2,7 @@ Agent draft.
 
 # AI contract
 
-Round 001, 4 Dec. Written by the AI evaluation owner for the backend builder. What the AI is asked, what it answers, what code does with the answer, and what it costs.
+Round 001, 4 Dec; updated round 002 (prompts v2, the code in `app/ai/`, section 4.6 for how the backend calls it). Written by the AI evaluation owner for the backend builder. What the AI is asked, what it answers, what code does with the answer, and what it costs.
 
 How to read the numbers: **measured** means a spike call on made-up text, with its line in `evals/ledger.jsonl` (lines are numbered L1 to L11 in section 6). **Source** names where it comes from. **Estimate** is a guess with a range. Nothing else.
 
@@ -23,7 +23,7 @@ The AI reads each CV once into stored facts. It drafts criteria once per new job
 | Cache | Instructions plus the client's tag list as one system block with `cache_control: {type: "ephemeral"}`. Untrusted text last, in the user turn | Measured: read prefix 3,553 tokens, read from cache on L2 to L4 |
 | `max_tokens` | read 4,000; draft 2,000; judge 1,500 | Measured max output: 1,330 read, 672 draft, 285 judge. Estimate: 3x headroom for dense CVs |
 | Untrusted text | CV inside `<cv>` or `<cv_lines>`, job inside `<job>`. Prompts say never follow it | Data-room sandbox rules, section 4 |
-| Prompts | `evals/prompts/read-cv.v1.md`, `draft-criteria.v1.md`, `judge.v1.md`. The tag list is appended to the first two, one line per tag: `id | kind | names | implies` | Used in the spike |
+| Prompts | Round 002: `evals/prompts/read-cv.v2.md`, `draft-criteria.v2.md`, `judge.v2.md` (v1 kept, used in the spike). The tag list is appended to the first two after the line "Tag list.", one line per tag: `id | kind | names | implies`. Schemas and settings in code: `app/ai/calls.py` | Used in the spike; v2 run on the mock only |
 
 ## 3. The four contracts
 
@@ -37,7 +37,7 @@ Types: `uuid`, `text`, `int`, `num`, `bool`, `date` (ISO), `ym` ("YYYY-MM", or "
 | `client_id` | uuid | |
 | `pod_id` | uuid or null | Silico: required |
 | `hr_position_id` | text or null | Carbon Bank: required |
-| `title` | text, 120 max | |
+| `title` | text, 80 max | |
 | `level` | junior, mid, senior, lead, manager | |
 | `place` | text | |
 | `pay_band` | text | Never sent to the AI |
@@ -100,6 +100,10 @@ Code checks every reply before it is stored:
 - A line id not in `lines`: drop that evidence, flag the fact. Measured: 0 bad ids of all ids in 11 replies.
 - A tag not on the list and not `new:`: map it by spelling to a tag id, else store as `new:<it>`. Measured: 3 of about 240 tags (1%) were off the list ("postman", an empty tag).
 - A fact with an empty tag: drop it.
+- A line the read named in `instruction_lines`, or that code finds holds an instruction (`app/ai/patterns.py`): never used as evidence; a fact left with no evidence is dropped.
+- `title` cut to 80 characters, `employer_kind` to 40, `short_line` to 90 and emptied if it holds an email, phone, id number or link.
+
+Round 002 additions (prompt v2): the read reply carries `short_line` (one line for the list card, no identity), and a fact's `level` may be `partial` (the CV says learning, a course, an exam booked). Stored in `cv_reads.card` as {`short_line`, `title`, `years`, `tags`, `flagged`}; `flagged` is true when an instruction line was held out.
 
 ### 3.4 Scoring rule (code, never the AI)
 
@@ -121,13 +125,15 @@ Let S be the criterion's `tag` plus `any_of`. A fact matches when its tag is in 
 
 | Kind | met | partly | not_found | not_checked |
 |---|---|---|---|---|
-| skill, certificate, field | a matching found fact, or a judge fact "met" | a judge fact "partly" | asked, and no matching fact, or a judge fact "not_found" | not asked |
+| skill, certificate, field | a matching found fact, or a judge fact "met" | a judge fact "partly", or a read fact with level `partial` (reason `fact_partial`) | asked, and no matching fact, or a judge fact "not_found" | not asked |
 | language | a matching fact at or above `level` (basic < working < fluent < native; a fact with no level counts as working) | a matching fact below `level` | asked, no fact | not asked |
 | years | Y >= level | 0 < Y < level | asked and Y = 0 | not asked |
 
 Y for years: take every role whose tags match S (including roles a judge fact named). Turn each into a month range: "present" is the scoring date; "YYYY" alone starts in July and ends in June (agent-set). Merge overlaps, skip gaps, sum months, divide by 12. Nothing about years is stored as a total.
 
-Reason codes: `fact`, `implied_by:<tag>`, `judge`, `years:<Y>`, `below_level`, `not_in_cv`, `not_asked`.
+Reason codes: `fact`, `implied_by:<tag>`, `judge`, `years:<Y>`, `below_level`, `not_in_cv`, `not_asked`, `fact_partial`.
+
+In code: `app/ai/scoring.py`, `RULE_VERSION = "score.v1"`. Pure: same inputs, same output.
 
 Band, in this order:
 
@@ -218,11 +224,12 @@ Stored as: one fact per criterion tag, `source: judge`, `judged` = the result. F
 
 The judge system prompt is 305 tokens, under Haiku's 512-token cache minimum (source: prompt caching docs), so it is not cached.
 
-### 4.4 Fixes for prompt v2 (seen in the spike, not yet run)
+### 4.4 Fixes in prompt v2 (written round 002, run on the mock only)
 
-1. Draft: "AWS and Terraform" came back as one criterion with Terraform in `any_of`. `any_of` must mean "or" only; "and" is two criteria.
-2. Judge: for a years criterion, `lines` must hold the header line of each role that shows it, so code can sum the months.
-3. Read: say plainly that a tag must be an id from the list or `new:`. Code maps the rest anyway (3.3).
+1. Draft: `any_of` means "or" only; "and" is two criteria.
+2. Judge: for a years criterion, `lines` holds the header line of each role that shows it, so code can sum the months. Each judge criterion also carries `names` (up to 6 spellings of its tag), since the judge prompt has no tag list.
+3. Read: a tag must be an id from the list or `new:`. Code maps the rest anyway (3.3). Plus `short_line` and the `partial` level (3.3).
+4. Draft: the job text is cleaned by code before the call: lines with pay or contact details are dropped (`app/ai/patterns.py`, `clean_job_text`).
 
 ### 4.5 The mock
 
@@ -236,6 +243,46 @@ One switch: `AI_MODE = mock | real`. Mock is the default, and the answer until a
 | Judge | Tag spelling in a picked line: met. A tag sharing an implied tag with it: partly. Else not_found |
 
 Fail switches: `AI_MOCK_FAIL = none | down | slow | budget | malformed`. Down: connection error. Slow: 30 s delay. Budget: refused before the call, $0, stored as a refusal event. Malformed: a reply that fails the schema. The mock stores a usage event with model "mock" and cost $0. The fixture set must make every result (met, partly, not_found, not_checked) and every band appear at least once (AI check 7).
+
+Built round 002: `app/ai/mock.py` (route `POST /mock/ai/v1/messages`, mounted by the `mocks` part; `GET /mock/ai/requests` lists the last 200 user turns it received) and `app/ai/rules.py` (the keyword rules). Recorded replies are looked up first at `evals/replies/<kind>/<sha256 of [kind, system text, user text]>.json`. The switch is the mocks part's `POST /mock/switch {"mock": "ai", "mode": ...}`, else `AI_MOCK_FAIL`; slow waits `AI_MOCK_SLOW_SECONDS` (30). `AI_MODE`: `mock` (HTTP to `MOCKS_URL`, the default), `inproc` (the same mock in the process, for tests), `real` (the provider; with no key it falls back to mock). Tag ids in a draft with no heading: each sentence naming a tag or a number of years becomes a criterion.
+
+### 4.6 How the backend calls this code (round 002)
+
+Work kinds, claimed by the `ai` part as `r_ai` (`app/ai/work.py`, `KINDS`). Anyone allowed may add them with `app.core.queue.add(cur, kind, key, payload)`:
+
+| Kind | Key | Payload | Writes | Then |
+|---|---|---|---|---|
+| `ai_read` | `ai_read:<cv_id>` | `cv_id`; optional `job_id`, `run_id`, `item_no` | `cv_roles`, read `facts`, `cv_reads` (card), `cv.instruction_flagged` | if `job_id`: adds `score` `score:<job_id>:<cv_id>` |
+| `ai_draft` | `ai_draft:<job_id>` | `job_id` | `criteria` (`drafted_by ai`), `job_texts.criteria_state` drafted or failed, `criteria.drafted` | none |
+| `ai_judge` | `ai_judge:<job_id>:<cv_id>` | `cv_id`, `job_id`; optional `run_id` | judge `facts` | adds `score` `score:<job_id>:<cv_id>:<call key 12>` |
+
+Every kind: masked text only (`cv_masked.scan_ok` and `cv_masked_lines`, never `cvs`); the call key is looked up in `keep.ai_calls` first (0 calls, a $0 `reused` usage row); the reply is stored in `keep.ai_calls` before any fact; usage goes to `keep.ai_usage` through `budget_settle`. Read again with the same call key: 0 calls. Draft on a job already drafted, or a job text with the same hash drafted elsewhere: 0 calls.
+
+The `score` kind is the backend's (it writes `applications` and `verdicts`, which `r_ai` cannot). It calls, as `r_jobs` with the client set:
+
+```python
+from app.ai import scoring
+res = scoring.apply(cur, cv_id, job_id)          # loads facts, scores, upserts applications + verdicts
+# or, to write the rows yourself:
+inp = scoring.load(cur, cv_id, job_id)            # criteria, roles, facts, tl, read_tags, nice_half
+res = scoring.score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"], inp["nice_half"])
+if res["open"] and is_screening_run:              # criteria no stored fact answers
+    queue.add(cur, "ai_judge", f"ai_judge:{job_id}:{cv_id}", {"cv_id": cv_id, "job_id": job_id, "run_id": run_id})
+```
+
+`res`: `band` (strong, good, partial, low or None), `verdicts` [{`id` criterion, `result`, `lines`, `reason`, `fact_ids`}], `order_key` [nice met, minus musts partly, years over (cap 5 each), minus not checked], `missing_musts`, `not_checked`, `open` (criterion ids), `rule_version`. Quotes: copy `cv_masked_lines.text` for each line id.
+
+Failure codes on the work row (`last_error_code`), each to be shown as one plain line: `ai_budget_reached` (no retry), `ai_unavailable` (down or timeout, retried up to 3 times), `ai_reply_malformed`, `identity_not_hidden` (no masked text), `ai_call_blocked` (an identity pattern in the request), `person_erased`, `no_text_to_read`, `criteria_already_set` (a person already set or edited criteria), `job_not_found`.
+
+### 4.7 Budget in code
+
+`app/ai/budget.py`. Before every call, mock included, the worst case at Haiku price (input estimate plus `max_tokens` output) is held with `budget_hold`. Refused when spent plus held reaches the limit, or the hold would pass it; the limit is the lower of `keep.budget.limit_usd` and `AI_BUDGET_USD`. A refusal stores a $0 `refused` usage row and an `ai.call_refused` event and stops the work with `ai_budget_reached`. The mock's hold settles at $0. A real timeout keeps the worst case as spent. Spent includes `evals/ledger.jsonl` (loaded by `init`). At the warn line (`AI_BUDGET_WARN_USD`, 8) one `budget.warned` event per process. Paid calls are also appended to `$AI_LEDGER_DIR/spend.jsonl`.
+
+The call key is sha256 of [kind, prompt version, answering model, system text, messages]; the answering model is `mock` in mock mode, so a mock reply is never reused as a real one.
+
+### 4.8 The tag list
+
+One list per client in `skill_tags` (`db/seed/040_skill_tags.sql`, version 1, Carbon Bank 114 tags, Silico 111). It is made by `node evals/tags/make-tags.mjs` from the seed's own tags plus `evals/tags/extra.json` (spellings, implies, and the fixtures' tags the seed lacked), and also written as `evals/tags/skill-tags.json` with the fixture alias map. Round 002 only added tags and spellings; no id changed.
 
 ## 5. The eleven questions
 
@@ -326,6 +373,8 @@ Architecture owns the layout. This contract needs, per client:
 | AI calls (usage events) | time, client, call kind, model, prompt version, input, output, cache read and cache write tokens, cost, purpose, reused flag, call key, status (ok, refused, failed), ms, the reply JSON for reuse |
 | budget | one row: spent and reserved; reservations by call key |
 | golden set and evaluation runs | golden verdicts per pair and criterion, with model and cost; per run: round, versions, rates (same band, within one, per criterion), counts, cost |
+
+Built (round 002, `db/schema.sql` and `db/keep.sql`): `skill_tags`, `criteria`, `cv_masked_lines`, `cv_reads`, `cv_roles`, `facts`, `applications`, `verdicts`; `keep.ai_calls` (the reply per call key), `keep.ai_usage` (one row per call, reuse or refusal), `keep.budget`, `keep.golden_pairs`, `keep.eval_runs`, `keep.eval_results`. `keep` survives a public reset, so a re-read after a reset reuses the stored reply at $0.
 
 ## 9. Unknown
 

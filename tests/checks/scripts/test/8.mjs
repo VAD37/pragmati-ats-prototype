@@ -8,7 +8,7 @@ import { ROOT, list } from '../../lib.mjs';
 const run = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'run.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chk-'));
 const inputs = ['.agents/DONE.md', '.agents/STAGES.md', '.agents/STATUS.md', '.agents/roles/CLAUDE.md', 'docs/product/criteria.md', 'tests/checks/guards.json',
-  ...list('.agents/checks').filter(f => f.endsWith('.md') && f !== 'CLAUDE.md').map(f => '.agents/checks/' + f)];
+  ...list('.agents/checks').filter(f => f.endsWith('.md') && f !== 'CLAUDE.md' && f !== 'gates.md').map(f => '.agents/checks/' + f)];
 const snap = fs.mkdtempSync(path.join(os.tmpdir(), 'chk-snap-'));
 for (const f of inputs) { const s = path.join(ROOT, f); if (fs.existsSync(s)) { fs.mkdirSync(path.dirname(path.join(snap, f)), { recursive: true }); fs.copyFileSync(s, path.join(snap, f)); } }
 const copy = () => { for (const f of inputs) { const s = path.join(snap, f); if (fs.existsSync(s)) { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.copyFileSync(s, path.join(tmp, f)); } } };
