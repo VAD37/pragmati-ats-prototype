@@ -22,9 +22,36 @@ from app.core import config, db
 from app.core.metrics import REQUESTS, LATENCY, metrics_app
 
 log = logging.getLogger("api")
+
+
+def _tune_memory() -> None:
+    """Keep each worker's memory down (row 33, 38: the api grew to whatever limit it was given). glibc gives every
+    thread its own memory arena and keeps freed memory; with a thread for each request in flight the arenas grow side
+    by side and never shrink. Two arenas, memory given back at 128 KiB, big buffers from the system on their own."""
+    try:
+        import ctypes
+
+        libc = ctypes.CDLL("libc.so.6")
+        libc.mallopt(-8, int(os.environ.get("API_MALLOC_ARENAS", "2")))   # M_ARENA_MAX
+        libc.mallopt(-1, 128 * 1024)                                       # M_TRIM_THRESHOLD
+        libc.mallopt(-3, 128 * 1024)                                       # M_MMAP_THRESHOLD
+    except (OSError, AttributeError):
+        log.debug("not glibc: the allocator is left as it is")
+
+
+_tune_memory()
 CHANGES = {"POST", "PUT", "PATCH", "DELETE"}
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.on_event("startup")
+async def _limit_threads() -> None:
+    """The sync routes run in a thread pool of 40 by default; the database pool holds 4 connections, so more than a few
+    threads only wait. A small pool keeps the threads (and their memory) few."""
+    import anyio.to_thread
+
+    anyio.to_thread.current_default_thread_limiter().total_tokens = int(os.environ.get("API_THREADS", "8"))
 
 
 @app.middleware("http")
@@ -118,5 +145,6 @@ def run(args: list[str]) -> int:
             os.remove(os.path.join(prom, name))
     uvicorn.run("app.api.server:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")),
                 workers=int(os.environ.get("API_WORKERS", "2")), log_level="warning",
+                limit_max_requests=int(os.environ.get("API_MAX_REQUESTS", "20000")) or None,   # a worker that served this many starts again clean
                 proxy_headers=True, forwarded_allow_ips="*")
     return 0

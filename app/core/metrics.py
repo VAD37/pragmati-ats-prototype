@@ -24,8 +24,22 @@ def _read(path: str) -> int | None:
         return None
 
 
+def _cache(path: str = "/sys/fs/cgroup/memory.stat") -> int:
+    """File cache the kernel can drop at any time (files read or written, such as the upload spool). It is counted in
+    memory.current, so a part that wrote files looked full whatever it held: the reading leaves it out, as `docker stats` does."""
+    try:
+        for line in open(path):
+            if line.startswith("inactive_file "):
+                return int(line.split()[1])
+    except (OSError, ValueError, IndexError):
+        return 0
+    return 0
+
+
 def sample_memory(part: str) -> None:
     used, limit = _read("/sys/fs/cgroup/memory.current"), _read("/sys/fs/cgroup/memory.max")
+    if used is not None:
+        used = max(0, used - _cache())
     if used is not None:
         MEMORY.labels(part, "used").set(used)
     if limit is not None:
