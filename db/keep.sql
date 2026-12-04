@@ -138,10 +138,10 @@ BEGIN
       ADD CONSTRAINT eval_runs_mode_check CHECK (mode IN ('mock','real'));
   END IF;
 END $$;
--- Rounds the earlier version already marked 'mock' (site rounds only: a round of a client records the mode its stack ran in).
-UPDATE keep.eval_runs SET mode = 'real' WHERE client_id IS NULL AND mode = 'mock' AND model IS NOT NULL AND model <> 'mock';
 -- client_id: the client a round belongs to. Null: a round of the site (evals/run.py --store), shown to every client.
 ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS client_id uuid;
+-- Rounds the earlier version already marked 'mock' (site rounds only: a round of a client records the mode its stack ran in).
+UPDATE keep.eval_runs SET mode = 'real' WHERE client_id IS NULL AND mode = 'mock' AND model IS NOT NULL AND model <> 'mock';
 CREATE INDEX IF NOT EXISTS eval_runs_client ON keep.eval_runs (client_id, round);
 -- mode: what answered the round. A round of the real model is stored by the AI role (r_ai) with mode 'real'.
 
