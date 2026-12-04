@@ -71,6 +71,13 @@ def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str
     return upload_id
 
 
+def refuse_upload(cur, facts: dict, run_id: str, code: str, size: int) -> None:
+    """A ZIP refused at upload, before it is spooled for unpacking: the event only. No row is kept for the file."""
+    run = _run(cur, run_id)
+    runstate.event(cur, "upload.refused", {"reason": code, "file_kind": "zip", "bytes_size": size},
+                   job_id=run["job_id"], run_id=run["id"])
+
+
 def close_run(cur, facts: dict, run_id: str) -> None:
     run = _run(cur, run_id)
     cur.execute("update runs set closed_at = coalesce(closed_at, now()) where id = %s", (run["id"],))

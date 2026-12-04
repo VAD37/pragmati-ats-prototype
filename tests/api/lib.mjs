@@ -2,6 +2,7 @@
 // Base URL: first argument, or API_BASE, or http://localhost:8080. Last line of every test: PASS or FAIL <why>.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { crc32, deflateRawSync } from 'node:zlib';
 
 export const BASE = (process.argv[2] || process.env.API_BASE || 'http://localhost:8080').replace(/\/$/, '');
 const root = new URL('../../', import.meta.url);
@@ -113,4 +114,32 @@ export async function test(name, body) {
   }
   console.log(fails.length ? `FAIL ${name}: ${fails[0]}` : `PASS ${name}`);
   process.exitCode = fails.length ? 1 : 0;
+}
+
+// A ZIP file made here (no package): members are deflated. For upload tests of ZIPs no fixture holds.
+/** @param {{name: string, bytes: Buffer}[]} members @returns {Buffer} */
+export function makeZip(members) {
+  const local = [];
+  const central = [];
+  let at = 0;
+  for (const m of members) {
+    const name = Buffer.from(m.name, 'utf8');
+    const packed = deflateRawSync(m.bytes, { level: 9 });
+    const head = Buffer.alloc(30);
+    head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4); head.writeUInt16LE(0x0800, 6); head.writeUInt16LE(8, 8);
+    head.writeUInt32LE(crc32(m.bytes), 14); head.writeUInt32LE(packed.length, 18); head.writeUInt32LE(m.bytes.length, 22);
+    head.writeUInt16LE(name.length, 26);
+    const dir = Buffer.alloc(46);
+    dir.writeUInt32LE(0x02014b50, 0); dir.writeUInt16LE(20, 4); dir.writeUInt16LE(20, 6); dir.writeUInt16LE(0x0800, 8); dir.writeUInt16LE(8, 10);
+    dir.writeUInt32LE(crc32(m.bytes), 16); dir.writeUInt32LE(packed.length, 20); dir.writeUInt32LE(m.bytes.length, 24);
+    dir.writeUInt16LE(name.length, 28); dir.writeUInt32LE(at, 42);
+    local.push(head, name, packed);
+    central.push(dir, name);
+    at += 30 + name.length + packed.length;
+  }
+  const dirBytes = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(members.length, 8); end.writeUInt16LE(members.length, 10);
+  end.writeUInt32LE(dirBytes.length, 12); end.writeUInt32LE(at, 16);
+  return Buffer.concat([...local, dirBytes, end]);
 }

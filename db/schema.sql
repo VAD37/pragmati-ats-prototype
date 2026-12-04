@@ -845,8 +845,11 @@ CREATE TABLE events (
   stage        text CHECK (stage IN ('received','read','identity_hidden','screened','done')),
   actor_kind   text NOT NULL CHECK (actor_kind IN ('user','guest','system','module')),
   actor_role   text,
+  actor_user   uuid,                -- the user who acted; set for every event a user causes (gate 3, 4 Dec)
   details      jsonb NOT NULL DEFAULT '{}',
-  created_at   timestamptz NOT NULL DEFAULT now()
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  CHECK (actor_kind <> 'user' OR actor_user IS NOT NULL),
+  FOREIGN KEY (actor_user, client_id) REFERENCES users(id, client_id)
 );
 CREATE INDEX events_client_at ON events (client_id, at DESC);
 CREATE INDEX events_run ON events (run_id) WHERE run_id IS NOT NULL;
@@ -865,8 +868,10 @@ CREATE TABLE erasure_receipts (
   client_id   uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
   at          timestamptz NOT NULL DEFAULT now(),
   by_role     text,
+  by_user     uuid NOT NULL,       -- the user who erased
   counts      jsonb NOT NULL DEFAULT '{}',
-  created_at  timestamptz NOT NULL DEFAULT now()
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (by_user, client_id) REFERENCES users(id, client_id)
 );
 
 -- Modules
@@ -1099,6 +1104,11 @@ BEGIN
                AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(NEW.value) e WHERE e ->> 'role' = r.role) LIMIT 1);
     END IF;
     IF used IS NOT NULL THEN RAISE EXCEPTION 'setting_word_in_use: %', used USING ERRCODE = '23514'; END IF;
+  ELSIF NEW.key = 'work_claims_max' THEN
+    IF jsonb_typeof(NEW.value) IS DISTINCT FROM 'number' OR (NEW.value #>> '{}')::numeric NOT BETWEEN 1 AND 20
+       OR (NEW.value #>> '{}')::numeric % 1 <> 0 THEN
+      RAISE EXCEPTION 'setting_bad_shape: work_claims_max is a whole number from 1 to 20' USING ERRCODE = '23514';
+    END IF;
   ELSIF NEW.key = 'job_ref' THEN
     IF jsonb_typeof(NEW.value) IS DISTINCT FROM 'object' OR coalesce(NEW.value ->> 'label', '') = ''
        OR jsonb_typeof(NEW.value -> 'required') IS DISTINCT FROM 'boolean' THEN
@@ -1337,6 +1347,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON module_data TO r_module;
 
 -- Writes one event. Internal: called by event_add and by the other functions.
 -- A null client is allowed for link.refused only (an unknown link code).
+-- An event a user causes stores that user's id (ctx_user()); the table refuses a user event without one.
 CREATE FUNCTION _event_write(p_client uuid, p_name text, p_details jsonb, p_job uuid, p_run uuid, p_link uuid,
                              p_item int, p_subject uuid, p_stage text, p_unit uuid,
                              p_actor_kind text, p_actor_role text) RETURNS bigint
@@ -1363,9 +1374,9 @@ BEGIN
     IF NOT FOUND THEN RAISE EXCEPTION 'event_job_not_in_client' USING ERRCODE = '22023'; END IF;
   END IF;
   INSERT INTO events (client_id, unit_id, job_id, run_id, link_id, item_no, subject_key, name, stage,
-                      actor_kind, actor_role, details)
+                      actor_kind, actor_role, actor_user, details)
   VALUES (p_client, u, p_job, p_run, p_link, p_item, p_subject, p_name, p_stage,
-          p_actor_kind, p_actor_role, d)
+          p_actor_kind, p_actor_role, CASE WHEN p_actor_kind = 'user' THEN ctx_user() END, d)
   RETURNING id INTO new_id;
   RETURN new_id;
 END $$;
@@ -1774,13 +1785,26 @@ BEGIN
   RETURN wid;
 END $$;
 
+-- How many times one work row may be claimed: the client's setting work_claims_max, or 3.
+CREATE FUNCTION _work_claims_max(p_client uuid) RETURNS int
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT coalesce((SELECT (s.value #>> '{}')::int FROM settings s
+                   WHERE s.client_id = p_client AND s.key = 'work_claims_max'), 3)
+$$;
+
 -- Takes one ready row (or one whose lease ran out), skipping rows another worker holds.
 -- Runs take turns: the row whose run has the fewest running rows, then the lowest id.
 -- The row carries client_id: the worker sets app.client_id from it.
+-- A row is claimed at most _work_claims_max times. A row whose lease ran out after its last allowed claim had
+-- a worker that died on every try (out of memory, killed): it ends as failed with the code worker_died and is
+-- never claimed again, so one bad upload cannot stop the queue for good.
 CREATE FUNCTION work_claim(p_kinds text[], p_worker text, p_lease_seconds int DEFAULT 300) RETURNS SETOF work
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE wid bigint;
 BEGIN
+  UPDATE work w SET state = 'failed', last_error_code = 'worker_died', locked_by = NULL, locked_until = NULL
+  WHERE w.kind = ANY (p_kinds) AND w.state = 'running' AND w.locked_until < now()
+    AND w.attempts >= _work_claims_max(w.client_id);
   SELECT w.id INTO wid FROM work w
   WHERE w.kind = ANY (p_kinds) AND w.run_after <= now()
     AND (w.state = 'ready' OR (w.state = 'running' AND w.locked_until < now()))
@@ -1798,13 +1822,13 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
   UPDATE work SET state = 'done', locked_by = NULL, locked_until = NULL WHERE id = p_id
 $$;
 
--- Fails one try. Tries again later until 3 tries, unless p_retry is false.
+-- Fails one try. Tries again later until the row has been claimed _work_claims_max times (3), unless p_retry is false.
 CREATE FUNCTION work_fail(p_id bigint, p_error_code text, p_retry boolean DEFAULT true) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE st text;
 BEGIN
   UPDATE work SET
-    state = CASE WHEN p_retry AND attempts < 3 THEN 'ready' ELSE 'failed' END,
+    state = CASE WHEN p_retry AND attempts < _work_claims_max(client_id) THEN 'ready' ELSE 'failed' END,
     run_after = now() + make_interval(secs => 10 * attempts),
     last_error_code = p_error_code, locked_by = NULL, locked_until = NULL
   WHERE id = p_id RETURNING state INTO st;
@@ -1832,13 +1856,25 @@ BEGIN
 END $$;
 
 -- Budget (rows live in keep; see db/keep.sql) ------------------------------
--- One update. Refuses when spent + held + this call would pass the limit.
+-- One budget for the site (keep.budget, row 1): what was spent and held, and the site's limit, which no screen
+-- changes. On top of it each client has its own limit (keep.client_limits; no row: the site's limit). A call of a
+-- client is refused when the site's spend would pass the lower of the two. So one client's user can stop that
+-- client's AI calls and nobody else's.
+CREATE FUNCTION _budget_limit(p_client uuid) RETURNS numeric    -- plpgsql: keep is built after this file
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  RETURN (SELECT least(b.limit_usd, coalesce((SELECT cl.limit_usd FROM keep.client_limits cl
+                                              WHERE cl.client_id = p_client), b.limit_usd))
+          FROM keep.budget b WHERE b.id = 1);
+END $$;
+
+-- One update. Refuses when spent + held + this call would pass the caller's client's limit or the site's.
 CREATE FUNCTION budget_hold(p_call_key text, p_usd numeric) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM keep.budget_holds WHERE call_key = p_call_key) THEN RETURN true; END IF;
   UPDATE keep.budget SET held_usd = held_usd + p_usd
-  WHERE id = 1 AND spent_usd + held_usd + p_usd <= limit_usd;
+  WHERE id = 1 AND spent_usd + held_usd + p_usd <= _budget_limit(ctx_client());
   IF NOT FOUND THEN RETURN false; END IF;
   INSERT INTO keep.budget_holds (call_key, usd) VALUES (p_call_key, p_usd);
   RETURN true;
@@ -1868,26 +1904,37 @@ BEGIN
   RETURN uid;
 END $$;
 
-CREATE FUNCTION budget_get() RETURNS TABLE (limit_usd numeric, warn_usd numeric, spent_usd numeric, held_usd numeric)
+-- limit_usd: the caller's client's limit (never above the site's). site_limit_usd: the site's own.
+CREATE FUNCTION budget_get() RETURNS TABLE (limit_usd numeric, warn_usd numeric, spent_usd numeric, held_usd numeric,
+                                            site_limit_usd numeric)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  RETURN QUERY SELECT b.limit_usd::numeric, b.warn_usd::numeric, b.spent_usd::numeric, b.held_usd::numeric
+  RETURN QUERY SELECT _budget_limit(ctx_client())::numeric, b.warn_usd::numeric, b.spent_usd::numeric,
+                      b.held_usd::numeric, b.limit_usd::numeric
                FROM keep.budget b WHERE b.id = 1;
 END $$;
 
--- Lower the limit freely; raise it only up to p_max_usd (AI_BUDGET_USD). Any signed-in user, once a minute
--- (counted from budget.changed events, which the API writes). Returns the old limit.
+-- Sets the limit of the caller's client only, from 0 up to the site's limit and p_max_usd (AI_BUDGET_USD).
+-- The site's limit is never changed here. Any signed-in user, once a minute per client. Writes budget.changed
+-- in that client, with the user who did it. Returns the old limit.
 CREATE FUNCTION budget_set_limit(p_usd numeric, p_max_usd numeric) RETURNS numeric
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE old numeric;
+DECLARE c uuid := ctx_client(); site numeric; old numeric;
 BEGIN
   PERFORM _need_user();
-  IF p_usd < 0 OR p_usd > p_max_usd THEN RAISE EXCEPTION 'budget_over_max' USING ERRCODE = '22023'; END IF;
-  IF EXISTS (SELECT 1 FROM events WHERE name = 'budget.changed' AND at > now() - interval '1 minute') THEN
+  SELECT limit_usd INTO site FROM keep.budget WHERE id = 1;
+  IF p_usd IS NULL OR p_usd < 0 OR p_usd > least(coalesce(p_max_usd, site), site) THEN
+    RAISE EXCEPTION 'budget_over_max' USING ERRCODE = '22023';
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('budget:' || c::text, 0));   -- two changes at once: one waits, then is slowed
+  IF EXISTS (SELECT 1 FROM events WHERE client_id = c AND name = 'budget.changed' AND at > now() - interval '1 minute') THEN
     RAISE EXCEPTION 'slow_down' USING ERRCODE = '53400';
   END IF;
-  SELECT limit_usd INTO old FROM keep.budget WHERE id = 1 FOR UPDATE;
-  UPDATE keep.budget SET limit_usd = p_usd WHERE id = 1;
+  old := _budget_limit(c);
+  INSERT INTO keep.client_limits (client_id, limit_usd, set_by, set_at) VALUES (c, p_usd, ctx_user(), now())
+  ON CONFLICT (client_id) DO UPDATE SET limit_usd = excluded.limit_usd, set_by = excluded.set_by, set_at = excluded.set_at;
+  PERFORM _event_write(c, 'budget.changed', jsonb_build_object('old_usd', old, 'new_usd', p_usd),
+                       NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'user', ctx_role());
   RETURN old;
 END $$;
 
@@ -2048,8 +2095,8 @@ BEGIN
   END LOOP;
   DELETE FROM persons WHERE id = pr.id;
 
-  INSERT INTO erasure_receipts (client_id, at, by_role, counts)
-  VALUES (c, now(), ctx_role(), jsonb_build_object('tables', counts, 'rows', total, 'erased_in_other_rows', blanked,
+  INSERT INTO erasure_receipts (client_id, at, by_role, by_user, counts)
+  VALUES (c, now(), ctx_role(), ctx_user(), jsonb_build_object('tables', counts, 'rows', total, 'erased_in_other_rows', blanked,
           'run_items_unlinked', unlinked, 'work_removed', work_n, 'uploads_waiting', waiting))
   RETURNING id INTO rid;
 
@@ -2058,7 +2105,8 @@ BEGIN
   RETURN rid;
 END $$;
 
--- New person for one CV the caller can see. Moves every row with that cv_id. Returns the new person's id.
+-- New person for one CV the caller can see. Moves every row with that cv_id. Writes person.split.
+-- Returns the new person's id.
 CREATE FUNCTION split_person(p_cv_id uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); cv cvs; old persons; np uuid; t record;
@@ -2084,6 +2132,8 @@ BEGIN
   LOOP
     EXECUTE format('UPDATE %I.%I SET person_id = $1 WHERE cv_id = $2', t.s, t.r) USING np, cv.id;
   END LOOP;
+  PERFORM _event_write(c, 'person.split', '{}', NULL, NULL, NULL, NULL,
+                       (SELECT event_key FROM persons WHERE id = np), NULL, NULL, 'user', ctx_role());
   RETURN np;
 END $$;
 
@@ -2161,6 +2211,19 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   ORDER BY i.run_id, i.no LIMIT p_limit
 $$;
 
+-- Uploads that can never be unpacked: still spooled, the run still running, and their `unpack` work row failed for
+-- good (the worker died on every try, or it crashed three times). For the sweep, which refuses each one with the
+-- work row's code so the run can end and the runs page says why.
+CREATE FUNCTION uploads_stuck(p_limit int DEFAULT 50)
+RETURNS TABLE (client_id uuid, run_id uuid, upload_id uuid, bytes_size bigint, spool_name text, fail_code text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT u.client_id, u.run_id, u.id, u.bytes_size, u.spool_name, w.last_error_code
+  FROM run_uploads u JOIN runs r ON r.id = u.run_id
+  JOIN work w ON w.kind = 'unpack' AND w.key = 'upload:' || u.id::text AND w.client_id = u.client_id
+  WHERE u.state = 'spooled' AND r.status = 'running' AND w.state = 'failed'
+  ORDER BY u.created_at LIMIT p_limit
+$$;
+
 -- ---------------------------------------------------------------------------
 -- 11. Who may call what. Nothing is open to PUBLIC.
 -- ---------------------------------------------------------------------------
@@ -2178,7 +2241,7 @@ GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text), link_ta
 GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text) TO r_guest;
 GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
-GRANT EXECUTE ON FUNCTION work_stuck(int) TO r_jobs;
+GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
 GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;
 GRANT EXECUTE ON FUNCTION budget_get() TO r_user, r_ai;

@@ -30,6 +30,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `job_id`, `run_id`, `link_id`, `item_no` | What it belongs to, when it applies |
 | `subject_key` | The CV or person, as above |
 | `name`, `stage` | The name below. The run stage, when it applies: `received`, `read`, `identity_hidden`, `screened`, `done` |
+| `actor_user` | The id of the user who acted. Always set when `actor_kind` is `user`, and always a user of the event's client (the table refuses anything else). Empty for `guest`, `system` and `module`. The name is not stored: it is read from `users` when the log is shown |
 | `actor_kind`, `actor_role` | `user`, `guest`, `system` or `module`; and `recruiter`, `manager`, `admin`, `bank_manager`, `client_manager`, `jobs`, `ai`, or the module's name |
 | `details` | The fields below |
 
@@ -46,17 +47,17 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `cv.failed` | CV failed | 2, 4, P4 | jobs, ai | `fail_code`. One per run item that ends `failed`, at any stage; the `stage` column says where. `no_name_found` is the code of step 4 |
 | `run.stopped` | (security, question 6) | 2 | api | `dropped` (waiting work rows dropped) |
 | `run.finished` | run finished | 2, P4 | jobs | `total`, `ok`, `skipped`, `failed`, `seconds`, `ai_calls`, `cost_usd` |
-| `upload.refused` | (security, question 6) | 2 | api, jobs | `reason` (the refusal code, such as `storage_full` or `run_stopped`), `file_kind`, `bytes_size` |
+| `upload.refused` | (security, question 6) | 2 | api, jobs | `reason` (the refusal code, such as `storage_full`, `run_stopped`, `zip_too_large_unpacked`, `zip_too_many_files` or `worker_died`), `file_kind`, `bytes_size` |
 | `cv.duplicate_skipped` | duplicate file skipped | 3 | jobs | `reason` |
 | `person.merged` | person records merged | 3 | jobs | `matched_on`, `sources` |
-| `person.split` | merge split | 3 | api | none |
+| `person.split` | merge split | 3 | database (`split_person`) | none. `subject_key` is the new person |
 | `cv.identity_hidden` | identity hidden | 4 | jobs | `name`, `email`, `phone`, `id_number`, `link`, `address`, `birth_date`, `pay`, `employer` (a count each), `held_back` (lines held back as instructions), `masking_version`, `scan_ok` |
 | `person.name_typed` | (security, question 3: no name found) | 4 | api | none |
 | `ai.call_blocked` | (security, question 3) | 4 | ai | `reason`, `purpose` |
 | `cv.scored` | CV scored | 5 | jobs | `band`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `reused`, `judge_calls`, `rule_version` |
 | `cv.instruction_flagged` | (security, question 7) | 8 | jobs, ai | `lines` (a count), `by` (`pattern`, `ai`) |
 | `ai.call_refused` | AI call refused | 6 | ai | `reason` (`budget`, `daily_cap`, `down`), `purpose` |
-| `budget.changed` | (step 6, the limit test) | 6 | api | `old_usd`, `new_usd` |
+| `budget.changed` | (step 6, the limit test) | 6 | database (`budget_set_limit`) | `old_usd`, `new_usd`: the caller's client's limit. Stored in that client only |
 | `budget.warned` | (budget rules, $8) | 6 | ai | `spent_usd`, `warn_usd` |
 | `list.filtered` | filter changed | 7 | api | `keys`, `shown`, `ai_calls_added` |
 | `run.repeated` | run repeated | 7 | api | `reused`, `new_calls` |

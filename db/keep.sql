@@ -64,6 +64,20 @@ CREATE TABLE IF NOT EXISTS keep.budget (
 );
 INSERT INTO keep.budget (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
+-- The site's limit is set here and by AI_BUDGET_USD only, never from a screen. Until 4 Dec a signed-in user could
+-- change this row; it is put back to the table's default on every start. A screen sets keep.client_limits.
+UPDATE keep.budget SET limit_usd = 10 WHERE id = 1 AND limit_usd <> 10;
+
+-- One limit per client, on top of the site's one budget. No row: the client's limit is the site's.
+-- Read and written only through public.budget_get, budget_hold and budget_set_limit.
+CREATE TABLE IF NOT EXISTS keep.client_limits (
+  client_id   uuid PRIMARY KEY,
+  limit_usd   numeric(12,6) NOT NULL CHECK (limit_usd >= 0),
+  set_by      uuid,
+  set_at      timestamptz NOT NULL DEFAULT now(),
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS keep.budget_holds (
   call_key    text PRIMARY KEY,
   usd         numeric(12,6) NOT NULL,
@@ -135,6 +149,7 @@ ALTER TABLE keep.ai_calls     ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.ai_ca
 ALTER TABLE keep.ai_usage     ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.ai_usage     FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.budget       ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.budget       FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.budget_holds ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.budget_holds FORCE ROW LEVEL SECURITY;
+ALTER TABLE keep.client_limits ENABLE ROW LEVEL SECURITY; ALTER TABLE keep.client_limits FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.golden_pairs ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.golden_pairs FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.eval_results ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.eval_results FORCE ROW LEVEL SECURITY;
 
@@ -163,11 +178,11 @@ DROP POLICY IF EXISTS c ON keep.eval_results;
 CREATE POLICY c ON keep.eval_results TO r_ai
   USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid);
 
--- budget and budget_holds: no policy, no grant. Reached through public.budget_* only.
+-- budget, budget_holds and client_limits: no policy, no grant. Reached through public.budget_* only.
 
 -- Rights. A user reads money and counts from keep, never a result (round 002).
 REVOKE ALL ON keep.ai_calls, keep.ai_usage, keep.golden_pairs, keep.eval_runs, keep.eval_results,
-              keep.budget, keep.budget_holds FROM r_user, r_ai;
+              keep.budget, keep.budget_holds, keep.client_limits FROM r_user, r_ai;
 GRANT SELECT ON keep.ai_calls, keep.eval_runs TO r_user;
 GRANT SELECT (id, at, client_id, run_id, purpose, model, prompt_version, input_tokens, output_tokens,
               cache_read_tokens, cache_write_tokens, cost_usd, ms, status, origin, ledger_key, created_at)

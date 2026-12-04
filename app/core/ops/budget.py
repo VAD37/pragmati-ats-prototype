@@ -1,0 +1,47 @@
+"""The AI spending limit of the caller's client (DONE step 6; gate 3 fix now 4).
+
+set_limit(cur, facts, usd) -> the old limit. The database function does the work and the checks: only the
+caller's client's limit changes, never the site's; from 0 up to the cap; once a minute per client; and it writes
+budget.changed in that client with the user who did it. The cap is the lower of AI_BUDGET_USD and the site's
+own limit, and no screen raises either.
+"""
+
+from __future__ import annotations
+
+import os
+
+import psycopg
+
+from app.core.errors import Refused
+
+CAPPED = Refused(422, "budget_capped", "That limit is above the AI budget. Enter a lower amount.", "limit_usd")
+
+
+def cap_usd() -> float:
+    try:
+        return float(os.environ.get("AI_BUDGET_USD") or 10)
+    except ValueError:
+        return 10.0
+
+
+def set_limit(cur, facts: dict, value: object) -> float:
+    try:
+        usd = float(str(value))  # anything a request body may hold: a missing one, a word or true is refused
+    except (TypeError, ValueError):
+        raise Refused(422, "bad_request", "Limit is missing or not a number.", "limit_usd") from None
+    if usd != usd or usd < 0:  # NaN, or below zero
+        raise Refused(422, "bad_request", "Limit is missing or not a number.", "limit_usd")
+    if usd > cap_usd():
+        raise CAPPED
+    try:
+        cur.execute("savepoint b")
+        cur.execute("select budget_set_limit(%s::numeric, %s::numeric) as old", (usd, cap_usd()))
+        old = float(cur.fetchone()["old"])
+        cur.execute("release savepoint b")
+    except psycopg.errors.ConfigurationLimitExceeded:
+        cur.execute("rollback to savepoint b")
+        raise Refused(429, "slow_down", "The budget was changed a moment ago. Wait a minute and try again.") from None
+    except psycopg.errors.InvalidParameterValue:
+        cur.execute("rollback to savepoint b")
+        raise CAPPED from None
+    return old

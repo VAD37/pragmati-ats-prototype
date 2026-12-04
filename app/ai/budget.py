@@ -1,8 +1,9 @@
 """The budget guard (docs/ai-model-budget.md, security design question 6).
 
 Before a call: hold its worst case. Refused when spent + held + this call would pass the limit, or when the limit
-is already reached. The limit is the lower of keep.budget.limit_usd and AI_BUDGET_USD. The evaluation ledger
-(evals/ledger.jsonl) is in keep.budget.spent_usd: init loads it as spent. After the call: settle at the real cost,
+is already reached. The limit is the lowest of the client's own limit (keep.client_limits, set on the cost page),
+the site's (keep.budget.limit_usd, which no screen changes) and AI_BUDGET_USD: budget_get() gives the first two.
+The evaluation ledger (evals/ledger.jsonl) is in keep.budget.spent_usd: init loads it as spent. After the call: settle at the real cost,
 which stores the usage row. At AI_BUDGET_WARN_USD: one warning (log and a budget.warned event) per process.
 
 Every paid real call is also added to {AI_LEDGER_DIR}/spend.jsonl, on its own volume, so spend survives a wipe.

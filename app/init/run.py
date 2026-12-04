@@ -108,7 +108,9 @@ def psql(files: list[Path], pre_sql: str = "") -> None:
 REBUILD = "drop schema if exists public cascade; create schema public; grant usage on schema public to public;"
 # What was paid for stays, untied from the people about to be dropped (tables.md, "Kept across a reset").
 # keep.sql adds its foreign keys into public again; a dangling person id would make that fail.
+# A client's own AI limit is demo state like the rows of public: a rebuild puts every client back on the site's limit.
 UNTIE = """do $$ begin
+  if to_regclass('keep.client_limits') is not null then delete from keep.client_limits; end if;
   if to_regclass('keep.ai_calls') is not null then
     update keep.ai_calls set person_id = null, cv_id = null, request_text = null; end if;
   if to_regclass('keep.golden_pairs') is not null then update keep.golden_pairs set person_id = null; end if;

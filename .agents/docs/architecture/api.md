@@ -50,7 +50,7 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `PUT /api/jobs/{id}/criteria` | R | `Job`. Replaces the list. Only while `draft` | 1 |
 | `POST /api/jobs/{id}/confirm` | R | `Job` in status `confirmed`. The client's module may refuse with a message | 1 |
 | `POST /api/runs` | R | 201, `Run` in stage `receiving`. Refused while the job is a draft | 2, P4 |
-| `PUT /api/runs/{id}/files` | R | 202, `{upload_id, accept_ms}`. Raw body: one CV or one ZIP, 95 MB at most. File name in the header `X-File-Name`, URL-encoded | 2, 3, P4 |
+| `PUT /api/runs/{id}/files` | R | 202, `{upload_id, accept_ms}`. Raw body: one CV or one ZIP, 95 MB at most. A ZIP over 1,500 files or over 200 MB once opened: 413, refused here from its list of files. File name in the header `X-File-Name`, URL-encoded | 2, 3, P4 |
 | `POST /api/runs/{id}/close` | R | `Run`. No more files. A run with no upload for 10 minutes closes itself. So does a run 30 minutes after it opens, whatever arrives | 2, P4 |
 | `POST /api/runs/{id}/stop` | R | `Run` in status `stopped`. Drops the run's waiting work (`run_stop`). Files already being worked on finish. One `run.stopped` event | 2, P4 |
 | `GET /api/runs` | U | `Run` list, newest first: the runs page. Filters: `job_id`, `kind`, `status` | 2, P4 |
@@ -67,7 +67,7 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `GET /api/cvs/{id}/text` | U | The read text by page and line | 5 |
 | `GET /api/cvs/{id}/file` | U | The original, as a download only, under a name the server makes | 5 |
 | `GET /api/cost` | U | `Cost` | 6 |
-| `PUT /api/budget` | A | `Cost`. Sets the limit, never above `AI_BUDGET_USD`. One change a minute (`slow_down`) | 6 |
+| `PUT /api/budget` | A | `Cost`. Sets the AI limit of the caller's client only, from 0 to `hard_cap_usd`. The site's limit is never changed by a route. One change a minute per client (`slow_down`). One `budget.changed` event in that client, with the user | 6 |
 | `POST /api/jobs/{id}/rescreen` | R | 202, `Run` of kind `rescreen`. Stored results are reused | 7 |
 | `GET /api/ai-check` | U | `AiCheck` | 8 |
 | `POST /api/applications/{id}/decisions` | R | 201, `ApplicationRow`. Move up or down, pass, hold or reject, with a reason | 9 |
@@ -268,7 +268,9 @@ A decision is added, never changed: there is no `PUT` or `DELETE`. The AI band s
 
 ```
 Cost = {
-  limit_usd, warn_usd, spent_usd, held_usd, hard_cap_usd,
+  limit_usd,                                     // this client's own limit (never above hard_cap_usd)
+  hard_cap_usd,                                  // the site's stop: the lower of AI_BUDGET_USD and the site's row; no route raises it
+  warn_usd, spent_usd, held_usd,                 // the site's: every client's calls together
   outside_product_usd,                           // the evaluation ledger
   per_cv_usd,
   runs: [{run_id, job_title, cvs, ai_calls, cost_usd, per_cv_usd}],   // only runs the caller can see
@@ -289,10 +291,11 @@ AiCheck = {
 
 ```
 Event = {id, at, name, stage?, actor_kind, actor_role,
+         actor_user_id?, actor_name?,            // the user who acted, when actor_kind is "user"
          run_id?, job_id?, link_id?, item_no?, subject?: {cv_id, name}, details: {..}}
 ```
 
-`subject` is filled when the read happens, from the event key, only if the CV still exists and the caller may see it. It is not stored.
+`subject` is filled when the read happens, from the event key, only if the CV still exists and the caller may see it. It is not stored. `actor_name` is read the same way, from the users of the caller's client: the event stores the user's id only.
 
 ### Added by backend, round 002
 
@@ -316,7 +319,11 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 - `ApplicationRow.actions`: `move_up, move_down, pass, hold, reject, note, tag, open_original` for every signed-in user (DONE default 68). `GET /api/applications/{id}` adds `results[].quotes` (every quoted line). Added by backend, round 002.
 - `POST /api/applications/{id}/decisions` also takes `{action: move_up | move_down | pass | hold | reject, reason}`: move up or down changes the person's band by one; the others set the decision. Added by backend, round 002.
 - `QuickLook.facts[].tag_name`; `QuickLook.state` and `QuickLook.fail_code` of the CV. Added by backend, round 002.
-- `Event.job_title`. There is no actor name: events store the role only (events.md). Added by backend, round 002.
+- `Event.job_title`. Added by backend, round 002.
+- `Event.actor_user_id` and `Event.actor_name`: the user who acted, on every event a user caused; null for system, guest and module events. The event stores the id; the name is read from the caller's client's users. Added by the server fix pass, 4 Dec (gate 3 fix now 3).
+- `PUT /api/runs/{id}/files` answers 413 with `field: "file"` for a ZIP that may not be opened: `zip_too_large_unpacked` (over 200 MB once opened: "This ZIP is too large once opened. Split it and upload the parts.") or `zip_too_many_files` (over 1,500 files). Nothing is kept; one `upload.refused` event on the run. Added by the server fix pass, 4 Dec (fix now 2).
+- `RunItem.fail_code` may be `worker_died`: the work for this file was started 3 times and never finished. `RunItem.message` has its plain line. Added by the server fix pass, 4 Dec (fix now 2).
+- `Cost.limit_usd` is the caller's client's own limit; `Cost.hard_cap_usd` is the site's stop. `PUT /api/budget` changes the first only. Added by the server fix pass, 4 Dec (fix now 4).
 - `GET /api/cvs?q=&tag=&job_id=` -> `{items: [Card], total}`. Added by backend, round 002.
 
 ## 4. Error codes
@@ -333,6 +340,8 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 | `job_locked` | 409 | A change to a confirmed job |
 | `run_closed` | 409 | A file sent to a closed or stopped run |
 | `file_too_large` | 413 | A CV or ZIP upload over 95 MB a request |
+| `zip_too_large_unpacked` | 413 | A ZIP over 200 MB once opened, refused at upload. The same code is the refusal on a run item when the ZIP's list of files understated it |
+| `zip_too_many_files` | 413 | A ZIP of more than 1,500 files, refused at upload |
 | `job_file_too_large` | 413 | A job file over 10 MB |
 | `text_too_long` | 422 | A job text over 20,000 characters |
 | `too_many_runs` | 429 | 2 open runs for this client already. The message says a run can be stopped on the runs page |
@@ -342,6 +351,6 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 | `link_refused` | 403 | Guest: a wrong link or a wrong password (one message for both), locked, ended, or taken back (a message each) |
 | `already_answered` | 409 | Guest: a second answer on the same person. The first answer stands |
 | `level_not_offered` | 403 | A link or a preview at a level the client does not offer, or a request for an original CV through a link |
-| `budget_capped` | 422 | A limit above `AI_BUDGET_USD` |
+| `budget_capped` | 422 | A limit above the site's stop (`hard_cap_usd`) |
 
 A file that is the wrong type, too long or unsafe is not an error of the upload route: the route answers 202, and the file shows on the run as `refused` or `failed` with a plain message. Three codes on a run item were added in round 002: `storage_full` (refused), `run_stopped` (failed) and `no_name_found` (failed until the recruiter types the name).

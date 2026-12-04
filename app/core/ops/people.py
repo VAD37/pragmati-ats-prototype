@@ -60,11 +60,8 @@ def split(cur, facts: dict, person_id: str, cv_id: str | None) -> list[str]:
     target = uid(cv_id) if cv_id else cvs[0]
     if target not in cvs:
         raise NOT_FOUND
-    cur.execute("select split_person(%s) as id", (target,))
+    cur.execute("select split_person(%s) as id", (target,))  # writes person.split with the user who split
     new_id = str(cur.fetchone()["id"])
-    cur.execute("select event_key from persons where id = %s", (new_id,))
-    row = cur.fetchone()
-    event(cur, "person.split", {}, subject_key=str(row["event_key"]) if row else None)
     return [str(uid(person_id)), new_id]
 
 

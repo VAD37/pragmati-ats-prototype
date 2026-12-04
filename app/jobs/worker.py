@@ -3,8 +3,12 @@
 A kind is a function `handle(work: dict) -> None` registered in KINDS. Raise WorkFailed(code) for a plain,
 final failure of that one item; any other exception counts as a try (3 tries, then failed: the schema's work_fail).
 
+A row is claimed at most N times (the client's setting work_claims_max, default 3: schema work_claim). A row
+whose worker died on every claim, for example killed for memory, ends as failed with the code worker_died.
+
 When the queue is empty a worker also sweeps: a run item whose work failed for good (in any part, the AI part
-included) and that nothing else will finish is ended as failed, so its run can end (schema: work_stuck).
+included) and that nothing else will finish is ended as failed, so its run can end (schema: work_stuck). An upload
+whose `unpack` failed for good is refused with that code and shown as one item of the run (schema: uploads_stuck).
 """
 from __future__ import annotations
 
@@ -17,7 +21,7 @@ import time
 import psycopg
 from prometheus_client import start_http_server
 
-from app.core import db, queue, runstate
+from app.core import config, db, queue, runstate
 from app.core.metrics import WORK, WORK_SECONDS, sample_memory
 
 log = logging.getLogger("jobs")
@@ -52,12 +56,44 @@ except ImportError:
     log.exception("app/jobs/screen.py did not load")
 
 
+def sweep_uploads() -> int:
+    """Refuse the uploads whose `unpack` failed for good, each as one run item with the code. -> how many."""
+    with db.tx("r_jobs") as cur:
+        cur.execute("select client_id, run_id, upload_id, bytes_size, spool_name, fail_code from uploads_stuck(50)")
+        stuck = cur.fetchall()
+    ended = 0
+    for s in stuck:
+        code = s["fail_code"] or "work_failed"
+        with db.tx("r_jobs", client_id=s["client_id"]) as cur:
+            cur.execute("update run_uploads set state = 'refused', refuse_code = %s, file_name = null"
+                        " where id = %s and state = 'spooled' returning id", (code, s["upload_id"]))
+            if not cur.fetchone():
+                continue
+            cur.execute("select job_id from runs where id = %s for update", (s["run_id"],))
+            job_id = (cur.fetchone() or {}).get("job_id")
+            cur.execute("select coalesce(max(no), 0) + 1 as no from run_items where run_id = %s", (s["run_id"],))
+            no = cur.fetchone()["no"]
+            cur.execute("""insert into run_items (run_id, client_id, no, upload_id, stage, outcome, fail_code, bytes_size)
+                           values (%s, %s, %s, %s, 'received', 'refused', %s, %s)""",
+                        (s["run_id"], s["client_id"], no, s["upload_id"], code, s["bytes_size"]))
+            cur.execute("update runs set total = (select count(*) from run_items where run_id = %s) where id = %s",
+                        (s["run_id"], s["run_id"]))
+            runstate.event(cur, "upload.refused", {"reason": code, "file_kind": "other",
+                                                   "bytes_size": int(s["bytes_size"] or 0)},
+                           job_id=job_id, run_id=s["run_id"], item_no=no)
+            runstate.advance(cur, s["run_id"])
+        if s["spool_name"]:
+            (config.SPOOL / s["spool_name"]).unlink(missing_ok=True)
+        ended += 1
+    return ended
+
+
 def sweep() -> int:
     """End the run items that can never end by themselves. -> how many were ended."""
+    ended = sweep_uploads()
     with db.tx("r_jobs") as cur:
         cur.execute("select client_id, run_id, cv_id, item_no, fail_code from work_stuck(50)")
         stuck = cur.fetchall()
-    ended = 0
     for s in stuck:
         code = s["fail_code"] or "work_failed"
         with db.tx("r_jobs", client_id=s["client_id"]) as cur:
@@ -97,7 +133,7 @@ def loop(worker: str, stop: threading.Event) -> None:
                 try:
                     n = sweep()
                     if n:
-                        log.info("sweep: %d run items ended as failed", n)
+                        log.info("sweep: %d run items or uploads ended as failed", n)
                 except psycopg.Error as e:
                     log.warning("sweep failed: %s", type(e).__name__)
             stop.wait(idle)

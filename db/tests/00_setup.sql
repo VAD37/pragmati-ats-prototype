@@ -228,10 +228,10 @@ INSERT INTO keep.eval_results (client_id, eval_run_id, golden_pair_id, person_id
 SELECT g.client_id, pg_temp.id('t:eval_run'), g.id, g.person_id, g.band FROM keep.golden_pairs g;
 
 -- events written straight (the owner): one EU pod event, one access.blocked, one with no client
-INSERT INTO events (client_id, unit_id, name, actor_kind, actor_role, details) VALUES
- (md5('client:silico')::uuid, md5('unit:silico:pod_eu_fintech')::uuid, 'run.received', 'user', 'recruiter', '{"kind":"upload"}'),
- (md5('client:carbon')::uuid, NULL, 'access.blocked', 'user', 'manager', '{"reason":"pay_band","target_kind":"text"}'),
- (NULL, NULL, 'link.refused', 'guest', NULL, '{"reason":"unknown"}');
+INSERT INTO events (client_id, unit_id, name, actor_kind, actor_role, actor_user, details) VALUES
+ (md5('client:silico')::uuid, md5('unit:silico:pod_eu_fintech')::uuid, 'run.received', 'user', 'recruiter', md5('user:u_si_recruiter_eu')::uuid, '{"kind":"upload"}'),
+ (md5('client:carbon')::uuid, NULL, 'access.blocked', 'user', 'manager', md5('user:u_cb_branchmgr_bao')::uuid, '{"reason":"pay_band","target_kind":"text"}'),
+ (NULL, NULL, 'link.refused', 'guest', NULL, NULL, '{"reason":"unknown"}');
 
 -- events, one per client, through the one writer
 SELECT pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL,

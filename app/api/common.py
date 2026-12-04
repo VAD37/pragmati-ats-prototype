@@ -34,6 +34,7 @@ ITEM_MESSAGES = {
     "job_not_found": "The job was not found. It may have been removed.",
     "criteria_not_confirmed": "Screening starts after the criteria are confirmed. Confirm them first.",
     "work_failed": "This file could not be finished. It can be uploaded again.",
+    "worker_died": "This file could not be finished. It can be uploaded again.",
     "crash": "This file could not be finished. It can be uploaded again.",
 }
 

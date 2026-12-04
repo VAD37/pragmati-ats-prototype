@@ -1,0 +1,210 @@
+-- db/tests/60_fix_now.sql: the three database fixes of the production review (gate 3, 4 Dec).
+--   fix now 2: a queue row is claimed at most N times (setting work_claims_max, default 3), then ends as failed.
+--   fix now 3: every event a user causes, and every erasure receipt, stores that user's id.
+--   fix now 4: a user sets the AI limit of their own client only; the site's limit is not changed from a screen.
+-- Runs after 30 and 40 in the same transaction, so it reads the events their calls wrote.
+
+-- Fix now 3: the acting user ---------------------------------------------------
+DO $$
+DECLARE n bigint; t text; khanh uuid := md5('user:u_cb_recruiter_khanh')::uuid; bao uuid := md5('user:u_cb_branchmgr_bao')::uuid;
+        r record;
+BEGIN
+  n := (SELECT count(*) FROM events WHERE actor_kind = 'user' AND actor_user IS NULL);
+  PERFORM pg_temp.t_check('actor: events by a user with no user id = 0', n = 0, n::text);
+  n := (SELECT count(*) FROM events WHERE actor_kind = 'user');
+  PERFORM pg_temp.t_check('actor: the test run wrote user events to check (sanity, 10 or more)', n >= 10, n::text);
+  n := (SELECT count(*) FROM events e WHERE e.actor_user IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = e.actor_user AND u.client_id = e.client_id));
+  PERFORM pg_temp.t_check('actor: every event''s user is a user of the event''s client', n = 0, n::text);
+  n := (SELECT count(*) FROM events WHERE actor_kind <> 'user' AND actor_user IS NOT NULL);
+  PERFORM pg_temp.t_check('actor: system, guest and module events carry no user id', n = 0, n::text);
+
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$INSERT INTO events (client_id, name, actor_kind, actor_role) VALUES (md5('client:carbon')::uuid, 'job.made', 'user', 'recruiter')$q$);
+  PERFORM pg_temp.t_check('actor: the table refuses a user event with no user id', t LIKE '23514%', t);
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$INSERT INTO events (client_id, name, actor_kind, actor_role, actor_user) VALUES (md5('client:carbon')::uuid, 'job.made', 'user', 'recruiter', md5('user:u_si_recruiter')::uuid)$q$);
+  PERFORM pg_temp.t_check('actor: the table refuses a user of another client as the actor', t LIKE '23503%', t);
+
+  -- the five actions every signed-in user may take: each wrote exactly its event, with the user who did it
+  n := (SELECT count(*) FROM events WHERE name = 'person.split');
+  PERFORM pg_temp.t_check('actor: split wrote one person.split event (30_functions splits once)', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'person.split' AND actor_user = khanh AND actor_role = 'recruiter'
+        AND subject_key IS NOT NULL);
+  PERFORM pg_temp.t_check('actor: person.split names the recruiter who split, and the new person''s key', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'run.stopped' AND run_id = pg_temp.id('t:run_cb2'));
+  PERFORM pg_temp.t_check('actor: stop wrote one run.stopped event', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'run.stopped' AND run_id = pg_temp.id('t:run_cb2') AND actor_user = bao);
+  PERFORM pg_temp.t_check('actor: run.stopped names the branch manager who stopped it', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'link.taken_back');
+  PERFORM pg_temp.t_check('actor: take back wrote one link.taken_back event', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'link.taken_back' AND actor_user = khanh);
+  PERFORM pg_temp.t_check('actor: link.taken_back names the recruiter who took it back', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'person.erased');
+  PERFORM pg_temp.t_check('actor: erase wrote one person.erased event', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'person.erased' AND actor_user = khanh);
+  PERFORM pg_temp.t_check('actor: person.erased names the recruiter who erased', n = 1, n::text);
+  SELECT * INTO r FROM erasure_receipts;
+  PERFORM pg_temp.t_check('actor: the erasure receipt names the same user', r.by_user = khanh AND r.by_role = 'recruiter', r.by_user::text);
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$INSERT INTO erasure_receipts (client_id, by_role) VALUES (md5('client:carbon')::uuid, 'recruiter')$q$);
+  PERFORM pg_temp.t_check('actor: the table refuses a receipt with no user id', t LIKE '23502%', t);
+
+  -- a user of the client reads who acted; the other client reads none of it
+  n := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, $q$SELECT count(*) FROM events e JOIN users u ON u.id = e.actor_user WHERE e.name = 'person.erased' AND u.name <> ''$q$);
+  PERFORM pg_temp.t_check('actor: a user of the client reads the name of who erased', n = 1, n::text);
+  n := pg_temp.t_count('r_user', 'u_si_recruiter', NULL, $q$SELECT count(*) FROM events e JOIN users u ON u.id = e.actor_user WHERE e.name IN ('person.erased','run.stopped','link.taken_back','person.split') AND e.client_id = md5('client:carbon')::uuid$q$);
+  PERFORM pg_temp.t_check('actor: a user of another client reads 0 of them', n = 0, n::text);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('actor block ran to the end', false, SQLERRM);
+END $$;
+
+-- Fix now 4: the AI limit is per client ---------------------------------------
+DO $$
+DECLARE n bigint; t text; ok boolean; cb uuid := md5('client:carbon')::uuid; si uuid := md5('client:silico')::uuid;
+        khanh uuid := md5('user:u_cb_recruiter_khanh')::uuid;
+BEGIN
+  UPDATE keep.budget SET spent_usd = 1, held_usd = 0, limit_usd = 10 WHERE id = 1;
+  DELETE FROM keep.client_limits;
+
+  t := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, 'SELECT budget_set_limit(0, 10)::text');
+  PERFORM pg_temp.t_check('budget: a bank user sets the bank''s limit to 0 (old limit 10 returned)', t::numeric = 10, t);
+  t := pg_temp.t_val('r_user', 'u_cb_recruiter', NULL, 'SELECT limit_usd::text FROM budget_get()');
+  PERFORM pg_temp.t_check('budget: the bank now reads a limit of 0', t::numeric = 0, t);
+  t := pg_temp.t_val('r_user', 'u_si_recruiter', NULL, 'SELECT limit_usd::text FROM budget_get()');
+  PERFORM pg_temp.t_check('budget: the other client still reads its limit of 10', t::numeric = 10, t);
+  t := pg_temp.t_val('r_user', 'u_nw_recruiter', NULL, 'SELECT limit_usd::text FROM budget_get()');
+  PERFORM pg_temp.t_check('budget: so does the third client', t::numeric = 10, t);
+  n := (SELECT limit_usd FROM keep.budget WHERE id = 1);
+  PERFORM pg_temp.t_check('budget: the site''s own limit is untouched (10)', n = 10, n::text);
+
+  PERFORM pg_temp.t_as('r_ai', NULL, 'silico');
+  ok := budget_hold('ck-si-1', 0.01);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('budget: an AI call of the other client is still held', ok, ok::text);
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  ok := budget_hold('ck-cb-1', 0.01);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('budget: an AI call of the bank is refused at its limit of 0', NOT ok, ok::text);
+
+  n := (SELECT count(*) FROM events WHERE name = 'budget.changed' AND client_id = cb AND actor_kind = 'user'
+        AND actor_user = khanh AND (details ->> 'old_usd')::numeric = 10 AND (details ->> 'new_usd')::numeric = 0);
+  PERFORM pg_temp.t_check('budget: one budget.changed event in the bank, with the user and both amounts', n = 1, n::text);
+  n := (SELECT count(*) FROM events WHERE name = 'budget.changed' AND client_id IS DISTINCT FROM cb);
+  PERFORM pg_temp.t_check('budget: no budget.changed event in any other client', n = 0, n::text);
+  n := pg_temp.t_count('r_user', 'u_si_recruiter', NULL, $q$SELECT count(*) FROM events WHERE name = 'budget.changed'$q$);
+  PERFORM pg_temp.t_check('budget: the other client reads 0 budget.changed events', n = 0, n::text);
+
+  t := pg_temp.t_val('r_user', 'u_cb_recruiter', NULL, 'SELECT budget_set_limit(10, 10)::text');
+  PERFORM pg_temp.t_check('budget: a second change in the bank inside a minute is refused (slow_down)', t LIKE 'error: 53400%', t);
+  t := pg_temp.t_val('r_user', 'u_si_recruiter', NULL, 'SELECT budget_set_limit(5, 10)::text');
+  PERFORM pg_temp.t_check('budget: the other client is not slowed by it and sets its own limit', t::numeric = 10, t);
+  t := pg_temp.t_val('r_user', 'u_nw_recruiter', NULL, 'SELECT budget_set_limit(10.01, 10)::text');
+  PERFORM pg_temp.t_check('budget: a limit above the cap is refused', t LIKE 'error: 22023%budget_over_max%', t);
+  t := pg_temp.t_val('r_user', 'u_nw_recruiter', NULL, 'SELECT budget_set_limit(15, 20)::text');
+  PERFORM pg_temp.t_check('budget: also when the caller passes a higher cap: the site''s limit is the hard stop', t LIKE 'error: 22023%budget_over_max%', t);
+  t := pg_temp.t_val('r_user', 'u_nw_recruiter', NULL, 'SELECT budget_set_limit(-1, 10)::text');
+  PERFORM pg_temp.t_check('budget: a limit below 0 is refused', t LIKE 'error: 22023%budget_over_max%', t);
+  t := pg_temp.t_val('r_jobs', NULL, 'carbon', 'SELECT budget_set_limit(3, 10)::text');
+  PERFORM pg_temp.t_check('budget: only a signed-in user may set a limit', t LIKE 'error: 42501%', t);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, 'UPDATE keep.budget SET limit_usd = 99');
+  PERFORM pg_temp.t_check('budget: a user cannot write the site''s budget row', t LIKE '42501%', t);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, format('INSERT INTO keep.client_limits (client_id, limit_usd) VALUES (%L, 99)', si));
+  PERFORM pg_temp.t_check('budget: a user cannot write a client''s limit row', t LIKE '42501%', t);
+  n := (SELECT count(*) FROM keep.client_limits WHERE (client_id = cb AND limit_usd = 0 AND set_by = khanh)
+                                                   OR (client_id = si AND limit_usd = 5));
+  PERFORM pg_temp.t_check('budget: two limit rows, one per client that set one', n = 2 AND (SELECT count(*) FROM keep.client_limits) = 2, n::text);
+
+  -- the site's limit still stops everyone: spent 9.995 of 10, the other client's own limit of 5 is lower and stops it first
+  UPDATE keep.client_limits SET limit_usd = 10 WHERE client_id = si;
+  UPDATE keep.budget SET spent_usd = 9.995, held_usd = 0 WHERE id = 1;
+  PERFORM pg_temp.t_as('r_ai', NULL, 'silico');
+  ok := budget_hold('ck-si-2', 0.01);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('budget: the site''s limit of 10 stops a client whose own limit allows the call', NOT ok, ok::text);
+  DELETE FROM keep.budget_holds WHERE call_key LIKE 'ck-%';
+  DELETE FROM keep.client_limits;
+  UPDATE keep.budget SET spent_usd = 0, held_usd = 0 WHERE id = 1;
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('budget block ran to the end', false, SQLERRM);
+END $$;
+
+-- Fix now 2: a row is claimed at most N times ----------------------------------
+DO $$
+DECLARE w record; n bigint; t text; cb uuid := md5('client:carbon')::uuid; si uuid := md5('client:silico')::uuid;
+        r uuid := pg_temp.id('t:run_cb3'); up uuid := pg_temp.id('t:upload_cb3'); f2 bigint; f3 bigint;
+BEGIN
+  DELETE FROM work WHERE kind = 'noop';
+  -- the worker died on every one of 3 claims: the lease ran out with attempts = 3
+  INSERT INTO work (client_id, kind, key, state, attempts, locked_by, locked_until) VALUES
+    (cb, 'noop', 't-died', 'running', 3, 'w-dead', now() - interval '1 second');
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  SELECT * INTO w FROM work_claim(ARRAY['noop'], 'worker-1', 120);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('queue: a row whose lease ran out after 3 claims is not claimed again', w.id IS NULL, coalesce(w.key, 'none'));
+  SELECT * INTO w FROM work WHERE key = 't-died';
+  PERFORM pg_temp.t_check('queue: it ends as failed with the code worker_died',
+    w.state = 'failed' AND w.last_error_code = 'worker_died' AND w.attempts = 3 AND w.locked_until IS NULL, row_to_json(w)::text);
+
+  -- counted claim by claim: 3 claims are given, the 4th is not
+  INSERT INTO work (client_id, kind, key) VALUES (cb, 'noop', 't-count');
+  n := 0;
+  FOR i IN 1..6 LOOP
+    PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+    SELECT * INTO w FROM work_claim(ARRAY['noop'], 'worker-1', 120);
+    RESET ROLE;
+    EXIT WHEN w.id IS NULL;
+    n := n + 1;
+    UPDATE work SET locked_until = now() - interval '1 second' WHERE key = 't-count';   -- the worker dies: the lease runs out
+  END LOOP;
+  PERFORM pg_temp.t_check('queue: a row whose worker dies each time is claimed exactly 3 times', n = 3, n::text);
+  SELECT * INTO w FROM work WHERE key = 't-count';
+  PERFORM pg_temp.t_check('queue: then it is failed, worker_died', w.state = 'failed' AND w.last_error_code = 'worker_died', row_to_json(w)::text);
+
+  -- a lease that is still running is left alone, whatever its count
+  INSERT INTO work (client_id, kind, key, state, attempts, locked_by, locked_until) VALUES
+    (cb, 'noop', 't-alive', 'running', 3, 'w-live', now() + interval '2 minutes');
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  SELECT * INTO w FROM work_claim(ARRAY['noop'], 'worker-1', 120);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('queue: a row still inside its lease is neither claimed nor failed',
+    w.id IS NULL AND (SELECT state FROM work WHERE key = 't-alive') = 'running', coalesce(w.key, 'none'));
+
+  -- N is a setting of the client
+  INSERT INTO settings (client_id, key, value) VALUES (si, 'work_claims_max', '1');
+  INSERT INTO work (client_id, kind, key, state, attempts, locked_by, locked_until) VALUES
+    (si, 'noop', 't-si-one', 'running', 1, 'w-dead', now() - interval '1 second'),
+    (cb, 'noop', 't-cb-one', 'running', 1, 'w-dead', now() - interval '1 second');
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  SELECT * INTO w FROM work_claim(ARRAY['noop'], 'worker-1', 120);
+  RESET ROLE;
+  PERFORM pg_temp.t_check('queue: with work_claims_max = 1 a client''s row fails after one claim; the default client''s row is claimed again',
+    w.key = 't-cb-one' AND w.attempts = 2 AND (SELECT state FROM work WHERE key = 't-si-one') = 'failed', coalesce(w.key, 'none'));
+  t := pg_temp.t_run(NULL, NULL, NULL, format($q$UPDATE settings SET value = '0' WHERE client_id = %L AND key = 'work_claims_max'$q$, si));
+  PERFORM pg_temp.t_check('queue: work_claims_max = 0 is refused', t LIKE '23514%setting_bad_shape%', t);
+  t := pg_temp.t_run(NULL, NULL, NULL, format($q$UPDATE settings SET value = '"many"' WHERE client_id = %L AND key = 'work_claims_max'$q$, si));
+  PERFORM pg_temp.t_check('queue: work_claims_max that is not a number is refused', t LIKE '23514%setting_bad_shape%', t);
+  DELETE FROM settings WHERE client_id = si AND key = 'work_claims_max';
+
+  -- a try that fails by itself counts the same way
+  INSERT INTO work (client_id, kind, key, state, attempts) VALUES (cb, 'noop', 't-f2', 'running', 2), (cb, 'noop', 't-f3', 'running', 3);
+  f2 := (SELECT id FROM work WHERE key = 't-f2'); f3 := (SELECT id FROM work WHERE key = 't-f3');
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  t := work_fail(f2, 'crash') || ' ' || work_fail(f3, 'crash');
+  RESET ROLE;
+  PERFORM pg_temp.t_check('queue: a failed try is retried after 2 claims and failed for good after 3', t = 'ready failed', t);
+
+  -- an upload whose unpack row failed for good is listed for the sweep, with the code
+  INSERT INTO runs (id, client_id, kind, job_id, unit_id, stage, status, total, made_by, by_role)
+  VALUES (r, cb, 'upload', pg_temp.id('t:job_cb_td_teller'), md5('unit:carbon:ou_cb_retail_td')::uuid, 'receiving', 'running', 0, md5('user:u_cb_recruiter_khanh')::uuid, 'recruiter');
+  INSERT INTO run_uploads (id, run_id, client_id, seq, spool_name, file_name, bytes_size, state) VALUES
+    (up, r, cb, 1, 'sp-big', 'big.zip', 99000000, 'spooled'),
+    (pg_temp.id('t:upload_cb3b'), r, cb, 2, 'sp-ok', 'ok.zip', 1000, 'spooled');
+  INSERT INTO work (client_id, kind, key, payload, run_id, state, attempts, last_error_code) VALUES
+    (cb, 'unpack', 'upload:' || up::text, jsonb_build_object('upload_id', up), r, 'failed', 3, 'worker_died'),
+    (cb, 'unpack', 'upload:' || pg_temp.id('t:upload_cb3b')::text, '{}', r, 'ready', 0, NULL);
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  SELECT count(*), max(fail_code) INTO n, t FROM uploads_stuck(50) WHERE run_id = r;
+  RESET ROLE;
+  PERFORM pg_temp.t_check('queue: the upload whose unpack failed for good is listed with worker_died; the one still waiting is not',
+    n = 1 AND t = 'worker_died', n || ' ' || coalesce(t, 'null'));
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, 'SELECT * FROM uploads_stuck(5)');
+  PERFORM pg_temp.t_check('queue: a user cannot call uploads_stuck', t LIKE '42501%', t);
+  DELETE FROM work WHERE key LIKE 't-%' OR run_id = r;
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('queue block ran to the end', false, SQLERRM);
+END $$;

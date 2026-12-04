@@ -2,8 +2,6 @@
 (api.md slice A steps 3 to 9 and 11). Reads only here; every write goes through app/core/ops/people.py."""
 from __future__ import annotations
 
-import json
-import os
 import re
 
 from fastapi import APIRouter, Depends
@@ -12,6 +10,7 @@ from fastapi.responses import Response
 from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
+from app.core.ops import budget as budget_ops
 from app.core.ops import people as ops
 
 router = APIRouter()
@@ -365,13 +364,16 @@ def events(run_id: str | None = None, job_id: str | None = None, name: str | Non
         where.append("e.stage = %s"), args.append(stage)
     w = (" where " + " and ".join(where)) if where else ""
     with user_tx(facts) as cur:
-        cur.execute(f"""select e.id, e.at, e.name, e.stage, e.actor_kind, e.actor_role, e.run_id, e.job_id, e.link_id,
+        # actor_name: the user who acted, read now from the users of the caller's client (the event stores the id)
+        cur.execute(f"""select e.id, e.at, e.name, e.stage, e.actor_kind, e.actor_role, e.actor_user,
+                               u.name as actor_name, e.run_id, e.job_id, e.link_id,
                                e.item_no, e.details, j.title as job_title, c.id as cv_id, p.name as person_name
-                        from events e left join jobs j on j.id = e.job_id
+                        from events e left join jobs j on j.id = e.job_id left join users u on u.id = e.actor_user
                         left join cvs c on c.event_key = e.subject_key left join persons p on p.id = c.person_id
                         {w} order by e.id desc limit %s offset %s""", (*args, limit, offset))
         items = [{"id": str(r["id"]), "at": r["at"], "name": r["name"], "stage": r["stage"],
-                  "actor_kind": r["actor_kind"], "actor_role": r["actor_role"], "run_id": r["run_id"],
+                  "actor_kind": r["actor_kind"], "actor_role": r["actor_role"],
+                  "actor_user_id": r["actor_user"], "actor_name": r["actor_name"], "run_id": r["run_id"],
                   "job_id": r["job_id"], "link_id": r["link_id"], "item_no": r["item_no"],
                   "subject": {"cv_id": r["cv_id"], "name": r["person_name"] or ""} if r["cv_id"] else None,
                   "details": r["details"],
@@ -460,7 +462,8 @@ def _cost(cur) -> dict:
     other = cur.fetchone()
     cvs = sum(r["cvs"] for r in runs)
     shown = sum(r["cost_usd"] for r in runs)
-    cap = float(os.environ.get("AI_BUDGET_USD") or 10)
+    # limit_usd is this client's own limit; hard_cap_usd is the site's stop, which no screen raises
+    cap = min(budget_ops.cap_usd(), float(b.get("site_limit_usd") or budget_ops.cap_usd()))
     return {"limit_usd": float(b.get("limit_usd") or 0), "warn_usd": float(b.get("warn_usd") or 0),
             "spent_usd": float(b.get("spent_usd") or 0), "held_usd": float(b.get("held_usd") or 0),
             "hard_cap_usd": cap, "outside_product_usd": float(other["outside"]),
@@ -477,26 +480,8 @@ def cost(facts: dict = Depends(current)):
 
 @router.put("/api/budget")
 def budget(body: dict, facts: dict = Depends(current)):
-    import psycopg
-
-    try:
-        usd = float(body.get("limit_usd"))
-    except (TypeError, ValueError):
-        raise ApiError(422, "bad_request", "Limit is missing or not a number.", "limit_usd")
-    cap = float(os.environ.get("AI_BUDGET_USD") or 10)
-    if usd > cap:
-        raise ApiError(422, "budget_capped", "That limit is above the AI budget. Enter a lower amount.", "limit_usd")
     with user_tx(facts) as cur:
-        try:
-            cur.execute("savepoint b")
-            cur.execute("select budget_set_limit(%s, %s) as old", (usd, cap))
-            old = cur.fetchone()["old"]
-            cur.execute("release savepoint b")
-        except psycopg.errors.ProgramLimitExceeded:
-            raise ApiError(429, "slow_down", "The budget was changed a moment ago. Wait a minute and try again.")
-        except psycopg.errors.InvalidParameterValue:
-            raise ApiError(422, "budget_capped", "That limit is above the AI budget. Enter a lower amount.", "limit_usd")
-        event(cur, "budget.changed", {"old_usd": float(old), "new_usd": usd})
+        budget_ops.set_limit(cur, facts, body.get("limit_usd"))  # this client's limit only; writes budget.changed
         return _cost(cur)
 
 

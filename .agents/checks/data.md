@@ -29,3 +29,6 @@ Last reviewed: round 002, after the tables.md revision (security attack on paper
 - `pg_dump` 15.14+ prints a random `\restrict` line: drop it before comparing dumps.
 - A plpgsql expression naming `NEW.col` fails on a table without that column even when an earlier `AND` is false. Read it through `to_jsonb(NEW) ->> 'col'` in shared triggers.
 - In a JS `String.replace`, `$'` and `$$` in the new text are patterns. Use `split/join` when the text holds SQL.
+- A `LANGUAGE sql` function that names a `keep` table fails at build: `schema.sql` runs before `keep.sql`. Write it in plpgsql (checked when called).
+- An event written for a user without `ctx_user()` set: the table refuses it (`actor_user` is required for `actor_kind = 'user'`). Tests that insert events by hand must give the user.
+- One shared row that any client's user can change (the old `keep.budget.limit_usd`): a setting a screen changes belongs to the caller's client.

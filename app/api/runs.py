@@ -2,6 +2,8 @@
 
 PUT /api/runs/{id}/files writes the body to the spool as it arrives, adds one run_uploads row and one `unpack`
 work row, and answers 202 {upload_id, accept_ms}. It never hashes, unpacks or reads the file (jobs does).
+One thing is read: a ZIP's list of files (not the files), so a ZIP with too many files or too large once opened
+is refused here with a plain text, and never reaches the worker (app/core/zips.py, gate 3 fix now 2).
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from fastapi.responses import JSONResponse
 from app.api.common import ITEM_MESSAGES, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
-from app.core import config
+from app.core import config, zips
 from app.core.ops import runs as ops
 
 router = APIRouter()
@@ -94,6 +96,13 @@ async def put_file(run_id: str, request: Request, facts: dict = Depends(current)
         t_last_byte = time.perf_counter()
         if size == 0:
             raise ApiError(422, "bad_request", "The file is empty. Pick it again.", "file")
+        code = await run_in_threadpool(_zip_refusal, part)
+        if code:
+            def refuse():
+                with user_tx(facts) as cur:
+                    ops.refuse_upload(cur, facts, rid, code, size)
+            await run_in_threadpool(refuse)
+            raise ApiError(413, code, ITEM_MESSAGES[code], "file")
 
         def accept():
             with user_tx(facts) as cur:
@@ -107,6 +116,21 @@ async def put_file(run_id: str, request: Request, facts: dict = Depends(current)
         raise
     accept_ms = int((time.perf_counter() - t_last_byte) * 1000)
     return JSONResponse({"upload_id": str(upload_id), "accept_ms": accept_ms}, status_code=202)
+
+
+def _zip_refusal(path) -> str | None:
+    """`zip_too_many_files` or `zip_too_large_unpacked` for a ZIP that may not be opened, from its list of files.
+    Anything else, a broken ZIP included, goes on to the worker, which names the problem on the run's page."""
+    with open(path, "rb") as f:
+        if f.read(4) != b"PK\x03\x04":
+            return None
+    try:
+        zips.zip_precheck(path)
+    except zips.ZipRefused as e:
+        return e.code if e.code != "bad_zip" else None
+    except OSError:
+        return None
+    return None
 
 
 @router.post("/api/runs/{run_id}/close")
