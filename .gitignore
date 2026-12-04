@@ -1,0 +1,13 @@
+# junctions into the course repo (D:\studies\641labs); local only
+/sources/
+
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.log

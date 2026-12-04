@@ -1,0 +1,19 @@
+# Cloudflare terminates HTTPS; the tunnel sends plain HTTP here with the original Host header.
+{
+	auto_https off
+	admin off
+}
+
+http://{$PUBLIC_HOST} {
+	# Placeholder until the app exists (Gate 2). Then: reverse_proxy /api/* api:8000 and file_server for the built front end.
+	respond "Pragmati ATS demo: not deployed yet" 200
+}
+
+# More subdomains: run scripts/cf-add-host.ps1 -Name pragmati-demo-<x>, then add a block like this:
+# http://pragmati-demo-api.vad37.com {
+# 	reverse_proxy api:8000
+# }
+
+:80 {
+	respond "unknown host" 404
+}

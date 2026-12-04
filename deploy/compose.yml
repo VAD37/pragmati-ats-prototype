@@ -1,0 +1,61 @@
+# Deploy stack for pragmati-demo.vad37.com. Runs on any Linux node with Docker (rpi4 or rpi5 today).
+# Start once on a node:  docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d
+# After that the deployer service pulls origin/$DEPLOY_BRANCH every $POLL_SECONDS and redeploys.
+#
+# RAM budget: whole stack <= 1 GB (mem_limit = memswap_limit, so no swap use).
+#   cloudflared 64 + proxy 64 + deployer 64 = 192 MB now
+#   left for the app after Gate 2: api 384 + postgres 320 + redis 64 = 768 MB  -> 960 MB total
+# Image builds run in the Docker daemon and are NOT counted in these limits.
+
+name: pragmati
+
+x-limits: &small
+  mem_limit: 64m
+  memswap_limit: 64m
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  cloudflared:
+    <<: *small
+    image: cloudflare/cloudflared:2026.9.1
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on: [proxy]
+
+  # Routes every hostname the tunnel sends by Host header. New subdomain = DNS record + a block in Caddyfile.
+  proxy:
+    <<: *small
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+  # Pull-based deploy: no inbound ports, no CI minutes. Builds happen on the node.
+  deployer:
+    <<: *small
+    image: docker:29-cli
+    entrypoint: ["/bin/sh", "${REPO_DIR:?set REPO_DIR in .env}/deploy/deployer.sh"]
+    working_dir: ${REPO_DIR}
+    environment:
+      REPO_DIR: ${REPO_DIR}
+      DEPLOY_BRANCH: ${DEPLOY_BRANCH:-main}
+      POLL_SECONDS: ${POLL_SECONDS:-60}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${REPO_DIR}:${REPO_DIR}
+      - ${DEPLOY_KEY_PATH:?set DEPLOY_KEY_PATH in .env}:/run/secrets/deploy_key:ro
+
+  # --- App services: added after Gate 2 (stack approved). Keep inside the budget above. ---
+  # api:      mem_limit: 384m, memswap_limit: 384m, build: ../api
+  # db:       image: pgvector/pgvector:pg15, mem_limit: 320m, memswap_limit: 320m
+  # redis:    image: redis:7.2-alpine, command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 48mb, mem_limit: 64m
+  # The React front end is built into static files and served by the proxy (no extra container).
+
+volumes:
+  caddy-data:
