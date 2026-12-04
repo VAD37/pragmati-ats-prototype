@@ -567,6 +567,11 @@ export function adminRoute(c: Ctx): Reply | null {
     const sum = (k: string) => rows.reduce((s, x) => s + x[k], 0);
     return ok({ items: rows.slice(offset, offset + limit), total: rows.length, limit, offset, runs: perRun, totals: { calls: rows.length, reused: rows.filter((x) => x.outcome === 'reused').length, failed: rows.filter((x) => x.outcome === 'failed').length, input_tokens: sum('input_tokens'), output_tokens: sum('output_tokens'), cache_read_tokens: sum('cache_read_tokens'), cache_write_tokens: 0, cost_usd: 0, ms: sum('ms') }, ai: { mode: 'mock', model: 'mock' } });
   }
+  if (p === '/ai/state' && method === 'GET') {
+    // The light poll of the run page (route of server-fix-6): the AI part's up flag and this run's failed calls.
+    const failed = D.runs.filter((r: any) => r._client === ck && r.id === q.get('run_id')).reduce((n: number, r: any) => n + Math.min(r.ai_calls, 200) / 23 | 0, 0);
+    return ok({ up: true, failed });
+  }
   if (p === '/ops' && method === 'GET') {
     const rs: any[] = D.runs.filter((r: any) => r._client === ck);
     rs.forEach(c.tick);

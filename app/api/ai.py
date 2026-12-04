@@ -5,6 +5,7 @@ Reads through the database functions `ai_calls_list` and `ai_calls_totals` (api.
 from __future__ import annotations
 
 import os
+import threading
 import time
 
 import httpx
@@ -36,6 +37,38 @@ def current_ai() -> dict:
     from app.ai import calls
 
     return {"mode": _seen["mode"], "model": calls.MODEL if _seen["mode"] == "real" else "mock"}
+
+
+_up: dict = {"at": 0.0, "up": True}
+_up_lock = threading.Lock()
+
+
+def ai_up() -> bool:
+    """Does the AI part answer its health route? One outside call at most every 5 seconds for the whole api process,
+    whoever asks and however many pages poll: the others read the last answer (a poll must not cost a scrape)."""
+    now = time.monotonic()
+    if now - _up["at"] > 5 and _up_lock.acquire(blocking=False):
+        try:
+            try:
+                _up["up"] = httpx.get(AI_HEALTH_URL, timeout=1.5).status_code == 200
+            except httpx.HTTPError:
+                _up["up"] = False
+            _up["at"] = time.monotonic()
+        finally:
+            _up_lock.release()
+    return bool(_up["up"])
+
+
+@router.get("/api/ai/state")
+def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
+    """The light poll of the run page: is the AI part answering (`up`), and how many of this run's calls failed
+    (`failed`, from the stored calls). Reads stored rows and a 5-second cached probe, never the metrics of 4 parts."""
+    failed = 0
+    if run_id:
+        with user_tx(facts) as cur:
+            cur.execute("select coalesce(sum(failed), 0)::int as n from ai_calls_totals(%s, null)", (uid(run_id),))
+            failed = int(cur.fetchone()["n"])
+    return {"up": ai_up(), "failed": failed}
 
 
 def _mode(origin: str | None, model: str | None) -> str:
