@@ -4,7 +4,7 @@
 # After that the deployer pulls origin/$DEPLOY_BRANCH every $POLL_SECONDS and redeploys everything except itself.
 #
 # RAM budget: whole stack <= 1 GB (mem_limit = memswap_limit, so no swap use).
-#   cloudflared 64 + proxy 64 + deployer 128 = 256 MB now
+#   cloudflared 64 + proxy 64 + deployer 384 = 512 MB now. The deployer had 128 MB: a build stalled there, thrashing at its limit (4 Dec).
 #   left for the app after Gate 2: api 384 + postgres 256 + redis 64 = 704 MB  -> 960 MB total
 # Image builds run in the capped builder container pragmati-builder (768 MB, see deployer.sh), not in dockerd.
 #
@@ -68,8 +68,8 @@ services:
     group_add: ["${DOCKER_GID:?set DOCKER_GID in .env (getent group docker)}"]
     read_only: true
     tmpfs: [/tmp]
-    mem_limit: 128m
-    memswap_limit: 128m
+    mem_limit: 384m      # compose + buildx + the image import run in here; 128m stalled a build
+    memswap_limit: 384m
     environment:
       REPO_DIR: ${REPO_DIR}
       DEPLOY_BRANCH: ${DEPLOY_BRANCH:-main}

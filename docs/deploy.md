@@ -33,7 +33,7 @@ Source of truth for every value: the hub (`D:\personal\hub-main`, registry ids a
 
 ## RAM budget: 1 GB for the whole stack
 
-Each service has `mem_limit` equal to `memswap_limit`, so it cannot spill into swap. Plan in `deploy/compose.yml`: cloudflared 64 + proxy 64 + deployer 128 + api 384 + postgres 256 + redis 64 = 960 MB. The React front end is built to static files and served by the proxy.
+Each service has `mem_limit` equal to `memswap_limit`, so it cannot spill into swap. Plan in `deploy/compose.yml`: cloudflared 64 + proxy 64 + deployer 384 (128 stalled a build on 4 Dec) + api 384 + postgres 256 + redis 64 = 960 MB. The React front end is built to static files and served by the proxy.
 
 Builds run in a separate BuildKit container (`buildx_buildkit_pragmati-builder0`) capped at 768 MB and 3 of 4 CPU cores, only while a build runs. After each deploy, old project images and build cache over 2 GB are removed.
 
