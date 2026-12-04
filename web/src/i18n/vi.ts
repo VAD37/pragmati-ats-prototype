@@ -136,7 +136,6 @@ export const vi: Dict = {
   'steps.see': 'Xem ai phù hợp',
 
   'job.back': 'Về danh sách vị trí',
-  'job.position': 'mã vị trí {ref}',
   'job.title': 'Tên vị trí',
   'job.editTitle': 'Sửa tên vị trí',
   'job.titleEmpty': 'Bạn nhập tên vị trí nhé.',
@@ -350,9 +349,8 @@ export const vi: Dict = {
   'nj.notSaved': 'Chưa lưu được vị trí. Vui lòng thử lại.',
   'nj.posWhich': '{label}: vị trí này tuyển cho mục nào?',
   'nj.posPick': 'Chọn một',
-  'nj.posOption': '{title}, {unit} (còn {n} chỗ)',
+  'nj.posOption': '{title}, {unit}',
   'nj.posMissing': '{label}: bạn chọn mục mà vị trí này tuyển cho nhé.',
-  'nj.posMeta': '{unit}. Ngạch {grade}, còn {n} chỗ',
   'nj.posDown': '{label}: danh sách đang không phản hồi nên chưa hiện được. Tải lại trang để thử lại.',
   'nj.pickPos': 'Chọn mục này',
   'nj.picked': 'Đã chọn',
@@ -398,4 +396,7 @@ export const vi: Dict = {
   'nj.refHint': 'Ghi đúng như trong hệ thống của bạn.',
   'common.and': 'và',
   'common.or': 'hoặc',
+  'signin.ended': 'Phiên làm việc đã kết thúc. Bạn mở lại khách hàng của mình để tiếp tục từ chỗ đang làm.',
+  'boundary.title': 'Không hiển thị được phần này của trang.',
+  'boundary.reload': 'Tải lại',
 };

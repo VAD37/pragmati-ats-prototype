@@ -1,10 +1,11 @@
-import { jobRef } from '../ui/brand';
+import { jobRefText } from '../ui/brand';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Job } from '../api/types';
 import { Empty, MiniBar, Pager, Show, ago, useLoad } from '../ui/kit';
 import { isNew } from './job/steps';
+import { useMe } from '../session';
 import { t } from '../i18n';
 import type { Key } from '../i18n';
 
@@ -25,6 +26,7 @@ const FILTERS: { key: string; label: Key; status: string }[] = [
 ];
 
 export function Jobs() {
+  const me = useMe();
   const nav = useNavigate();
   const [f, setF] = useState('all');
   const [q, setQ] = useState('');
@@ -93,7 +95,7 @@ export function Jobs() {
                           </Link>
                           <span className="hint clip" style={{ display: 'block' }}>
                             {j.unit.name}
-                            {jobRef(j) ? `, ${t('job.position', { ref: jobRef(j) || '' })}` : ''}
+                            {jobRefText(j, me.client.job_ref?.label) ? `, ${jobRefText(j, me.client.job_ref?.label)}` : ''}
                           </span>
                         </td>
                         <td>

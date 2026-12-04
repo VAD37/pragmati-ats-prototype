@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { calls, FieldError } from '../../api/calls';
 import type { Job } from '../../api/types';
 import { t } from '../../i18n';
-import { jobRef } from '../../ui/brand';
+import { jobRefText } from '../../ui/brand';
 import { toast } from '../../ui/kit';
 import { TITLE_MAX } from '../NewJob';
+import { useMe } from '../../session';
 
 // DONE 79: the job page shows the title and the full description; both can be edited (PATCH /api/jobs/{id}).
 // The server decides what may change; its refusal shows beside the field (for example a confirmed job).
@@ -15,6 +16,7 @@ const DESC_MAX = 20000; // the job text cap (api.md, text_too_long)
 export const descOf = (j: Job) => j.description ?? j.text ?? null;
 
 export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: (j: Job) => void; children?: ReactNode; sub?: ReactNode }) {
+  const me = useMe();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(job.title);
   const [busy, setBusy] = useState(false);
@@ -77,7 +79,7 @@ export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: 
         )}
         <p className="muted clip">
           {job.unit.name}
-          {jobRef(job) ? `, ${t('job.position', { ref: jobRef(job) || '' })}` : ''}
+          {jobRefText(job, me.client.job_ref?.label) ? `, ${jobRefText(job, me.client.job_ref?.label)}` : ''}
           {job.level ? `, ${job.level}` : ''}
           {job.place ? `, ${job.place}` : ''}
           {sub}

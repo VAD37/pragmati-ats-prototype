@@ -24,9 +24,11 @@ import { Settings } from './screens/Settings';
 import { Toaster } from './ui/kit';
 import { LangProvider, startLang } from './i18n';
 import { startTheme } from './ui/prefs';
+import { Boundary } from './ui/Boundary';
 
 function App() {
   return (
+    <Boundary whole>
     <BrowserRouter>
       <LangProvider>
       <SessionProvider>
@@ -58,6 +60,7 @@ function App() {
       </SessionProvider>
       </LangProvider>
     </BrowserRouter>
+    </Boundary>
   );
 }
 

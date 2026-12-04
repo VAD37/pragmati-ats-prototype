@@ -25,7 +25,7 @@ function byClient(users: PickUser[]): Client[] {
 
 export function SignIn() {
   const users = useLoad(() => api.users(), []);
-  const { signIn } = useSession();
+  const { signIn, ended } = useSession();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const [busy, setBusy] = useState<string | null>(null);
@@ -36,7 +36,9 @@ export function SignIn() {
     setError(null);
     try {
       await signIn(u.code);
-      nav(sp.get('next') || '/', { replace: true });
+      // Gate 3, B9: only a path inside the app ("/jobs", not "//elsewhere" or "https://...").
+      const next = sp.get('next') || '';
+      nav(next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/', { replace: true });
     } catch (e) {
       setError((e as Error).message);
       setBusy(null);
@@ -51,6 +53,11 @@ export function SignIn() {
       <div className="signin-box">
         <span className="signin-mark">{t('signin.mark')}</span>
         <h1>{t('signin.title')}</h1>
+        {ended && (
+          <p className="notice" role="status" style={{ marginTop: 16 }}>
+            {t('signin.ended')}
+          </p>
+        )}
         {error && (
           <div className="notice bad" role="alert" style={{ marginTop: 16 }}>
             {error}

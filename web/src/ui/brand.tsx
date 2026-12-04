@@ -71,3 +71,8 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The job's outside reference, in the client's own system (`client.job_ref.label` names it). */
 export const jobRef = (j: Job) => j.external_ref || null;
+/** The reference as the screen shows it: the client's label, then the value ("Requisition number 4471"); null when the job has none. */
+export const jobRefText = (j: Job, label?: string | null) => {
+  const r = jobRef(j);
+  return r ? (label ? `${label} ${r}` : r) : null;
+};

@@ -16,7 +16,7 @@ import { JobSteps, markNew } from './job/steps';
 // lookup: picked from GET /api/job-refs; else typed. Null: no field.
 
 type From = 'template' | 'text' | 'file' | 'hr';
-type Field = 'position' | 'unit' | 'title' | 'template' | 'text' | 'file';
+type Field = 'ref' | 'unit' | 'title' | 'template' | 'text' | 'file';
 
 // The shortest pasted text taken as a job description (agent-set, decisions.md).
 const MIN_TEXT = 40;
@@ -27,7 +27,7 @@ const CARD_MUSTS = 3;
 export const TITLE_MAX = 80;
 
 // The request field the server names (error.field), as a field of this form.
-const FIELD_OF: Record<string, Field> = { external_ref: 'position', unit_id: 'unit', title: 'title', template_id: 'template', text: 'text', file: 'file' };
+const FIELD_OF: Record<string, Field> = { external_ref: 'ref', unit_id: 'unit', title: 'title', template_id: 'template', text: 'text', file: 'file' };
 
 /** Which field a refusal from the server is about: its `field` (api.md, errors). None: the message shows under the form. */
 const fieldOf = (field?: string): Field | null => (field && FIELD_OF[field]) || null;
@@ -39,7 +39,7 @@ export function NewJob() {
   const ref = me.client.job_ref || null;
   const refRequired = !!ref?.required;
   const refList = !!ref?.lookup;
-  const positions = useLoad(() => (refList ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [refList]);
+  const refItems = useLoad(() => (refList ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [refList]);
   const [from, setFrom] = useState<From>('template');
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
@@ -56,30 +56,30 @@ export function NewJob() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const tplList = templates.data?.items || [];
-  const posList = positions.data?.items || [];
+  const posList = refItems.data?.items || [];
   // A reference picked from the client's list: the unit comes with it.
-  const hasHr = refList && (refRequired || posList.length > 0);
+  const fromList = refList && (refRequired || posList.length > 0);
   // A reference typed as the client's system writes it; the unit is picked as usual.
   const typedRef = !!ref && !refList;
   const label = ref?.label || '';
-  const position = hasHr ? posList.find((p) => p.id === pos) : undefined;
-  const unitId = position ? position.unit_id : unit;
+  const picked = fromList ? posList.find((p) => p.id === pos) : undefined;
+  const unitId = picked ? picked.unit_id : unit;
   const chosen = tplList.find((t) => t.id === tpl);
   // What the job is made from, as the API names it.
   const made: 'template' | 'text' | 'file' = from === 'hr' ? posFrom : from;
-  // The title starts from the position or the template; once the user types, it is theirs.
-  const shownTitle = (titleEdited ? title : position?.title || (made === 'template' ? chosen?.title : '') || '').slice(0, TITLE_MAX);
+  // The title starts from the picked or the template; once the user types, it is theirs.
+  const shownTitle = (titleEdited ? title : picked?.title || (made === 'template' ? chosen?.title : '') || '').slice(0, TITLE_MAX);
 
   const missing = useMemo(() => {
     const m: Field[] = [];
-    if (hasHr && !pos) m.push('position');
-    if (typedRef && refRequired && !refText.trim()) m.push('position');
-    if (!hasHr && !unitId) m.push('unit');
+    if (fromList && !pos) m.push('ref');
+    if (typedRef && refRequired && !refText.trim()) m.push('ref');
+    if (!fromList && !unitId) m.push('unit');
     if (made === 'template' && !tpl) m.push('template');
     if (made === 'text' && text.trim().length < MIN_TEXT) m.push('text');
     if (made === 'file' && !file) m.push('file');
     return m;
-  }, [hasHr, typedRef, refRequired, refText, pos, unitId, made, tpl, text, file]);
+  }, [fromList, typedRef, refRequired, refText, pos, unitId, made, tpl, text, file]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +93,7 @@ export function NewJob() {
         template_id: made === 'template' ? tpl : undefined,
         text: made === 'text' ? text : undefined,
         unit_id: unitId,
-        external_ref: position?.id || (typedRef ? refText.trim() || undefined : undefined),
+        external_ref: picked?.id || (typedRef ? refText.trim() || undefined : undefined),
         title: shownTitle.trim() || undefined,
       });
       if (made === 'file' && file) await api.jobFile(job.id, file);
@@ -112,27 +112,27 @@ export function NewJob() {
   const bad = (k: Field) => (tried && missing.includes(k)) || error?.field === k;
   const errFor = (k: Field, fallback: string) =>
     error?.field === k ? <div className="field-msg bad" role="alert">{error.msg}</div> : tried && missing.includes(k) ? <div className="field-msg bad">{fallback}</div> : null;
-  const next = nextLine(made, chosen, !!position);
+  const next = nextLine(made, chosen, !!picked);
 
   const positionSelect = (
     <label className="field" style={{ maxWidth: 620 }}>
       <span>{t('nj.posWhich', { label })}</span>
-      <select className={`input${bad('position') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
+      <select className={`input${bad('ref') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
         <option value="">{t('nj.posPick')}</option>
         {posList.map((p) => (
           <option key={p.id} value={p.id}>
-            {t('nj.posOption', { title: p.title, unit: me.units.find((u) => u.id === p.unit_id)?.name || '', n: p.open })}
+            {[t('nj.posOption', { title: p.title, unit: me.units.find((u) => u.id === p.unit_id)?.name || '' }), p.detail].filter(Boolean).join('. ')}
           </option>
         ))}
       </select>
-      {errFor('position', t('nj.posMissing', { label }))}
+      {errFor('ref', t('nj.posMissing', { label }))}
     </label>
   );
   const refInput = (
     <label className="field" style={{ maxWidth: 420 }}>
       <span>{refRequired ? label : t('nj.refOptional', { label })}</span>
-      <input className={`input${bad('position') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
-      {errFor('position', t('nj.refMissing', { label })) || <div className="hint">{t('nj.refHint')}</div>}
+      <input className={`input${bad('ref') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
+      {errFor('ref', t('nj.refMissing', { label })) || <div className="hint">{t('nj.refHint')}</div>}
     </label>
   );
   const tree = unitTree(me.units);
@@ -161,19 +161,19 @@ export function NewJob() {
               <b>{t('nj.fromText')}</b>
               <span>{t('nj.fromTextLong')}</span>
             </button>
-            {hasHr && (
+            {fromList && (
               <button type="button" className="from-tile" aria-pressed={from === 'hr'} onClick={() => setFrom('hr')}>
                 <b>{label}</b>
                 <span>{tn('nj.fromPosLong', posList.length)}</span>
               </button>
             )}
           </div>
-          {positions.error && refList && <p className="field-msg">{t('nj.posDown', { label })}</p>}
+          {refItems.error && refList && <p className="field-msg">{t('nj.posDown', { label })}</p>}
         </div>
 
-        {hasHr && from !== 'hr' && positionSelect}
+        {fromList && from !== 'hr' && positionSelect}
         {typedRef && refInput}
-        {!hasHr && me.units.length > 1 && (
+        {!fromList && me.units.length > 1 && (
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>
             <select className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
@@ -208,15 +208,15 @@ export function NewJob() {
                   <button type="button" className="tplcard glow" aria-pressed={pos === p.id} onClick={() => (setPos(p.id), setError(null))}>
                     <b>{p.title}</b>
                     <span className="meta">
-                      {t('nj.posMeta', { unit: me.units.find((u) => u.id === p.unit_id)?.name || '', grade: p.grade, n: p.open })}
+                      {[me.units.find((u) => u.id === p.unit_id)?.name, p.detail].filter(Boolean).join('. ')}
                     </span>
                     <span className="pick">{pos === p.id ? t('nj.picked') : t('nj.pickPos')}</span>
                   </button>
                 </li>
               ))}
             </GlowGroup>
-            {errFor('position', t('nj.posMissing', { label }))}
-            {position && (
+            {errFor('ref', t('nj.posMissing', { label }))}
+            {picked && (
               <div style={{ marginTop: 14 }}>
                 <span className="field-label">{t('nj.critFrom')}</span>
                 <div className="seg" role="group" aria-label={t('nj.critFrom')}>
@@ -232,7 +232,7 @@ export function NewJob() {
           </div>
         )}
 
-        {made === 'template' && (from !== 'hr' || position) && (
+        {made === 'template' && (from !== 'hr' || picked) && (
           <div>
             <span className="field-label">{t('nj.pickTpl')}</span>
             {templates.data && !tplList.length ? (
@@ -267,7 +267,7 @@ export function NewJob() {
           </div>
         )}
 
-        {made === 'text' && (from !== 'hr' || position) && (
+        {made === 'text' && (from !== 'hr' || picked) && (
           <label className="field">
             <span>{t('nj.text')}</span>
             <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={8} value={text} onChange={(e) => (setText(e.target.value), setError(null))} placeholder={t('nj.textPh')} />

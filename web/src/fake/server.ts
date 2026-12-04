@@ -115,7 +115,16 @@ function tick(r: any) {
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
 const bandRank = (b: Band | null) => (b ? BANDS.indexOf(b) : 9);
 
+/** Test hook (gate 3, B3.2): with sessionStorage `fakeBreak` set to a route prefix such as "/api/home", that route's reply has every top-level field renamed. */
 export async function handle(method: string, url: string, body?: any, rawBody?: { data: Blob; headers: Record<string, string> }): Promise<Reply> {
+  const r = await route(method, url, body, rawBody);
+  const brk = sessionStorage.getItem('fakeBreak');
+  if (brk && url.startsWith(brk) && r.status < 400 && r.body && typeof r.body === 'object' && !Array.isArray(r.body))
+    r.body = Object.fromEntries(Object.entries(r.body).map(([k, v]) => [`${k}_renamed`, v]));
+  return r;
+}
+
+async function route(method: string, url: string, body?: any, rawBody?: { data: Blob; headers: Record<string, string> }): Promise<Reply> {
   await wait(method === 'GET' ? 90 : 160);
   const u = new URL(url, 'http://x');
   const p = u.pathname.replace(/^\/api/, '');

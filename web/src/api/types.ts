@@ -69,11 +69,11 @@ export interface JobRefItem {
   id: string;
   title: string;
   unit_id: string;
-  grade: string;
-  open: number;
+  /** Client-specific fields (a bank's grade and open count) are not shown by name; `detail` is one ready line, when the server sends it. */
+  grade?: string;
+  open?: number;
+  detail?: string;
 }
-/** The old name, still used by `client.ts` (the back end's file). */
-export type HrPosition = JobRefItem;
 
 export type CriterionKind = 'skill' | 'years' | 'certificate' | 'language' | 'field';
 export interface Criterion {
@@ -255,6 +255,7 @@ export interface Event {
   stage?: string | null;
   actor_kind: string;
   actor_role: string;
+  actor_role_label?: string; // the client's word for the role, when the server sends it
   run_id?: string | null;
   job_id?: string | null;
   job_title?: string | null; // added by backend, round 002

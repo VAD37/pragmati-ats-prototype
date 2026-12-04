@@ -134,7 +134,6 @@ export const en = {
   'steps.see': 'See who fits',
 
   'job.back': 'Back to jobs',
-  'job.position': 'position {ref}',
   'job.title': 'Job title',
   'job.editTitle': 'Edit the job title',
   'job.titleEmpty': 'Type a title.',
@@ -348,9 +347,8 @@ export const en = {
   'nj.notSaved': 'The job was not saved. Try again.',
   'nj.posWhich': '{label}: which one does this job fill?',
   'nj.posPick': 'Pick one',
-  'nj.posOption': '{title}, {unit} ({n} open)',
+  'nj.posOption': '{title}, {unit}',
   'nj.posMissing': '{label}: pick the one this job fills.',
-  'nj.posMeta': '{unit}. Grade {grade}, {n} open',
   'nj.posDown': '{label}: the list is not answering, so it is not shown. Reload the page to try again.',
   'nj.pickPos': 'Pick this one',
   'nj.picked': 'Picked',
@@ -396,6 +394,9 @@ export const en = {
   'nj.refHint': 'As your own system writes it.',
   'common.and': 'and',
   'common.or': 'or',
+  'signin.ended': 'Your session ended. Open your client again to go on where you were.',
+  'boundary.title': 'This part of the page could not be shown.',
+  'boundary.reload': 'Reload',
 } as const;
 
 export type Key = keyof typeof en;

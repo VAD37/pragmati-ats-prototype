@@ -1,6 +1,7 @@
 // Calls the UI needs that `client.ts` (the back end owner's file) does not have yet, and calls whose
 // error must keep the server's `field`. Same headers and fake-mode path as `client.ts`.
 import { FAKE, HttpError } from './client';
+import { reportStatus } from './signout';
 import type { CvText, Job, JobRefItem, List, Named, NewJob } from './types';
 
 /** An HttpError that also says which request field the message is about, when the server names one. */
@@ -51,6 +52,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ sta
 async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, body?: unknown): Promise<T> {
   const r = await send(method, path, body);
   if (r.status >= 400) {
+    reportStatus(r.status, path);
     const e = errorOf(r.body);
     throw new FieldError(r.status, e.code || 'server_error', e.message || 'Something went wrong on the server. Try again shortly.', e.field);
   }

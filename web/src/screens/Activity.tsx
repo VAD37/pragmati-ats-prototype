@@ -14,7 +14,8 @@ const STAGE_OPTS = [
 const FAIL: Record<string, string> = { empty_file: 'the file is empty', wrong_type: 'not a PDF or Word file', cut_off_pdf: 'the PDF is cut off', work_failed: 'the work on it stopped on an error', crash: 'the system stopped while reading it' };
 // Hidden reasons (api.md): unit and pay band, and person_scope for a person kept to named units (event person.restricted).
 const BLOCK: Record<string, string> = { pay_band: 'a higher pay band', person_scope: 'a person kept to other units', unit: 'units you do not cover' };
-const ROLE: Record<string, string> = { recruiter: 'Recruiter', manager: 'Manager', admin: 'Admin', jobs: 'System', ai: 'AI', bank_manager: 'Bank manager', client_manager: 'Client manager' };
+// Who did it: the server's label for the role when it sends one, else who acted in the product's words (gate 3, B1.1).
+const WHO: Record<string, string> = { user: 'A person', jobs: 'System', system: 'System', ai: 'AI' };
 
 function hidden(d: Record<string, unknown>) {
   const parts: string[] = [];
@@ -150,7 +151,7 @@ export function Activity() {
                           </Link>
                         )}
                       </td>
-                      <td className="nowrap muted">{ROLE[e.actor_role] || e.actor_role}</td>
+                      <td className="nowrap muted">{e.actor_role_label || WHO[e.actor_kind] || e.actor_kind}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,11 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { api, HttpError } from './api/client';
 import type { Session } from './api/types';
+import { forgetAll, whenSessionEnds } from './api/signout';
 
 type Ctx = {
   session: Session | null;
   checked: boolean;
+  /** True after a session ended under the user (a 401): the sign-in page says so. */
+  ended: boolean;
   signIn: (code: string) => Promise<Session>;
   signOut: () => Promise<void>;
 };
@@ -17,6 +20,20 @@ export const useMe = () => useContext(C).session as Session;
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checked, setChecked] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const live = useRef<Session | null>(null);
+  live.current = session;
+  // Gate 3, B3.1: a 401 from any call ends the session here, once: caches are emptied, the shell unmounts
+  // (so every timer stops) and RequireSession sends the user to sign in, back to this page after.
+  useEffect(() => {
+    whenSessionEnds(() => {
+      if (!live.current) return;
+      forgetAll();
+      setEnded(true);
+      setSession(null);
+    });
+    return () => whenSessionEnds(null);
+  }, []);
   useEffect(() => {
     api.session().then(
       (s) => (setSession(s), setChecked(true)),
@@ -25,6 +42,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
   const signIn = useCallback(async (code: string) => {
     const s = await api.signIn(code);
+    forgetAll();
+    setEnded(false);
     setSession(s);
     return s;
   }, []);
@@ -34,9 +53,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       if (!(e instanceof HttpError)) throw e;
     }
+    forgetAll();
     setSession(null);
   }, []);
-  return <C.Provider value={{ session, checked, signIn, signOut }}>{children}</C.Provider>;
+  return <C.Provider value={{ session, checked, ended, signIn, signOut }}>{children}</C.Provider>;
 }
 
 export function RequireSession({ children }: { children: ReactNode }) {

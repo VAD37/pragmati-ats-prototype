@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Boundary } from './ui/Boundary';
 import { api, FAKE } from './api/client';
 import { useMe, useSession } from './session';
 import { useLoad } from './ui/kit';
@@ -59,7 +60,9 @@ export function Shell() {
           <Bell userCode={me.user.code} />
           <Prefs />
         </header>
-        <Outlet key={loc.pathname} />
+        <Boundary key={loc.pathname}>
+          <Outlet />
+        </Boundary>
       </div>
     </div>
   );

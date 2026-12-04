@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { onForget } from '../../api/signout';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
@@ -10,6 +11,7 @@ import { t, tn } from '../../i18n';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
+onForget(() => cache.clear());
 export function useQuickLook(cvId: string) {
   const [data, setData] = useState<QuickLook | null>(cache.get(cvId) || null);
   const [error, setError] = useState<HttpError | null>(null);

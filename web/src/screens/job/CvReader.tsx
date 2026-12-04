@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { onForget } from '../../api/signout';
 import { calls } from '../../api/calls';
 import type { CvText } from '../../api/types';
 import { t } from '../../i18n';
@@ -8,6 +9,7 @@ import type { HttpError } from '../../api/client';
 // DONE 80: the CV is read in the page, from the text the server read (GET /api/cvs/{id}/text), page by page.
 // There is no download and no file link. Quoted lines are marked.
 const cache = new Map<string, CvText>();
+onForget(() => cache.clear());
 
 export function CvReader({ cvId, marked }: { cvId: string; marked?: Set<string> }) {
   const [data, setData] = useState<CvText | null>(cache.get(cvId) || null);

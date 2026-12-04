@@ -1,8 +1,9 @@
 // One typed client for the routes in .agents/docs/architecture/api.md.
 // Real mode calls /api/* on the same origin. Fake mode (VITE_FAKE_API=1) answers from
 // src/fake/data.json with the same shapes, so screens can be built before the back end.
+import { reportStatus } from './signout';
 import type {
-  AiCheck, ApiError, AppQuery, ApplicationList, ApplicationRow, Cost, Event, Home, HrPosition, Job, List, Named,
+  AiCheck, ApiError, AppQuery, ApplicationList, ApplicationRow, Cost, Event, Home, Job, List, Named,
   NewJob, PickUser, QuickLook, Run, RunItem, Session, Template, Criterion, Card,
 } from './types';
 
@@ -37,6 +38,7 @@ async function request<T>(method: Method, path: string, body?: unknown, raw?: { 
     const fake = await import('../fake/server');
     const r = await fake.handle(method, path, body, raw);
     if (r.status >= 400) {
+      reportStatus(r.status, path);
       const e = (r.body as { error: { code: string; message: string } }).error;
       throw new HttpError(r.status, e.code, e.message);
     }
@@ -68,6 +70,7 @@ async function request<T>(method: Method, path: string, body?: unknown, raw?: { 
     /* not JSON */
   }
   if (!res.ok) {
+    reportStatus(res.status, path);
     const e = (json as { error?: { code: string; message: string } } | null)?.error;
     throw new HttpError(res.status, e?.code || 'server_error', e?.message || 'Something went wrong on the server. Try again in a minute.');
   }
@@ -93,7 +96,6 @@ export const api = {
   // lists for forms
   units: () => request<List<Named & { kind: string }>>('GET', '/api/units'),
   sources: () => request<List<Named>>('GET', '/api/sources'),
-  hrPositions: () => request<List<HrPosition>>('GET', '/api/hr-positions'),
   templates: () => request<List<Template>>('GET', '/api/job-templates'),
   tags: () => request<List<Named>>('GET', '/api/tags'),
 
