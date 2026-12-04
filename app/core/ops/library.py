@@ -36,7 +36,7 @@ def _job(cur, job_id: str) -> dict:
     return row
 
 
-def _load_many(cur, cv_ids: list[str], job_id: str) -> tuple[list[dict], float, dict, object]:
+def _load_many(cur, cv_ids: list[str], job_id: str) -> tuple[list[dict], float, dict, tagmod.TagList]:
     """scoring.load for many CVs with one query per table: criteria and tag list once, roles and facts for all."""
     cur.execute(
         "select id::text, must, kind, tag, any_of, level, text from criteria where job_id = %s order by position",

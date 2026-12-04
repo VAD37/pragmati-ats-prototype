@@ -362,5 +362,5 @@ def recent(facts: dict = Depends(current)):
 def recent_touch(payload: Obj, facts: dict = Depends(current)):
     with user_tx(facts) as cur:
         body = fields(payload)
-        ops.touch_recent(cur, facts, body.get("kind"), body.get("id"))
+        ops.touch_recent(cur, facts, str(body.get("kind") or ""), str(body.get("id") or ""))
     return Response(status_code=204)

@@ -58,10 +58,10 @@ def waiting(pool: str, source: str, data: dict):
 @router.post("/mock/sources/{pool}/{source}/pull")
 def pull(pool: str, source: str, data: dict):
     count = max(1, min(int(data.get("count") or 10), 50))
-    repeat_in = max(2, int(data.get("repeat_in") or 10))
+    repeat_in = int(data.get("repeat_in") or 0)  # 0: a source that never sends a file twice
     new, held = held_of(manifest(pool), set(data.get("held") or []), source)
     rng = random.Random()
-    reps = sum(rng.random() < 1 / repeat_in for _ in range(count))
+    reps = sum(rng.random() < 1 / max(2, repeat_in) for _ in range(count)) if repeat_in else 0
     repeats = rng.sample(held, min(len(held), reps))
     fresh = rng.sample(new, min(len(new), count - len(repeats)))
     picks = [(f, False) for f in fresh] + [(f, True) for f in repeats]

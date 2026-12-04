@@ -19,7 +19,7 @@ test('step 18 home numbers', async (check) => {
   const today = h.cvs_by_day.at(-1);
   const today0 = before.cvs_by_day.at(-1);
   check(today.count - today0.count === 2, `today's bar grows by two (${today.count - today0.count})`);
-  const src = (x) => (x.cvs_by_source.find((/** @type {any} */ s) => /board.?b/i.test(s.name)) || { count: 0 }).count;
+  const src = (/** @type {any} */ x) => (x.cvs_by_source.find((/** @type {any} */ s) => /board.?b/i.test(s.name)) || { count: 0 }).count;
   check(src(h) - src(before) === 2, `the source count grows by two (${src(h) - src(before)})`);
   const apps = await si.ok('GET', `/api/jobs/${job.id}/applications?limit=50`);
   const sum = Object.values(h.bands).reduce((a, b) => a + b, 0) - Object.values(before.bands).reduce((a, b) => a + b, 0);

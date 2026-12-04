@@ -11,7 +11,7 @@ async function finished(c, runId) {
 }
 
 test('step 19 import modules', async (check) => {
-  for (const [who, unit] of [['silico', md5id('unit:silico:pod_sg_platform')]]) {
+  for (const [who, unit] of /** @type {[string, string][]} */ ([['silico', md5id('unit:silico:pod_sg_platform')]])) {
     const c = await Client.as(LEAD[/** @type {'silico'} */ (who)]);
     const job = await templateJob(c, unit);
     const w0 = await c.ok('GET', '/api/sources/waiting');
@@ -19,6 +19,11 @@ test('step 19 import modules', async (check) => {
     check(names === 'linkedin,mock_import', `${who}: two import modules (${names})`);
     const sample0 = w0.items.find((/** @type {any} */ i) => i.module === 'mock_import');
     const li0 = w0.items.find((/** @type {any} */ i) => i.module === 'linkedin');
+    if (!sample0.installed) { // a server with no sample files says so plainly and imports nothing
+      const none = await c.call('POST', '/api/sources/mock_import/import', { job_id: job.id, count: 1 });
+      check(sample0.waiting === null && li0.waiting === null && none.status === 409 && none.body.error.code === 'source_not_installed', `${who}: no sample files installed: nothing waits, import refused (${none.status})`);
+      continue;
+    }
     check(sample0.up && sample0.installed && sample0.waiting > 100, `${who}: sample CVs wait (${sample0.waiting})`);
     check(li0.waiting > 0 && li0.waiting <= li0.max_per_pull, `${who}: LinkedIn has up to ${li0.max_per_pull} waiting (${li0.waiting})`);
 

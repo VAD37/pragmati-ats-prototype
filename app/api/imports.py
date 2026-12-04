@@ -77,7 +77,7 @@ async def import_now(module: str, payload: Obj | None = None, facts: dict = Depe
     s, pool, held = await run_in_threadpool(prepare)
     spec = s["spec"]
     count = ops.count_of(spec, body)
-    picks = await run_in_threadpool(ops.fetch_batch, pool, spec["mock"], held, count, int(spec.get("repeat_in") or 10))
+    picks = await run_in_threadpool(ops.fetch_batch, pool, spec["mock"], held, count, int(spec.get("repeat_in") or 0))
     if not picks:
         return JSONResponse({"run": None, "files": 0, "repeats": 0, "waiting_left": 0}, status_code=200)
 

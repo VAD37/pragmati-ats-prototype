@@ -138,7 +138,7 @@ def numbers(cur, facts: dict) -> list[dict]:
     out = []
     for ln in _lines(cur, facts):
         unit = ln.get("unit") or "count"
-        fn = MEASURES.get(ln.get("measure"))
+        fn = MEASURES.get(str(ln.get("measure") or ""))
         raw, basis = fn(cur) if fn else (None, "no measure for this line")
         # a time measure comes back in seconds; everything else is already in its own unit
         seconds_based = str(ln.get("measure", "")).endswith("_seconds")

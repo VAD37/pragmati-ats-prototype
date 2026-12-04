@@ -77,8 +77,9 @@ def make_run(cur, facts: dict, body: dict) -> str:
 
 
 def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str, size: int, accept_ms: int) -> str:
-    """One spooled upload: a run_uploads row and one `unpack` work row. Never hashes, unpacks or reads."""
-    run = _run(cur, run_id)
+    """One spooled upload: a run_uploads row and one `unpack` work row. Never hashes, unpacks or reads.
+    The run row is locked first: two files sent at once take their sequence numbers one after the other."""
+    run = _run(cur, run_id, lock=True)
     if run["status"] != "running" or run["closed_at"] or run["kind"] != "upload":
         raise Refused(409, "run_closed", "This batch is closed. Start a new batch to add more files.")
     cur.execute("select coalesce(max(seq), 0) + 1 as seq from run_uploads where run_id = %s", (run["id"],))

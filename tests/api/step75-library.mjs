@@ -55,6 +55,10 @@ test('step 75 and 76 library', async (check) => {
   check(ev.length === 1 && ev[0].details.cvs === price.cvs && ev[0].actor_name, 'one held.applied event with the count and the user');
   const again = await c.ok('GET', `/api/jobs/${jobB.id}/apply-held`);
   check(again.cvs === 0, `the same call again has nothing left (${again.cvs})`);
+  const hid = await c.ok('GET', `/api/jobs/${jobA.id}/applications?older=hide`);
+  const all = await c.ok('GET', `/api/jobs/${jobA.id}/applications`);
+  check(hid.max_age_months === 24 && hid.hidden_old === 0 && hid.total === all.total, `a job's list can hide older CVs too: nothing is old here (${hid.hidden_old} hidden, ${hid.total} of ${all.total})`);
+  check((await c.call('GET', `/api/jobs/${jobA.id}/applications?older=maybe`)).status === 422, 'older is hide or show');
   const open = await c.call('POST', `/api/jobs/${md5id('no such job')}/apply-held`, {});
   check(open.status === 404, 'a job that is not there: 404');
 });

@@ -161,10 +161,10 @@ def _used_words(cur, key: str) -> set[str]:
 
 # ---------------------------------------------------------------- units
 def _kind(cur, kind) -> str:
-    words = [k.get("kind") for k in (values(cur).get("unit_kinds") or []) if isinstance(k, dict)]
+    words = [str(k.get("kind")) for k in (values(cur).get("unit_kinds") or []) if isinstance(k, dict)]
     if kind not in words:
         raise _bad("Pick one of the kinds this client has.", "kind")
-    return kind
+    return str(kind)
 
 
 def _unit_err(e: psycopg.Error):
@@ -259,7 +259,7 @@ def drop_unit(cur, facts: dict, unit_id: str) -> None:
 
 
 def _roles(cur) -> list[str]:
-    return [r.get("role") for r in (values(cur).get("reviewer_roles") or []) if isinstance(r, dict)]
+    return [str(r.get("role")) for r in (values(cur).get("reviewer_roles") or []) if isinstance(r, dict)]
 
 
 def set_manager(cur, facts: dict, unit_id: str, fields: dict) -> dict:
@@ -347,8 +347,13 @@ def patch_reviewer(cur, facts: dict, rid: str, fields: dict) -> dict:
     if not cur.fetchone():
         raise NOT_FOUND
     f = _reviewer_fields(cur, facts, fields, True)
-    for k, v in f.items():
-        cur.execute(f"update reviewers set {k} = %s where id = %s", (v, rid))  # noqa: S608 - k is from the fixed dict above
+    cur.execute(
+        """update reviewers set label = coalesce(%s, label), mock_address = coalesce(%s, mock_address),
+                      role = coalesce(%s, role) where id = %s""",
+        (f.get("label"), f.get("mock_address"), f.get("role"), rid),
+    )
+    if "unit_id" in f:
+        cur.execute("update reviewers set unit_id = %s where id = %s", (f["unit_id"], rid))
     changed(cur, "reviewers", "edit")
     return reviewer_row(cur, rid)
 

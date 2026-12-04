@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import Counter, make_asgi_app
 
 from app.core import config
+from app.mocks.sources import router as sources_router
 
 log = logging.getLogger("mocks")
 SEED = config.ROOT / "fixtures" / "seed"
@@ -142,8 +143,8 @@ async def message_send(body: dict):
     box = str(body.get("box", ""))
     if not BOX_RE.match(box):
         raise HTTPException(422, "A message needs the sender's `box`: 32 hex characters.")
-    if body.get("kind") not in ("link", "password") or not body.get("to"):
-        raise HTTPException(422, "A message needs `to` and a `kind` of link or password.")
+    if body.get("kind") not in ("link", "password", "notice") or not body.get("to"):
+        raise HTTPException(422, "A message needs `to` and a `kind` of link, password or notice.")
     msg = {"id": str(uuid.uuid4()), "at": datetime.now(timezone.utc).isoformat(), "to": str(body["to"])[:200],
            "kind": body["kind"], "body": str(body.get("body", ""))[:2000]}
     boxes: OrderedDict = state["messages"]
@@ -193,6 +194,7 @@ try:  # the AI owner's mock, when it exists
 except ImportError:
     pass
 
+app.include_router(sources_router)
 app.mount("/metrics", make_asgi_app())
 
 

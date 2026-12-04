@@ -12,6 +12,7 @@ from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core.ops import budget as budget_ops
+from app.core.ops import library as library_ops
 from app.core.ops import people as ops
 
 router = APIRouter()
@@ -157,16 +158,21 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
 
 
 APP_SQL = """select a.*, p.name as person_name from applications a join persons p on p.id = a.person_id"""
+COUNT_WITH_CV = "select count(*) as n from applications a join persons p on p.id = a.person_id join cvs c on c.id = a.cv_id"
 
 
 # ---------------------------------------------------------------- the screened list (steps 5, 7)
 @router.get("/api/jobs/{job_id}/applications")
 def applications(job_id: str, band: str | None = None, decision: str | None = None, shortlisted: bool | None = None,
                  tag: str | None = None, source_id: str | None = None, q: str | None = None, sort: str | None = None,
-                 limit: int = 50, offset: int = 0, track: str | None = None, facts: dict = Depends(current)):
+                 limit: int = 50, offset: int = 0, track: str | None = None, older: str = "show",
+                 facts: dict = Depends(current)):
     limit, offset = page(limit, offset)
+    if older not in ("hide", "show"):
+        raise ApiError(422, "bad_request", "Older is hide or show.", "older")
     jid = uid(job_id)
-    where, args = ["a.job_id = %s"], [jid]
+    where: list[str] = ["a.job_id = %s"]
+    args: list = [jid]
     keys = []
     if band:
         if band == "none":
@@ -204,6 +210,17 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         if not cur.fetchone():
             blocked(cur, "job", jid)
             raise NOT_FOUND
+        # default 75: with older=hide, CVs older than the client's age setting are left out and counted in hidden_old
+        age = library_ops.max_age_months(cur) if older == "hide" else None
+        hidden_old = 0
+        if age:
+            old_w = w + " and c.created_at < now() - make_interval(months => %s)"
+            cur.execute(COUNT_WITH_CV + old_w, (*args, age))
+            hidden_old = cur.fetchone()["n"]
+            where.append("exists (select 1 from cvs c where c.id = a.cv_id and"
+                         " c.created_at >= now() - make_interval(months => %s))")
+            args.append(age)
+            w = " where " + " and ".join(where)
         cur.execute(APP_SQL + w + f" order by {order} limit %s offset %s", (*args, limit, offset))
         apps = cur.fetchall()
         cur.execute("select count(*) as n from applications a join persons p on p.id = a.person_id" + w, args)
@@ -226,7 +243,7 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         if track == "filter":
             event(cur, "list.filtered", {"keys": "+".join(keys) or "none", "shown": total,
                                          "ai_calls_added": ai["calls"]}, job_id=str(jid))
-    return {"items": items, "total": total, "bands": bands,
+    return {"items": items, "total": total, "bands": bands, "hidden_old": hidden_old, "max_age_months": age,
             "ai": {"calls_added": ai["calls"], "cost_added_usd": float(ai["usd"])}, "order": sort}
 
 

@@ -3,7 +3,7 @@
 // exactly one settings.changed event naming the user. Counts are exact.
 import { Client, LEAD, eventTotal, letters, test } from './lib.mjs';
 
-/** @param {Client} c @param {string} path @param {any} [body] */
+/** @param {Client} c @param {string} method @param {string} path @param {any} [body] */
 const bad = async (c, method, path, body) => (await c.call(method, path, body)).body?.error?.code;
 
 test('step 63 settings that edit', async (check) => {
