@@ -64,6 +64,21 @@ Part B is the reviewer's reading of the diff.
 
 **Sees:** the diff, the repo, tool output. **Output:** one line per check with the number or the finding, file and line, and "fix now", "fix soon" or "note". "Fix now" items block the commit like a gate fail; "fix soon" items go on `issues.md` with the builder's role as owner; "note" items go to `lessons.md`.
 
+**Standing checklist** (from the first server-side gate 3, 4 Dec; rerun on every report that touches the server):
+
+1. Work in a clean worktree of `origin/main`; run `node tests/checks/health.ts`; paste the rows; report each number against its ceiling and against zero.
+2. `grep -rnE "insert into|update [a-z_.]+ set|delete from" app/api app/jobs app/ai | wc -l`: writes outside `app/core/ops/`. Not above the last count (52 on 4 Dec).
+3. `grep -rn "httpx\." app --include=*.py`: every outside call has a timeout and is not inside an open write transaction.
+4. `grep -n "^import\|^from" app/modules/*/__init__.py`: only `app.core.module_api`. For each module handler, find the `modules.emit` call that reaches it.
+5. For every action that removes or stops something (erase, stop, take back, budget, split): its event names the user, not only the role.
+6. Run the mask on a line with a phone number, an email and a name from three countries: nothing comes out unchanged with `scan_ok` true.
+7. Queue: read `work_claim` and `work_fail`. What happens to a row whose worker dies every time? The lease is longer than the longest outside timeout.
+8. `git diff <last gate>..HEAD -- db/schema.sql db/keep.sql db/seed`: for each change, what it does to a database that already holds data.
+9. For each test file in the diff: find one way it passes with the feature broken (`>=` where a count is exact, a pass on leftovers, a check of the wrong field).
+10. `wc -l app/*/*.py app/*/*/*.py | sort -rn | head`: a file past 400 lines needs a reason; open the three longest functions.
+11. Pick one list route in the diff and count its queries per row returned.
+12. Read each `CLAUDE.md` and architecture doc beside a changed file: one sentence that is no longer true is a finding.
+
 ## When they run
 
 | When | Gate 1 | Gate 2 | Gate 3 |
