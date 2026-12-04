@@ -14,7 +14,7 @@ const REASON_MIN = 20;
 type Act = { kind: 'up' | 'down' | 'reject' | 'hold' | 'pass'; row: ApplicationRow };
 
 /** One actions menu per CV. The same list opens from the button and from a right click. */
-export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: ApplicationRow) => void, unitId?: string) {
+export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: ApplicationRow) => void, unitId?: string, onShortlist?: (r: ApplicationRow) => void) {
   const me = useMe();
   const [menu, setMenu] = useState<{ row: ApplicationRow; x: number; y: number } | null>(null);
   const [act, setAct] = useState<Act | null>(null);
@@ -34,7 +34,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
       { label: t('act.hold'), disabled: !can('reject') || row.decision === 'hold', onPick: () => setAct({ kind: 'hold', row }) },
       { label: t('act.reject'), danger: true, disabled: !can('reject') || row.decision === 'reject', note: row.decision === 'reject' ? t('decision.reject') : undefined, onPick: () => setAct({ kind: 'reject', row }) },
       'sep',
-      { label: t('act.shortlist'), disabled: true, note: later },
+      { label: row.shortlisted ? t('sh.removeMenu') : t('sh.addMenu'), disabled: !onShortlist, onPick: () => onShortlist?.(row) },
       { label: t('act.note'), disabled: true, note: later },
       { label: t('act.tag'), onPick: () => setTagging(row) },
       'sep',

@@ -35,6 +35,7 @@ export function inBackground<T>(fn: () => T): T {
 /** True while a timed refresh runs (read by calls.ts). */
 export const backgroundNow = () => background;
 
+export const isBackground = () => background;
 
 async function request<T>(method: Method, path: string, body?: unknown, raw?: { data: Blob; headers: Record<string, string> }): Promise<T> {
   const isBackground = background; // read before the first await
@@ -113,9 +114,10 @@ export const api = {
   putCriteria: (id: string, criteria: Criterion[]) => request<Job>('PUT', `/api/jobs/${id}/criteria`, { criteria }),
   confirm: (id: string) => request<Job>('POST', `/api/jobs/${id}/confirm`),
   rescreen: (id: string) => request<Run>('POST', `/api/jobs/${id}/rescreen`),
+  setShortlist: (applicationId: string, on: boolean) => request<ApplicationRow>('PUT', `/api/applications/${applicationId}/shortlist`, { on }),
 
   // runs
-  startRun: (b: { job_id: string; source_id: string; consent_at: string; kind: 'upload' }) => request<Run>('POST', '/api/runs', b),
+  startRun: (b: { job_id: string; source_id?: string; consent_at?: string; kind: 'upload' }) => request<Run>('POST', '/api/runs', b),
   sendFile: (runId: string, file: File) =>
     request<{ upload_id: string; accept_ms: number }>('PUT', `/api/runs/${runId}/files`, undefined, {
       data: file,

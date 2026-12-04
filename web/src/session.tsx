@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { api, HttpError } from './api/client';
 import type { Session } from './api/types';
 import { forgetAll, whenSessionEnds } from './api/signout';
+import { applyUi } from './ui/lowhw';
 
 type Ctx = {
   session: Session | null;
@@ -25,6 +26,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ended, setEnded] = useState(false);
   const live = useRef<Session | null>(null);
   live.current = session;
+  if (session) applyUi(session.client.ui); // DONE 85: before the children draw, so no animation starts on a low-hardware client
   // Gate 3, B3.1: a 401 from any call ends the session here, once: caches are emptied, the shell unmounts
   // (so every timer stops) and RequireSession sends the user to sign in, back to this page after.
   useEffect(() => {

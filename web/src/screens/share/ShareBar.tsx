@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api } from '../../api/client';
+import type { ApplicationRow, Job } from '../../api/types';
+import { share, type Hidden, type LinkRow } from '../../api/share';
+import { useMe } from '../../session';
+import { t, tn } from '../../i18n';
+import { useChanged } from '../../ui/motion';
+import { levelHint, levelName, kindsList, msg, stateName } from './words';
+import { SendDialog } from './SendDialog';
+import { BeforeAfter } from './BeforeAfter';
+
+/** The shortlist on the job page: the count, "Hide identity" in one click, the before and after, and "Send for review". */
+export default function ShareBar({ job }: { job: Job }) {
+  const me = useMe();
+  const levels = me.client.link_levels || [];
+  const [level, setLevel] = useState(levels[0] || '');
+  const [hidden, setHidden] = useState<Hidden | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [send, setSend] = useState(params.get('send') === '1');
+  const [sentN, setSentN] = useState(0);
+  const [compare, setCompare] = useState(false);
+  const n = job.counts.shortlisted;
+  const changed = useChanged(n);
+
+  // Someone was added or taken off: what was hidden no longer covers the list.
+  useEffect(() => setHidden(null), [n]);
+
+  const hide = async (): Promise<boolean> => {
+    setBusy(true);
+    setError(null);
+    try {
+      setHidden(await share.hideIdentity(job.id, level || undefined));
+      return true;
+    } catch (e) {
+      setError(msg(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={`panel sharebar${changed ? ' flash' : ''}`} aria-label={t('sh.title')}>
+      <div className="sb-main">
+        <div className="sb-count" role="status">
+          <b className="num">{n}</b>
+          <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
+        </div>
+        {n === 0 ? (
+          <p className="hint grow">{t('sh.empty')}</p>
+        ) : (
+          <div className="sb-actions row wrap">
+            {levels.length > 1 && (
+              <div className="seg" role="group" aria-label={t('sh.level')}>
+                {levels.map((l) => (
+                  <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)} title={levelHint(l)}>
+                    {levelName(l)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className={`btn${hidden ? '' : ' primary'}`} onClick={hide} disabled={busy} title={t('sh.hideHint')}>
+              {busy ? t('sh.hiding') : t('sh.hide')}
+            </button>
+            <button className="btn" onClick={() => setCompare(true)}>
+              {t('sh.preview')}
+            </button>
+            <button className={`btn${hidden ? ' primary' : ''}`} onClick={() => setSend(true)}>
+              {t('sh.send')}
+            </button>
+          </div>
+        )}
+        <Link className="sb-links nowrap" to={`/links?job=${job.id}`}>
+          {t('sh.linksFor')}
+        </Link>
+      </div>
+      {n > 0 && levels.length === 1 && <p className="hint sb-note">{t('sh.levelOne', { level: levelName(levels[0]), hint: levelHint(levels[0]) })}</p>}
+      {error && (
+        <div className="notice bad" role="alert" style={{ marginTop: 8 }}>
+          {error}
+        </div>
+      )}
+      {hidden && (
+        <div className="notice good sb-result" role="status" style={{ marginTop: 8 }}>
+          <span>
+            <b>{tn('sh.hiddenAt', hidden.made || hidden.people, { level: levelName(hidden.level || level) })}</b> {kindsList(hidden.counts) && t('sh.replaced', { list: kindsList(hidden.counts) })}{hidden.held > 0 && ` ${tn('sh.held', hidden.held)}`}
+          </span>
+        </div>
+      )}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} />}
+      {send && (
+        <SendDialog
+          job={job}
+          hidden={!!hidden}
+          hide={hide}
+          onClose={() => {
+            setSend(false);
+            setSentN((x) => x + 1);
+            if (params.has('send')) setParams({}, { replace: true });
+          }}
+        />
+      )}
+      {compare && <BeforeAfter job={job} level={level} onClose={() => setCompare(false)} />}
+    </section>
+  );
+}
+
+/** Who is on the shortlist, to whom it went, and what still waits (DONE 91). */
+function Who({ job, n, refresh }: { job: Job; n: number; refresh: number }) {
+  const [rows, setRows] = useState<ApplicationRow[]>([]);
+  const [links, setLinks] = useState<LinkRow[]>([]);
+  useEffect(() => {
+    let live = true;
+    void api.applications(job.id, { shortlisted: true, sort: 'best_first', limit: 50 }).then((a) => live && setRows(a.items.filter((r) => r.shortlisted)), () => {});
+    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {});
+    return () => {
+      live = false;
+    };
+  }, [job.id, n, refresh]);
+  return (
+    <div className="sb-who">
+      <ul className="sb-people" aria-label={t('sl.who')}>
+        {rows.map((r) => (
+          <li key={r.id} className="chip on">
+            {r.card.name}
+          </li>
+        ))}
+      </ul>
+      <p className="hint">
+        <b>{t('sl.sentTo')}: </b>
+        {links.length === 0
+          ? t('sl.notSent')
+          : links.map((l, i) => (
+              <span key={l.id}>
+                {i > 0 && '; '}
+                <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
+              </span>
+            ))}
+      </p>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
 import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Mark, Pager, Track, ago, toast, useLoad, usePoll, usdSmall } from '../../ui/kit';
 import { QuickLookPanel } from './QuickLook';
+import { Over } from './Over';
 import { useCvActions } from './actions';
 import { JobSteps } from './steps';
 import { Num, stagger, useChanged } from '../../ui/motion';
@@ -11,6 +12,9 @@ import { JobHead, JobText } from './JobHead';
 import { TagFilter } from '../../ui/TagPicker';
 import { tellApart } from '../../ui/sameName';
 import { t, tn } from '../../i18n';
+import { ShareBar } from '../share';
+import { setShortlist } from '../share/toggle';
+import { msg } from '../share/words';
 
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
@@ -62,7 +66,18 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   };
   const crit = useMemo(() => new Map(job.criteria.map((c) => [c.id!, c])), [job.criteria]);
   const saved = (r: ApplicationRow) => setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x)));
-  const actions = useCvActions(saved, (r) => setSel(r.id), job.unit.id);
+  // Step 12: one person on the shortlist or off it; the job's count is read again.
+  const toggleShortlist = async (r: ApplicationRow) => {
+    try {
+      const u = await setShortlist(r, !r.shortlisted);
+      saved(u);
+      toast(t(u.shortlisted ? 'sh.added' : 'sh.removed', { name: r.card.name }));
+      void api.job(job.id).then(onChange, () => {});
+    } catch (e) {
+      toast(msg(e));
+    }
+  };
+  const actions = useCvActions(saved, (r) => setSel(r.id), job.unit.id, toggleShortlist);
   const selected = rows?.find((r) => r.id === sel) || null;
   const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
   const filtered = !!(f.band || f.decision || f.source_id || f.tag || f.q);
@@ -74,7 +89,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
       toast(tn('scr.again', r.ai_calls, { cost: usdSmall(r.cost_usd) }));
       setN((x) => x + 1);
     } catch (e) {
-      toast((e as Error).message);
+      toast(msg(e));
     }
   };
 
@@ -92,6 +107,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
         )}
       </JobHead>
       <JobText job={job} onChange={onChange} />
+      {job.status === 'confirmed' && <ShareBar job={job} />}
 
       {liveRun && (
         <div className="liverun">
@@ -195,6 +211,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
                       on={r.id === sel}
                       onOpen={() => setSel(r.id)}
                       onMenu={(x, y) => actions.open(r, x, y)}
+                      onShortlist={() => toggleShortlist(r)}
                     />
                   ))}
                 </ul>
@@ -202,13 +219,14 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
               <Pager total={meta.total} offset={offset} limit={LIMIT} onPage={setOffset} />
               {!filtered && f.sort === 'best_first' && rows.length > 0 && <p className="hint" style={{ padding: '4px 2px' }}>{t('scr.orderHint')}</p>}
             </div>
-            <aside className="split-side" aria-label={t('ql.label')}>
-              {selected ? (
-                <QuickLookPanel row={selected} job={job} crit={crit} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} />
-              ) : (
-                <JobAsks criteria={job.criteria} />
-              )}
+            <aside className="split-side" aria-label={t('scr.asks')}>
+              <JobAsks criteria={job.criteria} />
             </aside>
+            {selected && (
+              <Over onClose={() => setSel(null)}>
+                <QuickLookPanel row={selected} job={job} crit={crit} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
+              </Over>
+            )}
           </div>
         </>
       )}
@@ -240,7 +258,7 @@ export function summary(r: ApplicationRow, crit: Map<string, Criterion>) {
   return { must, nice, missing, partly, unchecked, niceMet };
 }
 
-function CvRow({ r, i, crit, apart, on, onOpen, onMenu }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void }) {
+function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void; onShortlist: () => void }) {
   const s = summary(r, crit);
   // After a move or a decision, the row flashes once and the changed chip flips in.
   const changed = useChanged(`${r.person_band}|${r.decision}`);
@@ -324,6 +342,9 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu }: { r: ApplicationRow; i
             {DECISION_LABEL[r.decision]}
           </span>
         )}
+        <button className={`btn small cv-sl${r.shortlisted ? ' on' : ''}`} aria-pressed={r.shortlisted} aria-label={t(r.shortlisted ? 'sh.removeFor' : 'sh.addFor', { name: r.card.name })} onClick={onShortlist}>
+          {r.shortlisted ? t('sh.on') : t('sh.add')}
+        </button>
       </span>
       <button
         className="btn small ghost cv-more"

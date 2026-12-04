@@ -1,0 +1,52 @@
+// Tiếng Việt cho ui-m: trang Mô-đun, câu hỏi khi tạo vị trí, chọn ngày nhanh, các màn hình ít bấm.
+// Cùng các khóa với modules.en.ts. "CV" giữ nguyên như nhà tuyển dụng vẫn nói.
+import type { modulesEn } from './modules.en';
+
+export const modulesVi: Record<keyof typeof modulesEn, string> = {
+  'nav.modules': 'Mô-đun',
+  'mod.title': 'Mô-đun',
+  'mod.sub': 'Những gì chạy cùng phần lõi cho khách hàng của bạn, và việc gần nhất mỗi mô-đun đã làm.',
+  'mod.on': 'Đang bật',
+  'mod.off': 'Đang tắt',
+  'mod.last': 'Việc gần nhất',
+  'mod.never': 'Chưa làm việc gì.',
+  'mod.none': 'Khách hàng này chỉ dùng phần lõi.',
+  'mod.noneLong': 'Mọi bước đều chạy được khi không có mô-đun: tạo vị trí, xác nhận tiêu chí, tải CV, sàng lọc, lập shortlist, gửi duyệt.',
+  'mod.error': 'Không tải được danh sách mô-đun. Hãy thử lại.',
+  'mod.count.one': '{n} mô-đun',
+  'mod.count.other': '{n} mô-đun',
+  'mod.n.hcm': 'Vị trí trong HCM',
+  'mod.d.hcm': 'Kiểm tra vị trí của công việc mới có trong HCM và có ngân sách không. Nếu không, hỏi trước khi làm tiếp.',
+  'mod.n.light_screen': 'Màn hình nhẹ',
+  'mod.d.light_screen': 'Hiển thị không hiệu ứng chuyển động và gọn hơn, cho máy ít bộ nhớ.',
+  'mod.n.linkedin': 'Nhập từ LinkedIn',
+  'mod.d.linkedin': 'Một cú bấm đưa các CV mới đang chờ trên LinkedIn vào một lượt chạy.',
+  'mod.n.mock_import': 'Nhập CV mẫu',
+  'mod.d.mock_import': 'Thêm một loạt CV mẫu có sẵn vào vị trí, bấm nhiều lần cũng an toàn.',
+  'mod.n.notify': 'Email và thông báo',
+  'mod.d.notify': 'Hiện từng tin nhắn trên màn hình và ghi một dòng vào nhật ký. Không có gì được gửi thật.',
+  'mod.n.pod_wall': 'Tường ngăn nhóm khách hàng',
+  'mod.d.pod_wall': 'Giữ người và vị trí của mỗi nhóm khách hàng tách khỏi các nhóm khác.',
+  'mod.n.anonymous_review': 'Khách hàng duyệt ẩn danh',
+  'mod.d.anonymous_review': 'Gửi shortlist cho khách hàng với tên và thông tin liên hệ được ẩn.',
+  'mod.n.placed_restriction': 'Giới hạn người đã nhận việc',
+  'mod.d.placed_restriction': 'Giữ người đã được nhận ở lại đúng nhóm của vị trí họ được nhận.',
+
+  'hcm.title': 'Kiểm tra trước khi làm tiếp',
+  'hcm.go': 'Vẫn tiếp tục',
+  'hcm.back': 'Chọn vị trí khác',
+  'hcm.note': 'Nếu tiếp tục, vị trí sẽ được tạo và lựa chọn của bạn được ghi vào nhật ký.',
+
+  'qd.date': 'Chọn ngày',
+  'qd.days.one': 'Sau {n} ngày',
+  'qd.days.other': 'Sau {n} ngày',
+  'qd.quick': 'Chọn nhanh',
+
+  'jobs.upload': 'Tải CV lên',
+  'jobs.openList': 'Mở danh sách',
+  'jobs.th.actions': 'Thao tác',
+  'nj.makeFrom': 'Tạo vị trí từ mẫu này',
+  'nj.makeFromAria': 'Tạo ngay vị trí từ {title}',
+  'nj.makingFrom': 'Đang tạo vị trí...',
+  'nj.tplOneClick': 'Một cú bấm tạo vị trí từ mẫu và mở nó ra. Muốn đổi tên hoặc nội dung, dùng biểu mẫu bên dưới.',
+};

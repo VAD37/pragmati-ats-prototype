@@ -1,0 +1,340 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
+import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPerson } from '../../api/share';
+import { t, tn } from '../../i18n';
+import { Logo, brandVars } from '../../ui/brand';
+import { Prefs } from '../../ui/prefs';
+import { Mark, RESULT_LABEL, when } from '../../ui/kit';
+import { levelHint, levelName, answerName, msg } from '../share/words';
+
+// The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
+// the colour and the name come from what the guest routes send. It shows only what the link's level shows.
+type Why = 'wrong' | 'locked' | 'ended' | 'taken_back' | 'session' | 'offline' | 'other';
+const NEUTRAL = { accent: '#3a4a5c' };
+
+/** Which plain message a refusal gets. The server names a `reason` when it can; else its own words say which. */
+function whyOf(e: unknown): Why {
+  if (!(e instanceof GuestError)) return 'other';
+  if (e.status === 0) return 'offline';
+  const r = `${e.reason || ''} ${e.message}`.toLowerCase();
+  if (/page has ended|open the link again/.test(r)) return 'session';
+  if (/taken[ _]back|taken this link back|withdrawn/.test(r)) return 'taken_back';
+  if (/locked|too many/.test(r)) return 'locked';
+  if (/ended|expired/.test(r)) return 'ended';
+  if (e.status === 401) return 'session';
+  if (e.code === 'link_refused') return 'wrong';
+  return 'other';
+}
+
+export default function Guest() {
+  const { code: fromPath } = useParams();
+  const { hash } = useLocation();
+  // The code can ride after # (so it reaches no server log) or sit in the path.
+  const code = (fromPath || hash.replace(/^#/, '')).trim();
+  const [list, setList] = useState<GuestList | null>(null);
+  const [note, setNote] = useState<Why | null>(null);
+  const [client, setClient] = useState<GuestClient | null>(null);
+
+  const read = useCallback(async (): Promise<boolean> => {
+    try {
+      const l = await guest.shortlist();
+      setList(l);
+      if (l.client) setClient(l.client);
+      return true;
+    } catch (e) {
+      setList(null);
+      setNote(whyOf(e));
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    document.title = client ? `${client.name}, ${t('g.brandLine')}` : t('g.brandLine');
+  }, [client]);
+
+  const accent = client?.accent || NEUTRAL.accent;
+  return (
+    <div className="branded guest" style={brandVars({ accent })}>
+      <header className="g-head">
+        <div className="g-brand">
+          {client ? <Logo brand={client} name={client.name} size={40} /> : <span className="g-lock" aria-hidden="true">&#128274;</span>}
+          <div>
+            <b>{client?.name || t('g.brandLine')}</b>
+            {client && <span className="g-sub">{t('g.brandLine')}</span>}
+          </div>
+        </div>
+        <Prefs />
+      </header>
+      <main className="g-main" id="main">
+        {list ? <Shortlist list={list} reload={read} lost={(w) => (setList(null), setNote(w))} /> : <Password code={code} note={note} onOpen={read} />}
+        <p className="g-only hint">{t('g.only')}</p>
+      </main>
+    </div>
+  );
+}
+
+function Password({ code, note, onOpen }: { code: string; note: Why | null; onOpen: () => Promise<boolean> }) {
+  const [pw, setPw] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [why, setWhy] = useState<Why | 'empty' | null>(note);
+  useEffect(() => setWhy(note), [note]);
+  const closed = why === 'locked' || why === 'ended' || why === 'taken_back';
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!pw.trim()) return setWhy('empty');
+    setBusy(true);
+    setWhy(null);
+    try {
+      await guest.open(code, pw.trim());
+      if (!(await onOpen())) setWhy('other');
+    } catch (err) {
+      setWhy(whyOf(err));
+    }
+    setBusy(false);
+  };
+
+  return (
+    <section className="g-card g-pw" aria-labelledby="g-pw-h">
+      <h1 id="g-pw-h">{t('g.pw.title')}</h1>
+      {!code ? (
+        <p className="g-msg bad" role="alert">
+          {t('g.pw.nocode')}
+        </p>
+      ) : (
+        <form onSubmit={submit} noValidate>
+          <p className="lede">{t('g.pw.lead')}</p>
+          <label className="field" htmlFor="g-pw">
+            <span>{t('g.pw.label')}</span>
+          </label>
+          <div className="g-pw-row">
+            <input
+              id="g-pw"
+              className={`input${why && why !== 'session' ? ' bad' : ''}`}
+              type={show ? 'text' : 'password'}
+              value={pw}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+              disabled={closed}
+              aria-describedby={why ? 'g-pw-msg' : undefined}
+              aria-invalid={!!why && why !== 'session'}
+              onChange={(e) => (setPw(e.target.value), why === 'empty' && setWhy(null))}
+            />
+            <button type="button" className="btn" onClick={() => setShow(!show)} aria-pressed={show}>
+              {show ? t('g.pw.hide') : t('g.pw.show')}
+            </button>
+          </div>
+          {why && (
+            <p id="g-pw-msg" className={`g-msg${why === 'session' ? '' : ' bad'}`} role="alert">
+              {why === 'empty' ? t('g.pw.empty') : t(`g.refused.${why}` as 'g.refused.wrong')}
+            </p>
+          )}
+          <button className="btn primary g-big" disabled={busy || closed}>
+            {busy ? t('g.pw.opening') : t('g.pw.go')}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Promise<boolean>; lost: (w: Why) => void }) {
+  const total = list.people.length;
+  const answered = list.people.filter((p) => p.answer).length;
+  return (
+    <>
+      <section className="g-top">
+        <h1>{list.job_title}</h1>
+        <p className="muted">
+          {list.reviewer_label ? `${t('g.shared', { who: list.reviewer_label })}. ` : ''}
+          {t('g.level', { level: levelName(list.level), hint: levelHint(list.level) })}
+        </p>
+        {list.ends_at && <p className="hint">{t('g.ends', { at: when(list.ends_at) })}</p>}
+        {total > 0 && (
+          <div className="g-progress" role="status">
+            <span className="bar" aria-hidden="true">
+              <i style={{ width: `${(answered / total) * 100}%` }} />
+            </span>
+            <b className="num">{t('g.progress', { a: answered, b: total })}</b>
+          </div>
+        )}
+        {total > 0 && answered === total && (
+          <p className="notice good" role="status">
+            {t('g.done')}
+          </p>
+        )}
+      </section>
+      {total === 0 ? (
+        <p className="g-card">{t('g.noPeople')}</p>
+      ) : (
+        <ol className="g-people">
+          {list.people.map((p, i) => (
+            <Person key={p.token} card={p} n={i + 1} onSaved={reload} lost={lost} />
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+const VALUES = ['yes', 'hold', 'no'] as const;
+const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
+
+function Person({ card, n, onSaved, lost }: { card: GuestCard; n: number; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
+  const [more, setMore] = useState(false);
+  const [detail, setDetail] = useState<GuestPerson | null>(null);
+  const [v, setV] = useState<(typeof VALUES)[number] | ''>('');
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!more || detail) return;
+    guest.person(card.token).then(setDetail, (e) => {
+      const w = whyOf(e);
+      if (w !== 'other') lost(w);
+    });
+  }, [more, detail, card.token, lost]);
+
+  const send = async () => {
+    if (!v) return setError(t('g.pick'));
+    setBusy(true);
+    setError(null);
+    try {
+      await guest.answer(card.token, v, comment.trim());
+      await onSaved();
+    } catch (e) {
+      const w = whyOf(e);
+      if (e instanceof GuestError && e.code === 'already_answered') {
+        setError(t('g.already'));
+        await onSaved();
+      } else if (w !== 'other' && w !== 'wrong') lost(w);
+      else setError(msg(e));
+    }
+    setBusy(false);
+  };
+
+  const name = card.label || t('g.person', { n });
+  const sub = [card.title, card.years != null ? tn('cv.years', card.years) : null].filter(Boolean).join(', ');
+  return (
+    <li className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
+      <div className="g-p-head">
+        <span className="g-n" aria-hidden="true">
+          {n}
+        </span>
+        <div className="grow">
+          <h2>{name}</h2>
+          {sub && <p className="muted">{sub}</p>}
+          {(card.employer || card.place) && (
+            <p className="g-meta">
+              {card.employer && (
+                <span>
+                  <span className="hint">{t('g.employer')}: </span>
+                  {card.employer}
+                </span>
+              )}
+              {card.place && (
+                <span>
+                  <span className="hint">{t('g.place')}: </span>
+                  {card.place}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+      <button className="linkbtn g-more" aria-expanded={more} onClick={() => setMore(!more)}>
+        {more ? t('g.less') : t('g.more')}
+      </button>
+      {more && (
+        <div className="g-quotes">
+          {!detail ? (
+            <p className="hint">{t('common.loading')}</p>
+          ) : (
+            <>
+              {detail.results.length > 0 && (
+                <>
+                  <h3>{t('g.checks')}</h3>
+                  <ul className="ev">
+                    {detail.results.map((r, i) => (
+                      <li key={i} className={`ev-item ${r.result}`}>
+                        <Mark r={r.result} />
+                        <div className="grow">
+                          <div className="ev-c">
+                            <span>{r.text}</span>
+                            <span className="hint nowrap">{r.must ? t('ql.must') : t('ql.nice')}</span>
+                          </div>
+                          {r.quote ? <q className="ba-q">{r.quote}</q> : <div className="ev-none">{RESULT_LABEL[r.result]}</div>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {detail.body?.kind === 'short' && detail.body.roles.length > 0 && (
+                <>
+                  <h3>{t('g.work')}</h3>
+                  <ul className="plain">
+                    {detail.body.roles.map((r, i) => (
+                      <li key={i}>{r}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {detail.body?.kind === 'text' && (
+                <>
+                  <h3>{t('g.cvText')}</h3>
+                  <div className="reader">
+                    {detail.body.pages.map((pg) => (
+                      <div key={pg.page} className="sheet">
+                        {pg.lines.map((l, i) => (
+                          <p key={i} className="ln">
+                            {l}
+                          </p>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      {card.answer ? (
+        <div className={`g-answered ${card.answer.value}`} role="status">
+          <b>{t('g.answered', { value: answerName(card.answer.value) })}</b>
+          {card.answer.comment && <p>{card.answer.comment}</p>}
+        </div>
+      ) : (
+        <fieldset className="g-answer">
+          <legend>{t('g.q')}</legend>
+          <div className="g-choices" role="radiogroup" aria-label={t('g.q')}>
+            {VALUES.map((x) => (
+              <button key={x} type="button" role="radio" aria-checked={v === x} className={`g-choice ${x}${v === x ? ' on' : ''}`} onClick={() => (setV(x), setError(null))}>
+                <b>{answerName(x)}</b>
+                <span>{t(HINT[x])}</span>
+              </button>
+            ))}
+          </div>
+          <label className="field" htmlFor={`c-${card.token}`}>
+            <span>{t('g.comment')}</span>
+          </label>
+          <textarea id={`c-${card.token}`} className="input" rows={3} maxLength={1000} value={comment} placeholder={t('g.commentPh')} onChange={(e) => setComment(e.target.value)} />
+          {error && (
+            <p className="g-msg bad" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="button" className="btn primary g-big" onClick={send} disabled={busy}>
+            {busy ? t('g.sending') : t('g.send')}
+          </button>
+        </fieldset>
+      )}
+    </li>
+  );
+}

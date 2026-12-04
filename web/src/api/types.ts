@@ -25,11 +25,13 @@ export interface Brand {
 export interface Session {
   user: SessionUser;
   // job_ref: the client's outside reference for a job (its own `label`); null: no field. unit_kinds: the client's words, in its order.
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[] } & Brand;
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[]; ui?: ClientUi } & Brand;
   units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
 }
+/** How the client's screens are drawn (the light-screen module sets it): motion off and compact spacing for weak machines. Missing: full and normal. */
+export type ClientUi = { motion?: 'off' | 'full'; density?: 'compact' | 'normal' };
 export type JobRefSetting = { label: string; required: boolean; lookup?: boolean };
 export type UnitKind = { kind: string; word: string; plural: string };
 /** A unit of the client. The word on screen is its kind_label, from the client's data, never from code. */
@@ -125,6 +127,7 @@ export interface NewJob {
   place?: string;
   pay_band?: string;
   external_ref?: string;
+  confirmed?: boolean; // DONE 86: sent again after a module asked and the recruiter chose to go on
 }
 /** GET /api/cvs/{id}/text: the read text by page and line. */
 export interface CvText {
@@ -202,6 +205,7 @@ export interface AppQuery {
   decision?: string;
   source_id?: string;
   tag?: string;
+  shortlisted?: boolean;
   q?: string;
   sort?: 'missing_first' | 'best_first';
   limit?: number;

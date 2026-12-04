@@ -21,12 +21,15 @@ const CostPage = lazyPage(() => import('./screens/Cost'), 'CostPage');
 const AiCheckPage = lazyPage(() => import('./screens/AiCheck'), 'AiCheckPage');
 const Activity = lazyPage(() => import('./screens/Activity'), 'Activity');
 const Settings = lazyPage(() => import('./screens/Settings'), 'Settings');
+const ModulesPage = lazyPage(() => import('./screens/modules/ModulesPage'), 'ModulesPage');
 const OpsPage = lazyPage(() => import('./screens/admin/pages'), 'OpsPage');
 const NumbersPage = lazyPage(() => import('./screens/admin/pages'), 'NumbersPage');
 const ErasuresPage = lazyPage(() => import('./screens/admin/pages'), 'ErasuresPage');
+import { GuestPage, LinkPage, LinksPage, ShortlistsPage } from './screens/share';
 import { Toaster } from './ui/kit';
 import { LangProvider, startLang } from './i18n';
 import { startTheme } from './ui/prefs';
+import { startUi } from './ui/lowhw';
 import { Boundary } from './ui/Boundary';
 import { lazyPage } from './ui/lazy';
 
@@ -38,6 +41,8 @@ function App() {
       <SessionProvider>
         <Routes>
           <Route path="/sign-in" element={<SignIn />} />
+          <Route path="/r" element={<GuestPage />} />
+          <Route path="/r/:code" element={<GuestPage />} />
           <Route
             element={
               <RequireSession>
@@ -53,9 +58,13 @@ function App() {
             <Route path="cvs" element={<Library />} />
             <Route path="runs" element={<Runs />} />
             <Route path="runs/:id" element={<RunPage />} />
+            <Route path="shortlists" element={<ShortlistsPage />} />
+            <Route path="links" element={<LinksPage />} />
+            <Route path="links/:id" element={<LinkPage />} />
             <Route path="activity" element={<Activity />} />
             <Route path="cost" element={<CostPage />} />
             <Route path="ai-check" element={<AiCheckPage />} />
+            <Route path="modules" element={<ModulesPage />} />
             <Route path="settings" element={<Settings />} />
             <Route path="ops" element={<OpsPage />} />
             <Route path="numbers" element={<NumbersPage />} />
@@ -72,4 +81,5 @@ function App() {
 }
 
 startTheme();
+startUi();
 void startLang().then(() => createRoot(document.getElementById('root')!).render(<App />));

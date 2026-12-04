@@ -29,6 +29,8 @@ export function Shell() {
           </NavLink>
           <NavLink to="/jobs">{t('nav.jobs')}</NavLink>
           <NavLink to="/cvs">{t('nav.cvs')}</NavLink>
+          <NavLink to="/shortlists">{t('nav.shortlists')}</NavLink>
+          <NavLink to="/links">{t('nav.links')}</NavLink>
           <NavLink to="/runs">
             <span>{t('nav.runs')}</span>
             {runningCount > 0 && <span className="count">{t('nav.running', { n: runningCount })}</span>}
@@ -38,6 +40,7 @@ export function Shell() {
           <NavLink to="/cost">{t('nav.cost')}</NavLink>
           <NavLink to="/ai-check">{t('nav.aiCheck')}</NavLink>
           <NavLink to="/ops">{t('nav.ops')}</NavLink>
+          <NavLink to="/modules">{t('nav.modules')}</NavLink>
           <NavLink to="/settings">{t('nav.settings')}</NavLink>
         </nav>
         <div className="me">

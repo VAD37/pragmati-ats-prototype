@@ -4,6 +4,8 @@ import { api } from '../api/client';
 import type { Event } from '../api/types';
 import { t, tn } from '../i18n';
 import { ago, useLoad } from './kit';
+import { useNeeds } from '../screens/share/useNeeds';
+import { NeedLine } from '../screens/share/NeedLine';
 
 // DONE 73: a bell with a count, opening "Recent": this client's last events from the activity route, newest first.
 // The count is events since the panel was last opened, kept in this browser per user. Read again on each page change; no timer.
@@ -31,6 +33,12 @@ function line(e: Event): Line | null {
       return { e, text: t('recent.finished', { job, ok: num('ok'), failed: num('failed') }), to: toRun };
     case 'application.decided':
       return { e, text: t('recent.decided', { job }), to: toJob };
+    case 'link.made':
+      return { e, text: t('recent.linkMade', { job }), to: e.link_id ? `/links/${e.link_id}` : '/links' };
+    case 'review.answered':
+      return { e, text: t('recent.reviewAnswered', { job }), to: e.link_id ? `/links/${e.link_id}` : '/links' };
+    case 'review.confirmed':
+      return { e, text: t('recent.confirmed2', { job }), to: toJob };
     case 'ai.call_refused':
       return { e, text: t('recent.aiRefused'), to: '/cost' };
     default:
@@ -51,7 +59,9 @@ export function Bell({ userCode }: { userCode: string }) {
     .filter((x): x is Line => !!x)
     .sort((a, b) => Date.parse(b.e.at) - Date.parse(a.e.at))
     .slice(0, KEEP);
-  const fresh = lines.filter((x) => !seen || Date.parse(x.e.at) > Date.parse(seen)).length;
+  // What waits for a click ("Needs you") counts on the bell until it is done; an answer's own event is not counted twice.
+  const needs = useNeeds(loc.pathname).items;
+  const fresh = lines.filter((x) => x.e.name !== 'review.answered' && (!seen || Date.parse(x.e.at) > Date.parse(seen))).length + needs.length;
 
   const toggle = () => {
     if (!open && lines[0]) {
@@ -92,6 +102,16 @@ export function Bell({ userCode }: { userCode: string }) {
               {t('recent.all')}
             </Link>
           </header>
+          {needs.length > 0 && (
+            <>
+              <h3 className="recent-sub">{t('ny.bell')}</h3>
+              <ul className="todo needs-list">
+                {needs.slice(0, 4).map((n, i) => (
+                  <NeedLine key={n.key} n={n} i={i} />
+                ))}
+              </ul>
+            </>
+          )}
           {events.error ? (
             <p className="hint pad">{t('recent.failed')}</p>
           ) : !events.data ? (

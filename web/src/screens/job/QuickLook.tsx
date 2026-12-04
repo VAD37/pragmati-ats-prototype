@@ -36,7 +36,7 @@ export function useQuickLook(cvId: string) {
   return { data, error, reload: () => setN((x) => x + 1) };
 }
 
-export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; onMenu: (x: number, y: number) => void; onClose: () => void }) {
+export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; onMenu: (x: number, y: number) => void; onClose: () => void; onShortlist?: () => void }) {
   const ql = useQuickLook(row.card.cv_id);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   const s = summary(row, crit);
@@ -61,8 +61,13 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: Appli
             {t('cv.ref', { ref: ref(row.card.cv_id) })}
           </p>
         </div>
+        {onShortlist && (
+          <button className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
+            {row.shortlisted ? t('sh.on') : t('sh.addMenu')}
+          </button>
+        )}
         <button
-          className="btn primary small"
+          className="btn small"
           aria-haspopup="menu"
           onClick={(e) => {
             const b = e.currentTarget.getBoundingClientRect();

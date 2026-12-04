@@ -7,6 +7,7 @@ import { Failed, Loading, Track, ago, plural, useLoad } from '../ui/kit';
 import { jobState } from './Jobs';
 import { Logo, unitsLine } from '../ui/brand';
 import { GlowGroup, Num as Count } from '../ui/motion';
+import { AnswersPanel } from './share';
 
 export function Home() {
   const me = useMe();
@@ -37,9 +38,11 @@ export function Home() {
         <Num label="CVs held" n={h.cvs_held} to="/cvs" />
         <Num label="Jobs open" n={h.jobs_open} to="/jobs" />
         <Num label="Runs in progress" n={h.runs_running} to="/runs" />
-        <Num label="Links waiting" n={h.links_waiting} later="Comes with sharing" />
-        <Num label="Answers for you" n={h.answers_waiting} later="Comes with sharing" />
+        <Num label="Links waiting" n={h.links_waiting} to="/links" later="Comes with sharing" />
+        <Num label="Answers for you" n={h.answers_waiting} to="/links" later="Comes with sharing" />
       </GlowGroup>
+
+      <AnswersPanel />
 
       <div className="homegrid">
         <section className="panel">

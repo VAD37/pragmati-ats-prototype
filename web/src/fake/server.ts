@@ -3,6 +3,8 @@
 import raw from './data.json';
 import type { ApplicationRow, Band, Criterion, Job, Run, RunItem, Session } from '../api/types';
 import { adminRoute, ageFilter } from './admin';
+import { guestRoute, shareHome, shareRoute } from './share';
+import { installModules, modulesRoute } from './modules';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D: any = structuredClone(raw);
@@ -32,6 +34,7 @@ for (const rows of Object.values(D.applications) as any[]) {
   }
 }
 // The clients, from data.json: brand, job_ref, unit_kinds and each unit's kind words and parent come from make-fake.mjs.
+installModules(D); // ui-m: the light-screen setting, the third client
 const CLIENTS = Object.keys(D.units);
 // Round 002 wave 4 (ui3): what the screens now read that data.json does not hold.
 // The job description: the text the job was made from; for sample jobs, written from the job's criteria.
@@ -150,6 +153,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     sessionStorage.setItem('fakeUser', x.code);
     return ok(x.session as Session);
   }
+  const guestReply = guestRoute(D, method, p, body); // steps 14 and 15: no sign-in
+  if (guestReply) return guestReply;
   const user = me();
   if (!user) return err(401, 'not_signed_in', 'Your session ended. Sign in again to continue.');
   if (p === '/session' && method === 'GET') return ok(user.session);
@@ -158,8 +163,12 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     return ok(undefined, 204);
   }
   const ck = user.client_key;
+  const modReply = modulesRoute(D, user, method, p, body); // ui-m: modules, the HCM question
+  if (modReply) return modReply;
   const adm = adminRoute({ D, user, ck, method, p, q, body, live, tick, cvVisible, jobVisible }); // ui-c: settings, people, erase, ops, library
   if (adm) return adm;
+  const shareReply = shareRoute(D, user, method, p, q, body); // steps 12, 13 and 16
+  if (shareReply) return shareReply;
 
   if (p === '/units') return ok({ items: user.session.units, total: user.session.units.length });
   if (p === '/sources') return ok({ items: D.sources[ck].map(strip), total: D.sources[ck].length });
@@ -294,7 +303,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     if (j.status !== 'confirmed') return err(409, 'criteria_not_confirmed', 'Screening starts after the criteria are confirmed. Confirm them first.');
     const open = D.runs.filter((r: any) => r._client === ck && r.status === 'running' && r.kind === 'upload' && !r.closed).length;
     if (open >= 2) return err(429, 'too_many_runs', 'Two batches are already running. Wait for one to finish, then upload.');
-    const src = D.sources[ck].find((s: any) => s.id === body.source_id);
+    const src = body.source_id ? D.sources[ck].find((s: any) => s.id === body.source_id) : (D.sources[ck].find((s: any) => s.name === 'Uploaded by hand') || (D.sources[ck].push({ id: uid(), name: 'Uploaded by hand', kind: 'other' }), D.sources[ck][D.sources[ck].length - 1])); // ui-c: no source picked is "Uploaded by hand"
     const r: any = { id: uid(), kind: 'upload', job: { id: j.id, title: j.title }, source: src ? { id: src.id, name: src.name } : null, by: { role: user.role, name: user.name }, started_at: new Date().toISOString(), ended_at: null, stage: 'receiving', status: 'running', total: 0, stages: { received: 0, read: 0, identity_hidden: 0, screened: 0, done: 0 }, skipped: 0, failed: 0, ai_calls: 0, cost_usd: 0, _client: ck, _unit: j._unit };
     D.runs.unshift(r);
     D.run_items[r.id] = [];
@@ -525,7 +534,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
       const count = rs.filter((r: any) => r.kind === 'upload' && r.started_at.slice(0, 10) === d).reduce((s: number, r: any) => s + r.total, 0);
       days.push({ day: d, count });
     }
-    return ok({ cvs_held: cvs.length, jobs_open: js.filter((j: any) => j.status !== 'closed').length, runs_running: rs.filter((r: any) => r.status === 'running').length, links_waiting: null, answers_waiting: null, cvs_by_day: days, bands });
+    return ok({ cvs_held: cvs.length, jobs_open: js.filter((j: any) => j.status !== 'closed').length, runs_running: rs.filter((r: any) => r.status === 'running').length, ...shareHome(D, user), cvs_by_day: days, bands });
   }
   return notFound();
 }

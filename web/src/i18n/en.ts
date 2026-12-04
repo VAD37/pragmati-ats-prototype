@@ -1,6 +1,8 @@
 // English screen words. Keys group by screen; {name} is filled in; `x.one` / `x.other` are a count's two forms.
+import { modulesEn } from './modules.en';
 // Every key here must also be in vi.ts (the type check says which one is missing).
 import { adminEn } from './admin.en';
+import { shareEn } from './share.en';
 
 export const en = {
   'common.loading': 'Loading',
@@ -400,6 +402,8 @@ export const en = {
   'boundary.title': 'This part of the page could not be shown.',
   'boundary.reload': 'Reload',
   ...adminEn,
+  ...shareEn,
+  ...modulesEn,
 } as const;
 
 export type Key = keyof typeof en;
