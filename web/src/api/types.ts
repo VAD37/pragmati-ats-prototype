@@ -1,0 +1,250 @@
+// Shapes from docs/architecture/api.md, section 3. Fields marked "gap" are not in api.md yet;
+// the UI report lists them under "Needs from other roles".
+
+export type Role = 'recruiter' | 'manager' | 'admin';
+export type Band = 'strong' | 'good' | 'partial' | 'low';
+export type Result = 'met' | 'partly' | 'not_found' | 'not_checked';
+export type Decision = 'pass' | 'hold' | 'reject';
+
+export interface List<T> {
+  items: T[];
+  total: number;
+}
+
+export interface SessionUser {
+  code: string;
+  name: string;
+  role: Role;
+  title?: string; // gap: the user's job title, shown in the shell
+}
+export interface Session {
+  user: SessionUser;
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[] };
+  units: { id: string; name: string; kind: string }[];
+  pay_top: string | null;
+  idle_minutes: number;
+}
+// gap: api.md says "the seeded users to pick from" with no shape
+export interface PickUser {
+  code: string;
+  name: string;
+  role: Role;
+  title: string;
+  client: { code: string; name: string };
+}
+
+export interface Named {
+  id: string;
+  name: string;
+}
+export interface Template {
+  id: string;
+  title: string;
+  level: string;
+  criteria_count: number;
+}
+// gap: api.md names the route but not the shape
+export interface HrPosition {
+  id: string;
+  title: string;
+  unit_id: string;
+  grade: string;
+  open: number;
+}
+
+export type CriterionKind = 'skill' | 'years' | 'certificate' | 'language' | 'field';
+export interface Criterion {
+  id?: string;
+  position: number;
+  must: boolean;
+  kind: CriterionKind;
+  tag: string;
+  any_of: string[];
+  level: string;
+  text: string;
+  drafted_by: 'ai' | 'person';
+  edited: boolean;
+}
+export type BandCounts = { strong: number; good: number; partial: number; low: number; none: number };
+export interface Job {
+  id: string;
+  title: string;
+  unit: Named;
+  hr_position_id: string | null;
+  level: string;
+  place: string;
+  pay_band: string | null;
+  made_from: 'template' | 'text' | 'file';
+  status: 'draft' | 'confirmed' | 'closed';
+  criteria_state: 'none' | 'drafting' | 'drafted' | 'failed';
+  nice_half: number;
+  confirmed: { role: string; name: string; at: string } | null;
+  criteria: Criterion[];
+  counts: {
+    cvs: number;
+    shortlisted: number;
+    by_band: BandCounts;
+    by_source: { source_id: string; name: string; count: number }[];
+  };
+  tags: Named[];
+  note_count: number;
+}
+export interface NewJob {
+  made_from: 'template' | 'text' | 'file';
+  template_id?: string;
+  text?: string;
+  unit_id: string;
+  title?: string;
+  level?: string;
+  place?: string;
+  pay_band?: string;
+  hr_position_id?: string;
+}
+
+export type Stage = 'receiving' | 'received' | 'read' | 'identity_hidden' | 'screened' | 'done';
+export interface Run {
+  id: string;
+  kind: 'upload' | 'rescreen' | 'reapply' | 'golden' | 'eval';
+  job: { id: string; title: string } | null;
+  source: Named | null;
+  by: { role: string; name: string };
+  started_at: string;
+  ended_at: string | null;
+  stage: Stage;
+  status: 'running' | 'done' | 'failed' | 'stopped';
+  total: number;
+  stages: { received: number; read: number; identity_hidden: number; screened: number; done: number };
+  skipped: number;
+  failed: number;
+  ai_calls: number;
+  cost_usd: number;
+}
+export interface RunItem {
+  no: number;
+  stage: Stage;
+  outcome: 'ok' | 'skipped_duplicate' | 'already_held' | 'failed' | 'refused' | null;
+  fail_code?: string;
+  message?: string;
+  file_kind: string;
+  bytes_size: number;
+  pages?: number | null;
+  cv?: { id: string | null; file_name: string; person_id?: string } | null; // gap: person_id, for no_name_found
+}
+
+export interface Card {
+  cv_id: string;
+  person_id: string;
+  name: string;
+  title?: string | null;
+  years?: number | null;
+  short_line?: string | null;
+  tags: Named[];
+  instruction_flag: boolean;
+}
+export interface Quote {
+  line_id: string;
+  page: number;
+  text: string;
+}
+export interface ApplicationRow {
+  id: string;
+  card: Card;
+  band: Band | null;
+  person_band: Band | null;
+  decision: Decision | null;
+  status: string;
+  shortlisted: boolean;
+  missing_musts: number;
+  not_checked: number;
+  results: { criterion_id: string; result: Result; quote?: Quote | null }[];
+  sources: string[];
+  note_count: number;
+  reused: boolean;
+  actions: string[];
+}
+export interface ApplicationList extends List<ApplicationRow> {
+  bands: Omit<BandCounts, 'none'>;
+  ai: { calls_added: number; cost_added_usd: number };
+  order: string;
+}
+export interface AppQuery {
+  band?: string;
+  decision?: string;
+  source_id?: string;
+  tag?: string;
+  q?: string;
+  sort?: 'missing_first' | 'best_first';
+  limit?: number;
+  offset?: number;
+  track?: 'filter';
+}
+
+export interface QuickLook {
+  card: Card;
+  person: { id: string; name: string; sources: { name: string; consent_at: string }[]; cv_count: number };
+  pages_total: number;
+  pages: { page: number; status: 'text' | 'image' | 'unreadable_font' }[];
+  roles: { title: string; employer_kind: string; start: string; end: string; tags: string[] }[];
+  facts: { kind: string; tag: string; tag_name?: string; level: string; status: string; quotes: Quote[] }[];
+  on_jobs: { application_id: string; job: { id: string; title: string }; band: Band | null; status: string }[];
+  file: { name: string; kind: string; bytes_size: number };
+}
+
+export interface Cost {
+  limit_usd: number;
+  warn_usd: number;
+  spent_usd: number;
+  held_usd: number;
+  hard_cap_usd: number;
+  outside_product_usd: number;
+  per_cv_usd: number;
+  runs: { run_id: string; job_title: string; cvs: number; ai_calls: number; cost_usd: number; per_cv_usd: number }[];
+  other_runs?: { ai_calls: number; cost_usd: number };
+  quoted_old_system: { usd_per_run: number; label: string };
+}
+export interface AiCheck {
+  pass_line_pct: number;
+  golden: { pairs: number; model: string; cost_usd: number; stored_at: string } | null;
+  rounds: {
+    round: number;
+    at: string;
+    what_changed: string;
+    pairs: number;
+    same_band_pct: number;
+    within_one_pct: number;
+    per_criterion_pct: number;
+    hidden_kept: number;
+    hidden_total: number;
+    cost_usd: number;
+  }[];
+}
+export interface Event {
+  id: string;
+  at: string;
+  name: string;
+  stage?: string | null;
+  actor_kind: string;
+  actor_role: string;
+  run_id?: string | null;
+  job_id?: string | null;
+  link_id?: string | null;
+  item_no?: number | null;
+  subject?: { cv_id: string; name: string } | null;
+  details: Record<string, unknown>;
+}
+// gap: GET /api/home is slice C and has no shape in api.md
+export interface Home {
+  cvs_held: number;
+  jobs_open: number;
+  runs_running: number;
+  links_waiting: number | null;
+  answers_waiting: number | null;
+  cvs_by_day: { day: string; count: number }[];
+  bands: Omit<BandCounts, 'none'>;
+}
+
+export interface ApiError {
+  code: string;
+  message: string;
+  status: number;
+}
