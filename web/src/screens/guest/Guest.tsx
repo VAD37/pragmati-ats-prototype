@@ -17,6 +17,16 @@ function whyOf(e: unknown): Why {
   if (!(e instanceof GuestError)) return 'other';
   if (e.status === 0) return 'offline';
   if (e.code === 'slow_down' || e.status === 429) return 'slow';
+  // The server names a reason on every refusal: wrong (a wrong password and an unknown code read the same), locked, ended, taken_back, session_ended.
+  switch (e.reason) {
+    case 'wrong':
+    case 'locked':
+    case 'ended':
+    case 'taken_back':
+      return e.reason;
+    case 'session_ended':
+      return 'session';
+  }
   const r = `${e.reason || ''} ${e.message}`.toLowerCase();
   if (/page has ended|open the link again/.test(r)) return 'session';
   if (/taken[ _]back|took this link back|taken this link back|withdrawn/.test(r)) return 'taken_back';

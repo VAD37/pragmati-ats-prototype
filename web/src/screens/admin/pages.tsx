@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { admin, type NumberRow, type Ops } from '../../api/admin';
 import { Empty, Failed, Loading, KIND_LABEL, Show, usdSmall, usePoll, useLoad, when } from '../../ui/kit';
 import { Num } from '../../ui/motion';
+import { eventWord } from '../../ui/words';
 import { useSession } from '../../session';
 import { t, tn } from '../../i18n';
 import { ReceiptCounts } from './Erase';
@@ -49,7 +50,8 @@ function Head({ title, lede }: { title: string; lede: string }) {
 }
 
 // ---------- operations (P2) ----------
-const secs = (n: number) => (n < 60 ? `${n} s` : n < 3600 ? `${Math.floor(n / 60)} min ${n % 60} s` : `${Math.floor(n / 3600)} h ${Math.round((n % 3600) / 60)} min`);
+const secs = (n: number) =>
+  n < 60 ? t('ops.dur.s', { s: n }) : n < 3600 ? t('ops.dur.ms', { m: Math.floor(n / 60), s: n % 60 }) : t('ops.dur.hm', { h: Math.floor(n / 3600), m: Math.round((n % 3600) / 60) });
 const PARTS = ['api', 'worker', 'database', 'ai', 'mocks', 'web'];
 const partWord = (p: string) => (PARTS.includes(p) ? t(`ops.part.${p}` as 'ops.part.api') : p);
 const WORKS = ['read', 'mask', 'score'];
@@ -70,7 +72,8 @@ export function OpsPage() {
 }
 
 function OpsBody({ o }: { o: Ops }) {
-  const errTotal = o.errors.failed_items + o.errors.failed_work + o.errors.http_5xx;
+  const aside = o.outbox?.set_aside ?? [];
+  const errTotal = o.errors.failed_items + o.errors.failed_work + o.errors.http_5xx + (o.errors.outbox_set_aside ?? aside.length);
   const cards: [string, number | string, boolean][] = [
     [t('ops.runsWaiting'), o.runs.running, true],
     [t('ops.filesWaiting'), o.runs.waiting_files, true],
@@ -114,6 +117,7 @@ function OpsBody({ o }: { o: Ops }) {
               <tr><td>{t('ops.errItems')}</td><td className="num">{o.errors.failed_items}</td></tr>
               <tr><td>{t('ops.errWork')}</td><td className="num">{o.errors.failed_work}</td></tr>
               <tr><td>{t('ops.err5xx')}</td><td className="num">{o.errors.http_5xx}</td></tr>
+              <tr><td>{t('ops.errAside')}</td><td className="num">{o.errors.outbox_set_aside ?? aside.length}</td></tr>
             </tbody>
           </table>
           <h2 style={{ marginTop: 16 }}>{t('ops.workTitle')}</h2>
@@ -129,6 +133,28 @@ function OpsBody({ o }: { o: Ops }) {
           </table>
         </section>
       </div>
+      {aside.length > 0 && (
+        <section className="panel panel-pad" style={{ marginTop: 'var(--sp-4)' }}>
+          <h2>{t('ops.asideTitle')}</h2>
+          <p className="hint">{t('ops.asideLede')}</p>
+          <table className="plain">
+            <thead>
+              <tr><th>{t('ops.asideListener')}</th><th>{t('ops.asideEvent')}</th><th>{t('ops.asideWhy')}</th><th className="num">{t('ops.asideTries')}</th><th>{t('ops.asideAt')}</th></tr>
+            </thead>
+            <tbody>
+              {aside.map((a, i) => (
+                <tr key={`${a.listener}-${a.event}-${i}`}>
+                  <td>{a.listener.replace(/_/g, ' ')}</td>
+                  <td>{eventWord(a.event)}</td>
+                  <td>{a.code ? a.code.replace(/_/g, ' ') : ''}</td>
+                  <td className="num">{a.tries}</td>
+                  <td className="nowrap">{a.at ? when(a.at) : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <section className="panel panel-pad" style={{ marginTop: 'var(--sp-4)' }}>
         <h2>{t('ops.memory')}</h2>
         {o.services.map((m) => {
@@ -146,7 +172,7 @@ function OpsBody({ o }: { o: Ops }) {
             </div>
           );
         })}
-        <p className="hint" style={{ marginTop: 8 }}>{o.scope === 'site' ? t('ops.scopeSite') : ''} {t('ops.readAt', { at: when(new Date(o.at * 1000).toISOString()) })}</p>
+        <p className="hint" style={{ marginTop: 8 }}>{o.scope ? t('ops.scopeSite') : ''} {t('ops.readAt', { at: when(o.at) })}</p>
       </section>
     </>
   );

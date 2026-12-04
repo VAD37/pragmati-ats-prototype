@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Failed, Loading } from '../../ui/kit';
 import { useSettings } from './ctx';
+import { useMe } from '../../session';
 import { contrast, onAccent } from '../../ui/brand';
 import { t, tn } from '../../i18n';
 import { FieldError } from '../../api/calls';
@@ -137,6 +138,7 @@ export function LinkLevels() {
 export function Rules() {
   const { load, put } = useSettings();
   const v = load.data?.values;
+  const hours = useMe().client.link_limits;
   const num = (key: 'link_hours' | 'link_max_wrong' | 'session_idle_minutes' | 'cv_max_age_months', label: string, hint: string) => (
     <div key={key}>
       <InlineText
@@ -158,7 +160,7 @@ export function Rules() {
     <Section title={t('rules.title')} lede={t('rules.lede')}>
       {load.error ? <Failed error={load.error} retry={load.reload} /> : !v ? <Loading rows={3} /> : (
         <div className="rowline" style={{ alignItems: 'flex-start', gap: 28 }}>
-          {num('link_hours', t('rules.linkHours'), t('rules.linkHoursHint'))}
+          {num('link_hours', t('rules.linkHours'), hours ? t('rules.linkHoursHint', { min: hours.hours_min.toLocaleString(), max: hours.hours_max.toLocaleString(), days: hours.days_max }) : t('rules.linkHoursPlain'))}
           {num('link_max_wrong', t('rules.linkWrong'), t('rules.linkWrongHint'))}
           {num('session_idle_minutes', t('rules.idle'), t('rules.idleHint'))}
           {num('cv_max_age_months', t('rules.maxAge'), t('rules.maxAgeHint'))}

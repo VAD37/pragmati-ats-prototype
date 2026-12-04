@@ -25,13 +25,15 @@ export interface Brand {
 export interface Session {
   user: SessionUser;
   // job_ref: the client's outside reference for a job (its own `label`); null: no field. unit_kinds: the client's words, in its order.
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[]; ui?: ClientUi; upload_limits?: UploadLimits } & Brand;
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[]; ui?: ClientUi; upload_limits?: UploadLimits; link_limits?: LinkLimits } & Brand;
   units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
 }
 /** The client's upload sizes in whole megabytes: one CV, one request (also one ZIP), one ZIP. The one place the screen reads them. */
 export type UploadLimits = { file_mb: number; request_mb: number; zip_mb: number };
+/** How long a link may live: one range, hours for the client's setting and whole days for the sender. */
+export type LinkLimits = { hours_min: number; hours_max: number; days_min: number; days_max: number };
 /** How the client's screens are drawn (the light-screen module sets it): motion off and compact spacing for weak machines. Missing: full and normal. */
 export type ClientUi = { motion?: 'off' | 'full'; density?: 'compact' | 'normal' };
 export type JobRefSetting = { label: string; required: boolean; lookup?: boolean };

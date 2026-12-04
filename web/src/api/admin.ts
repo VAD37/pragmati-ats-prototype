@@ -96,6 +96,7 @@ export interface TemplateFull {
   text?: string;
   criteria: TemplateCriterion[];
   criteria_count: number;
+  unit?: Named | null; // the template's own unit; null when it has none
 }
 export type TemplateBody = { title: string; level?: string; pay_band?: string | null; unit_id?: string; text?: string; criteria: TemplateCriterion[] };
 
@@ -117,13 +118,15 @@ export interface Receipt {
 
 // ---------- Operations and numbers ----------
 export interface Ops {
-  /** When the server read it: epoch seconds, as the real server sends it (api.md's own rule of ISO times is not kept here). */
-  at: number;
+  /** When the server read it (ISO 8601 UTC). */
+  at: string;
   runs: { running: number; waiting_files: number };
   work: { kind: string; ready: number; running: number; failed: number }[];
   last_run?: { id: string; kind: string; status: string; total: number; ok: number; skipped: number; failed: number; seconds: number; ai_calls: number; cost_usd: number } | null;
   ai: { calls: number; reused: number; cost_usd: number; refused: number };
-  errors: { failed_items: number; failed_work: number; http_5xx: number };
+  errors: { failed_items: number; failed_work: number; http_5xx: number; outbox_set_aside?: number };
+  /** Messages the outbox gave up on after its tries, with the listener that failed. */
+  outbox?: { set_aside: { listener: string; event: string; code: string | null; tries: number; at: string | null }[]; total: number };
   services: { part: string; up: boolean; memory_used_bytes?: number | null; memory_limit_bytes?: number | null; requests?: number; errors?: number }[];
   /** Says the service numbers are the whole site's. */
   scope?: string;

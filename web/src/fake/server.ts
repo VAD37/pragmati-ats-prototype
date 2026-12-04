@@ -103,7 +103,8 @@ const runVisible = (u: any, r: any) => r._client === u.client_key && (!r._unit |
 const live: Record<string, { started: number; files: number }> = {};
 // The client's upload sizes in megabytes, the way the real session sends them. One place in the fake.
 const LIMITS = { file_mb: 10, request_mb: 95, zip_mb: 95 };
-const withLimits = (s: Session): Session => ({ ...s, client: { ...s.client, upload_limits: LIMITS } });
+const LINKS = { hours_min: 1, hours_max: 1440, days_min: 1, days_max: 60 };
+const withLimits = (s: Session): Session => ({ ...s, client: { ...s.client, upload_limits: LIMITS, link_limits: LINKS } });
 // Test hook: sessionStorage `fakeBusy` set makes uploads and closes answer 503 busy, like the real server after two lost deadlocks.
 const busy = () => (sessionStorage.getItem('fakeBusy') ? err(503, 'busy', 'The server is busy with other files of this batch. Try again in a moment.') : null);
 function tick(r: any) {

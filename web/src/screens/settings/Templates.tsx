@@ -68,7 +68,7 @@ export function Templates() {
                   {t('set.remove')}
                 </button>
               </div>
-              {open === tp.id && <TemplateEditor tp={tp} unit={sl.data?.templates.find((x) => x.id === tp.id)?.unit ?? null} onChanged={() => (list.reload(), void reread())} />}
+              {open === tp.id && <TemplateEditor tp={tp} unit={tp.unit ?? sl.data?.templates.find((x) => x.id === tp.id)?.unit ?? null} onChanged={() => (list.reload(), void reread())} />}
             </li>
           ))}
         </ul>

@@ -182,7 +182,7 @@ const REFUSED: Record<string, string> = {
   ended: 'This link has ended. Ask the sender for a new one.',
   taken_back: 'The sender took this link back. Ask them for a new one.',
 };
-const refused = (reason: string) => err(403, 'link_refused', REFUSED[reason] ?? REFUSED.wrong ?? '');
+const refused = (reason: string) => err(403, 'link_refused', REFUSED[reason] ?? REFUSED.wrong ?? '', { reason: REFUSED[reason] ? reason : 'wrong' });
 
 // ---------- no sign-in ----------
 export function guestRoute(D: any, method: string, p: string, body: any): Reply | null {
@@ -217,7 +217,7 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
     return ok(undefined, 204);
   }
   const l = S.links.find((x) => x.id === S.guest);
-  if (!l) return err(403, 'link_refused', 'This page has ended. Open the link again with its password.');
+  if (!l) return err(403, 'link_refused', 'This page has ended. Open the link again with its password.', { reason: 'session_ended' });
   const st = stateOf(l);
   if (st === 'taken_back' || st === 'locked' || st === 'ended') return refused(st);
   const app = (id: string) => D.applications[l.job_id].find((r: any) => r.id === id);

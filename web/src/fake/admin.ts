@@ -396,8 +396,8 @@ export function adminRoute(c: Ctx): Reply | null {
     return null;
   };
   if (p === '/job-templates' && method === 'GET') {
-    // the real list carries no `unit` (it is in GET /settings); the fake sends the same
-    const items = D.templates.filter((t: any) => t._client === ck).map(tplRow).map(({ unit: _unit, ...row }: any) => row);
+    // as live: each template carries its unit {id, name}
+    const items = D.templates.filter((t: any) => t._client === ck).map(tplRow);
     return ok({ items, total: items.length });
   }
   if (p === '/job-templates' && method === 'POST') {
@@ -551,9 +551,11 @@ export function adminRoute(c: Ctx): Reply | null {
     const finished = rs.filter((r) => r.ended_at && r.kind !== 'golden' && r.kind !== 'eval').sort((a, b) => Date.parse(b.ended_at) - Date.parse(a.ended_at));
     const last = finished[0];
     const failedItems = rs.reduce((s, r) => s + r.failed, 0);
+    // Test hook: sessionStorage `fakeAside` shows one message the outbox gave up on.
+    const aside = sessionStorage.getItem('fakeAside') ? [{ listener: 'mock_email', event: 'link.made', code: 'outside_system_down', tries: 5, at: new Date().toISOString() }] : [];
     const wob = (mb: number) => Math.round((mb + Math.sin(Date.now() / 7000) * 3) * 1048576);
     return ok({
-      at: Date.now() / 1000,
+      at: new Date().toISOString(),
       runs: { running: running.length, waiting_files: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.done), 0) },
       work: [
         { kind: 'read', ready: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.read), 0), running: running.length ? 2 : 0, failed: failedItems },
@@ -562,7 +564,8 @@ export function adminRoute(c: Ctx): Reply | null {
       ],
       last_run: last ? { id: last.id, kind: last.kind, status: last.status, total: last.total, ok: Math.max(0, last.total - last.skipped - last.failed), skipped: last.skipped, failed: last.failed, seconds: Math.max(1, Math.round((Date.parse(last.ended_at) - Date.parse(last.started_at)) / 1000)), ai_calls: last.ai_calls, cost_usd: last.cost_usd } : null,
       ai: { calls: rs.reduce((s, r) => s + r.ai_calls, 0), reused: rs.reduce((s, r) => s + Math.round(r.total * 0.4), 0), cost_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, refused: 0 },
-      errors: { failed_items: failedItems, failed_work: 0, http_5xx: 0 },
+      errors: { failed_items: failedItems, failed_work: 0, http_5xx: 0, outbox_set_aside: aside.length },
+      outbox: { set_aside: aside, total: aside.length },
       services: [
         { part: 'api', up: true, memory_used_bytes: wob(168), memory_limit_bytes: 384 * 1048576, requests: 1840, errors: 0 },
         { part: 'worker', up: true, memory_used_bytes: wob(212), memory_limit_bytes: 512 * 1048576 },
