@@ -1,0 +1,103 @@
+Agent draft.
+
+# Stored events
+
+Round 001, 4 Dec. Every stored event: its name, its fields, and which must step writes it. Plain-word names come from `docs/product/criteria.md`. These are the final names. The telemetry owner builds the numbers from them.
+
+## 1. Rules
+
+| Rule | Detail |
+|---|---|
+| One writer | The database function `event_add`. No code inserts into `events` directly |
+| Add only | No update and no delete, for any role. The reset empties the table |
+| Same transaction | An event is stored in the transaction that did the thing. If the thing rolls back, so does the event |
+| No personal data | An event never holds a name, an email, a phone, a file name, a note, a reason, a comment or any other text a person typed or a CV held. It never holds `person_id`, `cv_id` or `application_id` |
+| How a CV or person is named | `subject_key`: the CV's or the person's event key. It means nothing once that row is deleted |
+| Allowed values in `details` | A number, true or false, or a short code: letters, digits and `_ . : + -`, 64 characters at most. No spaces, no `@`. Times are ISO text. Ids of jobs, runs, links, tags and decisions are allowed |
+| Allowed keys | Only the keys listed below for that name (table `event_keys`). An unknown name or key is refused, and the action fails in tests |
+| Free text lives elsewhere | A decision's reason: `decisions.reason`. A reviewer's comment: `link_answers.comment`. Both are tied to the person and erased with them. The event holds the length only |
+
+## 2. Columns on every event
+
+| Column | Holds |
+|---|---|
+| `id`, `at` | Order and time |
+| `client_id`, `unit_id` | Whose event it is. The activity log shows only the current client and the user's units |
+| `job_id`, `run_id`, `link_id`, `item_no` | What it belongs to, when it applies |
+| `subject_key` | The CV or person, as above |
+| `name`, `stage` | The name below. The run stage, when it applies: `received`, `read`, `identity_hidden`, `screened`, `done` |
+| `actor_kind`, `actor_role` | `user`, `guest`, `system` or `module`; and `recruiter`, `manager`, `admin`, `bank_manager`, `client_manager`, `jobs`, `ai`, or the module's name |
+| `details` | The fields below |
+
+## 3. The events
+
+| Name | Plain words (criteria) | Step | Written by | Fields in `details` |
+|---|---|---|---|---|
+| `job.made` | job made | 1 | api | `made_from` |
+| `criteria.drafted` | criteria drafted by AI | 1 | ai | `count`, `must_count`, `reused`, `usage_id` |
+| `criteria.confirmed` | criteria confirmed | 1 | api | `count`, `must_count`, `edited_count` |
+| `run.received` | batch received | 2, P4 | api | `kind`, `source_id`, `files` |
+| `run.stage_changed` | run stage changed | 2, P4 | jobs | `done`, `total` |
+| `cv.read` | CV read | 2 | jobs | `file_kind`, `pages_found`, `pages_read`, `pages_image`, `pages_unreadable`, `hidden_dropped` |
+| `cv.failed` | CV failed | P4 | jobs, ai | `fail_code` |
+| `run.finished` | run finished | 2, P4 | jobs | `total`, `ok`, `skipped`, `failed`, `seconds`, `ai_calls`, `cost_usd` |
+| `upload.refused` | (security, question 6) | 2 | api, jobs | `reason`, `file_kind`, `bytes_size` |
+| `cv.duplicate_skipped` | duplicate file skipped | 3 | jobs | `reason` |
+| `person.merged` | person records merged | 3 | jobs | `matched_on`, `sources` |
+| `person.split` | merge split | 3 | api | none |
+| `cv.identity_hidden` | identity hidden | 4 | jobs | `name`, `email`, `phone`, `id_number`, `link`, `address`, `birth_date`, `pay`, `employer` (a count each), `masking_version`, `scan_ok` |
+| `ai.call_blocked` | (security, question 3) | 4 | ai | `reason`, `purpose` |
+| `cv.scored` | CV scored | 5 | jobs | `band`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `reused`, `judge_calls`, `rule_version` |
+| `cv.instruction_flagged` | (security, question 7) | 8 | ai | `lines` |
+| `ai.call_refused` | AI call refused | 6 | ai | `reason` (`budget`, `daily_cap`, `down`), `purpose` |
+| `budget.changed` | (step 6, the limit test) | 6 | api | `old_usd`, `new_usd` |
+| `budget.warned` | (budget rules, $8) | 6 | ai | `spent_usd`, `warn_usd` |
+| `list.filtered` | filter changed | 7 | api | `keys`, `shown`, `ai_calls_added` |
+| `run.repeated` | run repeated | 7 | api | `reused`, `new_calls` |
+| `golden.stored` | golden set stored | 8 | ai | `pairs`, `model`, `cost_usd` |
+| `eval.run_stored` | evaluation run stored | 8 | ai | `round`, `pairs`, `same_band`, `within_one`, `cost_usd` |
+| `application.decided` | decision made | 9 | api | `field` (`band`, `decision`), `old`, `new`, `reason_chars`, `decision_id` |
+| `note.written` | note written | 10 | api | `target_kind`, `chars` |
+| `tag.set` | tag set | 10 | api | `target_kind`, `tag_id`, `on` |
+| `access.blocked` | access blocked | 11 | api | `reason` (`unit`, `pay_band`, `fence`), `target_kind` |
+| `shortlist.changed` | added to shortlist | 12 | api | `on`, `count` |
+| `share.view_made` | identity hidden for sharing | 12 | api | `level`, and a count per kind as in `cv.identity_hidden` |
+| `link.made` | link made | 13 | api | `level`, `ends_at`, `reviewer_role`, `people` |
+| `message.sent` | mock message sent | 13 | jobs | `kind` (`link`, `password`) |
+| `link.opened` | link opened | 14 | api | `level`, `first` |
+| `review.answered` | reviewer decision | 14 | api, as guest | `value`, `comment_chars` |
+| `link.wrong_password` | (step 15, tries 1 to 4) | 15 | api | `tries` |
+| `link.refused` | link refused | 15 | api | `reason` (`locked`, `ended`, `taken_back`, `unknown`) |
+| `link.taken_back` | (step 15, given) | 15 | api | none |
+| `review.confirmed` | (step 16, the recruiter's click) | 16 | api | `accepted`, `held`, `declined` |
+| `application.status_changed` | status changed | 16 | api | `old`, `new`, `via` (`review`, `by_hand`, `system`), `decision_id` |
+| `person.fenced` | person hidden from other pods | 16 | module | `unit_id`, `module` |
+| `person.erased` | person erased | 17 | api | `receipt_id`, `tables`, `rows` |
+| `cv.original_opened` | (`DONE.md` line 49) | none | api | none |
+| `module.failed` | (a module's handler failed) | none | api, jobs | `module`, `event` |
+| `reset.done` | reset done | P5 | init | `seed_version`, `kept_calls` |
+
+Steps 18, P1, P2 and P3 write no event of their own. They read.
+
+## 4. The usage event
+
+"AI usage" in the criteria (steps 5, 6, P2, P3) is a row of `keep.ai_usage`, not a row of `events`. It is kept apart so that the reset cannot forget money already spent.
+
+| Column | Holds |
+|---|---|
+| `at`, `client_id`, `run_id`, `subject_key` | When, whose, which run, which CV (by event key) |
+| `purpose`, `call_key`, `prompt_version`, `model` | `read_cv`, `draft_criteria` or `judge`; the reuse key; versions |
+| `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `cost_usd`, `ms` | The same fields as a line of `evals/ledger.jsonl` |
+| `status` | `ok` (paid), `reused` (stored reply, $0), `refused` ($0), `failed` (a timed-out call keeps its hold as cost) |
+| `origin` | `product`, `evals_ledger` (loaded from `evals/ledger.jsonl` at start) or `mock` |
+
+Every cost on a screen is a sum over this table. `cv.scored` repeats the cost of one CV for the log line only; no sum uses it.
+
+## 5. Checks a script can run
+
+| Check | Target |
+|---|---|
+| Event names stored that are not on this page | 0 |
+| Keys in `details` not listed for their name | 0 |
+| Planted names, emails, phones and ID numbers found in `events` and `keep.ai_usage` | 0 |
+| Must-step actions in a story run with no event from the table above | 0 |

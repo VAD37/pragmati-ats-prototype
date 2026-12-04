@@ -38,3 +38,7 @@ Checks 9, 11 and 13 sit beside the security owner's checks 1 and 9, the data own
 - A table that holds personal data and reaches the person record only through a chain of other tables. The erase walk misses it.
 - A design fact taken from memory instead of a source, such as an outside service's limits or how long it keeps data. Write "unknown" and a range.
 - A number in the memory budget that nobody measured. Mark it planned until the node shows it.
+- A reset or a database wipe that forgets something paid for: AI spend, stored AI replies, the golden set. The round 001 plan missed it. Anything bought with the $10 lives in the `keep` schema, and spend is also in a file on its own volume.
+- A service that must write one column on a table it may not read, such as the draft state of a job for the AI service. Put the column on a small table that service may see.
+- Facts about the node that sit only in `.agents/decisions.md` (4 GB in all, about 2 GB free on the Pi 5). Read that file from the bottom before sizing anything.
+- Another role's contract that landed after the plan. Round 001: the AI contract masks employers before the AI, and the plan did not. Read `docs/ai/` and `docs/product/` fresh at the build step.
