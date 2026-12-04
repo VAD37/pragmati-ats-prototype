@@ -43,14 +43,16 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `server-fix-6` (`server-fix-6-report.md`, done 03:15, last push 9710e08; **schema changed**, live not reseeded by it): both new fix-now items of gate 3: the AI text keeps employers and hides only what identifies the person, nothing after a bare "at" is learned (mask.v4, row 45); erase removes the full name as a phrase and a single name word only if no other person of the client carries it (row 46, `db/tests/88_erase_shared.sql`). Also rows 50 (employer in the anonymous floor), 51 (a job with no band takes its maker's band), 52 (a light `GET /api/ai/state`, the run page polls it), 49 (old rounds' mode; a site round shows rates only), 48 (step 12 test). 432 SQL tests, 230 unit tests. One full API run after its last test edit was not made. Left: `evals/prompts/read-cv.v*.md` still say employers arrive hidden; the web prints "$0.00" for a site round; a maker ranked below every band still gets a refusal. Not gated.
 
-CI: the `api` job is red since 02:40 on `step08-aicheck.mjs` (hidden-instruction CVs keep their golden fit: 0 of 1), `server-fix-5`'s; the live site stays on 20ba1ef until it is green.
+`server-fix-5` (`server-fix-5-report.md`, done 03:33, commits da54429 to 597fd5e; schema and `db/seed/` changed): step 8: a CV whose hidden-instruction line the pattern layer holds back now counts as hidden, and the seed keeps one such CV in each pilot's golden set; story step 8 passes for both pilots on its stack. The red CI test was the test's own fault and now asserts more. The plain client has its own job texts and a full skill tag list (seed file 072), so its bands spread and its step 9 passes; its step 8 still fails (no golden pairs). All 37 API files on a clean reset. Not gated.
 
-Running now (from 02:27):
-- `server-fix-5` (Sonnet, 30 minutes): hidden-instruction CVs in the seeded golden set (step 8), a job that spreads the plain client's bands (step 9).
-- Gate 1, second run (Sonnet, 50 minutes) -> `gate1-r2.md`: the old fails, what is new and visible, 20 claims of the written parts against their sources.
+CI green on 6572cf6; the live site is on it, wiped by the schema change, reseeded by the gate run below.
+
+Running now:
+- **Gate 4, second run** (Sonnet, from 03:37, 90 minutes) -> `gate4-r2.md`: on the live site from a clean reset: the full story for three clients, the checks that failed or were not run (8, 9, 13), one example each for the rest; leaves live reset, seeded and with AI limits above 0 for the clinic.
+- Gate 1, second run, restarted narrow at 03:30 (Sonnet, 30 minutes) -> `gate1-r2.md`: the first attempt was stopped after 59 minutes with nothing written.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Next: gate 4, second run, on the live site from a clean reset, once `server-fix-5` and `server-fix-6` are in; then the delivery owner fills the re-proved rows.
+Next: the delivery owner fills the re-proved rows from `gate4-r2.md`; open small items: `evals/prompts/read-cv.v*.md` still say employers arrive hidden; the bell on the notifications route; the web prints "$0.00" for a site round.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
