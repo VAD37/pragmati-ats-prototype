@@ -112,7 +112,7 @@ _DATED_HEAD = re.compile(
     rf"(?:(?:{_MONTH})[ \t]+|\d{{1,2}}[/.])?(?:19|20)\d\d")
 # A date range: "05/2021 - 09/2024", "Mar 2020 - Jan 2022", "2019 - nay", "2018 - present".
 DATE_RANGE = re.compile(
-    rf"(?:19|20)\d\d[ 	]*[-–—][ 	]*(?:(?:{_MONTH})[a-z]*[ 	]+|\d{{1,2}}[/.])?(?:(?:19|20)\d\d|nay|present|now|current|hiện)",
+    r"(?:19|20)\d\d[ 	]*[-–—][ 	]*(?:[^\W\d_]+\.?[ 	]+)?(?:\d{1,2}[/.])?(?:(?:19|20)\d\d|nay|present|now|current|hiện)",
     re.IGNORECASE)
 _NOT_EMPLOYER = {
     "bachelor", "master", "masters", "diploma", "degree", "certificate", "bsc", "msc", "ba", "ma", "phd", "cử", "thạc",
@@ -137,6 +137,8 @@ def employer_spans(text: str, dated: bool = False) -> list[tuple[int, int]]:
             name = text[a:b].strip()
             if len(name) < 3 or name.split()[0].lower() in _NOT_EMPLOYER:
                 continue
+            if rx is not _AFTER_AT and re.match(r"[ 	]+[a-zà-ỹđ]", text[b:]):
+                continue   # "Ngân hàng X": the run stopped inside a name that goes on in lower case (the word lists catch it)
             out.append((a, b))
     return out
 

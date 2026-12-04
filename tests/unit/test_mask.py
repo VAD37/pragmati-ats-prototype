@@ -255,3 +255,9 @@ def test_a_dash_outside_a_dated_entry_is_not_an_employer() -> None:
     m = M.mask_cv(cv("Python - Advanced", "Bachelor, Computer Science 2018", "Đại học Tài chính - Marketing"))
     assert [ln["text"] for ln in m["lines"][1:]] == ["Python - Advanced", "Bachelor, Computer Science 2018",
                                                      "Đại học Tài chính - Marketing"]
+
+
+def test_a_date_range_the_vietnamese_way_marks_the_entry() -> None:
+    m = M.mask_cv(cv("Tháng 11/2023 - Tháng 6/2025", "Junior Frontend Developer - Tidepool VN", "Cần Thơ",
+                     "Tháng 8/2021 - nay", "Backend Engineer - Kyoto-Saigon Systems"))
+    assert "Tidepool" not in text_of(m) and "Kyoto" not in text_of(m)

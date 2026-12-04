@@ -161,16 +161,15 @@ def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
     return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
 
 
-def _learn_employers(pages: list[dict], tokens: list[str], values: Values) -> list[str]:
-    """The employer names this CV writes where only the position tells (after a dash, after "at", on a dated line)."""
+def _learn_employers(pages: list[dict]) -> list[str]:
+    """The employer names this CV writes where only the position tells (after a dash, after "at", on a dated line).
+    Only those: a name found by a suffix word ("Senior Software", "AWS Certified Solutions") is not carried to other lines."""
     out: dict[str, str] = {}
     for p in pages:
         ls = p.get("lines") or []
         for n, raw in enumerate(ls):
-            for a, b, kind in _spans(raw, tokens, values, None, _dated(ls, n)):
-                name = raw[a:b].strip()
-                if kind == "employer" and len(name) >= 3:
-                    out.setdefault(P.fold(name), name)
+            for a, b in P.employer_spans(raw, _dated(ls, n)):
+                out.setdefault(P.fold(raw[a:b]), raw[a:b])
     return sorted(out.values(), key=len, reverse=True)
 
 
@@ -182,7 +181,7 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
     values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
     all_text = []
-    learned = _learn_employers(pages, tokens, values)
+    learned = _learn_employers(pages)
     for p in pages:
         plines = p.get("lines") or []
         for n, raw in enumerate(plines, start=1):
