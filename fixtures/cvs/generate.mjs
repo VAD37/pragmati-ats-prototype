@@ -1,4 +1,7 @@
-// One command makes everything: node generate.mjs [--root <fixtures dir>] [--variants 1000] [--no-cvs]
+// One command makes everything: node generate.mjs [--root <fixtures dir>] [--variants 1000] [--variants-bank 300] [--only-variants]
+// --variants N makes N Silico variants and --variants-bank M Bank variants (default 300) into cvs/variants/ (ignored by git).
+// --only-pool makes fixtures/pool/<carbon|silico|plain>/ (300 + 300 + 50 PDFs and a manifest each; ignored by git, about 21 MB, 1 minute) and nothing else.
+// --only-variants makes only those (about 1 minute for 1,300) and leaves everything else alone.
 // Fixed seed (see lib/util.mjs). Same input gives byte-equal files.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,13 +12,28 @@ import { generateCvs } from './lib/cvs.mjs';
 import { generateJobs } from './lib/jobs.mjs';
 import { buildPairs } from './lib/expected.mjs';
 import { generateSeed } from './lib/seed.mjs';
-import { generateVariants } from './lib/variants.mjs';
+import { generatePool, generateVariants } from './lib/variants.mjs';
 import { writeScenarios } from './lib/scenarios.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const root = path.resolve(arg('--root', path.join(here, '..')));
 const nVar = Number(arg('--variants', 0)) || 0;
+const nBank = Number(arg('--variants-bank', 300)) || 0;
+if (arg('--only-pool', false)) {
+  const t = Date.now();
+  const m = await generatePool(root);
+  for (const [k, v] of Object.entries(m)) console.log(`pool ${k}: ${v.count} files, ${(v.total_bytes / 1e6).toFixed(1)} MB`);
+  console.log(`seconds: ${((Date.now() - t) / 1000).toFixed(1)}`);
+  process.exit(0);
+}
+if (arg('--only-variants', false)) {
+  const t = Date.now();
+  const m = await generateVariants(root, { silico: nVar, bank: nVar ? nBank : 0, silicovol: nVar ? 250 : 0 });
+  for (const [k, v] of Object.entries(m)) console.log(`variants ${k}: ${v.count} files, ${(v.total_bytes / 1e6).toFixed(1)} MB, expect ${JSON.stringify(v.expect)}, ${v.same_person_pairs} same-person pairs, ${v.distinct_emails} distinct emails`);
+  console.log(`seconds: ${((Date.now() - t) / 1000).toFixed(1)}`);
+  process.exit(0);
+}
 
 const t0 = Date.now();
 fs.mkdirSync(path.join(root, 'cvs'), { recursive: true });
@@ -46,6 +64,6 @@ const md = ['# Expected bands: 60 pairs', '', 'Written from `../cvs/manifest.jso
 fs.writeFileSync(path.join(edir, 'pairs.md'), md.join('\n'));
 generateSeed(root);
 writeScenarios(root, entries, out, jobs);
-if (nVar) { const n = await generateVariants(root, nVar); console.log(`variants: ${n}`); }
+if (nVar) { const m = await generateVariants(root, { silico: nVar, bank: nBank, silicovol: 250 }); for (const [k, v] of Object.entries(m)) console.log(`variants ${k}: ${v.count} files, expect ${JSON.stringify(v.expect)}`); }
 console.log(`files: ${entries.length}, pairs: ${out.length}, seconds: ${((Date.now() - t0) / 1000).toFixed(1)}`);
 console.log('bank bands', JSON.stringify(Object.fromEntries(['strong', 'good', 'partial', 'low'].map((b) => [b, bandCount('bank', b)]))), 'silico bands', JSON.stringify(Object.fromEntries(['strong', 'good', 'partial', 'low'].map((b) => [b, bandCount('silico', b)]))));

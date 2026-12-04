@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as D from './data.mjs';
+
+// The unit list (pods.json), the user list (users.json) and the third client (third_client.json) are kept by hand in
+// fixtures/seed/ (round 002, core pass). The generator reads them and never writes them, whatever --root says.
+const KEPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'seed');
+const readKept = (name) => JSON.parse(fs.readFileSync(path.join(KEPT, name), 'utf8'));
 
 const w = (dir, name, obj) => fs.writeFileSync(path.join(dir, name), JSON.stringify(obj, null, 2) + '\n');
 
@@ -8,21 +14,16 @@ export function generateSeed(root) {
   const dir = path.join(root, 'seed');
   fs.mkdirSync(dir, { recursive: true });
   const CB = 'ten_carbon_bank', SI = 'ten_silico_vn';
+  const pods = readKept('pods.json'), users = readKept('users.json');
+  const unitIds = new Set([...pods.pods, ...pods.org_units].map((u) => u.id));
+  const userIds = new Set(users.users.map((u) => u.id));
+  const need = (ok, what) => { if (!ok) throw new Error(`fixtures/seed: ${what}`); };
+  for (const c of [CB, SI]) need(users.users.filter((u) => u.client === c && u.sign_in).length === 1, `${c} needs exactly one sign_in user`);
+  for (const u of [...pods.pods, ...pods.org_units]) { need(u.kind && u.manager, `unit ${u.id} has no kind or manager`); need(!u.parent || unitIds.has(u.parent), `unit ${u.id}: parent ${u.parent} is not a unit`); }
 
   w(dir, 'clients.json', { note: 'Two tenants, ids as in the data-room sandbox. Not tied to table names.', clients: [
     { id: CB, name: 'Carbon Bank Vietnam', mode: 'hr_system_coupled', employees: 3400, branches: 42, language: 'vi', link_default_level: 'masked', link_lifetime_hours: 72, wrong_password_limit: 5, regulations: ['Decree 13 (personal data)', 'State Bank circular 09'], pay_band_filter: true, pod_filter: false },
     { id: SI, name: 'Silico Offshore Engineering Hub', mode: 'standalone', employees: 1900, branches: 0, language: 'en', link_default_level: 'anonymous', link_lifetime_hours: 72, wrong_password_limit: 5, regulations: ['Client pod ring-fencing', 'GDPR chapter V'], pay_band_filter: false, pod_filter: true },
-  ] });
-
-  w(dir, 'pods.json', { note: 'Silico pods, one per end client. Carbon Bank has org units instead of pods.', pods: [
-    { id: 'pod_us_core', client: SI, name: 'US Core Payments', end_client: 'Harborline Capital', region: 'US', lead_user: 'u_si_recruiter_us' },
-    { id: 'pod_us_health', client: SI, name: 'US Health Platform', end_client: 'Larkspur Health', region: 'US', lead_user: 'u_si_recruiter_us' },
-    { id: 'pod_eu_fintech', client: SI, name: 'EU Fintech', end_client: 'Nordlicht Payments', region: 'EU', lead_user: 'u_si_recruiter_eu' },
-    { id: 'pod_sg_platform', client: SI, name: 'SG Logistics Platform', end_client: 'Lion City Freight', region: 'SG', lead_user: 'u_si_recruiter_sg' },
-  ], org_units: [
-    { id: 'ou_cb_retail_q1', client: CB, name: 'Retail Banking, District 1 Branch' }, { id: 'ou_cb_retail_td', client: CB, name: 'Retail Banking, Thu Duc Transaction Office' },
-    { id: 'ou_cb_risk', client: CB, name: 'Risk Management Division' }, { id: 'ou_cb_ops_pay', client: CB, name: 'Payment Operations Centre' },
-    { id: 'ou_cb_treasury', client: CB, name: 'Treasury Division' }, { id: 'ou_cb_compliance', client: CB, name: 'Compliance and AML Department' },
   ] });
 
   w(dir, 'pay_bands.json', { note: 'Carbon Bank bands in million VND per month. A user sees a CV only if the CV pay band is in the user list. Silico has no pay band filter.', bands: [
@@ -34,25 +35,6 @@ export function generateSeed(root) {
     recruiter: ['cb_band_staff', 'cb_band_specialist', 'cb_band_manager'], hr_director: ['cb_band_staff', 'cb_band_specialist', 'cb_band_manager', 'cb_band_executive'],
     branch_manager: ['cb_band_staff', 'cb_band_specialist'], admin: ['cb_band_staff', 'cb_band_specialist', 'cb_band_manager', 'cb_band_executive'], presenter: ['cb_band_staff', 'cb_band_specialist', 'cb_band_manager'],
   } });
-
-  w(dir, 'users.json', { note: 'Demo users for the mock sign-in, one per user type. Names of the first five follow the data-room personas. Emails end in .example. Reviewers have no account and only use a link.', user_types: {
-    recruiter: 'Makes jobs, uploads CVs, screens, shortlists, sends links', admin: 'Erases a person, sees everything for the client', presenter: 'Opens cost, AI check, operations, numbers, activity log',
-    hr_director: 'Carbon Bank only. Sees every pay band. Owns the budget', branch_manager: 'Carbon Bank only. Hiring manager for a branch. Cannot see the executive band',
-    delivery_lead: 'Silico only. Runs several pods', pod_recruiter: 'Silico only. Sees only the people and jobs of own pod', reviewer: 'No account. Opens a short link with a password' }, users: [
-    { id: 'u_cb_recruiter_khanh', client: CB, type: 'recruiter', name: 'Khanh Bui', title: 'Lead Recruitment Operations Coordinator', email: 'khanh.bui@carbonbank.example', language: 'vi', org_units: ['ou_cb_retail_q1', 'ou_cb_retail_td', 'ou_cb_ops_pay', 'ou_cb_risk', 'ou_cb_compliance'] },
-    { id: 'u_cb_hrdir_thao', client: CB, type: 'hr_director', name: 'Thao Vu', title: 'Director of Talent and HR Operations', email: 'thao.vu@carbonbank.example', language: 'vi', org_units: 'all' },
-    { id: 'u_cb_admin_hoang', client: CB, type: 'admin', name: 'Hoang Le', title: 'Chief Technology and Information Security Officer', email: 'hoang.le@carbonbank.example', language: 'en', org_units: 'all' },
-    { id: 'u_cb_branchmgr_bao', client: CB, type: 'branch_manager', name: 'Lê Quốc Bảo', title: 'Branch Manager, Thu Duc Transaction Office', email: 'bao.le@carbonbank.example', language: 'vi', org_units: ['ou_cb_retail_td'] },
-    { id: 'u_cb_presenter', client: CB, type: 'presenter', name: 'Demo Presenter', title: 'Presenter', email: 'presenter@carbonbank.example', language: 'en', org_units: 'all' },
-    { id: 'rv_cb_bankmgr', client: CB, type: 'reviewer', name: 'Phạm Thu Hà', title: 'Bank manager, Retail Banking', email: 'ha.pham@carbonbank.example', language: 'vi', has_account: false, link_level: 'masked' },
-    { id: 'u_si_recruiter_eu', client: SI, type: 'pod_recruiter', name: 'Nguyễn Hà My', title: 'Senior Technical Recruiter, EU pods', email: 'my.nguyen@silico.example', language: 'en', pods: ['pod_eu_fintech'] },
-    { id: 'u_si_recruiter_us', client: SI, type: 'pod_recruiter', name: 'Trần Quang Huy', title: 'Technical Recruiter, US pods', email: 'huy.tran@silico.example', language: 'en', pods: ['pod_us_core', 'pod_us_health'] },
-    { id: 'u_si_recruiter_sg', client: SI, type: 'pod_recruiter', name: 'Lê Thanh Vân', title: 'Technical Recruiter, SG pod', email: 'van.le@silico.example', language: 'en', pods: ['pod_sg_platform'] },
-    { id: 'u_si_lead_mai', client: SI, type: 'delivery_lead', name: 'Mai Truong', title: 'Director of Offshore Talent Delivery', email: 'mai.truong@silico.example', language: 'en', pods: ['pod_eu_fintech', 'pod_sg_platform', 'pod_us_core'] },
-    { id: 'u_si_admin_jason', client: SI, type: 'admin', name: 'Jason Dang', title: 'Chief Technology Officer', email: 'jason.dang@silico.example', language: 'en', pods: 'all' },
-    { id: 'u_si_presenter', client: SI, type: 'presenter', name: 'Demo Presenter', title: 'Presenter', email: 'presenter@silico.example', language: 'en', pods: 'all' },
-    { id: 'rv_si_clientmgr', client: SI, type: 'reviewer', name: 'Hannah Lindgren', title: 'Engineering manager, Nordlicht Payments (end client)', email: 'hannah.lindgren@nordlicht.example', language: 'en', has_account: false, link_level: 'anonymous', pod: 'pod_eu_fintech' },
-  ] });
 
   const pos = (id, ou, title, grade, ledger, tier, budget, filled, status, opened) => ({ position_id: id, client: CB, org_unit_id: ou, title, grade, budget_ledger_id: ledger, confidentiality_tier: tier, headcount_budget: budget, headcount_filled: filled, status, opened_on: opened });
   w(dir, 'positions.json', { note: 'Budgeted positions held by the mock HR system. Carbon Bank only. Silico has no HR system: its jobs are saved with no position.', positions: [
@@ -88,4 +70,9 @@ export function generateSeed(root) {
     j('seed_si_job_02', SI, 'Mobile Engineer (Flutter)', 'draft', null, 'pod_eu_fintech', '2026-11-12', 'Draft. Client has not sent the stack list.'),
     j('seed_si_job_03', SI, 'SRE, SG Logistics', 'criteria_unconfirmed', null, 'pod_sg_platform', '2026-11-23', 'Criteria drafted from a PDF. Recruiter has not confirmed.'),
   ] });
+  const written = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+  for (const p of written('positions.json').positions) need(unitIds.has(p.org_unit_id), `position ${p.position_id}: unit ${p.org_unit_id} is not in pods.json`);
+  for (const j of written('jobs_seed.json').jobs) need(!j.pod_id || unitIds.has(j.pod_id), `job ${j.id}: unit ${j.pod_id} is not in pods.json`);
+  for (const u of users.users) for (const id of [].concat(u.org_units || [], u.pods || [])) need(id === 'all' || unitIds.has(id), `user ${u.id}: unit ${id} is not in pods.json`);
+  void userIds;
 }
