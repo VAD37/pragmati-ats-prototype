@@ -37,7 +37,7 @@ Set holds 950 ok, 30 byte copies, 20 bad (6 empty refused at upload, 14 failed i
 - Empty file: refused with code `bad_request` (message "The file is empty. Pick it again.", field `file`), HTTP 422 — as `api.md`; script expects it.
 
 ## Live site
-See bottom section.
+NOT RUN. Live health was ok (commit 2bb2985, db up) but CI was still running several pushes, so a deploy could start mid-run, and the permission layer refused the upload to the live site (auto mode classifier: it counts as an unwanted write to shared live data). I stopped there. Plan if the owner allows it: `node scripts/seed-volume.ts https://pragmati-demo.vad37.com --set quarter --client silico --count 300 --wait-min 40` (300, not 1,000: local took 574 s for 1,000; the Pi 5 would likely pass 30 minutes). Run it from PowerShell when no deploy is in flight.
 
 ## Left
 - Plain client volume: needs seeded jobs for the third client (`server-m`, `scripts/seed-demo.mjs`); then add one entry to `CLIENTS` in `seed-volume.ts` (pool plain has 50 files, so a 50-CV set; a set for it is made by `generatePool`).
