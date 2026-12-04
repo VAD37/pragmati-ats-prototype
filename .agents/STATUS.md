@@ -57,11 +57,15 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 `server-fix-8` (`server-fix-8-report.md`, done 06:25, 60ba881): Carbon Bank's step 4 was not a race. On one CV (`cb-012`) a references heading ends a page and the next page opens with a name and a job title; the last scan joined the pages, took the title for a referee name, failed the scan, and the CV stopped as `identity_scan_failed` with no identity-hidden event. The scan now applies the referee rules page by page; a referee name left on the same page still fails it. Story steps 1 to 4 pass for both pilots on its stack; all 37 API files. Not gated.
 
+**Gate 4, fourth run, narrow** (`gate4-r4.md`, 5b0b370; on live at 60ba881 after a reset): Carbon Bank's story: 22 pass, 0 fail, P4 skipped by rule; step 4 reads "224 CVs read, 224 identity-hidden events ... 138 planted details scanned in the masked text, 0 left"; 0 answers of 502. Scan of 10,188 stored rows (events 451, AI usage 7,192, AI calls 2,545), referees included: 0 hits. `cb-012` is read and scored (band low), not stopped. Rows 56 and 58 closed on live. Silico's story was not rerun at 60ba881 (its last run, at 891388e, had no failing step). Live left reset and seeded at 06:55 (seed exit 0, both pilots' AI limit $10, health ok at 60ba881); checked by the orchestrator at 06:58.
+
+**Must steps passing for both pilots: 22 of 23 on live** (Carbon Bank at 60ba881, Silico at 891388e; the 23rd, P4, is the volume run, skipped on live by rule).
+
 Running now:
-- **Gate 4, fourth run, narrow** (Sonnet, from 06:27) -> `gate4-r4.md`: waits for 60ba881 on live, then Carbon Bank's story, the scan, and a final reset and seed for the clinic.
+- `delivery` (Opus, resumed 07:00, 30 minutes): the ledger and the page from the third and fourth runs.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Next: the delivery owner updates the page from the third and fourth runs.
+Held until after the clinic (no code push before it, a push can redeploy the node with a 502 window): row 57 (the plain client's story step 8 fails on the story's own text check; the page is right), and the small items below.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
@@ -69,7 +73,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 21 of 23 on the live site at 891388e (`gate4-r3.md`; step 4 for Carbon Bank, P4 skipped by rule); 22 of 23 at 6572cf6 (`gate4-r2.md`). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 22 of 23 on the live site (`gate4-r4.md` Carbon Bank at 60ba881, `gate4-r3.md` Silico at 891388e; P4 skipped on live by rule). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
