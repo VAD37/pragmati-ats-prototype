@@ -11,6 +11,9 @@ What needs you. Write under "Your answer". If you skip an item, the default stay
 3. **The story recording.** Stage 3 wants the recording in `docs/demo/`, and `docs/` is yours. Default: the test run saves it under `.agents/local/stories/` and you move it.
    Your answer:
 
+4. **Real AI on the live site (4 Dec, 22:15).** The first real run passed on a local stack: 10 of 10 CVs in the expected band on `claude-haiku-5-5`, $0.0079 spent, total $0.0152 of $10 (`runs/003-build-all/ai-pilot-report.md`). The live site stays on the mock, because the node's `.env` has no `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` and no `AI_MODE` line, and agents do not write secrets there. Default: live stays on mock; the demo shows the real result from the stored replies. To turn real mode on: set the three passwords apart and add `AI_MODE=real` in the node's `.env`, and put a spend cap on the key at Anthropic.
+   Your answer:
+
 ## Answered
 
 - **What success is (4 Dec):** workflows run end to end, a user has no complaint, and screens read like a person wrote them. 10 to 40% wrong on mock data is acceptable. In `DONE.md`, section 1 and section 5, lines 44 to 46.

@@ -28,7 +28,7 @@ Then: fix what gate 2 and the story leave open; tags `slice-ok-*` when the story
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 3. AI spend: $0.0074 of $10 (mock only). Usage: 53% at 21:55.
+Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 4. AI spend: $0.0152 of $10 (first real run: 10 pairs, 10 of 10 same band, local stack; live stays on mock). Usage: 53% at 21:55.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
