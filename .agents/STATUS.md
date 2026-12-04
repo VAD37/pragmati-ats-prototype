@@ -23,9 +23,10 @@ Fix wave, by the builders' own reports, **not yet re-gated**:
 
 The story (`stories-report.md`, done 00:30): must steps passing for both clients: 15 of 23 on a local stack (commit a9cad9f, mock AI, clean reset), 12 of 23 on live (a34d92e; that count holds P5 as a fail and P4 as a skip). Fails are rows 27 to 39 of `issues.md`: an employer name left in Silico's anonymous view (31), Silico's erase leaving rows (36), the plain client unable to make a job (35), the api at its memory limit on the node (33, 38; 403 of 448 MiB at 00:28), no AI check round in the seed (28), a fenced person on the wrong job in the seed (30), two numbers that differ from a recount (34, 37), tags and a note on a job (29, 39; reported fixed by e69dba8, not rerun). Recording: `.agents/local/stories/video-carbon/presenter-walk-carbon.webm`, 160 s.
 
+`wire-2` (`wire-2-report.md`, done 00:40, last push cc33eb5): the server's shape changes on the screens, the AI calls page (filter by run and job), a mock or real mark on runs, cost, operations and AI check rounds, notes and tags on a job, split a wrong merge (proved on the fake only: no seeded person has two CVs), dialogs that fit 768 px. Walks: local 852 and 528 ok, 0 failed; live 516 ok and 411 ok with 2 failed during a redeploy. Not gated. Left: the bell still reads events; step 10 on live disagrees with the story (row 39), settled by gate 4's story run.
+
 Running now:
 - `server-fix-3` (from 00:32, 90 minutes): rows 31, 36, 35 first, then the api's memory, 28, 30, 34, 37 and the scoring setting.
-- `wire-2`: told at 00:27 to hand back within 20 minutes.
 - Gate 4 runner (Sonnet): the story from a clean reset on the current build, on its own stack.
 - `written`: the validation plan, clinic sheets, change log, trace table and demo sheet under `.agents/docs/`.
 - A session job checks every 20 minutes for agents with no sign of life.
