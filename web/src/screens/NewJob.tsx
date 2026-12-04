@@ -4,7 +4,8 @@ import { api, HttpError } from '../api/client';
 import { calls, FieldError } from '../api/calls';
 import type { Template } from '../api/types';
 import { useMe } from '../session';
-import { plural, toast, useLoad } from '../ui/kit';
+import { toast, useLoad } from '../ui/kit';
+import { t, tn } from '../i18n';
 import { unitLabel } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
 import { JobSteps, markNew } from './job/steps';
@@ -102,11 +103,11 @@ export function NewJob() {
       });
       if (made === 'file' && file) await api.jobFile(job.id, file);
       markNew(job.id);
-      toast(`Job made: ${job.title}`);
+      toast(t('nj.made', { title: job.title }));
       nav(`/jobs/${job.id}`);
     } catch (e) {
       // Keep everything the user entered; show the message beside the field it is about.
-      const msg = e instanceof HttpError ? e.message : 'The job was not saved. Try again.';
+      const msg = e instanceof HttpError ? e.message : t('nj.notSaved');
       const named = e instanceof FieldError ? e.field : undefined;
       setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(msg, named) : null, msg });
       setBusy(false);
@@ -120,16 +121,16 @@ export function NewJob() {
 
   const positionSelect = (
     <label className="field" style={{ maxWidth: 620 }}>
-      <span>{ref?.label ? `${ref.label}: which one does this job fill?` : 'Which budgeted position does this job fill?'}</span>
+      <span>{t('nj.posWhich')}</span>
       <select className={`input${bad('position') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
-        <option value="">Pick a position</option>
+        <option value="">{t('nj.posPick')}</option>
         {posList.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.title}, {me.units.find((u) => u.id === p.unit_id)?.name} ({p.open} open)
+            {t('nj.posOption', { title: p.title, unit: me.units.find((u) => u.id === p.unit_id)?.name || '', n: p.open })}
           </option>
         ))}
       </select>
-      {errFor('position', 'Pick the position this job fills.')}
+      {errFor('position', t('nj.posMissing'))}
     </label>
   );
 
@@ -138,33 +139,33 @@ export function NewJob() {
       <div className="head">
         <div className="grow">
           <Link className="crumb" to="/jobs">
-            Jobs
+            {t('nav.jobs')}
           </Link>
-          <h1>New job</h1>
+          <h1>{t('jobs.new')}</h1>
         </div>
       </div>
       <JobSteps now={0} />
 
       <form className="panel panel-pad stack" onSubmit={submit} noValidate>
         <div>
-          <span className="field-label">Start from</span>
-          <div className="from-tiles" role="group" aria-label="Start from">
+          <span className="field-label">{t('nj.from')}</span>
+          <div className="from-tiles" role="group" aria-label={t('nj.from')}>
             <button type="button" className="from-tile" aria-pressed={from === 'template'} onClick={() => setFrom('template')}>
-              <b>A template</b>
-              <span>{templates.data ? plural(tplList.length, 'saved job') : 'Loading'}, with criteria ready</span>
+              <b>{t('nj.fromTpl')}</b>
+              <span>{templates.data ? tn('nj.fromTplLong', tplList.length) : t('common.loading')}</span>
             </button>
             <button type="button" className="from-tile" aria-pressed={from === 'text' || from === 'file'} onClick={() => setFrom('text')}>
-              <b>Pasted text</b>
-              <span>The AI drafts the criteria from it</span>
+              <b>{t('nj.fromText')}</b>
+              <span>{t('nj.fromTextLong')}</span>
             </button>
             {hasHr && (
               <button type="button" className="from-tile" aria-pressed={from === 'hr'} onClick={() => setFrom('hr')}>
-                <b>An HR position</b>
-                <span>{plural(posList.length, 'budgeted position')} in the HR system</span>
+                <b>{t('nj.fromPos')}</b>
+                <span>{tn('nj.fromPosLong', posList.length)}</span>
               </button>
             )}
           </div>
-          {positions.error && hrOn && <p className="field-msg">The HR system is not answering, so its positions are not shown. Reload the page to try again.</p>}
+          {positions.error && hrOn && <p className="field-msg">{t('nj.posDown')}</p>}
         </div>
 
         {hasHr && from !== 'hr' && positionSelect}
@@ -172,43 +173,43 @@ export function NewJob() {
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>
             <select className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
-              <option value="">Pick one</option>
+              <option value="">{t('nj.pickOne')}</option>
               {me.units.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}
                 </option>
               ))}
             </select>
-            {errFor('unit', 'Pick who this job is for.')}
+            {errFor('unit', t('nj.unitMissing'))}
           </label>
         )}
 
         {from === 'hr' && (
           <div>
-            <span className="field-label">Which budgeted position does this job fill?</span>
+            <span className="field-label">{t('nj.posWhich')}</span>
             <GlowGroup as="ul" className="tplcards stagger">
               {posList.map((p) => (
                 <li key={p.id}>
                   <button type="button" className="tplcard glow" aria-pressed={pos === p.id} onClick={() => (setPos(p.id), setError(null))}>
                     <b>{p.title}</b>
                     <span className="meta">
-                      {me.units.find((u) => u.id === p.unit_id)?.name}. Grade {p.grade}, {p.open} open
+                      {t('nj.posMeta', { unit: me.units.find((u) => u.id === p.unit_id)?.name || '', grade: p.grade, n: p.open })}
                     </span>
-                    <span className="pick">{pos === p.id ? 'Picked' : 'Pick this position'}</span>
+                    <span className="pick">{pos === p.id ? t('nj.picked') : t('nj.pickPos')}</span>
                   </button>
                 </li>
               ))}
             </GlowGroup>
-            {errFor('position', 'Pick the position this job fills.')}
+            {errFor('position', t('nj.posMissing'))}
             {position && (
               <div style={{ marginTop: 14 }}>
-                <span className="field-label">Where do its criteria come from?</span>
-                <div className="seg" role="group" aria-label="Criteria from">
+                <span className="field-label">{t('nj.critFrom')}</span>
+                <div className="seg" role="group" aria-label={t('nj.critFrom')}>
                   <button type="button" aria-pressed={posFrom === 'template'} onClick={() => setPosFrom('template')}>
-                    A template
+                    {t('nj.fromTpl')}
                   </button>
                   <button type="button" aria-pressed={posFrom === 'text'} onClick={() => setPosFrom('text')}>
-                    Pasted text
+                    {t('nj.fromText')}
                   </button>
                 </div>
               </div>
@@ -218,22 +219,22 @@ export function NewJob() {
 
         {made === 'template' && (from !== 'hr' || position) && (
           <div>
-            <span className="field-label">Pick a template</span>
+            <span className="field-label">{t('nj.pickTpl')}</span>
             {templates.data && !tplList.length ? (
-              <p className="muted">No templates yet. Paste the job text instead.</p>
+              <p className="muted">{t('nj.noTpl')}</p>
             ) : (
               <GlowGroup as="ul" className="tplcards stagger">
-                {tplList.map((t) => (
-                  <li key={t.id}>
-                    <button type="button" className="tplcard glow" aria-pressed={tpl === t.id} onClick={() => (setTpl(t.id), setError(null))}>
-                      <b>{t.title}</b>
+                {tplList.map((x) => (
+                  <li key={x.id}>
+                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} onClick={() => (setTpl(x.id), setError(null))}>
+                      <b>{x.title}</b>
                       <span className="meta">
-                        {t.level ? `${cap(t.level)}, ` : ''}
-                        {plural(t.criteria_count, 'criterion', 'criteria')}
+                        {x.level ? `${cap(x.level)}, ` : ''}
+                        {tn('nj.critCount', x.criteria_count)}
                       </span>
-                      {t.criteria && t.criteria.length > 0 && (
+                      {x.criteria && x.criteria.length > 0 && (
                         <ul>
-                          {t.criteria
+                          {x.criteria
                             .filter((c) => c.must)
                             .slice(0, CARD_MUSTS)
                             .map((c, i) => (
@@ -241,28 +242,28 @@ export function NewJob() {
                             ))}
                         </ul>
                       )}
-                      <span className="pick">{tpl === t.id ? 'Picked' : 'Use this template'}</span>
+                      <span className="pick">{tpl === x.id ? t('nj.picked') : t('nj.useTpl')}</span>
                     </button>
                   </li>
                 ))}
               </GlowGroup>
             )}
-            {errFor('template', 'Pick a template.')}
+            {errFor('template', t('nj.tplMissing'))}
           </div>
         )}
 
         {made === 'text' && (from !== 'hr' || position) && (
           <label className="field">
-            <span>Job text</span>
-            <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={8} value={text} onChange={(e) => (setText(e.target.value), setError(null))} placeholder="Paste the job description here, in English or Vietnamese." />
-            {errFor('text', 'Paste the whole job text: at least a few lines.') || (
+            <span>{t('nj.text')}</span>
+            <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={8} value={text} onChange={(e) => (setText(e.target.value), setError(null))} placeholder={t('nj.textPh')} />
+            {errFor('text', t('nj.textMissing')) || (
               <div className="field-msg">
-                Pay is never sent to the AI.
+                {t('nj.payNote')}
                 {from === 'text' && (
                   <>
                     {' '}
                     <button type="button" className="linkbtn" onClick={() => setFrom('file')}>
-                      Upload a file instead
+                      {t('nj.fileInstead')}
                     </button>
                   </>
                 )}
@@ -272,31 +273,31 @@ export function NewJob() {
         )}
         {made === 'file' && (
           <div>
-            <span className="field-label">Job file</span>
+            <span className="field-label">{t('nj.file')}</span>
             <div className={`drop small${bad('file') ? ' bad' : ''}`}>
               <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,.txt" className="sr" id="jobfile" onChange={(e) => (setFile(e.target.files?.[0] || null), setError(null))} />
               <label htmlFor="jobfile" className="btn">
-                Choose a file
+                {t('nj.chooseFile')}
               </label>
-              <span className={file ? '' : 'hint'}>{file ? file.name : 'PDF, Word or text, 10 MB at most'}</span>
+              <span className={file ? '' : 'hint'}>{file ? file.name : t('nj.fileHint')}</span>
               <button type="button" className="linkbtn" style={{ marginLeft: 'auto' }} onClick={() => setFrom('text')}>
-                Paste text instead
+                {t('nj.textInstead')}
               </button>
             </div>
-            {errFor('file', 'Choose the job file.')}
+            {errFor('file', t('nj.fileMissing'))}
           </div>
         )}
 
         <label className="field" style={{ maxWidth: 620 }}>
-          <span>Job title</span>
+          <span>{t('job.title')}</span>
           <input
             className={`input${bad('title') ? ' bad' : ''}`}
             value={shownTitle}
             maxLength={TITLE_MAX}
-            placeholder={made === 'template' ? 'Pick a template, or type a title' : 'Taken from the job text, or type one'}
+            placeholder={made === 'template' ? t('nj.titlePhTpl') : t('nj.titlePhText')}
             onChange={(e) => (setTitle(e.target.value), setTitleEdited(true), setError(null))}
           />
-          {errFor('title', '') || (shownTitle.length > TITLE_MAX - 10 && <div className="hint">{shownTitle.length} of {TITLE_MAX} characters</div>)}
+          {errFor('title', '') || (shownTitle.length > TITLE_MAX - 10 && <div className="hint">{t('job.titleCount', { n: shownTitle.length, max: TITLE_MAX })}</div>)}
         </label>
 
         {error && !error.field && (
@@ -309,10 +310,10 @@ export function NewJob() {
             {next}
           </p>
           <Link className="btn ghost" to="/jobs">
-            Cancel
+            {t('common.cancel')}
           </Link>
           <button className="btn primary" disabled={busy}>
-            {busy ? 'Creating' : 'Create job'}
+            {busy ? t('nj.creating') : t('nj.create')}
           </button>
         </div>
       </form>
@@ -322,8 +323,8 @@ export function NewJob() {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function nextLine(made: 'template' | 'text' | 'file', t: Template | undefined, hr: boolean) {
-  const fill = hr ? 'The job fills this position. ' : '';
-  if (made === 'template') return t ? `${fill}Next: the job opens with this template's ${t.criteria_count} criteria for you to check.` : 'Pick a template. Next, you check its criteria.';
-  return `${fill}Next: the AI drafts the criteria from the ${made === 'file' ? 'file' : 'text'}, and you check them.`;
+function nextLine(made: 'template' | 'text' | 'file', tp: Template | undefined, hr: boolean) {
+  const fill = hr ? `${t('nj.fills')} ` : '';
+  if (made === 'template') return tp ? `${fill}${tn('nj.nextTpl', tp.criteria_count)}` : t('nj.nextPick');
+  return `${fill}${made === 'file' ? t('nj.nextFile') : t('nj.nextText')}`;
 }
