@@ -1,0 +1,549 @@
+"""The screened list, quick look, decisions, people, events, notes and tags, cost and the AI check, home
+(api.md slice A steps 3 to 9 and 11). Reads only here; every write goes through app/core/ops/people.py."""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+from fastapi import APIRouter, Depends
+from fastapi.responses import Response
+
+from app.api.common import blocked, event, need_writer, page, uid
+from app.api.errors import NOT_FOUND, ApiError
+from app.api.session import current, user_tx
+from app.core.ops import people as ops
+
+router = APIRouter()
+BANDS = ("strong", "good", "partial", "low")
+RANK = "array_position(array['strong','good','partial','low']::text[], coalesce(a.person_band, a.band))"
+WRITER_ACTIONS = ["move_up", "move_down", "pass", "hold", "reject", "note", "tag", "open_original"]
+LINE_ID = re.compile(r"^p(\d+)\.(\d+)$")
+
+
+# ---------------------------------------------------------------- shared shapes
+def _quotes(cur, cv_id, line_ids: list[str]) -> dict[str, dict]:
+    """Quotes copied by code from the stored CV lines, by line id (p<page>.<line>)."""
+    keys = [(int(m[1]), int(m[2]), lid) for lid in set(line_ids or []) if (m := LINE_ID.match(lid or ""))]
+    if not keys:
+        return {}
+    cur.execute("select page, line, text from cv_text where cv_id = %s and (page, line) in (select * from unnest("
+                "%s::int[], %s::int[]))", (cv_id, [k[0] for k in keys], [k[1] for k in keys]))
+    found = {(r["page"], r["line"]): r["text"] for r in cur.fetchall()}
+    return {lid: {"line_id": lid, "page": p, "text": found[(p, n)]} for p, n, lid in keys if (p, n) in found}
+
+
+def _tags(cur, kind: str, col: str, ids: list) -> dict[str, list]:
+    if not ids:
+        return {}
+    cur.execute(f"""select l.{col}::text as k, t.id, t.name from tag_links l join tags t on t.id = l.tag_id
+                    where l.target_kind = %s and l.{col} = any(%s::uuid[]) order by t.name""", (kind, ids))
+    out: dict[str, list] = {}
+    for r in cur.fetchall():
+        out.setdefault(r["k"], []).append({"id": r["id"], "name": r["name"]})
+    return out
+
+
+def _cards(cur, cv_ids: list) -> dict[str, dict]:
+    if not cv_ids:
+        return {}
+    cur.execute("""select c.id::text as cv_id, c.person_id, p.name, r.card from cvs c join persons p on p.id = c.person_id
+                   left join cv_reads r on r.cv_id = c.id where c.id = any(%s::uuid[])""", (cv_ids,))
+    rows = cur.fetchall()
+    tags = _tags(cur, "cv", "cv_id", cv_ids)
+    out = {}
+    for r in rows:
+        card = r["card"] or {}
+        flag = bool(card.get("flagged"))
+        out[r["cv_id"]] = {"cv_id": r["cv_id"], "person_id": r["person_id"], "name": r["name"] or "Name not found",
+                           "title": card.get("title"), "years": card.get("years"),
+                           "short_line": None if flag else card.get("short_line"),
+                           "tags": tags.get(r["cv_id"], []), "instruction_flag": flag}
+    return out
+
+
+def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[dict]:
+    if not apps:
+        return []
+    ids = [str(a["id"]) for a in apps]
+    cards = _cards(cur, [str(a["cv_id"]) for a in apps])
+    cur.execute("""select v.application_id::text as a, v.criterion_id, v.result, v.lines, c.position
+                   from verdicts v join criteria c on c.id = v.criterion_id
+                   where v.application_id = any(%s::uuid[]) order by c.position""", (ids,))
+    verdicts: dict[str, list] = {}
+    for v in cur.fetchall():
+        verdicts.setdefault(v["a"], []).append(v)
+    cur.execute("""select a.id::text as a, array_agg(distinct s.name) as names from applications a
+                   join person_sources ps on ps.person_id = a.person_id join sources s on s.id = ps.source_id
+                   where a.id = any(%s::uuid[]) group by a.id""", (ids,))
+    sources = {r["a"]: [n for n in r["names"] if n] for r in cur.fetchall()}
+    cur.execute("""select application_id::text as a, count(*) as n from notes
+                   where target_kind = 'application' and application_id = any(%s::uuid[]) group by 1""", (ids,))
+    notes = {r["a"]: r["n"] for r in cur.fetchall()}
+    writer = facts.get("role") in ("recruiter", "admin")
+    out = []
+    for a in apps:
+        aid, vs = str(a["id"]), verdicts.get(str(a["id"]), [])
+        quotes = {}
+        if vs:
+            wanted = [ln for v in vs for ln in (v["lines"] or [])[: None if all_quotes else 1]]
+            quotes = _quotes(cur, a["cv_id"], wanted)
+        results = []
+        for v in vs:
+            q = [quotes[ln] for ln in (v["lines"] or []) if ln in quotes]
+            row = {"criterion_id": v["criterion_id"], "result": v["result"], "quote": q[0] if q else None}
+            if all_quotes:
+                row["quotes"] = q
+            results.append(row)
+        out.append({
+            "id": a["id"], "card": cards.get(str(a["cv_id"])), "band": a["band"], "person_band": a["person_band"],
+            "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
+            "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
+            "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),
+            "actions": WRITER_ACTIONS if writer else ["open_original"],
+        })
+    return out
+
+
+APP_SQL = """select a.*, p.name as person_name from applications a join persons p on p.id = a.person_id"""
+
+
+# ---------------------------------------------------------------- the screened list (steps 5, 7)
+@router.get("/api/jobs/{job_id}/applications")
+def applications(job_id: str, band: str | None = None, decision: str | None = None, shortlisted: bool | None = None,
+                 tag: str | None = None, source_id: str | None = None, q: str | None = None, sort: str | None = None,
+                 limit: int = 50, offset: int = 0, track: str | None = None, facts: dict = Depends(current)):
+    limit, offset = page(limit, offset)
+    jid = uid(job_id)
+    where, args = ["a.job_id = %s"], [jid]
+    keys = []
+    if band:
+        if band == "none":
+            where.append("coalesce(a.person_band, a.band) is null")
+        else:
+            where.append("coalesce(a.person_band, a.band) = any(%s)"), args.append(band.split(","))
+        keys.append("band")
+    if decision:
+        where.append("a.decision = %s"), args.append(decision), keys.append("decision")
+    if shortlisted is not None:
+        where.append("a.shortlisted = %s"), args.append(shortlisted), keys.append("shortlisted")
+    if tag:
+        where.append("exists (select 1 from tag_links l where l.tag_id = %s and ((l.target_kind = 'cv' and l.cv_id ="
+                     " a.cv_id) or (l.target_kind = 'application' and l.application_id = a.id)))")
+        args.append(uid(tag)), keys.append("tag")
+    if source_id:
+        where.append("exists (select 1 from person_sources ps where ps.person_id = a.person_id and ps.source_id = %s)")
+        args.append(uid(source_id)), keys.append("source")
+    if q:
+        where.append("(p.name ilike %s or exists (select 1 from cv_reads r where r.cv_id = a.cv_id"
+                     " and r.card::text ilike %s))")
+        args += [f"%{q}%", f"%{q}%"]
+        keys.append("q")
+    if sort in ("missing_first", "problems"):
+        order = f"a.missing_musts desc nulls last, {RANK} nulls last, p.name"
+        sort = "missing_first"
+    elif sort in (None, "", "best_first"):
+        order = f"{RANK} nulls last, a.missing_musts nulls last, a.order_key desc nulls last, p.name"
+        sort = "best_first"
+    else:
+        raise ApiError(422, "bad_request", "Sort is not one of best_first or missing_first.")
+    w = " where " + " and ".join(where)
+    with user_tx(facts) as cur:
+        cur.execute("select id from jobs where id = %s", (jid,))
+        if not cur.fetchone():
+            blocked(cur, "job", jid)
+            raise NOT_FOUND
+        cur.execute(APP_SQL + w + f" order by {order} limit %s offset %s", (*args, limit, offset))
+        apps = cur.fetchall()
+        cur.execute("select count(*) as n from applications a join persons p on p.id = a.person_id" + w, args)
+        total = cur.fetchone()["n"]
+        if q and not total:
+            blocked(cur, "text", q)
+        cur.execute("""select count(*) filter (where coalesce(person_band, band) = 'strong') as strong,
+                              count(*) filter (where coalesce(person_band, band) = 'good') as good,
+                              count(*) filter (where coalesce(person_band, band) = 'partial') as partial,
+                              count(*) filter (where coalesce(person_band, band) = 'low') as low
+                       from applications where job_id = %s""", (jid,))
+        bands = dict(cur.fetchone())
+        # Calls for this job since its last finished run: 0 after a filter change or a repeat run.
+        cur.execute("""select count(*) filter (where u.status = 'ok') as calls, coalesce(sum(u.cost_usd), 0) as usd
+                       from keep.ai_usage u join runs r on r.id = u.run_id
+                       where r.job_id = %s and u.at > coalesce((select max(done_at) from runs
+                             where job_id = %s and status = 'done'), '-infinity')""", (jid, jid))
+        ai = cur.fetchone()
+        items = _rows(cur, facts, apps)
+        if track == "filter":
+            event(cur, "list.filtered", {"keys": "+".join(keys) or "none", "shown": total,
+                                         "ai_calls_added": ai["calls"]}, job_id=str(jid))
+    return {"items": items, "total": total, "bands": bands,
+            "ai": {"calls_added": ai["calls"], "cost_added_usd": float(ai["usd"])}, "order": sort}
+
+
+@router.get("/api/applications/{app_id}")
+def application(app_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute(APP_SQL + " where a.id = %s", (uid(app_id),))
+        a = cur.fetchone()
+        if not a:
+            raise NOT_FOUND
+        return _rows(cur, facts, [a], all_quotes=True)[0]
+
+
+@router.post("/api/applications/{app_id}/decisions", status_code=201)
+def decide(app_id: str, body: dict, facts: dict = Depends(current)):
+    """Step 9. The orchestrator's actions map onto two fields: move_up / move_down change the band by one,
+    pass / hold / reject set the decision. The UI may send {action, reason} or {field, value, reason}."""
+    action = body.get("action")
+    with user_tx(facts) as cur:
+        if action:
+            need_writer(facts)
+            if action in ("pass", "hold", "reject"):
+                body = {"field": "decision", "value": action, "reason": body.get("reason")}
+            elif action in ("move_up", "move_down"):
+                cur.execute("select coalesce(person_band, band) as b from applications where id = %s", (uid(app_id),))
+                row = cur.fetchone()
+                if not row:
+                    raise NOT_FOUND
+                i = BANDS.index(row["b"]) if row["b"] in BANDS else len(BANDS)
+                i = max(i - 1, 0) if action == "move_up" else min(i + 1, len(BANDS) - 1)
+                body = {"field": "band", "value": BANDS[i], "reason": body.get("reason")}
+            else:
+                raise ApiError(422, "bad_request", "Action is not one of move_up, move_down, pass, hold or reject.")
+        ops.decide(cur, facts, app_id, body)
+        cur.execute(APP_SQL + " where a.id = %s", (uid(app_id),))
+        return _rows(cur, facts, [cur.fetchone()], all_quotes=True)[0]
+
+
+# ---------------------------------------------------------------- CVs and people (steps 3, 5)
+@router.get("/api/cvs")
+def cvs(q: str | None = None, tag: str | None = None, job_id: str | None = None, limit: int = 50, offset: int = 0,
+        facts: dict = Depends(current)):
+    limit, offset = page(limit, offset)
+    where, args = [], []
+    if q:
+        where.append("(p.name ilike %s or r.card::text ilike %s)"), args.extend([f"%{q}%"] * 2)
+    if tag:
+        where.append("exists (select 1 from tag_links l where l.target_kind = 'cv' and l.cv_id = c.id"
+                     " and l.tag_id = %s)"), args.append(uid(tag))
+    if job_id:
+        where.append("exists (select 1 from applications a where a.cv_id = c.id and a.job_id = %s)")
+        args.append(uid(job_id))
+    w = (" where " + " and ".join(where)) if where else ""
+    base = " from cvs c join persons p on p.id = c.person_id left join cv_reads r on r.cv_id = c.id" + w
+    with user_tx(facts) as cur:
+        cur.execute("select c.id::text as id" + base + " order by c.created_at desc limit %s offset %s",
+                    (*args, limit, offset))
+        ids = [r["id"] for r in cur.fetchall()]
+        cards = _cards(cur, ids)
+        cur.execute("select count(*) as n" + base, args)
+        total = cur.fetchone()["n"]
+        if q and not total:
+            blocked(cur, "person", q)
+    return {"items": [cards[i] for i in ids if i in cards], "total": total}
+
+
+def _cv(cur, cv_id: str) -> dict:
+    cur.execute("select * from cvs where id = %s", (uid(cv_id),))
+    cv = cur.fetchone()
+    if not cv:
+        blocked(cur, "cv", cv_id)
+        raise NOT_FOUND
+    return cv
+
+
+@router.get("/api/cvs/{cv_id}")
+def quick_look(cv_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cv = _cv(cur, cv_id)
+        card = _cards(cur, [str(cv["id"])]).get(str(cv["id"]))
+        cur.execute("""select p.id, p.name, (select count(*) from cvs where person_id = p.id) as cv_count
+                       from persons p where p.id = %s""", (cv["person_id"],))
+        p = cur.fetchone()
+        cur.execute("""select s.name, ps.consent_at from person_sources ps left join sources s on s.id = ps.source_id
+                       where ps.person_id = %s order by ps.created_at""", (cv["person_id"],))
+        srcs = [{"name": r["name"], "consent_at": r["consent_at"]} for r in cur.fetchall()]
+        cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv["id"],))
+        pages = [dict(r) for r in cur.fetchall()]
+        cur.execute("""select title, employer_kind, start_ym, end_ym, tags from cv_roles where cv_id = %s
+                       order by end_ym desc nulls first, start_ym desc""", (cv["id"],))
+        roles = [{"title": r["title"] or "", "employer_kind": r["employer_kind"] or "", "start": r["start_ym"] or "",
+                  "end": r["end_ym"] or "", "tags": r["tags"]} for r in cur.fetchall()]
+        cur.execute("""select f.kind, f.tag, f.level, f.status, f.lines,
+                              (select s.names[1] from skill_tags s where s.tag_id = f.tag
+                               order by s.list_version desc limit 1) as tag_name
+                       from facts f where f.cv_id = %s and f.source = 'read' order by f.kind, f.tag""", (cv["id"],))
+        frows = cur.fetchall()
+        quotes = _quotes(cur, cv["id"], [ln for f in frows for ln in f["lines"] or []])
+        fs = [{"kind": f["kind"], "tag": f["tag"], "tag_name": f["tag_name"] or f["tag"], "level": f["level"] or "",
+               "status": f["status"], "quotes": [quotes[ln] for ln in f["lines"] or [] if ln in quotes]}
+              for f in frows]
+        cur.execute("""select a.id as application_id, j.id as job_id, j.title, coalesce(a.person_band, a.band) as band,
+                              a.status from applications a join jobs j on j.id = a.job_id where a.cv_id = %s
+                       order by a.created_at""", (cv["id"],))
+        on_jobs = [{"application_id": r["application_id"], "job": {"id": r["job_id"], "title": r["title"]},
+                    "band": r["band"], "status": r["status"]} for r in cur.fetchall()]
+    return {"card": card, "person": {**dict(p), "name": p["name"] or "Name not found", "sources": srcs},
+            "pages_total": cv["pages_total"] or len(pages), "pages": pages, "roles": roles, "facts": fs,
+            "on_jobs": on_jobs, "file": {"name": cv["file_name"] or "", "kind": cv["file_kind"],
+                                         "bytes_size": cv["bytes_size"] or 0},
+            "state": cv["state"], "fail_code": cv["fail_code"]}  # state, fail_code: added by backend, round 002
+
+
+@router.get("/api/cvs/{cv_id}/text")
+def cv_text(cv_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cv = _cv(cur, cv_id)
+        cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv["id"],))
+        pages = {r["page"]: {"page": r["page"], "status": r["status"], "lines": []} for r in cur.fetchall()}
+        cur.execute("select page, line, text from cv_text where cv_id = %s order by page, line", (cv["id"],))
+        for r in cur.fetchall():
+            pages.setdefault(r["page"], {"page": r["page"], "status": "text", "lines": []})["lines"].append(
+                {"id": f"p{r['page']}.{r['line']:02d}", "text": r["text"]})
+    return {"pages": [pages[k] for k in sorted(pages)]}
+
+
+@router.get("/api/cvs/{cv_id}/file")
+def cv_file(cv_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cv = _cv(cur, cv_id)
+        cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
+        row = cur.fetchone()
+        if not row:
+            raise NOT_FOUND
+        event(cur, "cv.original_opened", {}, subject_key=str(cv["event_key"]))
+    ext = {"pdf": "pdf", "docx": "docx", "text": "txt"}[cv["file_kind"]]
+    mime = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "txt": "text/plain; charset=utf-8"}[ext]
+    return Response(bytes(row["bytes"]), media_type=mime, headers={
+        "Content-Disposition": f'attachment; filename="cv-{str(cv["id"])[:8]}.{ext}"',
+        "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+@router.get("/api/persons/{person_id}")
+def person(person_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("select id, name from persons where id = %s", (uid(person_id),))
+        p = cur.fetchone()
+        if not p:
+            blocked(cur, "person", person_id)
+            raise NOT_FOUND
+        cur.execute("select id::text from cvs where person_id = %s order by created_at", (p["id"],))
+        ids = [r["id"] for r in cur.fetchall()]
+        cards = _cards(cur, ids)
+        cur.execute("""select s.name, ps.consent_at from person_sources ps left join sources s on s.id = ps.source_id
+                       where ps.person_id = %s order by ps.created_at""", (p["id"],))
+        srcs = [{"name": r["name"], "consent_at": r["consent_at"]} for r in cur.fetchall()]
+    return {"id": p["id"], "name": p["name"] or "Name not found", "sources": srcs,
+            "cvs": [cards[i] for i in ids if i in cards]}
+
+
+@router.post("/api/persons/{person_id}/split")
+def split(person_id: str, body: dict | None = None, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        ids = ops.split(cur, facts, person_id, (body or {}).get("cv_id"))
+    return {"person_ids": ids}
+
+
+@router.put("/api/persons/{person_id}/name")
+def type_name(person_id: str, body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        n = ops.type_name(cur, facts, person_id, body.get("name"))
+    return {"requeued": n}
+
+
+# ---------------------------------------------------------------- events (steps 2, 4)
+@router.get("/api/events")
+def events(run_id: str | None = None, job_id: str | None = None, name: str | None = None, stage: str | None = None,
+           limit: int = 50, offset: int = 0, facts: dict = Depends(current)):
+    limit, offset = page(limit, offset)
+    where, args = [], []
+    if run_id:
+        where.append("e.run_id = %s"), args.append(uid(run_id))
+    if job_id:
+        where.append("e.job_id = %s"), args.append(uid(job_id))
+    if name:
+        where.append("e.name = any(%s)"), args.append(name.split(","))
+    if stage:
+        where.append("e.stage = %s"), args.append(stage)
+    w = (" where " + " and ".join(where)) if where else ""
+    with user_tx(facts) as cur:
+        cur.execute(f"""select e.id, e.at, e.name, e.stage, e.actor_kind, e.actor_role, e.run_id, e.job_id, e.link_id,
+                               e.item_no, e.details, j.title as job_title, c.id as cv_id, p.name as person_name
+                        from events e left join jobs j on j.id = e.job_id
+                        left join cvs c on c.event_key = e.subject_key left join persons p on p.id = c.person_id
+                        {w} order by e.id desc limit %s offset %s""", (*args, limit, offset))
+        items = [{"id": str(r["id"]), "at": r["at"], "name": r["name"], "stage": r["stage"],
+                  "actor_kind": r["actor_kind"], "actor_role": r["actor_role"], "run_id": r["run_id"],
+                  "job_id": r["job_id"], "link_id": r["link_id"], "item_no": r["item_no"],
+                  "subject": {"cv_id": r["cv_id"], "name": r["person_name"] or ""} if r["cv_id"] else None,
+                  "details": r["details"],
+                  "job_title": r["job_title"]}  # added by backend, round 002
+                 for r in cur.fetchall()]
+        cur.execute("select count(*) as n from events e" + w, args)
+        total = cur.fetchone()["n"]
+    return {"items": items, "total": total}
+
+
+# ---------------------------------------------------------------- notes and tags (step 10)
+@router.get("/api/tags")
+def tags(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("select id, name from tags order by name")
+        items = [dict(r) for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@router.post("/api/tags", status_code=201)
+def make_tag(body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        tid = ops.make_tag(cur, facts, body.get("name"))
+    return {"id": tid, "name": " ".join(str(body.get("name") or "").split())}
+
+
+def _set_tags(kind: str, target_id: str, body: dict, facts: dict):
+    with user_tx(facts) as cur:
+        ops.set_tags(cur, facts, kind, target_id, body.get("tag_ids") or [], body.get("unit_id"))
+        col = {"cv": "cv_id", "job": "job_id", "application": "application_id"}[kind]
+        return {"items": _tags(cur, kind, col, [str(uid(target_id))]).get(str(uid(target_id)), [])}
+
+
+@router.put("/api/cvs/{target_id}/tags")
+def cv_tags(target_id: str, body: dict, facts: dict = Depends(current)):
+    return _set_tags("cv", target_id, body, facts)
+
+
+@router.put("/api/jobs/{target_id}/tags")
+def job_tags(target_id: str, body: dict, facts: dict = Depends(current)):
+    return _set_tags("job", target_id, body, facts)
+
+
+@router.put("/api/applications/{target_id}/tags")
+def app_tags(target_id: str, body: dict, facts: dict = Depends(current)):
+    return _set_tags("application", target_id, body, facts)
+
+
+@router.get("/api/notes")
+def notes(target_kind: str, target_id: str, facts: dict = Depends(current)):
+    col = {"person": "person_id", "cv": "cv_id", "job": "job_id", "application": "application_id"}.get(target_kind)
+    if not col:
+        raise ApiError(422, "bad_request", "Target kind is not one of person, cv, job or application.")
+    with user_tx(facts) as cur:
+        cur.execute(f"""select n.id, n.body, n.by_role, u.name as by_name, n.created_at as at from notes n
+                        left join users u on u.id = n.by_user where n.target_kind = %s and n.{col} = %s
+                        order by n.created_at desc""", (target_kind, uid(target_id)))
+        items = [dict(r) for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@router.post("/api/notes", status_code=201)
+def add_note(body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        nid = ops.add_note(cur, facts, body)
+    return {"id": nid}
+
+
+# ---------------------------------------------------------------- cost, budget, AI check (steps 6, 8)
+QUOTED_OLD = {"usd_per_run": 4.12, "label": "quoted"}
+
+
+def _cost(cur) -> dict:
+    cur.execute("select * from budget_get()")
+    b = cur.fetchone() or {}
+    cur.execute("""select r.id as run_id, j.title as job_title, r.total as cvs,
+                          count(*) filter (where u.status = 'ok') as ai_calls, coalesce(sum(u.cost_usd), 0) as cost_usd
+                   from runs r left join jobs j on j.id = r.job_id left join keep.ai_usage u on u.run_id = r.id
+                   group by r.id, j.title order by r.created_at desc limit 50""")
+    runs = [{"run_id": r["run_id"], "job_title": r["job_title"] or "", "cvs": r["cvs"], "ai_calls": r["ai_calls"],
+             "cost_usd": float(r["cost_usd"]), "per_cv_usd": float(r["cost_usd"]) / r["cvs"] if r["cvs"] else 0}
+            for r in cur.fetchall()]
+    cur.execute("""select count(*) filter (where status = 'ok') as calls, coalesce(sum(cost_usd), 0) as usd,
+                          coalesce(sum(cost_usd) filter (where origin = 'evals_ledger'), 0) as outside
+                   from keep.ai_usage u where run_id is null or not exists (select 1 from runs r where r.id = u.run_id)""")
+    other = cur.fetchone()
+    cvs = sum(r["cvs"] for r in runs)
+    shown = sum(r["cost_usd"] for r in runs)
+    cap = float(os.environ.get("AI_BUDGET_USD") or 10)
+    return {"limit_usd": float(b.get("limit_usd") or 0), "warn_usd": float(b.get("warn_usd") or 0),
+            "spent_usd": float(b.get("spent_usd") or 0), "held_usd": float(b.get("held_usd") or 0),
+            "hard_cap_usd": cap, "outside_product_usd": float(other["outside"]),
+            "per_cv_usd": shown / cvs if cvs else 0, "runs": runs,
+            "other_runs": {"ai_calls": other["calls"], "cost_usd": float(other["usd"]) - float(other["outside"])},
+            "quoted_old_system": QUOTED_OLD}
+
+
+@router.get("/api/cost")
+def cost(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        return _cost(cur)
+
+
+@router.put("/api/budget")
+def budget(body: dict, facts: dict = Depends(current)):
+    import psycopg
+
+    if facts.get("role") != "admin":
+        raise ApiError(403, "role_not_allowed", "Only an admin can change the budget.")
+    try:
+        usd = float(body.get("limit_usd"))
+    except (TypeError, ValueError):
+        raise ApiError(422, "bad_request", "Limit is missing or not a number.")
+    cap = float(os.environ.get("AI_BUDGET_USD") or 10)
+    if usd > cap:
+        raise ApiError(422, "budget_capped", f"The limit cannot pass ${cap:.2f}, the cap set for this site.")
+    with user_tx(facts) as cur:
+        try:
+            cur.execute("savepoint b")
+            cur.execute("select budget_set_limit(%s, %s) as old", (usd, cap))
+            old = cur.fetchone()["old"]
+            cur.execute("release savepoint b")
+        except psycopg.errors.ProgramLimitExceeded:
+            raise ApiError(429, "slow_down", "The budget was changed a moment ago. Wait a minute and try again.")
+        except psycopg.errors.InvalidParameterValue:
+            raise ApiError(422, "budget_capped", f"The limit must be between $0 and ${cap:.2f}.")
+        event(cur, "budget.changed", {"old_usd": float(old), "new_usd": usd})
+        return _cost(cur)
+
+
+@router.get("/api/ai-check")
+def ai_check(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("""select count(*) as pairs, max(model) as model, coalesce(sum(cost_usd), 0) as cost_usd,
+                              max(stored_at) as stored_at from keep.golden_pairs""")
+        g = cur.fetchone()
+        cur.execute("select * from keep.eval_runs order by round, at")
+        rounds = []
+        for r in cur.fetchall():
+            pairs = r["pairs"] or 0
+            pct = (lambda n, d: round(100 * (n or 0) / d, 1) if d else 0)
+            rounds.append({"round": r["round"], "at": r["at"], "what_changed": r["what_changed"] or "",
+                           "pairs": pairs, "same_band_pct": pct(r["same_band"], pairs),
+                           "within_one_pct": pct(r["within_one"], pairs),
+                           "per_criterion_pct": pct(r["verdicts_same"], r["verdicts_total"]),
+                           "hidden_kept": r["hidden_kept"] or 0, "hidden_total": r["hidden_total"] or 0,
+                           "cost_usd": float(r["cost_usd"] or 0)})
+    golden = ({"pairs": g["pairs"], "model": g["model"], "cost_usd": float(g["cost_usd"]), "stored_at": g["stored_at"]}
+              if g and g["pairs"] else None)
+    return {"pass_line_pct": 60, "golden": golden, "rounds": rounds}
+
+
+# ---------------------------------------------------------------- home
+@router.get("/api/home")
+def home(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("select count(*) as n from cvs")
+        cvs_held = cur.fetchone()["n"]
+        cur.execute("select count(*) as n from jobs where not is_template and status <> 'closed'")
+        jobs_open = cur.fetchone()["n"]
+        cur.execute("select count(*) as n from runs where status = 'running'")
+        running = cur.fetchone()["n"]
+        cur.execute("""select to_char(d, 'YYYY-MM-DD') as day, (select count(*) from cvs c
+                         where c.created_at >= d and c.created_at < d + interval '1 day') as count
+                       from generate_series(current_date - 13, current_date, interval '1 day') d order by d""")
+        by_day = [dict(r) for r in cur.fetchall()]
+        cur.execute("""select count(*) filter (where coalesce(person_band, band) = 'strong') as strong,
+                              count(*) filter (where coalesce(person_band, band) = 'good') as good,
+                              count(*) filter (where coalesce(person_band, band) = 'partial') as partial,
+                              count(*) filter (where coalesce(person_band, band) = 'low') as low from applications""")
+        bands = dict(cur.fetchone())
+    return {"cvs_held": cvs_held, "jobs_open": jobs_open, "runs_running": running, "links_waiting": None,
+            "answers_waiting": None, "cvs_by_day": by_day, "bands": bands}

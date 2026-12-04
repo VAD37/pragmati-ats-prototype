@@ -1,0 +1,255 @@
+"""Jobs, criteria and the form lists (api.md slice A, step 1). Writes go through app/core/ops/jobs.py."""
+from __future__ import annotations
+
+import time
+import uuid
+
+import httpx
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+
+from app.api.common import blocked, need_writer, page, uid
+from app.api.errors import NOT_FOUND, ApiError
+from app.api.session import current, user_tx
+from app.core import config
+from app.core.ops import jobs as ops
+
+router = APIRouter()
+JOB_FILE_MAX = 10 * 1024 * 1024
+BANDS = ("strong", "good", "partial", "low")
+
+JOB_SQL = """
+select j.id, j.title, j.unit_id, un.name as unit_name, j.hr_position_id, j.level, j.place, j.pay_band, j.made_from,
+       j.status, j.nice_half, j.created_at, j.confirmed_at, j.confirmed_role, cu.name as confirmed_name,
+       coalesce(t.criteria_state, 'none') as criteria_state
+from jobs j left join job_texts t on t.job_id = j.id left join units un on un.id = j.unit_id
+left join users cu on cu.id = j.confirmed_by
+"""
+
+
+def job_shape(cur, j: dict, full: bool = True) -> dict:
+    jid = j["id"]
+    cur.execute("""select count(*) as cvs, count(*) filter (where shortlisted) as shortlisted,
+                          count(*) filter (where coalesce(person_band, band) = 'strong') as strong,
+                          count(*) filter (where coalesce(person_band, band) = 'good') as good,
+                          count(*) filter (where coalesce(person_band, band) = 'partial') as partial,
+                          count(*) filter (where coalesce(person_band, band) = 'low') as low,
+                          count(*) filter (where coalesce(person_band, band) is null) as none
+                   from applications where job_id = %s""", (jid,))
+    c = cur.fetchone()
+    cur.execute("""select s.id as source_id, s.name, count(*) as count from applications a join cvs v on v.id = a.cv_id
+                   join sources s on s.id = v.source_id where a.job_id = %s group by s.id, s.name order by s.name""",
+                (jid,))
+    by_source = [dict(r) for r in cur.fetchall()]
+    cur.execute("""select t.id, t.name from tag_links l join tags t on t.id = l.tag_id
+                   where l.target_kind = 'job' and l.job_id = %s order by t.name""", (jid,))
+    tags = [dict(r) for r in cur.fetchall()]
+    cur.execute("select count(*) as n from notes where target_kind = 'job' and job_id = %s", (jid,))
+    notes = cur.fetchone()["n"]
+    criteria = []
+    if full:
+        cur.execute("""select id, position, must, kind, tag, any_of, level, text, drafted_by, edited from criteria
+                       where job_id = %s order by position""", (jid,))
+        criteria = [dict(r) for r in cur.fetchall()]
+    return {
+        "id": jid, "title": j["title"], "unit": {"id": j["unit_id"], "name": j["unit_name"]},
+        "hr_position_id": j["hr_position_id"], "level": j["level"] or "", "place": j["place"] or "",
+        "pay_band": j["pay_band"], "made_from": j["made_from"], "status": j["status"],
+        "criteria_state": j["criteria_state"], "nice_half": float(j["nice_half"]),
+        "confirmed": ({"role": j["confirmed_role"], "name": j["confirmed_name"], "at": j["confirmed_at"]}
+                      if j["confirmed_at"] else None),
+        "criteria": criteria,
+        "counts": {"cvs": c["cvs"], "shortlisted": c["shortlisted"],
+                   "by_band": {b: c[b] for b in (*BANDS, "none")}, "by_source": by_source},
+        "tags": tags, "note_count": notes,
+        "created_at": j["created_at"],  # added by backend, round 002
+    }
+
+
+def read_job(cur, job_id: str) -> dict:
+    cur.execute(JOB_SQL + " where j.id = %s and not j.is_template", (uid(job_id),))
+    j = cur.fetchone()
+    if not j:
+        blocked(cur, "job", job_id)
+        raise NOT_FOUND
+    return job_shape(cur, j)
+
+
+# ---------------------------------------------------------------- form lists
+@router.get("/api/units")
+def units(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("select id, name, kind from units where id = any(%s::uuid[]) order by name",
+                    (list(facts.get("unit_ids") or []),))
+        items = [dict(r) for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/api/sources")
+def sources(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        cur.execute("select id, name, kind from sources order by name")
+        items = [dict(r) for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/api/skill-tags")
+def skill_tags(q: str | None = None, limit: int = 50, facts: dict = Depends(current)):
+    limit, _ = page(limit, 0)
+    with user_tx(facts) as cur:
+        cur.execute("select coalesce(max(list_version), 1) as v from skill_tags")
+        v = cur.fetchone()["v"]
+        args: list = [v]
+        where = "where list_version = %s"
+        if q:
+            where += " and (tag_id ilike %s or exists (select 1 from unnest(names) n where n ilike %s))"
+            args += [f"%{q}%", f"%{q}%"]
+        cur.execute(f"select tag_id as id, kind, names from skill_tags {where} order by tag_id limit %s",
+                    (*args, limit))
+        items = [{"id": r["id"], "kind": r["kind"], "name": (r["names"] or [r["id"]])[0], "names": r["names"]}
+                 for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/api/hr-positions")
+def hr_positions(facts: dict = Depends(current)):
+    """Budgeted positions of the mock HR system in the caller's units. A client with no HR system: empty."""
+    need_writer(facts)
+    with user_tx(facts) as cur:
+        cur.execute("select id, code from units where id = any(%s::uuid[])", (list(facts.get("unit_ids") or []),))
+        by_code = {r["code"]: str(r["id"]) for r in cur.fetchall()}
+    try:
+        r = httpx.get(f"{config.MOCKS_URL}/mock/hr/positions", timeout=8)
+    except httpx.HTTPError:
+        raise ApiError(503, "outside_system_down", "The HR system is not answering. Try again in a minute.")
+    if r.status_code >= 400:
+        raise ApiError(503, "outside_system_down", "The HR system is not answering. Try again in a minute.")
+    items = []
+    for p in r.json().get("items") or []:
+        unit = by_code.get(p.get("org_unit_id"))
+        if not unit or p.get("status") != "budgeted":
+            continue
+        items.append({"id": p.get("position_id"), "title": p.get("title"), "unit_id": unit, "grade": p.get("grade"),
+                      "open": max(int(p.get("headcount_budget") or 0) - int(p.get("headcount_filled") or 0), 0)})
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/api/job-templates")
+def templates(facts: dict = Depends(current)):
+    """The client's saved jobs (rows per client, fixtures/seed/job_templates.json), with text and criteria."""
+    with user_tx(facts) as cur:
+        cur.execute("""select j.id, j.title, coalesce(j.level, '') as level, j.pay_band, coalesce(t.source_text, '') as text
+                       from jobs j left join job_texts t on t.job_id = j.id where j.is_template order by j.title""")
+        rows = cur.fetchall()
+        cur.execute("""select job_id, must, kind, tag, level, text from criteria
+                       where job_id = any(%s::uuid[]) order by job_id, position""", ([r["id"] for r in rows],))
+        crit: dict = {}
+        for c in cur.fetchall():
+            crit.setdefault(c["job_id"], []).append({k: c[k] for k in ("must", "kind", "tag", "level", "text")})
+    items = [{"id": r["id"], "title": r["title"], "name": r["title"], "level": r["level"], "pay_band": r["pay_band"],
+              "text": r["text"], "criteria": crit.get(r["id"], []), "criteria_count": len(crit.get(r["id"], []))}
+             for r in rows]
+    return {"items": items, "total": len(items)}
+
+
+# ---------------------------------------------------------------- jobs
+@router.get("/api/jobs")
+def list_jobs(status: str | None = None, tag: str | None = None, q: str | None = None, pay_band: str | None = None,
+              limit: int = 50, offset: int = 0, facts: dict = Depends(current)):
+    limit, offset = page(limit, offset)
+    where, args = ["not j.is_template"], []
+    if status:
+        if status not in ("draft", "confirmed", "closed"):
+            raise ApiError(422, "bad_request", "Status is not one of draft, confirmed or closed.")
+        where.append("j.status = %s"), args.append(status)
+    if pay_band:
+        where.append("j.pay_band = %s"), args.append(pay_band)
+    if tag:
+        where.append("exists (select 1 from tag_links l where l.target_kind = 'job' and l.job_id = j.id"
+                     " and l.tag_id = %s)"), args.append(uid(tag))
+    if q:
+        where.append("(j.title ilike %s or coalesce(j.hr_position_id, '') ilike %s)"), args.extend([f"%{q}%"] * 2)
+    w = " where " + " and ".join(where)
+    with user_tx(facts) as cur:
+        cur.execute(JOB_SQL + w + " order by j.created_at desc limit %s offset %s", (*args, limit, offset))
+        rows = cur.fetchall()
+        items = [job_shape(cur, j, full=False) for j in rows]
+        cur.execute("select count(*) as n from jobs j" + w, args)
+        total = cur.fetchone()["n"]
+        if q and not total:
+            blocked(cur, "text", q)
+    return {"items": items, "total": total}
+
+
+@router.post("/api/jobs", status_code=201)
+def make_job(body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        job_id = ops.make_job(cur, facts, body)
+        return read_job(cur, job_id)
+
+
+@router.get("/api/jobs/{job_id}")
+def get_job(job_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        return read_job(cur, job_id)
+
+
+@router.patch("/api/jobs/{job_id}")
+def patch_job(job_id: str, body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        ops.patch_job(cur, facts, job_id, body)
+        return read_job(cur, job_id)
+
+
+@router.put("/api/jobs/{job_id}/criteria")
+def put_criteria(job_id: str, body: dict, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        ops.put_criteria(cur, facts, job_id, body)
+        return read_job(cur, job_id)
+
+
+@router.post("/api/jobs/{job_id}/confirm")
+def confirm(job_id: str, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        ops.confirm_job(cur, facts, job_id)
+        return read_job(cur, job_id)
+
+
+@router.put("/api/jobs/{job_id}/file", status_code=202)
+async def job_file(job_id: str, request: Request, facts: dict = Depends(current)):
+    need_writer(facts)
+    jid = uid(job_id)
+    if int(request.headers.get("content-length") or 0) > JOB_FILE_MAX:
+        raise ApiError(413, "job_file_too_large", "This job file is over 10 MB. Save a smaller copy and try again.")
+    config.SPOOL.mkdir(parents=True, exist_ok=True)
+    part = config.SPOOL / f"job-{jid}.{uuid.uuid4().hex}.part"
+    size = 0
+    try:
+        with open(part, "wb") as f:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > JOB_FILE_MAX:
+                    raise ApiError(413, "job_file_too_large",
+                                   "This job file is over 10 MB. Save a smaller copy and try again.")
+                f.write(chunk)
+        if not size:
+            raise ApiError(422, "bad_request", "The file is empty. Pick the job file again.")
+        from fastapi.concurrency import run_in_threadpool
+
+        def attach():
+            with user_tx(facts) as cur:
+                ops.attach_file(cur, facts, jid)
+                part.replace(config.SPOOL / f"job-{jid}")
+        await run_in_threadpool(attach)
+    finally:
+        part.unlink(missing_ok=True)
+    return JSONResponse({"job_id": jid, "accepted_at": time.time()}, status_code=202)
+
+
+@router.post("/api/jobs/{job_id}/rescreen", status_code=202)
+def rescreen(job_id: str, facts: dict = Depends(current)):
+    from app.api.runs import read_run
+
+    with user_tx(facts) as cur:
+        run_id = ops.rescreen(cur, facts, job_id)
+        return read_run(cur, run_id)

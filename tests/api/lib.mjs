@@ -1,0 +1,103 @@
+// Shared helpers for the API tests. Each test signs in through the product's own routes, as a real user would.
+// Base URL: first argument, or API_BASE, or http://localhost:8080. Last line of every test: PASS or FAIL <why>.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+export const BASE = (process.argv[2] || process.env.API_BASE || 'http://localhost:8080').replace(/\/$/, '');
+const root = new URL('../../', import.meta.url);
+export const read = (p) => readFileSync(new URL(p, root));
+export const json = (p) => JSON.parse(read(p).toString('utf8'));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const md5id = (s) => {
+  const h = createHash('md5').update(s).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+export const LEAD = { carbon: 'u_cb_demo_lead', silico: 'u_si_demo_lead' };
+export const manifest = () => json('fixtures/cvs/manifest.json').files;
+export const jobFixture = (id) => json('fixtures/jobs/jobs.json').jobs.find((j) => j.id === id);
+
+export class Client {
+  constructor() { this.jar = new Map(); }
+
+  async call(method, path, body, raw) {
+    const headers = { 'X-Requested-With': 'app' };
+    if (this.jar.size) headers.Cookie = [...this.jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    let data;
+    if (raw) {
+      data = raw.bytes;
+      headers['Content-Type'] = 'application/octet-stream';
+      headers['X-File-Name'] = encodeURIComponent(raw.name);
+    } else if (body !== undefined) {
+      data = JSON.stringify(body);
+      headers['Content-Type'] = 'application/json';
+    }
+    const res = await fetch(BASE + path, { method, headers, body: data, redirect: 'manual' });
+    for (const c of res.headers.getSetCookie ? res.headers.getSetCookie() : []) {
+      const [pair] = c.split(';');
+      const i = pair.indexOf('=');
+      this.jar.set(pair.slice(0, i).trim(), pair.slice(i + 1));
+    }
+    const text = await res.text();
+    let out = null;
+    try { out = text ? JSON.parse(text) : null; } catch { out = text; }
+    return { status: res.status, body: out };
+  }
+
+  async ok(method, path, body, raw) {
+    const r = await this.call(method, path, body, raw);
+    if (r.status >= 400) {
+      const e = r.body && r.body.error ? `${r.body.error.code}: ${r.body.error.message}` : String(r.body).slice(0, 120);
+      throw new Error(`${method} ${path} -> ${r.status} ${e}`);
+    }
+    return r.body;
+  }
+
+  static async as(userCode) {
+    const c = new Client();
+    await c.ok('POST', '/api/session', { user_code: userCode });
+    return c;
+  }
+}
+
+// A confirmed job from a saved job (0 AI calls), in the given unit.
+export async function templateJob(c, unitId, extra = {}) {
+  const tpl = (await c.ok('GET', '/api/job-templates')).items[0];
+  if (!tpl) throw new Error('no saved job for this client');
+  let job = await c.ok('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: unitId, ...extra });
+  if (job.criteria.filter((x) => x.must).length > 8) {
+    let n = 0;
+    job = await c.ok('PUT', `/api/jobs/${job.id}/criteria`, { criteria: job.criteria.map((x) => ({ ...x, must: x.must && ++n <= 8 })) });
+  }
+  return c.ok('POST', `/api/jobs/${job.id}/confirm`);
+}
+
+// One run of the given manifest entries; waits until it ends.
+export async function runOf(c, jobId, files, { client, source = 'board_a', wait = 300 } = {}) {
+  let run = await c.ok('POST', '/api/runs', { job_id: jobId, source_id: md5id(`source:${client}:${source}`), consent_at: '2026-11-20T09:00:00+07:00', kind: 'upload' });
+  const accepts = [];
+  for (const f of files) {
+    const r = await c.ok('PUT', `/api/runs/${run.id}/files`, undefined, { name: f.file.split('/').pop(), bytes: read(`fixtures/cvs/${f.file}`) });
+    accepts.push(r.accept_ms);
+  }
+  run = await c.ok('POST', `/api/runs/${run.id}/close`);
+  const t = Date.now();
+  while (run.status === 'running' && Date.now() - t < wait * 1000) {
+    await sleep(1500);
+    run = await c.ok('GET', `/api/runs/${run.id}`);
+  }
+  return { run, accepts };
+}
+
+// Runs a test body: prints its lines, then PASS or FAIL. Exit 0 on PASS.
+export async function test(name, body) {
+  const fails = [];
+  const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
+  try {
+    await body(check);
+  } catch (e) {
+    fails.push(e.message);
+    console.log(`FAIL ${e.message}`);
+  }
+  console.log(fails.length ? `FAIL ${name}: ${fails[0]}` : `PASS ${name}`);
+  process.exitCode = fails.length ? 1 : 0;
+}

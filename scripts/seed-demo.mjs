@@ -1,0 +1,150 @@
+// Seeds the demo through the product's own routes, as each client's demo lead (owner feedback 1).
+// Per client: sign in, make 2 jobs from the job texts in fixtures/jobs/, wait for the drafted criteria, confirm,
+// start one run, upload 20 CVs from fixtures/cvs/, close it, wait until it is done, read the screened list.
+// One line per step. Exits 1 on the first failure.
+//
+//   node scripts/seed-demo.mjs [base URL]        default http://localhost:8080
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
+
+const BASE = (process.argv[2] || 'http://localhost:8080').replace(/\/$/, '');
+const root = new URL('../', import.meta.url);
+const read = (p) => readFileSync(new URL(p, root));
+const json = (p) => JSON.parse(read(p).toString('utf8'));
+const md5id = (s) => {
+  const h = createHash('md5').update(s).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const RUN_CVS = 20;
+const WAIT_DRAFT_S = 120;
+const WAIT_RUN_S = 600;
+
+// The two jobs per client: text files, so the job is made from pasted text (step 1).
+const CLIENTS = [
+  { code: 'carbon', fixture: 'bank', lead: 'u_cb_demo_lead', name: 'Carbon Bank', jobs: ['cb_ops', 'cb_branch_mgr'] },
+  { code: 'silico', fixture: 'silico', lead: 'u_si_demo_lead', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'] },
+];
+
+const jobsFx = json('fixtures/jobs/jobs.json');
+const jobList = Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs;
+const manifest = json('fixtures/cvs/manifest.json');
+const cvList = Array.isArray(manifest) ? manifest : Object.values(manifest).find(Array.isArray);
+
+const jar = new Map();  // every cookie the product sets: the session and the message box
+async function call(method, path, body, raw) {
+  const headers = { 'X-Requested-With': 'app' };
+  if (jar.size) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  let data;
+  if (raw) {
+    data = raw.bytes;
+    headers['Content-Type'] = 'application/octet-stream';
+    headers['X-File-Name'] = encodeURIComponent(raw.name);
+  } else if (body !== undefined) {
+    data = JSON.stringify(body);
+    headers['Content-Type'] = 'application/json';
+  }
+  const res = await fetch(BASE + path, { method, headers, body: data, redirect: 'manual' });
+  const set = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+  for (const c of set) {
+    const [pair] = c.split(';');
+    const i = pair.indexOf('=');
+    jar.set(pair.slice(0, i).trim(), pair.slice(i + 1));
+  }
+  const text = await res.text();
+  let out = null;
+  try { out = text ? JSON.parse(text) : null; } catch { out = text; }
+  if (!res.ok) {
+    const e = out && out.error ? `${out.error.code}: ${out.error.message}` : `${res.status} ${String(text).slice(0, 120)}`;
+    throw new Error(`${method} ${path} -> ${res.status} ${e}`);
+  }
+  return out;
+}
+
+let failed = false;
+const t0 = Date.now();
+function line(client, step, msg) {
+  console.log(`${client.padEnd(11)} ${step.padEnd(14)} ${msg}`);
+}
+
+async function seedClient(c) {
+  jar.clear();
+  const s = await call('POST', '/api/session', { user_code: c.lead });
+  line(c.name, 'sign in', `ok as ${s.user.name} (${s.user.role}), ${s.units.length} teams`);
+
+  const positions = (await call('GET', '/api/hr-positions')).items;
+  line(c.name, 'hr positions', `${positions.length} budgeted`);
+
+  const made = [];
+  for (const key of c.jobs) {
+    const fx = jobList.find((j) => j.id === key);
+    const text = read(`fixtures/jobs/${fx.file}`).toString('utf8');
+    const pos = fx.position_id ? positions.find((p) => p.id === fx.position_id) : null;
+    if (fx.position_id && !pos) throw new Error(`HR position ${fx.position_id} is not in /api/hr-positions`);
+    const unit_id = pos ? pos.unit_id : md5id(`unit:${c.code}:${fx.pod}`);
+    let job = await call('POST', '/api/jobs', {
+      made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { hr_position_id: pos.id } : {}),
+    });
+    const t = Date.now();
+    while (job.criteria_state === 'drafting' && Date.now() - t < WAIT_DRAFT_S * 1000) {
+      await sleep(1000);
+      job = await call('GET', `/api/jobs/${job.id}`);
+    }
+    if (job.criteria_state !== 'drafted' || !job.criteria.length) {
+      throw new Error(`job ${key}: criteria ${job.criteria_state}, ${job.criteria.length} lines after ${WAIT_DRAFT_S} s`);
+    }
+    const musts = job.criteria.filter((x) => x.must).length;
+    if (musts > 8) {  // the confirm rule: 8 must-haves at most; the recruiter moves the rest to nice-to-have
+      let n = 0;
+      job = await call('PUT', `/api/jobs/${job.id}/criteria`, {
+        criteria: job.criteria.map((x) => ({ ...x, must: x.must && ++n <= 8 })),
+      });
+    }
+    job = await call('POST', `/api/jobs/${job.id}/confirm`);
+    line(c.name, 'job', `${key}: ${job.criteria.length} criteria (${job.criteria.filter((x) => x.must).length} must), confirmed${job.pay_band ? `, pay band ${job.pay_band}` : ''}`);
+    made.push(job);
+  }
+
+  // One run of 20 CVs on the first job, from one source with one consent time (api.md "Runs").
+  const job = made[0];
+  const mine = cvList.filter((x) => x.client === c.fixture);
+  const bySource = {};
+  for (const x of mine) (bySource[x.source.id] ||= []).push(x);
+  const [sourceKey] = Object.entries(bySource).sort((a, b) => b[1].length - a[1].length)[0];
+  const picked = [...bySource[sourceKey], ...mine.filter((x) => x.source.id !== sourceKey)].slice(0, RUN_CVS);
+  const consent_at = picked[0].consent_time;
+  let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:${c.code}:${sourceKey}`), consent_at, kind: 'upload' });
+  let slowest = 0;
+  for (const x of picked) {
+    const r = await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
+    slowest = Math.max(slowest, r.accept_ms);
+  }
+  run = await call('POST', `/api/runs/${run.id}/close`);
+  line(c.name, 'upload', `${picked.length} CVs into run ${run.id.slice(0, 8)}, slowest accept ${slowest} ms`);
+
+  const t = Date.now();
+  while (run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000) {
+    await sleep(2000);
+    run = await call('GET', `/api/runs/${run.id}`);
+  }
+  if (run.status !== 'done') throw new Error(`run ${run.id}: ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
+  line(c.name, 'run', `done in ${Math.round((Date.now() - t) / 1000)} s: total ${run.total}, screened ${run.stages.done}, skipped ${run.skipped}, failed ${run.failed}, ${run.ai_calls} AI calls, $${run.cost_usd.toFixed(4)}`);
+
+  const list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  if (!list.total) throw new Error(`screened list of ${job.id} is empty`);
+  const b = list.bands;
+  line(c.name, 'screened', `${list.total} on the list: strong ${b.strong}, good ${b.good}, partial ${b.partial}, low ${b.low}`);
+}
+
+for (const c of CLIENTS) {
+  try {
+    await seedClient(c);
+  } catch (e) {
+    line(c.name, 'FAILED', e.message);
+    failed = true;
+    break;
+  }
+}
+console.log(failed ? `seed-demo: FAILED against ${BASE}` : `seed-demo: ok against ${BASE} in ${Math.round((Date.now() - t0) / 1000)} s`);
+process.exitCode = failed ? 1 : 0;

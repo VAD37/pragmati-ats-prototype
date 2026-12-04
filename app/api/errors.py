@@ -1,10 +1,7 @@
-"""The one error shape (docs/architecture/api.md, section 4): {"error": {"code", "message"}}. Never a stack trace."""
+"""The one error shape (.agents/docs/architecture/api.md, section 4): {"error": {"code", "message"}}. Never a stack trace."""
 from fastapi.responses import JSONResponse
 
-
-class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
-        self.status, self.code, self.message = status, code, message
+from app.core.errors import Refused as ApiError  # one class for routes and operations
 
 
 def error(status: int, code: str, message: str) -> JSONResponse:

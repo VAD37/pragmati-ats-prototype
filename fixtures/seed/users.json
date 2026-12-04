@@ -8,9 +8,30 @@
     "branch_manager": "Carbon Bank only. Hiring manager for a branch. Cannot see the executive band",
     "delivery_lead": "Silico only. Runs several pods",
     "pod_recruiter": "Silico only. Sees only the people and jobs of own pod",
-    "reviewer": "No account. Opens a short link with a password"
+    "reviewer": "No account. Opens a short link with a password",
+    "demo_lead": "One per client. Runs the whole happy path: sees every team and every pay band of the client, may take every action"
   },
   "users": [
+    {
+      "id": "u_cb_demo_lead",
+      "client": "ten_carbon_bank",
+      "type": "demo_lead",
+      "name": "Carbon Bank demo lead",
+      "title": "Demo lead: every team, every pay band, every action",
+      "email": "demo.lead@carbonbank.example",
+      "language": "en",
+      "org_units": "all"
+    },
+    {
+      "id": "u_si_demo_lead",
+      "client": "ten_silico_vn",
+      "type": "demo_lead",
+      "name": "Silico demo lead",
+      "title": "Demo lead: every pod, every action",
+      "email": "demo.lead@silico.example",
+      "language": "en",
+      "pods": "all"
+    },
     {
       "id": "u_cb_recruiter_khanh",
       "client": "ten_carbon_bank",

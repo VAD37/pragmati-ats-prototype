@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import runs, session, skeleton
+from app.api import jobs, runs, screening, session, skeleton
 from app.api.errors import ApiError, error
 from app.core import config, db
 from app.core.metrics import REQUESTS, LATENCY, metrics_app
@@ -64,6 +64,13 @@ async def http_error(_: Request, e: StarletteHTTPException):
 
 @app.exception_handler(Exception)
 async def crash(_: Request, e: Exception):
+    import psycopg
+
+    # A database function refused: not there or not the caller's (P0002), or the role may not (42501).
+    if isinstance(e, psycopg.errors.NoDataFound):
+        return error(404, "not_found", "Nothing found.")
+    if isinstance(e, psycopg.errors.InsufficientPrivilege):
+        return error(403, "role_not_allowed", "This action is not open to your role. Ask an admin if you need it.")
     log.exception("unhandled error")
     return error(500, "server_error", "Something went wrong on our side. Try again in a minute.")
 
@@ -79,6 +86,8 @@ def health():
 
 app.include_router(session.router)
 app.include_router(runs.router)
+app.include_router(jobs.router)
+app.include_router(screening.router)
 # Built routes are included above this line. Everything else in api.md answers 501 not_built.
 app.include_router(skeleton.router(set()))
 app.mount("/metrics", metrics_app())

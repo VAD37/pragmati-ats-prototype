@@ -18,7 +18,7 @@ import sys
 import zipfile
 from pathlib import PurePosixPath
 
-from app.core import config, db, queue
+from app.core import config, db, queue, runstate
 
 log = logging.getLogger("jobs.intake")
 
@@ -129,6 +129,9 @@ def unpack(work: dict) -> None:
         else:
             files = [(up["file_name"] or "upload", data)]
         added = 0
+        cur.execute("select value from settings where key = 'upload_limits'")
+        lim = (cur.fetchone() or {}).get("value") or {}
+        stored_max = int(lim.get("stored_bytes_max") or 1610612736)
         for name, body in files:
             fkind = sniff(body)
             if fkind == "zip" or fkind is None:
@@ -139,15 +142,35 @@ def unpack(work: dict) -> None:
                 continue
             no = _next_no(cur, rid)
             fhash = hashlib.sha256(body).hexdigest()
-            cur.execute("select id from cvs where file_hash = %s", (fhash,))
-            if cur.fetchone():
+            cur.execute("select id, state, event_key from cvs where file_hash = %s", (fhash,))
+            held = cur.fetchone()
+            if held:
+                # The same file again. On this job already (or no job): skipped. Held, and new to this job: a link to
+                # the job, scored from stored facts, no new read (api.md "Runs", "The same file again").
+                on_job = True
+                if job_id:
+                    cur.execute(
+                        """select exists (select 1 from applications where job_id = %(j)s and cv_id = %(c)s)
+                                  or exists (select 1 from run_items i join runs r on r.id = i.run_id
+                                             where i.cv_id = %(c)s and r.job_id = %(j)s) as on_job""",
+                        {"j": job_id, "c": held["id"]})
+                    on_job = cur.fetchone()["on_job"] or held["state"] == "failed"
+                outcome = "skipped_duplicate" if on_job else "already_held"
                 cur.execute(
-                    """insert into run_items (run_id, client_id, no, upload_id, stage, outcome, file_kind, bytes_size)
-                       values (%s, %s, %s, %s, 'received', 'skipped_duplicate', %s, %s)""",
-                    (rid, work["client_id"], no, upload_id, fkind, len(body)))
-                _event(cur, "cv.duplicate_skipped", {"reason": "same_file"}, job_id=job_id, run_id=rid, item_no=no,
-                       stage="received")
+                    """insert into run_items (run_id, client_id, no, upload_id, cv_id, stage, outcome, file_kind,
+                                              bytes_size)
+                       values (%s, %s, %s, %s, %s, 'received', %s, %s, %s)""",
+                    (rid, work["client_id"], no, upload_id, None if on_job else held["id"], outcome, fkind, len(body)))
+                _event(cur, "cv.duplicate_skipped", {"reason": "same_file" if on_job else "already_held"},
+                       job_id=job_id, run_id=rid, item_no=no, stage="received")
+                if not on_job:
+                    queue.add(cur, "score", f"score:{job_id}:{held['id']}",
+                              {"cv_id": str(held["id"]), "job_id": str(job_id), "run_id": str(rid)}, str(rid))
                 added += 1
+                continue
+            cur.execute("select coalesce(sum(bytes_size), 0) as n from cvs")
+            if cur.fetchone()["n"] + len(body) > stored_max:
+                refused.append((name, "storage_full", len(body)))
                 continue
             cur.execute("insert into persons (client_id, provisional) values (%s, true) returning id",
                         (work["client_id"],))
@@ -186,6 +209,7 @@ def unpack(work: dict) -> None:
                where id = %s""", (rid, rid))
         _event(cur, "run.received", {"kind": "upload", "source_id": str(run["source_id"]),
                                      "files": added + len(refused)}, job_id=job_id, run_id=rid, stage="received")
+        runstate.advance(cur, rid)
     if spool_path:
         spool_path.unlink(missing_ok=True)
 
@@ -252,19 +276,9 @@ def read(work: dict) -> None:
                 "pages_read": read_n, "pages_image": sum(1 for p in pages if p["status"] == "image"),
                 "pages_unreadable": sum(1 for p in pages if p["status"] == "unreadable_font"), "hidden_dropped": 0,
             }, job_id=job_id, run_id=rid, item_no=item_no, subject_key=str(cv["event_key"]), stage="read")
-        # The run moves to `read` when nothing waits to be unpacked or read.
-        cur.execute(
-            """select (select count(*) from run_uploads where run_id = %s and state = 'spooled') as spooled,
-                      (select count(*) from run_items where run_id = %s and stage = 'received' and outcome is null) as waiting,
-                      (select count(*) from run_items where run_id = %s and stage <> 'received') as done,
-                      (select total from runs where id = %s) as total""", (rid, rid, rid, rid))
-        c = cur.fetchone()
-        if c["spooled"] == 0 and c["waiting"] == 0:
-            cur.execute("update runs set stage = 'read', read_at = now() where id = %s and stage = 'received'"
-                        " returning id", (rid,))
-            if cur.fetchone():
-                _event(cur, "run.stage_changed", {"done": c["done"], "total": c["total"]}, job_id=job_id, run_id=rid,
-                       stage="read")
+            # Next: the same person by email or phone, then identity hidden (app/jobs/screen.py `mask`).
+            queue.add(cur, "mask", f"mask:{cv_id}", {"cv_id": str(cv_id), "item_no": item_no}, str(rid))
+        runstate.advance(cur, rid)
 
 
 KINDS = {"unpack": unpack, "read": read}

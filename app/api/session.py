@@ -72,7 +72,8 @@ def user_tx(facts: dict):
 def session_body(facts: dict) -> dict:
     """The Session shape of api.md, read as the user."""
     with user_tx(facts) as cur:
-        cur.execute("select code, name, role from users where id = %s", (facts["user_id"],))
+        cur.execute("select code, name, role, coalesce(title, '') as title from users where id = %s",
+                    (facts["user_id"],))
         user = cur.fetchone()
         cur.execute("select code, name from clients where id = %s", (facts["client_id"],))
         client = cur.fetchone() or {}
@@ -86,17 +87,54 @@ def session_body(facts: dict) -> dict:
     return {
         "user": user,
         "client": {**client, "next_stage_label": settings.get("next_stage_label"),
-                   "link_levels": settings.get("link_levels_offered") or []},
+                   "link_levels": settings.get("link_levels_offered") or [],
+                   # added by backend, round 002: data from the client's settings row `brand`
+                   "accent": (settings.get("brand") or {}).get("accent"),
+                   "logo": (settings.get("brand") or {}).get("logo")},
         "units": units,
         "pay_top": pay["code"] if pay else None,
         "idle_minutes": settings.get("session_idle_minutes"),
     }
 
 
+ROLE_LINE = {"admin": "May take every action.", "recruiter": "Makes jobs, uploads and screens CVs.",
+             "manager": "Reads only; cannot change anything."}
+
+
+def can_line(u: dict) -> str:
+    """One plain line of what a user sees and may do, worked out from the rows the database filters by."""
+    if u["unit_count"] and u["unit_count"] >= u["client_unit_count"]:
+        sees = "Sees every team"
+    elif u["unit_names"]:
+        sees = "Sees only " + (", ".join(u["unit_names"][:-1]) + " and " + u["unit_names"][-1]
+                               if len(u["unit_names"]) > 1 else u["unit_names"][0])
+    else:
+        sees = "Sees no team"
+    if u["pay_max"]:
+        sees += (" and every pay band." if u["pay_top"] == u["pay_max"]
+                 else f". Cannot see pay above {u['pay_top'] or 'any band'}.")
+    else:
+        sees += "."
+    return f"{sees} {ROLE_LINE.get(u['role'], '')}".strip()
+
+
 @router.get("/api/session/users")
 def users():
+    """Who can sign in (the sign-in mock), with what each one sees (the database). Added by backend, round 002:
+    title, primary (the client's demo lead) and can."""
     r = _mock("GET", "/mock/idp/users")
-    return r.json()
+    known = {u.get("code") for u in (r.json().get("items") or [])}
+    try:
+        with db.tx("r_gate") as cur:
+            cur.execute("select * from session_users()")
+            rows = cur.fetchall()
+    except (psycopg.errors.UndefinedFunction, psycopg.OperationalError):
+        raise NOT_READY
+    items = [{"code": u["code"], "name": u["name"], "role": u["role"], "title": u["title"],
+              "client": {"code": u["client_code"], "name": u["client_name"]},
+              "primary": u["user_type"] == "demo_lead", "can": can_line(u)}
+             for u in rows if u["code"] in known]
+    return {"items": items, "total": len(items)}
 
 
 @router.post("/api/session")

@@ -40,6 +40,13 @@ try:  # the thin slice: unpack and read (app/jobs/intake.py)
 except ImportError:
     pass
 
+try:  # after read: mask, score, job_file (app/jobs/screen.py)
+    from app.jobs import screen
+
+    KINDS.update(screen.KINDS)
+except ImportError:
+    log.exception("app/jobs/screen.py did not load")
+
 
 def loop(worker: str, stop: threading.Event) -> None:
     idle = 0.5

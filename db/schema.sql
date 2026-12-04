@@ -1,5 +1,5 @@
 -- db/schema.sql: everything in schema public, built from nothing.
--- Contract: docs/architecture/tables.md. PostgreSQL 15. Plain SQL, no psql commands.
+-- Contract: .agents/docs/architecture/tables.md. PostgreSQL 15. Plain SQL, no psql commands.
 -- Run as the owner login (ats). Safe to run again: it drops and rebuilds public.
 -- No passwords here: init sets them with ALTER ROLE ... PASSWORD.
 -- The keep schema is db/keep.sql. Run it after this file, every time.
@@ -83,7 +83,7 @@ $$ SELECT nullif(current_setting('app.link_id', true), '')::uuid $$;
 -- Who (seeded)
 CREATE TABLE clients (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  code        text NOT NULL UNIQUE CHECK (code IN ('carbon','silico')),
+  code        text NOT NULL UNIQUE,
   name        text NOT NULL,
   module      text NOT NULL,
   key_salt    text NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''),
@@ -864,7 +864,7 @@ CREATE TABLE meta (
 INSERT INTO meta (id) VALUES (1);
 
 -- ---------------------------------------------------------------------------
--- 5. Event keys, from docs/architecture/events.md. key '' registers a name with no fields.
+-- 5. Event keys, from .agents/docs/architecture/events.md. key '' registers a name with no fields.
 -- ---------------------------------------------------------------------------
 INSERT INTO event_keys (name, key, type) VALUES
  ('job.made','made_from','code'),
@@ -1321,6 +1321,24 @@ END $$;
 CREATE FUNCTION session_end(p_token_hash text) RETURNS void
 LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
   DELETE FROM sessions WHERE token_hash = p_token_hash
+$$;
+
+-- The sign-in page: who can sign in, and what each one sees (owner feedback 1, 4 Dec). Demo users only;
+-- no email, no id. Added by backend, round 002.
+CREATE FUNCTION session_users()
+RETURNS TABLE (code text, client_code text, client_name text, name text, title text, role text, user_type text,
+               unit_names text[], unit_count int, client_unit_count int, pay_top text, pay_max text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT u.code, c.code, c.name, u.name, coalesce(u.title, ''), u.role, u.user_type,
+         coalesce((SELECT array_agg(n.name ORDER BY n.name) FROM user_units uu JOIN units n ON n.id = uu.unit_id
+                   WHERE uu.user_id = u.id), '{}'),
+         (SELECT count(*)::int FROM user_units uu WHERE uu.user_id = u.id),
+         (SELECT count(*)::int FROM units n WHERE n.client_id = u.client_id),
+         (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id AND b.rank <= coalesce(u.pay_top_rank, 0)
+          ORDER BY b.rank DESC LIMIT 1),
+         (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id ORDER BY b.rank DESC LIMIT 1)
+  FROM users u JOIN clients c ON c.id = u.client_id
+  ORDER BY c.name, u.user_type <> 'demo_lead', u.name
 $$;
 
 -- Links -----------------------------------------------------------------
@@ -1931,7 +1949,7 @@ GRANT EXECUTE ON FUNCTION ctx_client(), ctx_user(), ctx_role(), ctx_units(), ctx
 GRANT EXECUTE ON FUNCTION job_visible(uuid), person_visible(uuid), run_visible(uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION event_add(text, jsonb, uuid, uuid, uuid, int, uuid, text, uuid)
   TO r_gate, r_user, r_guest, r_jobs, r_ai, r_module;
-GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean), session_end(text),
+GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean), session_end(text), session_users(),
                           link_gate(text), link_result(uuid, boolean, text), guest_session_get(text) TO r_gate;
 GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text), link_take_back(uuid), link_confirm(uuid),
                           run_stop(uuid) TO r_user;

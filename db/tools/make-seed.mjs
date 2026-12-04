@@ -61,7 +61,7 @@ s1 += upsert('pay_bands', ['id', 'client_id', 'code', 'name', 'rank'],
 // ---------------------------------------------------------------- users, reviewers
 const users = fx('users').users;
 // tables.md has three roles. user_type keeps the fixture's kind for the sign-in screen.
-const ROLE = { recruiter: 'recruiter', pod_recruiter: 'recruiter', delivery_lead: 'recruiter', hr_director: 'recruiter', branch_manager: 'manager', admin: 'admin', presenter: 'admin' };
+const ROLE = { demo_lead: 'admin', recruiter: 'recruiter', pod_recruiter: 'recruiter', delivery_lead: 'recruiter', hr_director: 'recruiter', branch_manager: 'manager', admin: 'admin', presenter: 'admin' };
 const topRank = (type) => { const list = bands.who_sees[type]; return list ? Math.max(...list.map((b) => bandRank[b])) : null; };
 const people = users.filter((u) => u.type !== 'reviewer');
 const reviewers = users.filter((u) => u.type === 'reviewer');
@@ -91,6 +91,7 @@ const SETTINGS = {
     link_max_wrong: 5,
     level_hides: { masked: ['id_number', 'phone', 'pay'], anonymous: ALL_KINDS },
     next_stage_label: 'Ready for HR',
+    brand: { accent: '#1F6F5C', logo: 'carbon_bank' },  // agent-set, round 002: the sign-in and shell colour
   },
   silico: {
     session_idle_minutes: 30,
@@ -100,6 +101,7 @@ const SETTINGS = {
     link_max_wrong: 5,
     level_hides: { anonymous: ALL_KINDS },
     next_stage_label: 'Interview',
+    brand: { accent: '#3B5BDB', logo: 'silico' },
   },
 };
 const COMMON = {
