@@ -17,16 +17,21 @@ Round 002 (`runs/002-skeleton-and-slice-a/`), what is done and checked:
 - General-core pass (`core-report.md`, commit 8009833, live): unit kinds and reviewer roles as settings, units inside units, `external_ref`, `person_scopes`, review routes per unit, no staff-role guards, the HR connector in the bank module, one recruiter per client, 6 main branches with 42 branches and 8 departments, 18 client pods, a third client seeded as rows. Its own numbers: 234 SQL tests pass, 13 of 13 API tests live, pilot words in the schema 0.
 - The live site follows the `live` branch: CI (about 1 minute) moves it only when green; docs-only commits do not rebuild.
 
-Running when this was written:
-- Gates 1 and 2 on the core pass (Sonnet; result in `core-gates.md`).
-- Gate 3 on the server side (Fable; result in `gate3-server.md`): backend, AI and core together.
-- UI (`ui3-brief.md`): sign-in as two client cards (pushed, a8d1e96), then seven owner items (CV read in the page, editable job, tags by search, bell, same-name CVs, themes, Vietnamese and English: 4e09e2a, ea15f86 pushed), then the switch to the core's new field names. Report due in `ui3-report.md`.
+Gates on the newest work (all results in the run folder):
+- Core pass: gates 1 and 2 reproduced it (`core-gates.md`); three minor items logged.
+- Server side, gate 3 on Fable (`gate3-server.md`): FAIL, 4 fix-now items: only 2 of 14 phone formats masked before the AI; one oversized ZIP or a row that always fails can stop the worker for good; events name a role, not the acting user; any user of any client can change the one AI budget.
+- Screens, gate 3 on Fable (`gate3-web.md`): FAIL, 3 fix-now items: no error boundary (one odd reply blanks the app); a session that ends is not handled; the UI writes pilot words ("Bank manager", "position", "Grade").
+- UI wave 4, gates 1 and 2 (`ui3-gates.md`): FAIL: saving tags on a CV answers 422 on live (no `unit_id` sent); tag dialog list covers Save; dark placeholders 3.56 to 1; "position POS-..." written by the UI; a sentence about the file never being sent while the file route still answers.
+
+Running when this was written (4 Dec, about 17:30):
+- Server fix agent (`server-fix-brief.md`; report due in `server-fix-report.md`): the 4 fix-now items in one schema push, then tests that cannot fail, five unit tests, API tests in CI, the old `hr_position` names out, job `description` stored and returned, `employer`, `place`, `arrived_at` on list rows, tags in the seed, the CV file route.
+- UI fix agent (`ui4-brief.md` plus the items of `ui3-gates.md`; report due in `ui4-report.md`).
 
 Owner feedback (`owner-feedback.md`): 25 items; the owner emptied `docs/feedbacks.md` on 4 Dec and kept the lines in `docs/_old_feedback`. Rows 1, 3, 5, 8, 9, 10, 11, 12 have a build behind them and wait for their gates; rows 13 to 20 are in the UI wave; open with nothing built: 4 (Settings that edit), 16 (old CVs), 21 to 25 (reuse of held CVs, real volumes, 25 real CVs, 1,000 Silico CVs, import from sources).
 
 Owner rules added 4 Dec: the Week 2 pictures are the core vision (`.agents/docs/architecture/vision.md`); the core is general, client behaviour only in modules and settings (`platform-core.md`, default 70); three cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step; one recruiter per client, no personas, no admin split, no "demo" wording; scripts in TypeScript, uv with a lock, lint, types, tests, CI. Agent-written docs live in `.agents/docs/`; `docs/` is the owner's only. Shared tree: never stash; commit with explicit paths (guide, section 5).
 
-Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 30%, pause at 40% (owner, 4 Dec). Check command: 147 checks, 13 pass.
+Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 34%, pause at 40% (owner, 4 Dec): start nothing new past the line. Check command: 147 checks, 13 pass.
 
 A push is live about 10 minutes after CI passes (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); the site answers 502 or a sign-in 503 for a minute or two during a deploy.
 
@@ -58,11 +63,12 @@ Totals: 139 checks, 3 pass, 135 fail, 1 parked.
 
 A new orchestrator picks up here.
 
-1. Read `core-gates.md` and `gate3-server.md` if they exist; if not, run those gates again (prompts: the shape of `checks/gates.md`; gate 3 on Fable). Send "fix now" items to one server agent (data and backend roles together, as `core-brief.md` did), with backend gate 1 items 3 and 5 to 12.
-2. If `ui3-report.md` is missing, start the UI role again from `ui3-brief.md` plus "Differences for the UI owner" in `core-report.md`. Then gates 1 and 2 (Sonnet) and gate 3 (Fable) on the UI.
-3. Then, in this order, while usage allows: Settings that edit (default 63; server routes and screen); the rows for the product owner in `core-report.md` ("For the product owner": codes with no row in `messages.md`); typed shapes (`app/core/contracts.py`, generated TypeScript types; stack review steps 6 to 13); the outbox with listeners and notifications (slice B, default 73); feedback rows 16 and 21 to 25; test data owner: `fixtures/cvs/lib/seed.mjs` still writes the old unit and user lists; a cold user-tester walk of slice A on the live site; the story scripts for steps 1 to 9 and 11; tag `slice-ok-A-1`.
-4. Real AI: only after the mock path passes. Add `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` to the node's `.env` first (`init` refuses real mode until they differ), then the 10-pair pilot ($2 cap). Steps 2 and 5 passing live with a real AI call passes stage 2.
-5. Slices B (steps 12 to 16) and C (10, 17, 18, P1 to P5) follow the same pattern.
+1. If `server-fix-report.md` or `ui4-report.md` is missing from the run folder, look at `git log` and `git status` for what landed, then start that role again from its brief (`server-fix-brief.md`, `ui4-brief.md` with `ui3-gates.md`), telling it what is already committed. Never `git stash` in this tree (guide, section 5).
+2. When both are in: gates 1 and 2 on Sonnet for each (one agent may run both), then gate 3 on Fable only on the fix-now items (did each close, with a test that fails without it). A fail goes back to the role.
+3. Not assigned yet: `deploy/Caddyfile` answers 200 with the front page for a missing `/assets/*` file, cacheable for a year (gate 3 web); the `react-router` advisories; headless walks of the screens in CI on the fake build; request models and generated web types (`app/core/contracts.py`); rows for the product owner's message sheet (`core-report.md`, "For the product owner"); `fixtures/cvs/lib/seed.mjs` still writes the old unit and user lists.
+4. Then, in this order: Settings that edit (default 63; routes and screen); real volumes (rows 22 to 24: more than 100 CVs per client, 25 real CVs by upload only, 1,000 for Silico); slice B (steps 12 to 16: shortlist sent to the unit's review route, links, answers, the outbox with listeners, which also makes Silico's module fire); feedback rows 16, 21, 25 (old CVs, reuse of held CVs, import from sources as a module); CV pages rendered in the page (row 20); the story scripts for steps 1 to 9 and 11 and a cold user-tester walk on the live site; tag `slice-ok-A-1`.
+5. Real AI: only after the mock path passes. Add `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` to the node's `.env` first (`init` refuses real mode until they differ), then the 10-pair pilot ($2 cap). Steps 2 and 5 passing live with a real AI call passes stage 2.
+6. Slice C (10, 17, 18, P1 to P5) follows the same pattern.
 
 Open stage 1 lines and who closes them: 4 (contract script: test), 5 (AI contract script: test), 8 (cold read of `DONE.md` and the flow sheets: reviewer), 9 (number-check script: test).
 
