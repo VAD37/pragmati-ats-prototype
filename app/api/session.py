@@ -42,11 +42,11 @@ def _mock(method: str, path: str, **kw) -> httpx.Response:
     return r
 
 
-def facts_for(token: str) -> dict:
+def facts_for(token: str, renew: bool = True) -> dict:
     """The facts of a live session, or 401. session_get ends an idle session itself."""
     try:
         with db.tx("r_gate") as cur:
-            cur.execute("select * from session_get(%s)", (token_hash(token),))
+            cur.execute("select * from session_get(%s, %s)", (token_hash(token), renew))
             row = cur.fetchone()
     except (psycopg.errors.UndefinedFunction, psycopg.errors.InvalidParameterValue, psycopg.OperationalError):
         raise NOT_READY  # no schema yet (no role, no function) or the database is down
@@ -59,7 +59,8 @@ def current(request: Request) -> dict:
     token = request.cookies.get(COOKIE)
     if not token:
         raise NOT_SIGNED_IN
-    return facts_for(token)
+    # A background poll (X-Background: 1) does not keep an idle session alive.
+    return facts_for(token, renew=request.headers.get("x-background") != "1")
 
 
 def user_tx(facts: dict):

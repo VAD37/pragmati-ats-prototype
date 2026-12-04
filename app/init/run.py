@@ -147,7 +147,7 @@ def load_ledger(conn: psycopg.Connection) -> None:
         log.info("keep.ai_usage is not built yet: the ledger waits")
         return
     purposes = {"read": "read_cv", "draft": "draft_criteria", "judge": "judge"}
-    rows = 0
+    rows, added_usd = 0, 0.0
     try:
         with conn.transaction():
             for line in LEDGER.read_text(encoding="utf-8").splitlines():
@@ -166,7 +166,11 @@ def load_ledger(conn: psycopg.Connection) -> None:
                      j.get("input_tokens", 0), j.get("output_tokens", 0), j.get("cache_read_tokens", 0),
                      j.get("cache_write_tokens", 0), j.get("cost_usd", 0), j.get("ms", 0), key),
                 )
-                rows += cur.rowcount
+                if cur.rowcount:
+                    rows += 1
+                    added_usd += float(j.get("cost_usd") or 0)
+            if added_usd and conn.execute("select to_regclass('keep.budget')").fetchone()[0]:
+                conn.execute("update keep.budget set spent_usd = spent_usd + %s", (added_usd,))
         total = conn.execute(
             "select coalesce(sum(cost_usd), 0) from keep.ai_usage where origin = 'evals_ledger'"
         ).fetchone()[0]
@@ -257,5 +261,11 @@ def run(args: list[str]) -> int:
             return 1
     else:
         log.info("database files unchanged (%s): nothing to build", want[:12])
+        if KEEP.exists():  # keep.sql runs on every start (data report): it only adds what is missing
+            try:
+                psql([KEEP])
+            except RuntimeError as e:
+                log.error("keep.sql failed: %s", e)
+                return 1
     load_ledger(conn)
     return 0
