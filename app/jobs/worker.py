@@ -169,6 +169,9 @@ def run(args: list[str]) -> int:
     ts = [threading.Thread(target=loop, args=(f"{host}-{i}", stop), daemon=True) for i in range(threads)]
     for t in ts:
         t.start()
+    from app.jobs import outbox
+
+    outbox.start(stop)   # the listeners of the outbox (feed, mail)
     while True:
         sample_memory("jobs")
         time.sleep(15)

@@ -39,9 +39,9 @@ const manifest = json('fixtures/cvs/manifest.json');
 const cvList = Array.isArray(manifest) ? manifest : Object.values(manifest).find(Array.isArray);
 
 const jar = new Map();  // every cookie the product sets: the session and the message box
-async function call(method, path, body, raw) {
+async function call(method, path, body, raw, cookies = jar) {
   const headers = { 'X-Requested-With': 'app' };
-  if (jar.size) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  if (cookies.size) headers.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
   let data;
   if (raw) {
     data = raw.bytes;
@@ -56,7 +56,7 @@ async function call(method, path, body, raw) {
   for (const c of set) {
     const [pair] = c.split(';');
     const i = pair.indexOf('=');
-    jar.set(pair.slice(0, i).trim(), pair.slice(i + 1));
+    cookies.set(pair.slice(0, i).trim(), pair.slice(i + 1));
   }
   const text = await res.text();
   let out = null;
@@ -161,6 +161,50 @@ async function seedClient(c) {
   const byTag = await call('GET', `/api/jobs/${job.id}/applications?tag=${tags[0].id}&limit=200`);
   if (!byTag.total) throw new Error(`no screened CV carries the tag "${tags[0].name}" after tagging ${rows.length}`);
   line(c.name, 'tags', `${tags.length} tags on ${rows.length} screened CVs; the list filtered by "${tags[0].name}" shows ${byTag.total}`);
+
+  await shareStory(c, job, list);
+}
+
+// Slice B (DONE steps 12 to 16): a shortlist of 5 with identity hidden, one link to the people the unit names, the
+// reviewer's answers on the page with no sign-in, and the recruiter's confirm. Everything through the product's routes.
+const SHORTLIST = 5;
+/** @param {any} c @param {any} job @param {any} list */
+async function shareStory(c, job, list) {
+  const lvl = (await call('GET', `/api/jobs/${job.id}/recipients`));
+  const level = lvl.default_level;
+  let made = [];
+  const on = [];
+  for (const row of list.items.slice(0, 14)) {
+    if (made.length >= SHORTLIST) break;
+    await call('PUT', `/api/applications/${row.id}/shortlist`, { on: true });
+    on.push(row.id);
+    const hide = await call('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, { level });
+    const view = await call('GET', `/api/jobs/${job.id}/shortlist?level=${level}`);
+    made = view.items;
+    // a person whose identity could not be hidden at this level is not shown to a reviewer: leave them off the list
+    if (view.missing) { await call('PUT', `/api/applications/${row.id}/shortlist`, { on: false }); on.pop(); }
+    if (made.length >= SHORTLIST) line(c.name, 'shortlist', `${made.length} on the shortlist, identity hidden at level ${level}: ${JSON.stringify(hide.counts)}, ${hide.ai_calls} AI calls`);
+  }
+  if (made.length < SHORTLIST) throw new Error(`only ${made.length} of ${SHORTLIST} people could be shown at level ${level}`);
+  if (!lvl.items.length) throw new Error(`the unit of ${job.id} names nobody to check its shortlists`);
+  const sent = await call('POST', `/api/jobs/${job.id}/send`, {});
+  const link = sent.items[0];
+  line(c.name, 'link', `sent to ${sent.items.map((/** @type {any} */ x) => x.reviewer.label).join(', ')}: ${link.url.split('#')[0]}#..., password shown once, ends ${link.ends_at}`);
+
+  // the reviewer: no account, a cookie jar of its own
+  const guest = new Map();
+  const code = link.url.split('#')[1];
+  await call('POST', '/api/guest/open', { code, password: link.password }, undefined, guest);
+  const page = await call('GET', '/api/guest/shortlist', undefined, undefined, guest);
+  const answers = ['yes', 'yes', 'yes', 'hold', 'no'];
+  for (const [i, p] of page.items.entries()) {
+    await call('POST', `/api/guest/people/${p.token}/answer`, { value: answers[i % answers.length], comment: ['Strong fit for the role.', 'Worth an interview.', 'Good, and available soon.', 'Need to see one more profile first.', 'Not the right level for this team.'][i % 5] }, undefined, guest);
+  }
+  line(c.name, 'review', `reviewer answered ${page.items.length}: yes ${answers.slice(0, page.items.length).filter((/** @type {any} */ x) => x === 'yes').length}`);
+
+  const needs = await call('GET', `/api/needs-you?job_id=${job.id}`);
+  const done = await call('POST', `/api/links/${link.id}/confirm`);
+  line(c.name, 'confirm', `needs you ${needs.items.length}; accepted ${done.accepted}, held ${done.held}, declined ${done.declined}, next stage "${done.next_stage_label}"`);
 }
 
 for (const c of CLIENTS) {

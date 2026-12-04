@@ -1,0 +1,99 @@
+// Step 14: a reviewer with no account opens the short link, types the password, and records yes, hold or no for each
+// person, with a comment. The shortlist shows at the link's level, with no sign-in. Nothing above that level can be
+// reached. An original CV is refused. A second answer on the same person is refused. The comment is stored on a row
+// tied to the person, never in the event.
+import { Client, test } from './lib.mjs';
+import { SIDES, SHORT, own, jobWithCvs, freshShortlist, sendOne, reviewer, eventsOf, until } from './lib/share.mjs';
+
+test('step 14 the reviewer answers', async (check) => {
+  for (const side of SIDES) {
+    const c = await own(side);
+    const job = await jobWithCvs(c);
+    const { rows } = await freshShortlist(c, job);
+    const link = await sendOne(c, job);
+    const box0 = (await c.ok('GET', '/mock/messages')).items.filter((/** @type {any} */ m) => m.kind === 'notice').length;
+    const notif0 = (await c.ok('GET', '/api/notifications?limit=200')).items.filter((/** @type {any} */ i) => i.kind === 'answer').length;
+    const opened0 = (await eventsOf(c, job.id, 'link.opened')).length;
+
+    const bad = await reviewer(link, 'not-the-password');
+    check(bad.r.status === 403 && bad.r.body.error.code === 'link_refused', `${side}: a wrong password is refused (${bad.r.status})`);
+    const { g, r } = await reviewer(link);
+    check(r.status === 204, `${side}: the right password opens it (${r.status})`);
+    check((await eventsOf(c, job.id, 'link.opened')).length - opened0 === 1, `${side}: one link.opened event`);
+    const page = await g.ok('GET', '/api/guest/shortlist');
+    check(page.items.length === SHORT && page.level === link.level && page.job.title === job.title, `${side}: the page lists ${page.items.length} people at level ${page.level} for "${page.job.title}"`);
+    check(page.client.name && page.reviewer.label && page.ends_at, `${side}: it carries the client, the reviewer and when it ends`);
+    const anon = page.level === 'anonymous';
+    check(page.items.every((/** @type {any} */ i) => (i.label === null) === anon), `${side}: names ${anon ? 'hidden' : 'shown'} on the cards`);
+
+    // no sign-in, no other route
+    const jobs = await g.call('GET', '/api/jobs');
+    check(jobs.status === 401, `${side}: a guest cannot read the recruiter's jobs (${jobs.status})`);
+    const cv = await g.call('GET', `/api/cvs/${rows[0].card.cv_id}`);
+    check(cv.status === 401, `${side}: nor a CV (${cv.status})`);
+    check((await new Client().call('GET', '/api/guest/shortlist')).status === 403, `${side}: the shortlist without a guest session is refused`);
+
+    // one person at the level: nothing above it
+    const one = await g.ok('GET', `/api/guest/people/${page.items[0].token}`);
+    const shown = JSON.stringify(one);
+    check(anon ? one.body.kind === 'short' && !('pages' in one.body) : one.body.kind === 'text', `${side}: the body is the ${one.body.kind} version`);
+    let named = 0;
+    if (anon) {
+      for (const [i, row] of rows.entries()) {
+        const p = JSON.stringify(await g.ok('GET', `/api/guest/people/${page.items[i].token}`));
+        const person = await c.ok('GET', `/api/persons/${row.card.person_id}`);
+        named += person.name.split(/\s+/).filter((/** @type {any} */ w) => w.length >= 3).filter((/** @type {any} */ w) => p.includes(w)).length;
+      }
+    }
+    check(named === 0, `${side}: ${named} name parts found in the ${page.items.length} anonymous versions (want 0)`);
+    const orig = await g.call('GET', `/api/guest/people/${page.items[0].token}/original`);
+    check(orig.status === 403 && orig.body.error.code === 'level_not_offered', `${side}: the original CV is refused (${orig.status} ${orig.body?.error?.code})`);
+    const ghost = await g.call('GET', '/api/guest/people/0123456789abcdef');
+    check(ghost.status === 404, `${side}: a token that matches nobody is not found (${ghost.status})`);
+
+    // the shortlist changes under the link: the token stays the same for the same person
+    await c.ok('PUT', `/api/applications/${rows[4].id}/shortlist`, { on: false });
+    const less = await g.ok('GET', '/api/guest/shortlist');
+    check(less.items.length === SHORT - 1 && !less.items.some((/** @type {any} */ i) => i.token === page.items[4].token), `${side}: a person taken off the shortlist leaves the page`);
+    const gone = await g.call('GET', `/api/guest/people/${page.items[4].token}`);
+    check(gone.status === 404, `${side}: and their token finds nobody (${gone.status})`);
+    await c.ok('PUT', `/api/applications/${rows[4].id}/shortlist`, { on: true });
+    const back = await g.ok('GET', '/api/guest/shortlist');
+    check(back.items.length === SHORT && back.items.some((/** @type {any} */ i) => i.token === page.items[4].token), `${side}: put back, the same token is theirs again`);
+
+    // answers
+    const answers = ['yes', 'yes', 'yes', 'hold', 'no'];
+    const comments = ['Strong fit for the role, worth a call this week', 'Good, and available soon', 'Same here, I would meet them', 'Need one more profile first', 'Not the right level for this team'];
+    const ev0 = (await eventsOf(c, job.id, 'review.answered')).length;
+    for (const [i, p] of page.items.entries()) {
+      const a = await g.ok('POST', `/api/guest/people/${p.token}/answer`, { value: answers[i], comment: comments[i] });
+      if (a.answer !== answers[i]) check(false, `${side}: answer ${i}`);
+    }
+    const done = await g.ok('GET', '/api/guest/shortlist');
+    check(done.answered === SHORT && done.items.map((/** @type {any} */ i) => i.answer).join() === answers.join(), `${side}: the page shows ${done.answered} answered: ${done.items.map((/** @type {any} */ i) => i.answer)}`);
+    const twice = await g.call('POST', `/api/guest/people/${page.items[0].token}/answer`, { value: 'no', comment: 'changed my mind' });
+    check(twice.status === 409 && twice.body.error.code === 'already_answered', `${side}: a second answer is refused (${twice.status})`);
+    const first = await g.ok('GET', `/api/guest/people/${page.items[0].token}`);
+    check(first.answer === 'yes' && first.comment === comments[0], `${side}: the first answer and its comment stand`);
+    const badv = await g.call('POST', `/api/guest/people/${page.items[0].token}/answer`, { value: 'maybe' });
+    check(badv.status === 422, `${side}: a value other than yes, hold, no is refused`);
+    const evs = (await eventsOf(c, job.id, 'review.answered')).slice(0, SHORT);
+    check((await eventsOf(c, job.id, 'review.answered')).length - ev0 === SHORT, `${side}: one review.answered event per person`);
+    check(evs.every((e) => e.actor_kind === 'guest' && e.actor_role && typeof e.details.comment_chars === 'number' && !('comment' in e.details) && !JSON.stringify(e).includes('Strong fit')), `${side}: the events name the reviewer's role and hold the comment's length only`);
+
+    // the recruiter sees it come in: the list, the feed, the notice in the message box
+    const row = (await c.ok('GET', `/api/links?job_id=${job.id}`)).items.find((/** @type {any} */ x) => x.id === link.id);
+    check(row.answered === SHORT && row.status === 'answered' && row.answers.yes === 3 && row.answers.hold === 1 && row.answers.no === 1, `${side}: waiting shows ${row.status}, yes ${row.answers.yes} hold ${row.answers.hold} no ${row.answers.no}`);
+    const feed = await until(async () => {
+      const n = (await c.ok('GET', '/api/notifications?limit=200')).items.filter((/** @type {any} */ i) => i.kind === 'answer').length;
+      return n - notif0 === SHORT ? n : null;
+    }, 25);
+    check(feed, `${side}: the feed holds one "answer" item per answer`);
+    const notices = await until(async () => {
+      const n = (await c.ok('GET', '/mock/messages')).items.filter((/** @type {any} */ m) => m.kind === 'notice');
+      return n.length - box0 === 2 ? n : null;
+    }, 25);
+    check(notices, `${side}: two notices in the sender's message box: opened, and all answered`);
+    if (notices) check(!JSON.stringify(notices).includes(link.password) && !JSON.stringify(notices).includes(link.code), `${side}: no password or code in a notice`);
+  }
+});

@@ -69,14 +69,14 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `access.blocked` | access blocked | 11 | api, through `hidden_match` | `reason` (`unit`, `pay_band`, `person_scope`), `target_kind`. Read only by a user with every unit and the top pay rank |
 | `shortlist.changed` | added to shortlist | 12 | api | `on`, `count` |
 | `share.view_made` | identity hidden for sharing | 12 | api | `level`, and a count per kind as in `cv.identity_hidden` |
-| `link.made` | link made | 13 | api | `level`, `ends_at`, `reviewer_role`, `people` |
-| `message.sent` | mock message sent | 13 | api | `kind` (`link`, `password`). Written in the transaction that makes the link |
+| `link.made` | link made | 13 | api | `level`, `ends_at` (the sender's `expires_in_days`, else the client's `link_hours`), `reviewer_role`, `people` |
+| `message.sent` | mock message sent | 13 | api, outbox listener `mail` | `kind` (`link`, `password`: written in the transaction that makes the link; `notice_opened`, `notice_answered`: by the listener `mail` of module `mock_notify`, once each per link) |
 | `link.opened` | link opened | 14 | api | `level`, `first` |
 | `review.answered` | reviewer decision | 14 | api, as guest | `value`, `comment_chars` |
 | `link.wrong_password` | (step 15, tries 1 to 4) | 15 | api | `tries` |
 | `link.refused` | link refused | 15 | api | `reason` (`locked`, `ended`, `taken_back`, `unknown`) |
 | `link.taken_back` | (step 15, given) | 15 | api | none |
-| `review.confirmed` | (step 16, the recruiter's click) | 16 | api | `accepted`, `held`, `declined` |
+| `review.confirmed` | (step 16, the recruiter's click) | 16 | api | `accepted`, `held`, `declined`. The client's modules hear it in the same transaction with `accepted_person_ids` (Silico: the placed-person restriction fires, one `person.restricted` each) |
 | `application.status_changed` | status changed | 16 | api | `old`, `new`, `via` (`review`, `by_hand`, `system`), `decision_id` |
 | `person.restricted` | who may see a person changed | 16 | module or api, through `restrict_person` | `units` (how many units may see the person now; 0: everyone again), `reason` (a code), `by` (`user` or `module`). The unit is in the event's `unit_id` when there is one |
 | `person.erased` | person erased | 17 | api | `receipt_id`, `tables`, `rows` |
@@ -108,3 +108,14 @@ Every cost on a screen is a sum over this table. `cv.scored` repeats the cost of
 | Keys in `details` not listed for their name | 0 |
 | Planted names, emails, phones and ID numbers found in `events` and `keep.ai_usage` | 0 |
 | Must-step actions in a story run with no event from the table above | 0 |
+
+## Outbox listeners (round 003, server-b)
+
+The events table is the outbox. `app/core/outbox.py` keeps one cursor per listener (`outbox_cursors`) and hands the events after it, whose names the listener subscribed to, to its handler. An event is given only once it is 3 seconds old (a transaction that has not committed cannot hide behind the cursor). Both listeners belong to the module `mock_notify`: a client without it gets neither (`outbox_module_on`).
+
+| Listener | Subscribes to | Does |
+|---|---|---|
+| `feed` | `job.made`, `criteria.drafted`, `run.finished`, `link.made`, `link.opened` (first only), `review.answered`, `review.confirmed`, `link.refused`, `link.taken_back` | One row in `notifications` per event (`GET /api/notifications`: the bell and Recent). Same transaction as the cursor move; `event_id` is unique, so a repeat is one row |
+| `mail` | `link.opened`, `review.answered` | A `notice` mock message in the sender's own box (the box the link was made from): first open, and when every person is answered. No link code, no password. Writes `message.sent` with `notice_opened` or `notice_answered` |
+
+`application.status_changed` also comes with `via: by_hand` from `POST /api/applications/{id}/status`.

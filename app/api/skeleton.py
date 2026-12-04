@@ -7,21 +7,6 @@ from fastapi import APIRouter
 from app.api.errors import NOT_BUILT
 
 ROUTES = """
-PUT /api/applications/{id}/shortlist
-POST /api/jobs/{id}/shortlist/hide-identity
-GET /api/jobs/{id}/shortlist
-GET /api/reviewers
-POST /api/jobs/{id}/links
-GET /api/links
-POST /api/links/{id}/take-back
-POST /api/guest/open
-GET /api/guest/shortlist
-GET /api/guest/people/{n}
-POST /api/guest/people/{n}/answer
-GET /api/guest/people/{n}/original
-GET /api/needs-you
-POST /api/links/{id}/confirm
-POST /api/applications/{id}/status
 """
 
 

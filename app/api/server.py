@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import admin, imports, jobs, library, modules_api, runs, screening, session, skeleton
+from app.api import admin, guest, imports, jobs, library, modules_api, runs, screening, session, share, skeleton
 from app.api import settings as settings_api
 from app.api.errors import ApiError, error
 from app.core.errors import NOT_FOUND_TEXT
@@ -96,6 +96,8 @@ app.include_router(settings_api.router)
 app.include_router(jobs.router)
 app.include_router(modules_api.router)
 app.include_router(screening.router)
+app.include_router(share.router)
+app.include_router(guest.router)
 # Built routes are included above this line. Everything else in api.md answers 501 not_built.
 app.include_router(skeleton.router(set()))
 app.mount("/metrics", metrics_app())

@@ -369,6 +369,60 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 
 A file that is the wrong type, too long or unsafe is not an error of the upload route: the route answers 202, and the file shows on the run as `refused` or `failed` with a plain message. Three codes on a run item were added in round 002: `storage_full` (refused), `run_stopped` (failed) and `no_name_found` (failed until the recruiter types the name).
 
+## 6. Added in round 003 (server-b: slice B, steps 12 to 16)
+
+Routes of slice B are live from `app/api/share.py` and `app/api/guest.py`. Shapes below; where this section and the one-line rows of section 2 differ, this section is what the server sends. Times are ISO 8601 UTC. Errors are `{error: {code, message, field?}}`.
+
+**Level.** `level` is `anonymous` or `masked`, from the client's setting `link_levels_offered`. A level the client does not offer, and `original` always: 403 `level_not_offered`. What each level hides is the setting `level_hides`. The default level is the setting `link_default_level`.
+
+**Step 12: shortlist and hide identity**
+
+- `PUT /api/applications/{id}/shortlist {on: bool}` -> `ApplicationRow` (its `shortlisted`). One `shortlist.changed` event with the people on the job's shortlist after it.
+- `POST /api/jobs/{id}/shortlist/hide-identity {level?}` -> `{job_id, default_level, levels: [{level, made, held, counts: {kind: n}}], people, made, held, counts, ai_calls: 0}`. Makes the view of each shortlisted person at every level the client offers (or at `level`). `held`: people with no view at that level, because identity was not hidden for their CV yet or something of a hidden kind was still in the text: they are not shown to a reviewer. `counts` are the replacements by kind. One `share.view_made` event per CV and level. No AI call.
+- `GET /api/jobs/{id}/shortlist?level=` -> `{job: {id, title}, level, items: [{application_id, label, card, results, counts}], total, missing}`. What a reviewer sees at that level, from the views already made. `label` is the person's name where the level shows names, else null (the page numbers the cards). `card`: `{title, years, employer?, place?}`; `employer` and `place` only where the level does not hide them. `results`: `[{position, must, kind, text, result, quote: {line_id, page, text}|null}]`, the quote at that level. `missing`: shortlisted people with no view at this level yet.
+- `GET /api/applications/{id}/shared-view?level=` -> `{level, label, card, body, results, counts, masking_version}`: one person at one level. `body` for `masked`: `{kind: "text", pages: [{page, lines: [{id, text}]}]}`. For `anonymous`: `{kind: "short", roles: [{title, employer_kind, start, end, tags}], facts: [{kind, tag, tag_name, level, quotes}]}`. Use it with `GET /api/cvs/{id}/text` for the before and after view.
+
+**Default 67: who checks**
+
+- `GET /api/reviewers?unit_id=` -> `{items: [{id, label, role, role_label, unit: {id, name}|null}], total}`.
+- `GET /api/jobs/{id}/recipients` -> `{job: {id, title}, unit: {id, name}, shortlisted, items: [{step, level, reviewer: {id, label, role, role_label, unit}, link: {id, status, state, sent_at, ends_at}|null}], total, levels, default_level}`. The people the job's unit names (`GET /api/units/{id}/review-route`), already filled in, each with the link already sent to them for this job. A unit with nobody named: `items: []`; the screen links to Settings.
+
+**Step 13: links**
+
+- `POST /api/jobs/{id}/links {reviewer_id, level?}` -> 201 `{id, url, password, level, ends_at, sent_at, people, reviewer: {id, label}}`. One link for one person. `url` is `<origin>/r/#<code>`: the code is after the `#`, so it reaches no server log. The password is in this answer only, and in the second mock message. Order: the shortlist must hold someone (`nothing_to_send` 422), the views are made, the two mock messages are posted (link first, then password) with no transaction open, then the link row and its events are written. A message box that does not answer within 8 seconds: 503 `outside_system_down` and no link exists. Two `message.sent` events (`link`, `password`) and one `link.made`.
+- `POST /api/jobs/{id}/send {recipients?: [{reviewer_id, level?}]}` -> 201 `{items: [the answer of one link], total, more}`. "Send shortlist" in one click: with no `recipients` the people of the unit's review route get one link each, level from the route. Several steps in a route: the lowest step with nobody sent yet goes out, `more` is true while a later step waits. No route: 422 `no_reviewers`. All sent: 409 `already_sent`. 20 recipients at most.
+- `GET /api/links?job_id=` -> `{items: [Link], total}`, newest first. `Link = {id, job: {id, title}, level, state, status, sent_at, opened_at, ends_at, taken_back_at, confirmed_at, wrong_tries, reviewer: {id, label, role, role_label, unit}, people, answered, waiting, answers: {yes, hold, no}}`. `state`: live, locked, ended, taken_back. `status`: sent, opened, answered (every person has an answer), confirmed, ended, locked, taken_back. `waiting`: answers not confirmed yet.
+- The message box (`GET /mock/messages`) now also holds a `notice` message: sent by the outbox listener `mail` when a reviewer opens a link for the first time and when every person on a link is answered. It carries no link and no password.
+
+**Step 15: take back**
+
+- `POST /api/links/{id}/take-back` -> `Link` with `state: "taken_back"`. The link's guest sessions end at once.
+
+**Step 14 and 15: the reviewer with no account** (no sign-in, no `X-Requested-With` check beyond the usual header on changes)
+
+- `POST /api/guest/open {code, password}` -> 204 and the cookie `gid` (random, scripts cannot read it, 24 hours at most, idle 60 minutes). Refused: 403 `link_refused` with one message for a wrong code or a wrong password, and a message each for `locked` (5 wrong passwords, the count never resets), `ended` (72 hours, the client's setting `link_hours`) and `taken_back`. 20 tries a minute from one address: 429 `slow_down`. Each refusal is one `link.refused` event.
+- `GET /api/guest/shortlist` -> `{job: {title}, level, ends_at, client: {name, accent, logo}, reviewer: {label}, items: [{token, label, card, counts, answer}], total, answered}`. `answer`: yes, hold, no or null. `token` names the person for this link only.
+- `GET /api/guest/people/{token}` -> `{token, label, card, body, results, counts, answer, comment}` at the link's level. A token that matches nobody shortlisted now: 404 `not_found`.
+- `POST /api/guest/people/{token}/answer {value: yes|hold|no, comment?}` -> 201 `{token, answer}`. The comment is 2,000 characters at most and is stored on a row tied to the person; the event holds its length only. A second answer on the same person: 409 `already_answered`, the first stands.
+- `GET /api/guest/people/{token}/original` -> 403 `level_not_offered`, always in the must steps.
+- A guest session whose link ended, was locked or taken back: 403 `link_refused` with that message. A guest cookie missing or past its idle time: 403 `link_refused`, "This page has ended. Open the link again with its password."
+
+**Step 16: Needs you and confirm**
+
+- `GET /api/needs-you?job_id=&kind=` -> `{items, total}`. Item `{kind: "answer", at, link_id, job: {id, title}, reviewer: {label}, level, state, people, answered, waiting, answers: {yes, hold, no}}`: answers that wait for the recruiter's click. Item `{kind: "criteria", at, job: {id, title}}`: a job whose drafted criteria wait to be confirmed. `kind` filters (`answer`, `criteria`).
+- `POST /api/links/{id}/confirm` -> `{accepted, held, declined, link: Link, next_stage_label}`. Each "yes" moves that person's application to `moved_on` (one `decisions` row and one `application.status_changed` event each); held and declined stay as they are. One `review.confirmed` event; the client's module hears it in the same transaction (Silico: each accepted person is kept to the job's pod). Nothing new to confirm: 409 `nothing_to_confirm`. `next_stage_label` is the client's own setting.
+
+- `GET /api/links/{id}` -> `Link` plus `answers: [{application_id, name, title, years, value, comment, at, confirmed}]`, oldest first. The recruiter's check before Confirm: the reviewer's comments, read from the row tied to the person (never in an event). A link that is not the caller's: 404.
+- `POST /api/applications/{id}/status {status?, reason}` -> `ApplicationRow`. Moves one CV to a stage by hand (`DONE.md` default 49). `status`: `moved_on` (the default: the client's next stage), `in_review`, `screened`, `rejected` or `withdrawn`. `reason` 20 characters or more (`reason_too_short`), stored on a row tied to the person. The same stage again: 409 `bad_request`. One `application.status_changed` event, `via: by_hand`, naming the user. The CV is unchanged and no duplicate check runs.
+- `GET /api/shortlists?job_id=&state=` (default 91) -> `{items: [{job: {id, title, unit}, state, count, people: [{application_id, name, band, status, title, years, answers: [{link_id, reviewer, value, confirmed}]}], links: [Link], waiting, to_confirm, at}], total}`. Every shortlist across jobs, newest first. `state`: `not_sent`, `waiting`, `answered`, `ended`, `confirmed`; with no `state` a confirmed shortlist is left out.
+
+**Default 73: the bell and Recent**
+
+- `GET /api/notifications?limit=&offset=` -> `{items: [{id, kind, at, unread, job: {id, title}|null, link_id, run_id, details}], total, unread}`, newest first. `kind`: `job_made`, `criteria_ready`, `run_done`, `link_sent`, `link_opened`, `answer`, `confirmed`, `link_refused`, `link_taken_back`. Made from stored events by the outbox listener `feed`, about 3 to 5 seconds after the event. `details` are the event's own details (no personal data). Each item belongs to a place: `job` (the job page), `link_id` (the Links page), `run_id` (the run page).
+- `POST /api/notifications/seen` -> `{unread: 0}`. Marks everything now in the feed as seen by this user.
+
+New error codes: `nothing_to_send` (422), `no_reviewers` (422), `already_sent` (409), `nothing_to_confirm` (409).
+
 ## 7. Added in round 003 (server-m: modules, defaults 83 to 86)
 
 The shapes below are the contract for `ui-m`; the server builds them as written.
