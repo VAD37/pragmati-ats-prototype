@@ -14,6 +14,7 @@ type Run = { id: string; total: number; skipped: number; failed: number; status:
 export async function stepP4(c: Ctx): Promise<string> {
   const { page } = c;
   if (c.client.code === 'northwind') throw new Skip('the volume set is made for the two pilot clients');
+  if (!/^https?:\/\/(localhost|127\.)/.test(c.base)) throw new Skip('the volume set is never uploaded to the live site');
   const set = c.client.fixture === 'bank' ? 'bank' : 'silico';
   const dir = path.join(ROOT, 'fixtures', 'cvs', 'variants', set);
   if (!fs.existsSync(path.join(dir, 'manifest.json'))) fail(`the variant set is not on this machine: run "node fixtures/cvs/generate.mjs --only-variants --variants 1000" (fixtures/cvs/variants/${set})`);
@@ -69,7 +70,7 @@ export async function stepP4(c: Ctx): Promise<string> {
   let text = '';
   for (let i = 0; i < 40; i++) {
     text = await page.locator('body').innerText();
-    if (bad.some((r: Json) => text.includes(r.file))) break;
+    if (bad.filter((r: Json) => text.includes(r.file)).length >= run2.failed) break;
     await sleep(1000);
   }
   const named = bad.filter((r: Json) => text.includes(r.file)).length;
