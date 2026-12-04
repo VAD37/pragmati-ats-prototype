@@ -21,8 +21,22 @@ Command: `node .agents/local/gate4-r4/scan.mjs` (output `.agents/local/gate4-r4/
 
 Rows scanned: events 451, keep.ai_usage 7192, keep.ai_calls 2545 (whole row incl. request text and reply): 10188 rows. Hits: 0 (email 0, phone 0, seeded name incl. referees 0, email 0, phone 0, id 0, link 0, pay 0, address 0). Employer names appear in 48 ai_calls rows: information only, not counted as a hit (same as run 3).
 
-cb-012: the story's own data was cleared by its P5 reset, so the CV was uploaded once more on live to the story job (`.agents/local/gate4-r4/cb012.mjs`, run f14fc2ce): item stage done, outcome ok, fail_code null, 5 pages, read and scored, band low (Payment Operations Specialist job; no `identity_scan_failed`). The stored AI reply was reused or mocked; no real AI call. This left one extra CV on live, removed by the final reset.
+cb-012: the story's own data was cleared by its P5 reset, so the CV was uploaded once more on live to the story job (`.agents/local/gate4-r4/cb012.mjs`, run f14fc2ce): item stage done, outcome ok, fail_code null, 5 pages, read and scored, band low (Payment Operations Specialist job; no `identity_scan_failed`). No real AI call made by this run. This left one extra CV on live, removed by the final reset.
 
 
 ## Final state
-not run
+Command: `.agents/local/gate4-r4/final.ps1` (reset, 60 s, seed, limit check), log `.agents/local/gate4-r4/final.log` read to its "done" line. Last 6 lines:
+
+```
+seed-demo: ok against https://pragmati-demo.vad37.com in 79 s
+seed exit 0
+u_cb_recruiter 200 limit_usd 10 spent 0.015239
+u_si_recruiter 200 limit_usd 10 spent 0.015239
+{"ok":true,"commit":"60ba881a69af8a8a789f5db0e8d1a618439f8fe3","db":"up","schema":"built"}
+done
+```
+
+Live is at 60ba881, seeded, limits 10 USD for both recruiters, health ok, no story run or extra CV left.
+
+Issue rows 56 and 58: closed on live (Carbon step 4 passes at 60ba881: 224 read, 224 identity-hidden; cb-012 read and scored, band low).
+
