@@ -20,4 +20,5 @@ This file is an index only. Detail lives in subfolders; each has its own `CLAUDE
 - Permission: agent can push, commit on mains and deployment
 - Permission: agent can verify live deployment works and debug deployment worker as they see fit
 - permission: tailscale access ssh
+- permission: docker deployment, local build, local test, CDP browser, automated testing
 - rpi5,rpi4 as deployment node for test. rpi5 will be main demo deployment for now
