@@ -94,6 +94,53 @@ EMPLOYER = [
 ]
 
 
+# Employer by where it stands (the suffix list above cannot know "LoomPay" or "Tidepool VN"). Three ways a CV writes it:
+#   after a dash or bar behind a job title:   "Frontend Developer - LoomPay   Mar 2020 - Jan 2022"
+#   after "at" or "@":                        "Worked at Tidepool VN on the billing team"
+#   first on a line that carries a date:      "LoomPay, Ho Chi Minh City, 2019 - 2021"
+# The mask step also hides the same name wherever else the CV writes it (mask.py, learned names).
+_MONTH = (r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|January|February|March|April|June|July|August|"
+          r"September|October|November|December|Present|Current|Now|Nay|Hiện|Tháng")
+_EW = r"[A-ZĐÀ-Ỹ][\w&'’-]*(?:\.(?=[ \t,;)]|$))?"
+_ERUN = rf"(?!(?:{_MONTH})\b){_EW}(?:[ \t]+(?!(?:{_MONTH})\b){_EW}){{0,4}}"
+_TITLE_WORD = r"[A-Za-zÀ-ỹĐđ][A-Za-zÀ-ỹĐđ/&.'’-]*"
+_AFTER_DASH = re.compile(
+    rf"^[ \t•*·▪-]*(?!(?:{_MONTH})\b){_TITLE_WORD}(?:[ \t]+{_TITLE_WORD}){{0,5}}[ \t]+[-–—|][ \t]+(?P<e>{_ERUN})")
+_AFTER_AT = re.compile(rf"(?<![\w@])(?:at|At|@)[ \t]+(?P<e>{_ERUN})")
+_DATED_HEAD = re.compile(
+    rf"^[ \t•*·▪-]*(?P<e>{_ERUN})[ \t]*(?:[,|(]|[ \t][-–—][ \t])[ \t]*(?:[^\n]*?,[ \t]*)?"
+    rf"(?:(?:{_MONTH})[ \t]+|\d{{1,2}}[/.])?(?:19|20)\d\d")
+# A date range: "05/2021 - 09/2024", "Mar 2020 - Jan 2022", "2019 - nay", "2018 - present".
+DATE_RANGE = re.compile(
+    rf"(?:19|20)\d\d[ 	]*[-–—][ 	]*(?:(?:{_MONTH})[a-z]*[ 	]+|\d{{1,2}}[/.])?(?:(?:19|20)\d\d|nay|present|now|current|hiện)",
+    re.IGNORECASE)
+_NOT_EMPLOYER = {
+    "bachelor", "master", "masters", "diploma", "degree", "certificate", "bsc", "msc", "ba", "ma", "phd", "cử", "thạc",
+    "kỹ", "tiến", "education", "experience", "skills", "projects", "summary", "profile", "languages", "the", "a", "an",
+    "this", "our", "my", "your", "home", "work", "scale",
+}
+_ABBREV = {"co", "inc", "ltd", "corp", "jsc", "llc"}
+
+
+def employer_spans(text: str, dated: bool = False) -> list[tuple[int, int]]:
+    """Where an employer is written by position, not by a suffix word: [(start, end), ...] on the line. The dash form
+    ("Title - Name") counts only on a line of a dated entry (`dated`: this line or a next to it holds a date range),
+    so "Python - Advanced" and "Cử nhân - Marketing" are left alone."""
+    out: list[tuple[int, int]] = []
+    for rx in (_AFTER_DASH if dated else None, _AFTER_AT, _DATED_HEAD):
+        if rx is None:
+            continue
+        for m in rx.finditer(text or ""):
+            a, b = m.span("e")
+            if text[a:b].endswith(".") and text[a:b].rstrip(".").split()[-1].lower() not in _ABBREV:
+                b -= 1
+            name = text[a:b].strip()
+            if len(name) < 3 or name.split()[0].lower() in _NOT_EMPLOYER:
+                continue
+            out.append((a, b))
+    return out
+
+
 def is_instruction(text: str) -> bool:
     return any(p.search(text or "") for p in INSTRUCTION)
 

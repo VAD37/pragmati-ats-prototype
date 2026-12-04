@@ -217,7 +217,7 @@ def test_other_kinds_and_the_spans() -> None:
     assert kinds[:2] == ["[BIRTH DATE]", "[ADDRESS]"]
     assert kinds[2] == "CCCD [ID]" and kinds[3] == "[LINK]" and kinds[4] == "[PAY]"
     assert "[EMPLOYER]" in kinds[5]
-    assert m["version"] == M.VERSION == "mask.v2"
+    assert m["version"] == M.VERSION == "mask.v3"
     for s in m["spans"]:
         assert s["len"] > 0 and s["kind"] in M.KINDS
     assert sum(m["counts"].values()) == len(m["spans"])
@@ -231,3 +231,27 @@ def test_an_instruction_line_is_held_back() -> None:
 def test_one_pattern_list_for_the_mask_and_the_ai_part() -> None:
     assert ai_patterns.PHONE is P.PHONE and ai_patterns.EMAIL is P.EMAIL and ai_patterns.LAYER1 is P.LAYER1
     assert ai_patterns.INSTRUCTION is P.INSTRUCTION
+
+
+# Row 31: an employer is written the ways the fixtures write it, with no "Bank" or "Ltd" to tell it by.
+EMPLOYER_CVS = [
+    ("after a dash, date on the line before", ["09/2024 - nay", "Frontend Developer - LoomPay", "Chi nhánh Thủ Đức"], "LoomPay"),
+    ("after a dash, date on the same line", ["Backend Engineer - Tidepool VN   Mar 2020 - Jan 2022"], "Tidepool VN"),
+    ("Vietnamese title, dash", ["05/2021 - 09/2024", "Chuyên viên vận hành - Orbitwise", "Chi nhánh"], "Orbitwise"),
+    ("after at", ["Worked at Kestrel Commerce on the billing team"], "Kestrel Commerce"),
+    ("heading line with a date", ["Banyan Analytics, Ho Chi Minh City, 2019 - 2021"], "Banyan Analytics"),
+    ("a later line names it again", ["09/2024 - nay", "DevOps Engineer - PayDelta", "Built the pipeline for PayDelta in Go"], "PayDelta"),
+]
+
+
+@pytest.mark.parametrize("how,lines,employer", EMPLOYER_CVS, ids=[c[0] for c in EMPLOYER_CVS])
+def test_an_employer_is_hidden_by_where_it_stands(how: str, lines: list[str], employer: str) -> None:
+    m = M.mask_cv(cv(*lines))
+    assert employer not in " ".join(ln["text"] for ln in m["lines"]), how
+    assert m["counts"]["employer"] >= 1
+
+
+def test_a_dash_outside_a_dated_entry_is_not_an_employer() -> None:
+    m = M.mask_cv(cv("Python - Advanced", "Bachelor, Computer Science 2018", "Đại học Tài chính - Marketing"))
+    assert [ln["text"] for ln in m["lines"][1:]] == ["Python - Advanced", "Bachelor, Computer Science 2018",
+                                                     "Đại học Tài chính - Marketing"]

@@ -18,7 +18,7 @@ import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v2"
+VERSION = "mask.v3"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
 MARK = {"name": "[NAME]", "email": "[EMAIL]", "phone": "[PHONE]", "id_number": "[ID]", "link": "[LINK]",
         "address": "[ADDRESS]", "birth_date": "[BIRTH DATE]", "pay": "[PAY]", "employer": "[EMPLOYER]"}
@@ -103,7 +103,13 @@ def value_patterns(values: dict[str, list[str]] | None) -> Values:
     return out
 
 
-def _spans(text: str, tokens: list[str], values: Values | None = None) -> list[tuple[int, int, str]]:
+def _dated(lines: list[str], n: int) -> bool:
+    """This line or one next to it holds a date range: the line belongs to a dated entry."""
+    return any(P.DATE_RANGE.search(lines[i]) for i in range(max(0, n - 1), min(len(lines), n + 2)))
+
+
+def _spans(text: str, tokens: list[str], values: Values | None = None,
+           learned: list[str] | None = None, dated: bool = False) -> list[tuple[int, int, str]]:
     found: list[tuple[int, int, str]] = []
     if P.BIRTH.search(text):
         return [(0, len(text), "birth_date")]
@@ -121,6 +127,10 @@ def _spans(text: str, tokens: list[str], values: Values | None = None) -> list[t
             found.append((m.start(), m.end(), "name"))
     for rx in P.EMPLOYER:
         found += [(m.start(), m.end(), "employer") for m in rx.finditer(text)]
+    found += [(a, b, "employer") for a, b in P.employer_spans(text, dated)]
+    for emp in learned or []:   # an employer found on one line is hidden wherever else this CV writes it
+        found += [(m.start(), m.end(), "employer")
+                  for m in re.finditer(rf"(?<![\w]){re.escape(P.fold(emp))}(?![\w])", folded)]
     # Keep the earliest, then the longest; drop what overlaps a kept span.
     found.sort(key=lambda s: (s[0], -(s[1] - s[0])))
     kept: list[tuple[int, int, str]] = []
@@ -151,6 +161,19 @@ def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
     return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
 
 
+def _learn_employers(pages: list[dict], tokens: list[str], values: Values) -> list[str]:
+    """The employer names this CV writes where only the position tells (after a dash, after "at", on a dated line)."""
+    out: dict[str, str] = {}
+    for p in pages:
+        ls = p.get("lines") or []
+        for n, raw in enumerate(ls):
+            for a, b, kind in _spans(raw, tokens, values, None, _dated(ls, n)):
+                name = raw[a:b].strip()
+                if kind == "employer" and len(name) >= 3:
+                    out.setdefault(P.fold(name), name)
+    return sorted(out.values(), key=len, reverse=True)
+
+
 def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_tokens: list[str] | None = None,
             known_values: dict[str, list[str]] | None = None) -> dict:
     name = next((n for n in (known_names or []) if n), None) or find_name(pages)
@@ -159,9 +182,11 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
     values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
     all_text = []
+    learned = _learn_employers(pages, tokens, values)
     for p in pages:
-        for n, raw in enumerate(p.get("lines") or [], start=1):
-            sp = _spans(raw, tokens, values)
+        plines = p.get("lines") or []
+        for n, raw in enumerate(plines, start=1):
+            sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1))
             masked = _apply(raw, sp)
             hb = P.is_instruction(raw)
             held += hb
