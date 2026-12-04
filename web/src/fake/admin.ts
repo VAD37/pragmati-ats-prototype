@@ -590,6 +590,16 @@ export function adminRoute(c: Ctx): Reply | null {
     return ok({ items, total: items.length });
   }
 
+  // ---------- one whole event (default 87) ----------
+  mm = m(/^\/events\/([^/]+)$/);
+  if (mm && method === 'GET') {
+    const e = D.events.find((x: any) => x.id === mm![1] && x._client === ck && (!x._unit || user.unit_keys.includes(x._unit)));
+    if (!e) return notFound();
+    const pub = Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('_')));
+    const row = { id: e.id, at: e.at, name: e.name, stage: e.stage ?? null, actor_kind: e.actor_kind, actor_role: e.actor_role, actor_user_id: e.actor_user_id ?? null, run_id: e.run_id ?? null, job_id: e.job_id ?? null, link_id: e.link_id ?? null, item_no: e.item_no ?? null, subject_key: e.subject?.cv_id ?? null, details: e.details };
+    return ok({ ...pub, actor_name: e.actor_name ?? null, unit_id: e._unit ?? null, raw: row });
+  }
+
   // ---------- the library ----------
   mm = m(/^\/cvs\/([^/]+)\/fits$/);
   if (mm && method === 'GET') {

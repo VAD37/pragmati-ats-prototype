@@ -1,0 +1,13 @@
+.entry { max-height: 62vh; overflow: auto; }
+.entry-fields { margin: 0; display: grid; gap: 6px; }
+.entry-fields > div { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
+.entry-fields dt { color: var(--ink-2); }
+.entry-fields dd { margin: 0; overflow-wrap: anywhere; }
+.entry-fields .entry-fields { padding-left: var(--sp-3); border-left: 2px solid var(--line-soft); }
+.entry-json { margin: var(--sp-3) 0 0; padding: var(--sp-3); background: var(--bg-sunk, var(--line-soft)); border-radius: var(--r-s, 6px); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .entry-fields > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.logfields { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; max-width: 420px; }
+.chip.fld { height: auto; min-height: 24px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.rowopen { text-align: left; }
+.entry-fields .entry-fields > div { grid-template-columns: minmax(70px, 120px) minmax(0, 1fr); }
+.dialog:has(.entry) { width: 760px; }

@@ -5,6 +5,7 @@ import { api } from '../api/client';
 import type { Job } from '../api/types';
 import { Empty, MiniBar, Pager, Show, ago, useLoad } from '../ui/kit';
 import { isNew } from './job/steps';
+import { EntryButton } from '../ui/Entry';
 import { useMe } from '../session';
 import { t } from '../i18n';
 import type { Key } from '../i18n';
@@ -120,6 +121,7 @@ export function Jobs() {
                               {t('jobs.openList')}
                             </Link>
                           )}
+                          <EntryButton title={j.title} path={`/api/jobs/${j.id}`} initial={{ ...j }} />
                         </td>
                       </tr>
                     );

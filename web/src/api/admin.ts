@@ -219,6 +219,8 @@ export const admin = {
   // operations (P2) and numbers (P3)
   ops: () => call<Ops>('GET', '/api/ops'),
   numbers: () => call<List<NumberRow>>('GET', '/api/numbers'),
+  /** One whole entry (an event, a run, a job): every field as the server holds it (default 87). */
+  entry: (path: string) => call<Record<string, unknown>>('GET', path),
 
   // library
   cvs: (f: { q?: string; tag?: string; older?: 'hide' | 'show'; max_age_months?: number; limit?: number; offset?: number }) => call<CvList>('GET', `/api/cvs${qs(f)}`),

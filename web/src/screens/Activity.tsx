@@ -2,88 +2,102 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Band, Event } from '../api/types';
-import { BAND_LABEL, DECISION_LABEL, Empty, Pager, Show, plural, usdSmall, useLoad, when } from '../ui/kit';
+import { BAND_LABEL, DECISION_LABEL, Empty, Pager, Show, usdSmall, useLoad, when } from '../ui/kit';
+import { EntryDialog } from '../ui/Entry';
+import { isKey, t, type Key } from '../i18n';
 
-const STAGE_OPTS = [
-  { k: '', label: 'Any stage' },
-  { k: 'received', label: 'Received' },
-  { k: 'read', label: 'Read' },
-  { k: 'identity_hidden', label: 'Identity hidden' },
-  { k: 'screened', label: 'Screened' },
-];
-const FAIL: Record<string, string> = { empty_file: 'the file is empty', wrong_type: 'not a PDF or Word file', cut_off_pdf: 'the PDF is cut off', work_failed: 'the work on it stopped on an error', crash: 'the system stopped while reading it' };
-// Hidden reasons (api.md): unit and pay band, and person_scope for a person kept to named units (event person.restricted).
-const BLOCK: Record<string, string> = { pay_band: 'a higher pay band', person_scope: 'a person kept to other units', unit: 'units you do not cover' };
-// Who did it: the server's label for the role when it sends one, else who acted in the product's words (gate 3, B1.1).
-const WHO: Record<string, string> = { user: 'A person', jobs: 'System', system: 'System', ai: 'AI' };
+const STAGE_KEYS = ['', 'received', 'read', 'identity_hidden', 'screened'] as const;
+const word = (prefix: string, k: unknown, fallback: Key): string => {
+  const key = `${prefix}.${String(k)}`;
+  return t(isKey(key) ? key : fallback);
+};
+const stageWord = (k: string): string => word('act.stage', k || 'any', 'act.stage.any');
+/** A count with its noun, one key per form (`prefix.one`, `prefix.other`), for prefixes made at run time. */
+const tn = (prefix: string, n: number, v: Record<string, string | number> = {}): string => {
+  const key = `${prefix}.${n === 1 ? 'one' : 'other'}`;
+  return isKey(key) ? t(key, { ...v, n }) : key;
+};
+const isBand = (v: string): v is Band => v in BAND_LABEL;
+const bandWord = (v: string): string => (isBand(v) ? BAND_LABEL[v] : '');
+const HIDE_KEYS = ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'employer'];
 
 function hidden(d: Record<string, unknown>) {
-  const parts: string[] = [];
-  const add = (k: string, one: string, many?: string) => {
-    const n = Number(d[k] || 0);
-    if (n) parts.push(plural(n, one, many));
-  };
-  add('name', 'name');
-  add('email', 'email');
-  add('phone', 'phone');
-  add('id_number', 'ID number');
-  add('link', 'profile link');
-  add('address', 'address', 'addresses');
-  add('birth_date', 'birth date');
-  add('employer', 'employer');
-  return parts.length ? parts.join(', ') : 'nothing to hide';
+  const parts = HIDE_KEYS.filter((k) => Number(d[k] || 0)).map((k) => tn(`act.hide.${k}`, Number(d[k])));
+  return parts.length ? parts.join(', ') : t('act.hide.nothing');
 }
 
+/** The one line the log shows for an entry, in the reader's language. An unknown name shows in its own words. */
 export function say(e: Event): string {
-  const d = e.details as Record<string, never>;
+  const d = e.details;
+  const n = (k: string) => Number(d[k] ?? 0);
+  const v = (k: string) => String(d[k] ?? '');
   switch (e.name) {
     case 'job.made':
-      return `Job made from ${d.made_from === 'template' ? 'a saved job' : d.made_from === 'file' ? 'a file' : 'pasted text'}`;
+      return t(`act.s.job.made.${v('made_from') === 'template' ? 'template' : v('made_from') === 'file' ? 'file' : 'text'}`);
     case 'criteria.drafted':
-      return `AI drafted ${plural(d.count, 'criterion', 'criteria')}, ${d.must_count} must-have${d.reused ? ', from a stored draft' : ''}`;
+      return tn('act.s.drafted', n('count'), { must: n('must_count'), from: d.reused ? t('act.s.fromDraft') : '' });
     case 'criteria.confirmed':
-      return `Criteria confirmed: ${d.count}, ${d.edited_count} edited`;
+      return t('act.s.confirmed', { n: n('count'), edited: n('edited_count') });
     case 'run.received':
-      return `Batch received: ${plural(d.files, 'file')}`;
+      return tn('act.s.received', n('files'));
     case 'run.stage_changed':
-      return `Run moved on: ${d.done} of ${d.total}`;
+      return t('act.s.stage', { done: n('done'), total: n('total') });
     case 'run.finished':
-      return `Run finished: ${d.ok} read, ${d.skipped} skipped, ${d.failed} failed`;
+      return t('act.s.finished', { ok: n('ok'), skipped: n('skipped'), failed: n('failed') });
     case 'cv.read':
-      return `Read ${d.pages_read} of ${plural(d.pages_found, 'page')}${d.pages_image ? `. ${plural(d.pages_image, 'image page')} not read` : ''}`;
+      return tn('act.s.read', n('pages_found'), { read: n('pages_read') }) + (n('pages_image') ? tn('act.s.readImg', n('pages_image')) : '');
     case 'cv.failed':
-      return `File failed: ${FAIL[d.reason] || 'could not be read'}`;
+      return t('act.s.cvFailed', { why: word('act.fail', v('reason'), 'act.fail.other') });
     case 'upload.refused':
-      return `File refused: ${FAIL[d.reason] || 'not a CV file'}`;
+      return t('act.s.refused', { why: word('act.fail', v('reason'), 'act.fail.notcv') });
     case 'cv.duplicate_skipped':
-      return 'Repeat file skipped. No AI call';
-    case 'person.restricted':
-      return `Person kept to ${plural([d.units].flat().filter(Boolean).length, 'unit')}${d.reason ? `: ${d.reason}` : ''}`;
+      return t('act.s.dup');
+    case 'person.restricted': {
+      const units = [d.units].flat().filter(Boolean).length;
+      return tn('act.s.restricted', units, { why: v('reason') ? `: ${v('reason')}` : '' });
+    }
     case 'person.merged':
-      return `Same person found in ${d.sources} sources, kept as one`;
+      return t('act.s.merged', { n: n('sources') });
     case 'cv.identity_hidden':
-      return `Hidden before the AI: ${hidden(d)}`;
+      return t('act.s.hidden', { what: hidden(d) });
     case 'cv.scored':
-      return `Screened: ${BAND_LABEL[d.band as Band] || 'not checked'}. ${d.reused ? 'Stored result reused' : `AI cost ${usdSmall(Number(d.cost_usd))}`}`;
+      return v('band')
+        ? t('act.s.scored', { band: bandWord(v('band')), cost: d.reused ? t('act.s.reused') : t('act.s.cost', { usd: usdSmall(n('cost_usd')) }) })
+        : t('act.s.scoredNone');
     case 'list.filtered':
-      return `List filtered, ${plural(d.shown, 'CV')} shown. AI calls added: ${d.ai_calls_added}`;
+      return tn('act.s.filtered', n('shown'), { calls: n('ai_calls_added') });
     case 'run.repeated':
-      return `Screened again: ${d.reused} stored results reused, ${plural(d.new_calls, 'new AI call')}`;
+      return tn('act.s.repeated', n('new_calls'), { reused: v('reused') });
     case 'application.decided':
-      return d.field === 'band'
-        ? `Fit moved from ${BAND_LABEL[d.old as Band] || 'none'} to ${BAND_LABEL[d.new as Band]}, with a reason`
-        : `${DECISION_LABEL[d.new] || d.new}, with a reason`;
+      return v('field') === 'band'
+        ? t('act.s.bandMoved', { from: bandWord(v('old')) || t('act.s.none'), to: bandWord(v('new')) })
+        : t('act.s.decided', { what: DECISION_LABEL[v('new')] || v('new') });
     case 'access.blocked':
-      return `A search returned nothing: the matches belong to ${BLOCK[d.reason] || 'someone else'}`;
+      return t('act.s.blocked', { who: word('act.block', v('reason'), 'act.block.other') });
     case 'ai.call_refused':
-      return `AI call refused: ${d.reason === 'budget' ? 'the budget limit is reached' : 'the AI is not answering'}`;
+      return t(v('reason') === 'budget' ? 'act.s.aiRefused.budget' : 'act.s.aiRefused.down');
     case 'golden.stored':
-      return `Golden set stored: ${d.pairs} pairs`;
+      return t('act.s.golden', { n: n('pairs') });
     case 'eval.run_stored':
-      return `AI check round ${d.round}: ${d.same_band}% same fit`;
+      return t('act.s.evalRound', { round: n('round'), same: n('same_band') });
     default:
       return e.name.replace(/[._]/g, ' ');
   }
+}
+
+const SHOWN_FIELDS = 2;
+/** The fields this entry has, as short "name value" pieces; the rest are one click away. */
+function fieldsOf(e: Event, title: string | undefined): { k: string; v: string }[] {
+  const out: { k: string; v: string }[] = [];
+  if (e.subject?.name) out.push({ k: t('act.f.cv'), v: e.subject.name });
+  else if (e.item_no) out.push({ k: t('act.f.file'), v: String(e.item_no) });
+  if (e.job_id && title) out.push({ k: t('act.f.job'), v: title });
+  if (e.stage) out.push({ k: 'stage', v: stageWord(e.stage) });
+  for (const [k, v] of Object.entries(e.details || {})) {
+    if (v === null || v === undefined || typeof v === 'object') continue;
+    out.push({ k: k.replace(/_/g, ' '), v: String(v) });
+  }
+  return out;
 }
 
 export function Activity() {
@@ -91,6 +105,7 @@ export function Activity() {
   const runId = sp.get('run') || '';
   const [stage, setStage] = useState('');
   const [offset, setOffset] = useState(0);
+  const [open, setOpen] = useState<Event | null>(null);
   const events = useLoad(() => api.events({ run_id: runId || undefined, stage: stage || undefined, limit: 50, offset }), [runId, stage, offset]);
   const jobs = useLoad(() => api.jobs({ limit: 200 }), []);
   const titles = useMemo(() => new Map((jobs.data?.items || []).map((j) => [j.id, j.title])), [jobs.data]);
@@ -99,61 +114,69 @@ export function Activity() {
     <div className="page wide" style={{ maxWidth: 1180 }}>
       <div className="head">
         <div className="grow">
-          <h1>Activity log</h1>
-          <p className="muted">Every step, as it happened. Only what you are allowed to see. No personal detail is stored here.</p>
+          <h1>{t('act.h1')}</h1>
+          <p className="muted">{t('act.lede')}</p>
         </div>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
-        <select className="input" style={{ width: 200 }} aria-label="Stage" value={stage} onChange={(e) => (setStage(e.target.value), setOffset(0))}>
-          {STAGE_OPTS.map((o) => (
-            <option key={o.k} value={o.k}>
-              {o.label}
+        <select className="input" style={{ width: 200 }} aria-label={t('act.stage')} value={stage} onChange={(e) => (setStage(e.target.value), setOffset(0))}>
+          {STAGE_KEYS.map((k) => (
+            <option key={k} value={k}>
+              {stageWord(k)}
             </option>
           ))}
         </select>
         {runId && (
           <span className="chip" style={{ height: 28 }}>
-            One run only
+            {t('act.oneRun')}
             <button className="linkbtn" style={{ marginLeft: 8 }} onClick={() => (sp.delete('run'), setSp(sp), setOffset(0))}>
-              Show all
+              {t('act.showAll')}
             </button>
           </span>
         )}
       </div>
-      <Show load={events} empty={(d) => (d.items.length ? null : <Empty title="Nothing logged yet.">{stage || runId ? 'Try another stage, or show all runs.' : 'Lines show here as soon as you make a job or upload CVs.'}</Empty>)}>
+      <Show load={events} empty={(d) => (d.items.length ? null : <Empty title={t('act.none')}>{stage || runId ? t('act.noneTry') : t('act.noneFirst')}</Empty>)}>
         {(d) => (
           <>
             <div className="tablewrap">
               <table className="t log">
                 <thead>
                   <tr>
-                    <th>When</th>
-                    <th>What happened</th>
-                    <th>CV</th>
-                    <th>Job</th>
-                    <th>Who</th>
+                    <th>{t('act.col.time')}</th>
+                    <th>{t('act.col.what')}</th>
+                    <th>{t('act.col.who')}</th>
+                    <th>{t('act.col.fields')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {d.items.map((e) => (
-                    <tr key={e.id}>
-                      <td className="nowrap hint num">{when(e.at)}</td>
-                      <td>{say(e)}</td>
-                      <td className="clip" style={{ maxWidth: 180 }}>
-                        {e.subject?.name || ''}
-                        {e.item_no && !e.subject ? <span className="hint">File {e.item_no}</span> : null}
-                      </td>
-                      <td className="clip" style={{ maxWidth: 240 }}>
-                        {e.job_id && titles.get(e.job_id) ? <Link to={`/jobs/${e.job_id}`}>{titles.get(e.job_id)}</Link> : ''}
-                        {e.run_id && (
-                          <Link className="hint" style={{ marginLeft: 6 }} to={`/runs/${e.run_id}`}>
-                            run
-                          </Link>
-                        )}
-                      </td>
-                      <td className="nowrap muted">{e.actor_role_label || WHO[e.actor_kind] || e.actor_kind}</td>
-                    </tr>
-                  ))}
+                  {d.items.map((e) => {
+                    const fields = fieldsOf(e, titles.get(e.job_id || ''));
+                    const what = say(e);
+                    return (
+                      <tr key={e.id} className="click" onClick={() => setOpen(e)}>
+                        <td className="nowrap hint num">{when(e.at)}</td>
+                        <td>
+                          <button className="linkbtn rowopen" aria-label={t('act.openEntry', { what })} onClick={(ev) => (ev.stopPropagation(), setOpen(e))}>
+                            {what}
+                          </button>
+                        </td>
+                        <td className="nowrap muted">{e.actor_name ? `${e.actor_name}, ` : ''}{e.actor_role_label || word('act.who', e.actor_kind, 'act.who.system')}</td>
+                        <td className="logfields">
+                          {fields.slice(0, SHOWN_FIELDS).map((f) => (
+                            <span key={f.k} className="chip fld">
+                              <span className="hint">{f.k}</span> {f.v}
+                            </span>
+                          ))}
+                          {fields.length > SHOWN_FIELDS && <span className="hint">{t('act.f.more', { n: fields.length - SHOWN_FIELDS })}</span>}
+                          {e.run_id && (
+                            <Link className="hint" onClick={(ev) => ev.stopPropagation()} to={`/runs/${e.run_id}`}>
+                              {t('act.f.run')}
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -161,6 +184,7 @@ export function Activity() {
           </>
         )}
       </Show>
+      {open && <EntryDialog title={say(open)} path={`/api/events/${open.id}`} initial={{ ...open }} onClose={() => setOpen(null)} />}
     </div>
   );
 }
