@@ -7,6 +7,8 @@ Test owner `stories`. Story run: `node tests/story/run.ts <base URL> [--client c
 - Must steps passing for both clients, local stack (commit a9cad9f, mock AI, clean reset and seed per client): **15 of 23**.
 - Must steps passing for both clients, live (a34d92e, one reset and seed before the last pass): **12 of 23**. Live is a newer build than local: it holds the fixes of e69dba8 (split, note on a CV, dialogs), so step 3 passes there.
 
+Local numbers come from the last clean-reset runs of each client (Carbon, Silico, Northwind; Carbon P4 rerun alone after a test fix). No full rerun was made after the wrap-up call (a full run takes about 45 minutes). The CI for the story commits is on `main`. The video was recorded and is complete.
+
 ## Steps by client (PASS / FAIL / SKIP; `-` not run)
 
 | Step | Carbon local | Carbon live | Silico local | Silico live | Northwind local |
