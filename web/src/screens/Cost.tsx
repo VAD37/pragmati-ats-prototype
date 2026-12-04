@@ -4,10 +4,15 @@ import { api, HttpError } from '../api/client';
 import { useMe } from '../session';
 import { Show, toast, usd, usdSmall, useLoad } from '../ui/kit';
 import { t } from '../i18n';
+import { AiMode } from '../ui/AiMode';
+import { aiRun } from '../api/aicalls';
+import { admin } from '../api/admin';
 
 export function CostPage() {
   const me = useMe();
   const cost = useLoad(() => api.cost(), []);
+  // The mode and model come with the Operations read (`ai`); the page still draws if that read fails.
+  const ops = useLoad(() => admin.ops().catch(() => null), []);
   const [limit, setLimit] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -17,6 +22,10 @@ export function CostPage() {
         <div className="grow">
           <h1>{t('cost.h1')}</h1>
           <p className="muted">{t('cost.lede', { client: me.client.name })}</p>
+          <p className="row wrap" style={{ marginTop: 6 }}>
+            <AiMode ai={aiRun(ops.data?.ai)} label />
+            <Link to="/ai-calls">{t('aic.link')}</Link>
+          </p>
         </div>
       </div>
       <Show load={cost} rows={6}>
@@ -82,7 +91,11 @@ export function CostPage() {
                             <Link to={`/runs/${r.run_id}`}>{r.job_title}</Link>
                           </td>
                           <td className="r num">{r.cvs}</td>
-                          <td className="r num">{r.ai_calls}</td>
+                          <td className="r num">
+                            <Link to={`/ai-calls?run=${r.run_id}`} aria-label={t('aic.linkRun')}>
+                              {r.ai_calls}
+                            </Link>
+                          </td>
                           <td className="r num">{usdSmall(r.cost_usd)}</td>
                           <td className="r num">{r.cvs ? usdSmall(r.per_cv_usd) : ''}</td>
                         </tr>

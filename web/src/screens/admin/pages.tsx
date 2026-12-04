@@ -3,6 +3,8 @@ import { admin, type NumberRow, type Ops } from '../../api/admin';
 import { Empty, Failed, Loading, KIND_LABEL, Show, usdSmall, usePoll, useLoad, when } from '../../ui/kit';
 import { Num } from '../../ui/motion';
 import { eventWord } from '../../ui/words';
+import { AiMode } from '../../ui/AiMode';
+import { aiRun } from '../../api/aicalls';
 import { useSession } from '../../session';
 import { t, tn } from '../../i18n';
 import { ReceiptCounts } from './Erase';
@@ -78,12 +80,18 @@ function OpsBody({ o }: { o: Ops }) {
     [t('ops.runsWaiting'), o.runs.running, true],
     [t('ops.filesWaiting'), o.runs.waiting_files, true],
     [t('ops.aiCalls'), o.ai.calls, true],
-    [t('ops.cost'), usdSmall(o.ai.cost_usd), false],
+    [t('ops.costOwn'), usdSmall(o.ai.cost_usd), false],
     [t('ops.errors'), errTotal, true],
   ];
+  if (o.ai.outside_product_usd !== undefined) cards.splice(4, 0, [t('ops.costOutside'), usdSmall(o.ai.outside_product_usd), false]);
   const lr = o.last_run;
   return (
     <>
+      <p className="row wrap" style={{ marginBottom: 8 }}>
+        <AiMode ai={aiRun(o.ai)} label />
+        <Link to="/ai-calls">{t('aic.link')}</Link>
+        {o.ai.outside_product_usd !== undefined && <span className="hint">{t('ops.costOutsideHint')}</span>}
+      </p>
       <div className="opsgrid">
         {cards.map(([k, v, count]) => (
           <div key={k} className="panel opsnum">

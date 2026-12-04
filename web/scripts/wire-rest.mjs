@@ -358,7 +358,7 @@ async function flow(card, theme, lang) {
       await p.waitForSelector('.opsnum', { timeout: 10000 });
       const ops = (await api('GET', '/api/ops')).body;
       const vals = await p.locator('.opsnum .v').allInnerTexts();
-      expect(vals.length === 5, `5 operations numbers on screen (${vals.join(' | ')})`);
+      expect(vals.length >= 5, `at least 5 operations numbers on screen (${vals.join(' | ')})`);
       expect(Number(vals[2]?.replace(/\D/g, '')) === ops.ai.calls || Math.abs(Number(vals[2]?.replace(/\D/g, '')) - ops.ai.calls) <= 25, `AI calls on screen ${vals[2]} against the server ${ops.ai.calls}`);
       await shot('ops');
       await small('operations');
@@ -374,6 +374,72 @@ async function flow(card, theme, lang) {
       }
       await shot('numbers');
       await small('numbers');
+    });
+
+    // ---- what the server changed for the screens: limits, consent, ranges, floors, words, AI calls
+    await section('limits, consent, ranges, floors, words, AI calls', async () => {
+      const lim = me.client.upload_limits;
+      if (jobForUpload) {
+        await goto(`/jobs/${jobForUpload}/upload`);
+        await p.waitForSelector('#cvfiles', { state: 'attached', timeout: 10000 });
+        const txt = await p.locator('.drop').innerText();
+        expect(!lim || (txt.includes(`${lim.file_mb} MB`) && txt.includes(`${lim.zip_mb} MB`)), `the upload page states the server's limits (${lim ? `${lim.file_mb} and ${lim.zip_mb} MB` : 'none sent'})`);
+      }
+      const runs = items(await api('GET', '/api/runs?limit=10'));
+      const run = must(runs.find((x) => x.kind === 'upload') ?? runs[0]);
+      await goto(`/runs/${run.id}`);
+      await p.waitForSelector('.facts', { timeout: 10000 });
+      const rtxt = await p.locator('.page').innerText();
+      expect(run.kind !== 'upload' || re('Consent|Sự đồng ý', 'Consent').test(rtxt), 'the run page says what is known of consent');
+      expect(run.consent_at || re('consent not stated|chưa ghi nhận', 'consent not stated').test(rtxt), 'no consent time reads "consent not stated"');
+      const detail = (await api('GET', `/api/runs/${run.id}`)).body;
+      if (detail.ai?.mode) expect((await p.locator('.aimode').count()) > 0, `the run page shows the AI mode chip (${detail.ai.mode})`);
+      const calls = await api('GET', `/api/ai/calls?run_id=${run.id}&limit=5`);
+      if (calls.status === 200) {
+        await p.getByRole('link', { name: re('AI calls of this batch', 'Các lần gọi AI của đợt này') }).first().click();
+        await p.waitForSelector('table.aic, .state', { timeout: 10000 });
+        const rows = await p.locator('table.aic tbody tr').count();
+        expect(rows === Math.min(50, calls.body.total), `${rows} AI call rows on screen, the server counts ${calls.body.total}`);
+        await shot('ai-calls');
+        await small('ai calls');
+        if (rows) {
+          await p.locator('table.aic tbody tr').first().click();
+          await p.waitForSelector('.entry', { timeout: 8000 });
+          expect((await p.locator('.entry dt').count()) >= 6, 'an AI call opens with its fields');
+          expect((await p.locator('.entry dt').allInnerTexts()).every((/** @type {string} */ x) => !x.includes('_')), 'no field name shows in code form');
+          await p.keyboard.press('Escape');
+        }
+      } else expect(true, `the AI calls route is not on this server yet (${calls.status}): not checked`);
+      await goto('/cost');
+      await p.waitForSelector('.costgrid', { timeout: 10000 });
+      await small('cost');
+      await goto('/settings?s=rules');
+      await p.waitForSelector('.set-body', { timeout: 10000 });
+      const lk = me.client.link_limits;
+      if (lk) expect((await p.locator('.set-body').innerText()).replace(/[.,\s]/g, '').includes(String(lk.hours_max)), `Settings says the link range (to ${lk.hours_max} hours)`);
+      // a level may not hide less than the platform floor: the screen says which kinds are missing, beside the level
+      await goto('/settings?s=links');
+      await p.waitForSelector('.lvl-block', { timeout: 10000 });
+      const hides = (await api('GET', '/api/settings')).body.values.level_hides;
+      const at = Object.keys(hides).findIndex((l) => hides[l].includes('pay'));
+      if (at >= 0) {
+        const block = p.locator('.lvl-block').nth(at);
+        await block.locator('summary').click();
+        await block.locator('label', { hasText: re('^Pay$', '^Lương$') }).locator('input').click();
+        await block.locator('.field-msg.bad').waitFor({ timeout: 8000 });
+        expect(true, 'a level below the floor is refused, beside the level, naming the kind');
+        const after = (await api('GET', '/api/settings')).body.values.level_hides;
+        expect(after[must(Object.keys(hides)[at])].includes('pay'), 'and nothing was saved');
+      }
+      // words, not codes
+      await goto('/activity');
+      await p.waitForSelector('table.log tbody tr', { timeout: 10000 });
+      await p.locator('table.log tbody tr').first().click();
+      await p.waitForSelector('.entry dt', { timeout: 8000 });
+      const dts = await p.locator('.entry dt').allInnerTexts();
+      expect(dts.every((/** @type {string} */ x) => !x.includes('_')), `the entry's field names are words (${dts.slice(0, 4).join(', ')})`);
+      expect(!vi || dts.every((/** @type {string} */ x) => !/^(Actor|Subject|Stage|Job|Run|Link|Item|Unit)/.test(x)), 'in Vietnamese no field name stays English');
+      await p.keyboard.press('Escape');
     });
 
     // ---- the whole-entry dialog

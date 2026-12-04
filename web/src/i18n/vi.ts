@@ -6,6 +6,7 @@ import { shareVi } from './share.vi';
 import { adminVi } from './admin.vi';
 import { pagesVi } from './pages.vi';
 import { namesVi } from './names.vi';
+import { aiCallsVi } from './aicalls.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -415,4 +416,5 @@ export const vi: Dict = {
   ...shareVi,
   ...modulesVi,
   ...namesVi,
+  ...aiCallsVi,
 };

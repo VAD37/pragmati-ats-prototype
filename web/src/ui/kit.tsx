@@ -49,7 +49,7 @@ export const usdSmall = (n: number) => (n === 0 ? '$0.00' : n < 1 ? `$${n.toFixe
 export const duration = (a: string, b: string | null) => {
   if (!b) return '';
   const s = Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 1000));
-  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+  return s < 60 ? t('ops.dur.s', { s }) : s < 3600 ? t('ops.dur.ms', { m: Math.floor(s / 60), s: s % 60 }) : t('ops.dur.hm', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) });
 };
 export const mb = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 /** English-only count with a noun, for screens not yet in the dictionary; translated screens use `tn`. */

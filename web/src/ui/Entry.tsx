@@ -43,12 +43,13 @@ function Fields({ o }: { o: Obj }) {
 }
 
 /** `path` is the entry's own route (`/api/events/ID`, `/api/runs/ID`, `/api/jobs/ID`); `initial` is what the line already holds. */
-export function EntryDialog({ title, path, initial, onClose }: { title: string; path: string; initial: Obj; onClose: () => void }) {
+export function EntryDialog({ title, path, initial, onClose }: { title: string; path?: string; initial: Obj; onClose: () => void }) {
   const [data, setData] = useState<Obj>(initial);
   const [failed, setFailed] = useState(false);
   const [raw, setRaw] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
+    if (!path) return; // an entry with no route of its own shows what the line holds
     let live = true;
     admin.entry(path).then(
       (d) => live && setData(d),

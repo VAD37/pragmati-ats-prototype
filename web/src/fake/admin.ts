@@ -544,6 +544,24 @@ export function adminRoute(c: Ctx): Reply | null {
   if (p === '/erasure-receipts' && method === 'GET') return ok({ items: S.receipts, total: S.receipts.length });
 
   // ---------- operations (P2) and numbers (P3) ----------
+  if (p === '/ai/calls' && method === 'GET') {
+    // One row per AI call, made from each batch's own count: reading a CV, scoring it; the first call of a batch drafts nothing (criteria were drafted with the job).
+    const rows: any[] = [];
+    const rs: any[] = D.runs.filter((r: any) => r._client === ck && (!q.get('run_id') || r.id === q.get('run_id')) && (!q.get('job_id') || r.job?.id === q.get('job_id'))).sort((a: any, b: any) => Date.parse(b.started_at) - Date.parse(a.started_at));
+    for (const r of rs) {
+      const files: any[] = D.run_items[r.id] || [];
+      const n = Math.min(r.ai_calls, 200);
+      for (let i = 0; i < n; i++) {
+        const f = files[Math.floor(i / 2) % Math.max(1, files.length)];
+        const reused = i % 7 === 6;
+        rows.push({ id: `${r.id}-${i}`, at: new Date(Date.parse(r.started_at) + i * 1500).toISOString(), run_id: r.id, job: r.job, cv: f?.cv ? { id: f.cv.id ?? null, name: f.cv.file_name } : null, kind: i % 2 ? 'judge' : 'read_cv', model: 'mock-model', mode: 'mock', input_tokens: reused ? 0 : 1800 + (i % 5) * 120, output_tokens: reused ? 0 : 240 + (i % 4) * 30, cached_tokens: reused ? 2000 : 0, cost_usd: reused ? 0 : r.cost_usd / Math.max(1, r.ai_calls), ms: 180 + (i % 9) * 40, outcome: reused ? 'reused' : 'ok' });
+      }
+    }
+    const limit = Math.min(200, Number(q.get('limit') || 50));
+    const offset = Number(q.get('offset') || 0);
+    const sum = (k: string) => rows.reduce((s, x) => s + x[k], 0);
+    return ok({ items: rows.slice(offset, offset + limit), total: rows.length, totals: { calls: rows.length, cost_usd: Math.round(sum('cost_usd') * 10000) / 10000, input_tokens: sum('input_tokens'), output_tokens: sum('output_tokens'), cached_tokens: sum('cached_tokens') } });
+  }
   if (p === '/ops' && method === 'GET') {
     const rs: any[] = D.runs.filter((r: any) => r._client === ck);
     rs.forEach(c.tick);
@@ -563,7 +581,7 @@ export function adminRoute(c: Ctx): Reply | null {
         { kind: 'score', ready: running.reduce((s, r) => s + Math.max(0, r.total - r.stages.screened), 0), running: running.length ? 1 : 0, failed: 0 },
       ],
       last_run: last ? { id: last.id, kind: last.kind, status: last.status, total: last.total, ok: Math.max(0, last.total - last.skipped - last.failed), skipped: last.skipped, failed: last.failed, seconds: Math.max(1, Math.round((Date.parse(last.ended_at) - Date.parse(last.started_at)) / 1000)), ai_calls: last.ai_calls, cost_usd: last.cost_usd } : null,
-      ai: { calls: rs.reduce((s, r) => s + r.ai_calls, 0), reused: rs.reduce((s, r) => s + Math.round(r.total * 0.4), 0), cost_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, refused: 0 },
+      ai: { mode: 'mock', model: 'mock-model', outside_product_usd: 0.0079, calls: rs.reduce((s, r) => s + r.ai_calls, 0), reused: rs.reduce((s, r) => s + Math.round(r.total * 0.4), 0), cost_usd: Math.round(rs.reduce((s, r) => s + r.cost_usd, 0) * 10000) / 10000, refused: 0 },
       errors: { failed_items: failedItems, failed_work: 0, http_5xx: 0, outbox_set_aside: aside.length },
       outbox: { set_aside: aside, total: aside.length },
       services: [

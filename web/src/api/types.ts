@@ -155,6 +155,7 @@ export interface Run {
   failed: number;
   ai_calls: number;
   cost_usd: number;
+  ai?: { mode?: 'mock' | 'real' | null; model?: string | null }; // the AI's mode and model for this batch
   consent_at?: string | null; // null: nobody stated one and the source has no default
   consent_basis?: 'stated' | 'source_default' | 'not_stated';
 }
