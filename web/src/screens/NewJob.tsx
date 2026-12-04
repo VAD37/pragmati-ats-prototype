@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import { calls, FieldError } from '../api/calls';
@@ -65,6 +65,11 @@ export function NewJob() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const tplList = templates.data?.items || [];
+  // A client with no saved template starts from pasted text: nothing to pick from the first list.
+  const noTemplates = !!templates.data && tplList.length === 0;
+  useEffect(() => {
+    if (noTemplates) setFrom((f) => (f === 'template' ? 'text' : f));
+  }, [noTemplates]);
   const posList = refItems.data?.items || [];
   // A reference picked from the client's list: the unit comes with it.
   const fromList = refList && (refRequired || posList.length > 0);
