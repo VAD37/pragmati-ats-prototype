@@ -111,7 +111,7 @@ Silico's recruiter will want to find a rolling-off engineer in seconds and see m
 | Finding | Where | Effect on the clinic |
 |---|---|---|
 | The Silico AI limit on live is $0 | S1, S3 | S1 cannot finish. Set the limit before the clinic |
-| Other agents' scripts upload to any open job, including the "Clinic rehearsal" ones: the Silico rehearsal job holds 39 CVs, not 3, and the Carbon Bank one other uploads | All | Use a fresh job for the real recruiter, and name it so scripts do not pick it |
+| Runs the drafter did not make were added to the Silico rehearsal job by the Silico user between 17:32 and 17:34 UTC (10-file and 1-file uploads), so it lists 39 CVs, not 3. The cause was not looked for (other test scripts share the live site) | All | Use a fresh job for the real recruiter, and give it a name no test script looks for |
 | The tokens are called "words" on the AI pages | C2, S3 | A recruiter may ask. Say "tokens" |
 | The screen's time figures read 0.0 days for a 4-second run | Numbers panel | Do not show that panel to a recruiter without saying the units |
 | The reviewer link and password show once, in the send dialog | C3, S2 | A recruiter who clicks "Done" first has lost them; the mock message box holds both messages |
