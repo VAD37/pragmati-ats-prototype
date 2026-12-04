@@ -41,4 +41,9 @@ Checks 9, 11 and 13 sit beside the security owner's checks 1 and 9, the data own
 - A reset or a database wipe that forgets something paid for: AI spend, stored AI replies, the golden set. The round 001 plan missed it. Anything bought with the $10 lives in the `keep` schema, and spend is also in a file on its own volume.
 - A service that must write one column on a table it may not read, such as the draft state of a job for the AI service. Put the column on a small table that service may see.
 - Facts about the node that sit only in `.agents/decisions.md` (4 GB in all, about 2 GB free on the Pi 5). Read that file from the bottom before sizing anything.
+- A function that runs with the owner's rights and does not check the ids it is given. Owner's rights skip the row filters. Round 002: no function made a link, so the level check had no home, and any user could set a fence.
+- A filter that is "client only" on a table that sits under a job, a person or a unit. Round 002: the job text, notes, events and the kept results were all too wide. A catalog query does not see this; a row count per seeded user does.
+- A secret that has to cross from one part to another through the queue. Let the part that makes it use it. Round 002: the link code and password.
+- A database step that PostgreSQL does not allow where the design puts it. Round 002: a vacuum by a role that does not own the table, and a vacuum inside a function.
+- A refusal a user can read back, in the log or in a counter. It turns a search into a yes-or-no question about hidden data.
 - Another role's contract that landed after the plan. Round 001: the AI contract masks employers before the AI, and the plan did not. Read `docs/ai/` and `docs/product/` fresh at the build step.

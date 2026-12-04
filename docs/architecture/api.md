@@ -4,6 +4,8 @@ Agent draft.
 
 Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 9 and 11) has shapes to code against in section 3. Slices B and C have one line each; their shapes are written when the slice starts. Tables: [tables.md](tables.md). Events: [events.md](events.md).
 
+Changed in round 002 after the security owner's paper attack and the product owner's four gaps. Every change is listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+
 ## 1. Rules for every route
 
 | Rule | Detail |
@@ -11,6 +13,8 @@ Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 
 | Base | Everything under `/api`. JSON in and out, UTF-8. Times are ISO 8601 in UTC. Ids are uuids |
 | Who | P: anyone. U: any signed-in user. R: recruiter or admin. A: admin. G: a reviewer with a guest session |
 | Signed-in session | A cookie, `sid`: a random token that scripts cannot read, sent over HTTPS only, same-site. Stored as a hash. Idle limit from the client's setting (bank 15 minutes, Silico 30) |
+| Idle time and polling | A request the page makes on a timer carries the header `X-Background: 1`. It is answered as usual and does not renew the session (`session_get` with `renew` false). Only a request a person caused renews it. The UI sends the header on every timed refresh: the runs page, a run, a job's draft wait, the operations page, "Needs you", the message box |
+| Message box cookie | A cookie, `box`: 32 random hex characters that scripts cannot read, HTTPS only, same-site, path `/`, kept until the browser closes. `api` sets it on `POST /api/session` when the request has none, and keeps it through sign-out and a change of user. It names the browser's own mock message box ([mocks.md](mocks.md)). It is not stored in the database |
 | Changes | Every route that changes something needs the header `X-Requested-With: app` |
 | Scope | Every route runs as the caller's database role. A row the caller may not see does not exist for that route |
 | Not found and not allowed | The same answer: 404, `not_found`, "Nothing found." If something exists outside the caller's units or pay rank, one `access.blocked` event is stored. A list that comes back empty for that reason does the same |
@@ -18,6 +22,9 @@ Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 
 | Lists | `{"items": [...], "total": n}`. `limit` (50 by default, 200 at most) and `offset` |
 | Caching | Every answer carries `Cache-Control: no-store`. The front end may keep the quick look in memory for the session |
 | Speed | No route calls the AI or opens a file. Slow work goes to the queue and the route answers at once |
+| Sorting and grouping | `sort` and `group_by` take only values from fixed lists in code. The route maps the value to SQL it wrote itself. Any other value: `bad_request`. No request text is ever pasted into SQL; every other value is bound |
+| Logs | `api` and the proxy log the method, the path without the query, the status and the time. Never the query, a body, a cookie or a header. So a search text (`q=`) is in no log |
+| Visitor address | The `CF-Connecting-IP` header, which the proxy passes on only for requests that came through the tunnel. With none (a local start): the socket's address |
 | Screen text | The API returns codes and values. Sentences on screen are the UI's, except `error.message` |
 
 ## 2. Routes
@@ -34,8 +41,8 @@ Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 
 | `GET /api/units`, `GET /api/sources`, `GET /api/skill-tags?q=` | U | Lists for the forms | 1, 2 |
 | `GET /api/hr-positions` | R | Budgeted positions from the mock HR system. Silico: an empty list | 1 |
 | `GET /api/job-templates` | U | Jobs saved as templates: `id`, `title`, `level`, `criteria_count` | 1 |
-| `POST /api/jobs` | R | 201, `Job` in status `draft` | 1 |
-| `PUT /api/jobs/{id}/file` | R | 202. Raw body: a PDF, Word or text file, 10 MB at most. `jobs` reads it, then the AI drafts | 1 |
+| `POST /api/jobs` | R | 201, `Job` in status `draft`. A text is 20,000 characters at most (`text_too_long`) and is cleaned before it is stored (security design, question 3). 30 drafts an hour per client (`slow_down`) | 1 |
+| `PUT /api/jobs/{id}/file` | R | 202. Raw body: a PDF, Word or text file, 10 MB at most (`job_file_too_large`). `jobs` reads it, then the AI drafts | 1 |
 | `GET /api/jobs` | U | `Job` list, without criteria. Filters: `status`, `tag`, `q`, `pay_band` | 1, 11 |
 | `GET /api/jobs/{id}` | U | `Job` | 1 |
 | `PATCH /api/jobs/{id}` | R | `Job`. Only while `draft` | 1 |
@@ -43,21 +50,23 @@ Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 
 | `POST /api/jobs/{id}/confirm` | R | `Job` in status `confirmed`. The client's module may refuse with a message | 1 |
 | `POST /api/runs` | R | 201, `Run` in stage `receiving`. Refused while the job is a draft | 2, P4 |
 | `PUT /api/runs/{id}/files` | R | 202, `{upload_id, accept_ms}`. Raw body: one CV or one ZIP, 95 MB at most. File name in the header `X-File-Name`, URL-encoded | 2, 3, P4 |
-| `POST /api/runs/{id}/close` | R | `Run`. No more files. A run with no upload for 10 minutes closes itself | 2, P4 |
+| `POST /api/runs/{id}/close` | R | `Run`. No more files. A run with no upload for 10 minutes closes itself. So does a run 30 minutes after it opens, whatever arrives | 2, P4 |
+| `POST /api/runs/{id}/stop` | R | `Run` in status `stopped`. Drops the run's waiting work (`run_stop`). Files already being worked on finish. One `run.stopped` event | 2, P4 |
 | `GET /api/runs` | U | `Run` list, newest first: the runs page. Filters: `job_id`, `kind`, `status` | 2, P4 |
 | `GET /api/runs/{id}` | U | `Run` | 2, P4 |
 | `GET /api/runs/{id}/items` | U | `RunItem` list. Filter: `outcome` | 2, 3, P4 |
 | `GET /api/persons/{id}` | U | The person, their sources and CVs | 3 |
 | `POST /api/persons/{id}/split` | R | `{person_ids}`: two records again | 3 |
+| `PUT /api/persons/{id}/name` | R | 202. `{name}` in. For a CV that stopped with `no_name_found`: stores the name and queues the mask again for the person's CVs. One `person.name_typed` event | 4 |
 | `GET /api/events` | U | `Event` list, newest first. Filters: `run_id`, `job_id`, `name`, `stage`, `after` | 4, P1 |
 | `GET /api/jobs/{id}/applications` | U | The screened list: `ApplicationRow` items, band counts, added AI cost | 5, 7 |
 | `GET /api/applications/{id}` | U | One `ApplicationRow` with every quote, its decisions and its notes | 5, 9 |
 | `GET /api/cvs` | U | The CV library: `Card` items. Filters: `q`, `tag`, `role`, `job_id`, `group_by` | 11 |
 | `GET /api/cvs/{id}` | U | The quick look: card, short CV, jobs it is on. Never the file | 5 |
 | `GET /api/cvs/{id}/text` | U | The read text by page and line | 5 |
-| `GET /api/cvs/{id}/file` | U | The original, as a download only | 5 |
+| `GET /api/cvs/{id}/file` | U | The original, as a download only, under a name the server makes | 5 |
 | `GET /api/cost` | U | `Cost` | 6 |
-| `PUT /api/budget` | A | `Cost`. Sets the limit, never above `AI_BUDGET_USD` | 6 |
+| `PUT /api/budget` | A | `Cost`. Sets the limit, never above `AI_BUDGET_USD`. One change a minute (`slow_down`) | 6 |
 | `POST /api/jobs/{id}/rescreen` | R | 202, `Run` of kind `rescreen`. Stored results are reused | 7 |
 | `GET /api/ai-check` | U | `AiCheck` | 8 |
 | `POST /api/applications/{id}/decisions` | R | 201, `ApplicationRow`. Move up or down, pass, hold or reject, with a reason | 9 |
@@ -70,17 +79,17 @@ The golden-set and evaluation runs are started by the AI owner's command inside 
 |---|---|---|---|
 | `PUT /api/applications/{id}/shortlist` | R | `{on}` in, `ApplicationRow` out. Changes one row | 12 |
 | `POST /api/jobs/{id}/shortlist/hide-identity` | R | Builds the shared view of each shortlisted person at the client's default level. Counts by kind. No AI call | 12 |
-| `GET /api/jobs/{id}/shortlist?level=` | R | What a reviewer would see at that level | 12, 13 |
+| `GET /api/jobs/{id}/shortlist?level=` | R | What a reviewer would see at that level. A level that is not in the client's `link_levels_offered`, and `original` always: `level_not_offered` | 12, 13 |
 | `GET /api/reviewers` | R | Who can be sent a link | 13 |
-| `POST /api/jobs/{id}/links` | R | 201: `{id, url, password, level, ends_at}`. The password is in this answer only | 13 |
+| `POST /api/jobs/{id}/links` | R | 201: `{id, url, password, level, ends_at}`. The password is in this answer only. `api` makes the code and the password, calls `link_make`, and posts the two mock messages itself to the box named by the caller's `box` cookie, all in one transaction. Nothing goes through the queue. A level that is not offered: `level_not_offered`. The message box not answering within 8 seconds: no link is made, `outside_system_down` | 13 |
 | `GET /api/links` | U | The "Waiting" list: per link, reviewer, level, sent, opened, decided of total, ends | 13 |
 | `POST /api/links/{id}/take-back` | R | The link, taken back | 15 |
-| `GET /mock/messages` | P | The mock message box ([mocks.md](mocks.md)) | 13 |
+| `GET /mock/messages` | P | The caller's own mock message box, named by the `box` cookie. No cookie: an empty list. No other box can be asked for ([mocks.md](mocks.md)) | 13 |
 | `POST /api/guest/open` | P | `{code, password}` in. 204 and a guest cookie, or a refusal | 14, 15 |
-| `GET /api/guest/shortlist` | G | The job title, the level, and the people as numbered cards | 14 |
-| `GET /api/guest/people/{n}` | G | One person at the link's level | 14 |
-| `POST /api/guest/people/{n}/answer` | G | `{value, comment}` in: yes, hold or no. Once per person | 14 |
-| `GET /api/guest/people/{n}/original` | G | 404 in the must steps. No level offered reaches it | 14 |
+| `GET /api/guest/shortlist` | G | The job title, the level, and the people as cards, each with a `token`. The page numbers the cards; the number is never sent back | 14 |
+| `GET /api/guest/people/{token}` | G | One person at the link's level. A token that matches nobody on the shortlist now: `not_found` | 14 |
+| `POST /api/guest/people/{token}/answer` | G | `{value, comment}` in: yes, hold or no. Once per person; a second answer: `already_answered`. A person taken off the shortlist: `not_found` | 14 |
+| `GET /api/guest/people/{token}/original` | G | `level_not_offered` in the must steps. No level offered reaches it | 14 |
 | `GET /api/needs-you` | U | Answers that wait for the recruiter, and other items that need a click | 16 |
 | `POST /api/links/{id}/confirm` | R | Moves the accepted people on. One `applications` row and one event each | 16 |
 
@@ -88,13 +97,13 @@ The golden-set and evaluation runs are started by the AI owner's command inside 
 
 | Method and path | Who | Returns | Step |
 |---|---|---|---|
-| `GET /api/notes?target_kind=&target_id=`, `POST /api/notes` | U, R | Notes on a person, a CV, a job or an application | 10 |
+| `GET /api/notes?target_kind=&target_id=`, `POST /api/notes` | U, R | Notes on a person, a CV, a job or an application. A note belongs to one unit: the job's, or for a person or a CV the `unit_id` in the request (needed only when the user has more than one unit). Users of other units do not see it | 10 |
 | `GET /api/tags`, `POST /api/tags` | U, R | The client's tag list | 10 |
-| `PUT /api/{cvs\|jobs\|applications}/{id}/tags` | R | Sets the tags on one thing. The list routes above filter by `tag` | 10 |
-| `POST /api/persons/{id}/erase` | A | `{receipt: {id, at, counts}}` | 17 |
+| `PUT /api/{cvs\|jobs\|applications}/{id}/tags` | R | Sets the tags on one thing, for one unit as a note is. The list routes above filter by `tag` | 10 |
+| `POST /api/persons/{id}/erase` | A | `{receipt: {id, at, counts}}`. `counts` holds a number per table, the free-text matches replaced, and `uploads_waiting`. 10 erases an hour per client (`slow_down`) | 17 |
 | `GET /api/erasure-receipts` | A | Receipts | 17 |
 | `GET /api/home` | U | The five numbers and their chart series | 18 |
-| `GET /api/ops` | U | Runs waiting, work waiting, last run's time, AI calls, cost, errors, memory per part | P2 |
+| `GET /api/ops` | U | Runs waiting, work waiting, last run's time, AI calls, cost, errors, memory per part. Counters are read for the caller's client code only. No counter exists for `access.blocked` | P2 |
 | `GET /api/numbers` | U | Per pick and client: today, target, measured in this run, each labelled | P3 |
 | `POST /api/applications/{id}/status` | R | Moves one CV to the next stage by hand, with a reason (`DONE.md` line 49) | 16 |
 | `GET /api/recent`, `POST /api/recent` | U | The user's recently viewed CVs and jobs (`DONE.md` line 50) | none |
@@ -162,7 +171,7 @@ POST /api/runs   {"job_id", "source_id", "consent_at", "kind": "upload"}
 PUT  /api/runs/{id}/files      raw bytes;  X-File-Name: CV%20one.pdf
   -> 202 {"upload_id", "accept_ms"}
 Run = {
-  id, kind,                                      // upload | rescreen | reapply | golden | eval | link_send
+  id, kind,                                      // upload | rescreen | reapply | golden | eval
   job?: {id, title}, source?: {id, name},
   by: {role, name}, started_at, ended_at?,
   stage,                                         // receiving | received | read | identity_hidden | screened | done
@@ -184,6 +193,9 @@ RunItem = {
 | Many requests | A run takes one request per file or per ZIP. The browser may send 4 at once. A ZIP over 95 MB is refused with "This ZIP is over 95 MB. Split it and upload the parts into the same run." |
 | Accept time | `accept_ms` is the time from the last byte arriving to the answer leaving, measured at the server and stored on `run_uploads`. Step 2's pass line is 250 ms. The route writes the bytes to the spool as they arrive, adds one work row and answers. It does not hash, unpack or read |
 | The same file again | In the same client: skipped, `skipped_duplicate`. Already held and now on a new job: `already_held`, a new link to that job, no new read |
+| Pages | `pages` is the pages in the file. On every CV: pages read + pages that are an image + pages with an unreadable font = pages in the file. Step 2's "pages flagged" means the last two together |
+| Stop | `POST /api/runs/{id}/stop` ends a run early. Its unfinished items show `failed` with `run_stopped` |
+| Turns | The queue takes turns between runs, so a small run is not held up by a large one |
 | Limits | Security design, question 6 |
 
 ### The screened list
@@ -217,7 +229,8 @@ ApplicationRow = {
 |---|---|
 | No AI | This route reads stored rows. `ai.calls_added` is the calls made for this job since its last finished run: 0 after a filter change or a repeat run |
 | Filter events | The UI adds `track=filter` when the user changed a filter. The route then stores one `list.filtered` event |
-| Order | `sort=missing_first` is the default (criteria, step 5). `sort=best_first` uses the band, then `order_key` |
+| Order | `sort=missing_first` is the default (criteria, step 5). `sort=best_first` uses the band, then `order_key`. These are the only two values |
+| `short_line` | Null on the card of a CV with a flagged instruction line (`instruction_flag` true) |
 | Quotes | Copied by code from the stored lines, by line id. A row holds one quote per criterion; `GET /api/applications/{id}` holds all |
 | Actions | Worked out by the server from the caller's role and the row's state. The same list feeds the button and the right-click menu |
 
@@ -234,8 +247,11 @@ GET /api/cvs/{id} -> {
   file: {name, kind, bytes_size}
 }
 GET /api/cvs/{id}/text -> {pages: [{page, status, lines: [{id, text}]}]}
-GET /api/cvs/{id}/file -> the bytes, Content-Disposition: attachment
+GET /api/cvs/{id}/file -> the bytes, Content-Disposition: attachment; filename="cv-<first 8 of the id>.<pdf|docx|txt>"
+                          X-Content-Type-Options: nosniff
 ```
+
+The download name is made by the server from the id and the stored kind. The uploaded file name is shown on screen as text and never put in a header.
 
 ### Decisions
 
@@ -254,7 +270,8 @@ Cost = {
   limit_usd, warn_usd, spent_usd, held_usd, hard_cap_usd,
   outside_product_usd,                           // the evaluation ledger
   per_cv_usd,
-  runs: [{run_id, job_title, cvs, ai_calls, cost_usd, per_cv_usd}],
+  runs: [{run_id, job_title, cvs, ai_calls, cost_usd, per_cv_usd}],   // only runs the caller can see
+  other_runs: {ai_calls, cost_usd},              // everything else, as one line with no title
   quoted_old_system: {usd_per_run: 4.12, label: "quoted"}
 }
 PUT /api/budget   {"limit_usd": 3.21}
@@ -288,12 +305,17 @@ Event = {id, at, name, stage?, actor_kind, actor_role,
 | `reason_too_short` | 422 | A reason under 20 characters |
 | `criteria_not_confirmed` | 409 | A run on a draft job |
 | `job_locked` | 409 | A change to a confirmed job |
-| `run_closed` | 409 | A file sent to a closed run |
-| `file_too_large` | 413 | Over 95 MB a request |
-| `too_many_runs` | 429 | 2 open runs for this client already |
-| `storage_full` | 503 | The spool is full |
+| `run_closed` | 409 | A file sent to a closed or stopped run |
+| `file_too_large` | 413 | A CV or ZIP upload over 95 MB a request |
+| `job_file_too_large` | 413 | A job file over 10 MB |
+| `text_too_long` | 422 | A job text over 20,000 characters |
+| `too_many_runs` | 429 | 2 open runs for this client already. The message says a run can be stopped on the runs page |
+| `slow_down` | 429 | Too many of one action in a short time: 30 drafts an hour, one budget change a minute, 10 erases an hour, per client |
+| `storage_full` | 503 | The spool is full. The same code is the refusal on a run item when the client's stored CV files would pass 1.5 GB |
 | `outside_system_down` | 503 | Sign-in or the HR system is not answering. `message` says which |
 | `link_refused` | 403 | Guest: a wrong link or a wrong password (one message for both), locked, ended, or taken back (a message each) |
+| `already_answered` | 409 | Guest: a second answer on the same person. The first answer stands |
+| `level_not_offered` | 403 | A link or a preview at a level the client does not offer, or a request for an original CV through a link |
 | `budget_capped` | 422 | A limit above `AI_BUDGET_USD` |
 
-A file that is the wrong type, too long or unsafe is not an error of the upload route: the route answers 202, and the file shows on the run as `refused` or `failed` with a plain message.
+A file that is the wrong type, too long or unsafe is not an error of the upload route: the route answers 202, and the file shows on the run as `refused` or `failed` with a plain message. Three codes on a run item were added in round 002: `storage_full` (refused), `run_stopped` (failed) and `no_name_found` (failed until the recruiter types the name).

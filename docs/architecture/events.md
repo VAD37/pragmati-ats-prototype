@@ -4,6 +4,8 @@ Agent draft.
 
 Round 001, 4 Dec. Every stored event: its name, its fields, and which must step writes it. Plain-word names come from `docs/product/criteria.md`. These are the final names. The telemetry owner builds the numbers from them.
 
+Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one new key (`held_back`), who writes `message.sent`, `cv.instruction_flagged` and `module.failed`, the step of `cv.failed`, the page sum, and who may read an event. Listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+
 ## 1. Rules
 
 | Rule | Detail |
@@ -16,13 +18,15 @@ Round 001, 4 Dec. Every stored event: its name, its fields, and which must step 
 | Allowed values in `details` | A number, true or false, or a short code: letters, digits and `_ . : + -`, 64 characters at most. No spaces, no `@`. Times are ISO text. Ids of jobs, runs, links, tags and decisions are allowed |
 | Allowed keys | Only the keys listed below for that name (table `event_keys`). An unknown name or key is refused, and the action fails in tests |
 | Free text lives elsewhere | A decision's reason: `decisions.reason`. A reviewer's comment: `link_answers.comment`. Both are tied to the person and erased with them. The event holds the length only |
+| Who may read | A user reads the events of their own client, of jobs they can see, and of their own units where the event has a unit. `access.blocked`, and an event with no client (`link.refused` for an unknown code), are read by an admin only. The filter is in the database ([tables.md](tables.md), `events`) |
+| No counter for a refusal of sight | No Prometheus counter is kept for `access.blocked`. Its count is read from `events`, by an admin |
 
 ## 2. Columns on every event
 
 | Column | Holds |
 |---|---|
 | `id`, `at` | Order and time |
-| `client_id`, `unit_id` | Whose event it is. The activity log shows only the current client and the user's units |
+| `client_id`, `unit_id` | Whose event it is. The activity log shows only the current client and the user's units. `unit_id` is set on every event about a job (the job's unit), a note or a tag (its unit), and a fence or a merge (the unit of the job or run that caused it) |
 | `job_id`, `run_id`, `link_id`, `item_no` | What it belongs to, when it applies |
 | `subject_key` | The CV or person, as above |
 | `name`, `stage` | The name below. The run stage, when it applies: `received`, `read`, `identity_hidden`, `screened`, `done` |
@@ -38,17 +42,19 @@ Round 001, 4 Dec. Every stored event: its name, its fields, and which must step 
 | `criteria.confirmed` | criteria confirmed | 1 | api | `count`, `must_count`, `edited_count` |
 | `run.received` | batch received | 2, P4 | api | `kind`, `source_id`, `files` |
 | `run.stage_changed` | run stage changed | 2, P4 | jobs | `done`, `total` |
-| `cv.read` | CV read | 2 | jobs | `file_kind`, `pages_found`, `pages_read`, `pages_image`, `pages_unreadable`, `hidden_dropped` |
-| `cv.failed` | CV failed | P4 | jobs, ai | `fail_code` |
+| `cv.read` | CV read | 2 | jobs | `file_kind`, `pages_found`, `pages_read`, `pages_image`, `pages_unreadable`, `hidden_dropped`. Always `pages_found` = `pages_read` + `pages_image` + `pages_unreadable` |
+| `cv.failed` | CV failed | 2, 4, P4 | jobs, ai | `fail_code`. One per run item that ends `failed`, at any stage; the `stage` column says where. `no_name_found` is the code of step 4 |
+| `run.stopped` | (security, question 6) | 2 | api | `dropped` (waiting work rows dropped) |
 | `run.finished` | run finished | 2, P4 | jobs | `total`, `ok`, `skipped`, `failed`, `seconds`, `ai_calls`, `cost_usd` |
-| `upload.refused` | (security, question 6) | 2 | api, jobs | `reason`, `file_kind`, `bytes_size` |
+| `upload.refused` | (security, question 6) | 2 | api, jobs | `reason` (the refusal code, such as `storage_full` or `run_stopped`), `file_kind`, `bytes_size` |
 | `cv.duplicate_skipped` | duplicate file skipped | 3 | jobs | `reason` |
 | `person.merged` | person records merged | 3 | jobs | `matched_on`, `sources` |
 | `person.split` | merge split | 3 | api | none |
-| `cv.identity_hidden` | identity hidden | 4 | jobs | `name`, `email`, `phone`, `id_number`, `link`, `address`, `birth_date`, `pay`, `employer` (a count each), `masking_version`, `scan_ok` |
+| `cv.identity_hidden` | identity hidden | 4 | jobs | `name`, `email`, `phone`, `id_number`, `link`, `address`, `birth_date`, `pay`, `employer` (a count each), `held_back` (lines held back as instructions), `masking_version`, `scan_ok` |
+| `person.name_typed` | (security, question 3: no name found) | 4 | api | none |
 | `ai.call_blocked` | (security, question 3) | 4 | ai | `reason`, `purpose` |
 | `cv.scored` | CV scored | 5 | jobs | `band`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `reused`, `judge_calls`, `rule_version` |
-| `cv.instruction_flagged` | (security, question 7) | 8 | ai | `lines` |
+| `cv.instruction_flagged` | (security, question 7) | 8 | jobs, ai | `lines` (a count), `by` (`pattern`, `ai`) |
 | `ai.call_refused` | AI call refused | 6 | ai | `reason` (`budget`, `daily_cap`, `down`), `purpose` |
 | `budget.changed` | (step 6, the limit test) | 6 | api | `old_usd`, `new_usd` |
 | `budget.warned` | (budget rules, $8) | 6 | ai | `spent_usd`, `warn_usd` |
@@ -59,11 +65,11 @@ Round 001, 4 Dec. Every stored event: its name, its fields, and which must step 
 | `application.decided` | decision made | 9 | api | `field` (`band`, `decision`), `old`, `new`, `reason_chars`, `decision_id` |
 | `note.written` | note written | 10 | api | `target_kind`, `chars` |
 | `tag.set` | tag set | 10 | api | `target_kind`, `tag_id`, `on` |
-| `access.blocked` | access blocked | 11 | api | `reason` (`unit`, `pay_band`, `fence`), `target_kind` |
+| `access.blocked` | access blocked | 11 | api, through `hidden_match` | `reason` (`unit`, `pay_band`, `fence`), `target_kind`. Read by an admin only |
 | `shortlist.changed` | added to shortlist | 12 | api | `on`, `count` |
 | `share.view_made` | identity hidden for sharing | 12 | api | `level`, and a count per kind as in `cv.identity_hidden` |
 | `link.made` | link made | 13 | api | `level`, `ends_at`, `reviewer_role`, `people` |
-| `message.sent` | mock message sent | 13 | jobs | `kind` (`link`, `password`) |
+| `message.sent` | mock message sent | 13 | api | `kind` (`link`, `password`). Written in the transaction that makes the link |
 | `link.opened` | link opened | 14 | api | `level`, `first` |
 | `review.answered` | reviewer decision | 14 | api, as guest | `value`, `comment_chars` |
 | `link.wrong_password` | (step 15, tries 1 to 4) | 15 | api | `tries` |
@@ -74,7 +80,7 @@ Round 001, 4 Dec. Every stored event: its name, its fields, and which must step 
 | `person.fenced` | person hidden from other pods | 16 | module | `unit_id`, `module` |
 | `person.erased` | person erased | 17 | api | `receipt_id`, `tables`, `rows` |
 | `cv.original_opened` | (`DONE.md` line 49) | none | api | none |
-| `module.failed` | (a module's handler failed) | none | api, jobs | `module`, `event` |
+| `module.failed` | (a module's handler failed) | none | api | `module`, `event` |
 | `reset.done` | reset done | P5 | init | `seed_version`, `kept_calls` |
 
 Steps 18, P1, P2 and P3 write no event of their own. They read.

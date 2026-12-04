@@ -4,6 +4,8 @@ Agent draft.
 
 Round 001, 4 Dec. Every part, what it talks to, which parts are mocks, the memory limit of each, the folders, and the commands. Infra builds the compose files from this page. Nothing here is measured: every memory number is planned until the node shows it.
 
+Changed in round 002 after the security owner's paper attack: `jobs` has its own database login and talks to no mock, `api` posts the mock messages, `link_send` is no longer a kind of work, the logs hold no query and no row, and a module gets named calls only. Listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+
 ## 1. The stack
 
 | Layer | Choice | Same as the data room? |
@@ -26,7 +28,8 @@ Decision notes: [../decisions/](../decisions/CLAUDE.md).
 browser -> Cloudflare -> tunnel -> proxy -> static front end
                                          -> /api/*   -> api  -> db
                                          -> /mock/messages -> mocks
-                             jobs -> db, spool, mocks (messages)
+                             api  -> mocks (sign-in, HR, messages)
+                             jobs -> db, spool
                              ai   -> db, AI provider (real) or mocks (AI mock)
                              metrics -> api, jobs, ai, mocks (scrapes counters)
                              api  -> metrics (reads counters for the operations page)
@@ -36,14 +39,14 @@ deployer -> GitHub, Docker
 | Part | What it does | Talks to | Mock? | Limit, MB | Network | AI key |
 |---|---|---|---|---|---|---|
 | tunnel | Cloudflare tunnel. Exists | Cloudflare, proxy | no | 64 | edge | no |
-| proxy | Caddy. Serves the built front end and `/deploy-version`. Passes `/api/*` to `api` and `GET /mock/messages` to `mocks`. Exists | api, mocks | no | 64 | edge, internal | no |
+| proxy | Caddy. Serves the built front end and `/deploy-version`. Passes `/api/*` to `api` and `GET /mock/messages` to `mocks`, with the caller's cookies. Logs the path without the query, and no header. Passes `CF-Connecting-IP` on only from the tunnel. Exists | api, mocks | no | 64 | edge, internal | no |
 | deployer | Pulls `main` and redeploys. Exists | GitHub, Docker | no | 128 | deploy | no |
-| api | FastAPI, 2 processes. Sessions, every screen's data, upload intake to the spool, guest pages. Never opens a file. Never calls the AI | db, mocks (sign-in, HR), metrics, spool | no | 320 | internal | no |
-| jobs | Background work, 1 parent and 2 child processes. Unpacks, reads files, finds duplicates, hides identity, scores in code, sends mock messages, ends links, vacuums after an erase | db, mocks (messages), spool | no | 512 | internal | no |
+| api | FastAPI, 2 processes. Sessions, every screen's data, upload intake to the spool, guest pages, the two mock messages of a new link, client modules. Never opens a file. Never calls the AI. Logs the path without the query | db, mocks (sign-in, HR, messages), metrics, spool | no | 320 | internal | no |
+| jobs | Background work, 1 parent and 2 child processes. Unpacks, reads files, finds duplicates, hides identity, scores in code, closes idle runs. Its own login, `jobs_login`, which can become `r_jobs` only. A file is opened only in a child: bytes in and lines out through pipes, no database password and no secret in the child's environment, 256 MB at most, 20 seconds | db, spool | no | 512 | internal | no |
 | ai | The only part that calls the AI. Up to 8 calls at once. Builds each request from masked text. Holds the budget guard and the spend file | db, AI provider or mocks | no | 160 | internal, egress | yes |
-| db | PostgreSQL 15. Every table, the queue, the files | none | no | 448 | internal | no |
+| db | PostgreSQL 15. Every table, the queue, the files. Started with `log_error_verbosity=terse`, `log_min_error_statement=panic`, `log_statement=none`, `log_min_duration_statement=-1`, so its log never holds a row or a statement | none | no | 448 | internal | no |
 | metrics | Prometheus, 48 hours kept | api, jobs, ai, mocks | no | 128 | internal | no |
-| mocks | Sign-in, HR positions, message box, AI mock. Each with a fail switch ([mocks.md](mocks.md)) | none | yes | 96 | internal | no |
+| mocks | Sign-in, HR positions, message boxes (one per browser session), AI mock. Each with a fail switch ([mocks.md](mocks.md)) | none | yes | 96 | internal | no |
 | init | Runs once at each start, then exits. Builds the tables if the schema file changed, loads the seed, loads the evaluation ledger as spent. Also runs the reset | db, mocks | no | 128, only while it runs | internal | no |
 | **Running parts** | | | | **1,920** | | |
 | Open slot | A small local embedding model inside `jobs`. Not planned: the AI contract starts with tags alone. Spare if never used | | | 384 | | |
@@ -84,18 +87,18 @@ Infra checks every image with `docker manifest inspect` for `linux/arm64` before
 
 ## 4. How a run moves
 
-Each CV is its own unit of work: one row in `work`, one transaction. A run of 1,000 never sits in one request. A stopped worker loses nothing: its row's lock runs out and another worker takes it. The same paid call is never made twice, because the reply is stored under its call key first.
+Each CV is its own unit of work: one row in `work`, one transaction. A run of 1,000 never sits in one request. A stopped worker loses nothing: its row's lock runs out and another worker takes it. Runs take turns: a worker takes the next row from the run that has the fewest rows being worked on, so a run of 5 is not held up behind a run of 1,500. A recruiter can stop a run, which drops its waiting rows. The same paid call is never made twice, because the reply is stored under its call key first.
 
 | Stage on screen | Work kind | Part | What it does | Hand-off checked against |
 |---|---|---|---|---|
-| received | `unpack` | jobs | Takes one spooled upload. Opens a ZIP safely. Tells each file's type by content. Hashes it. Same file, same client: skipped, no further work. New file: a person, a CV, the stored bytes | `ReceivedFile`: kind, size, hash, run, number |
+| received | `unpack` | jobs | Takes one spooled upload. Opens a ZIP safely. Tells each file's type by content. Hashes it. Same file, same client: skipped, no further work. Past the client's stored total: refused, `storage_full`. New file: a person, a CV with its file name, the stored bytes. Then empties `run_uploads.file_name` | `ReceivedFile`: kind, size, hash, run, number |
 | read | `read` | jobs | Reads every page into lines. Marks pages with no text. Finds email and phone, and joins the CV to a person who already has them | `ReadText`: pages with a status, lines with ids. Pages read plus pages flagged equals pages in the file |
-| identity hidden | `mask` | jobs | Finds identity details, writes the masked lines, scans them, stores counts by kind | `MaskedText`: same line ids as the read text, `scan_ok`, counts |
+| identity hidden | `mask` | jobs | Finds identity details, writes the masked lines, marks instruction lines as held back, scans them, stores counts by kind. No name found: `scan_ok` false, the CV stops with `no_name_found` until the recruiter types the name | `MaskedText`: same line ids as the read text, `scan_ok`, counts |
 | (inside screened) | `ai_read` | ai | One read call per new CV, or a stored reply. Stores roles, facts, the card | `Profile`: the read schema of the AI contract. Line ids must exist |
 | screened | `score` | jobs | Works out each criterion's result and the band from stored facts. Open criteria go to `ai_judge`, then back here | `Verdicts`: one result per confirmed criterion, a band or "not checked" |
 | (inside screened) | `ai_judge` | ai | One judge call per CV for its open criteria. Stores the answers as facts | `JudgeReply`: the judge schema |
 | done | none | jobs | Marks the item and, when all items are done, the run | none |
-| Other work | `ai_draft` (ai), `job_file` (jobs), `link_send` (jobs), `sweep` (jobs) | | Drafts criteria. Reads an uploaded job file. Sends the two mock messages. Ends links, closes idle runs, clears the spool, vacuums | The draft schema; `ReadText` |
+| Other work | `ai_draft` (ai), `job_file` (jobs), `sweep` (jobs) | | Drafts criteria. Reads an uploaded job file and cleans its text. Closes a run 10 minutes after its last upload or 30 minutes after it opened, and clears the spool. No work row ever carries a link code, a password or a file name: `api` sends a link's two mock messages itself | The draft schema; `ReadText` |
 
 A failed check stops that one CV with a plain message and a fail code. The rest of the run goes on. Three tries, then failed.
 
@@ -106,7 +109,8 @@ Schemas are Pydantic models in `app/core/contracts.py`. The three AI schemas are
 | Thing | Where |
 |---|---|
 | Module code | `app/modules/<name>/`. Which module serves a client: `clients.module` |
-| What a module may do | `on_event(name, event, core)`: runs in the same transaction as the event, inside a savepoint, as `r_module` for its own client. `check(name, payload, core)`: returns plain messages that stop an action |
+| What a module may do | `on_event(name, event, core)`: runs in the same transaction as the event, inside a savepoint, as `r_module` for its own client. `check(name, payload, core)`: returns plain messages that stop an action. Handlers run in `api` only; an event written by `jobs` or `ai` calls no handler |
+| What `core` is | An object with named calls only: read a setting, read the event, fence a person, read and write the module's own `module_data`, ask the mock HR system. It holds no database session, no connection and no way to run SQL |
 | What it may import | `app/core/module_api.py` only. A lint enforces it |
 | Its own data | `module_data` |
 | If it fails | The savepoint rolls back, one `module.failed` event is stored, the core action still commits |
@@ -123,7 +127,7 @@ No view keeps a copy of its own.
 |---|---|
 | Activity log (P1) | `events` |
 | Runs page and run inbox (step 2, `DONE.md` line 52) | `runs`, with counts from `run_items` and cost from `keep.ai_usage` |
-| Operations page (P2) | Prometheus counters that `api`, `jobs`, `ai` and `mocks` keep as they work, read through `api` |
+| Operations page (P2) | Prometheus counters that `api`, `jobs`, `ai` and `mocks` keep as they work, read through `api` for the caller's client code only |
 | Cost panel (step 6) | `keep.ai_usage`, `keep.budget` |
 | AI check page (step 8) | `keep.eval_runs`, `keep.golden_pairs` |
 | Home page (step 18) | Counts over `cvs`, `jobs`, `runs`, `links`, `link_answers` |
@@ -179,9 +183,12 @@ How a commit reaches the live site (`docs/deploy.md`):
 | Name | Used by | Notes |
 |---|---|---|
 | `POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD` | db, init | Exists on the node |
-| `DB_PASS_APP` | init, api, jobs | New. Until it is set on the node, falls back to `APP_SECRET_KEY` |
+| `DB_PASS_APP` | init, api | New. Until it is set on the node, falls back to `APP_SECRET_KEY` |
+| `DB_PASS_JOBS` | init, jobs | New in round 002: the password of `jobs_login`. Until it is set on the node, falls back to `REDIS_PASSWORD`, as `DB_PASS_AI` does. `jobs` holds no other secret |
 | `DB_PASS_AI` | init, ai | New. Until it is set, falls back to `REDIS_PASSWORD`, which is on the node and no longer used |
 | `APP_SECRET_KEY` | api | Keys the hash of a link code |
 | `ANTHROPIC_API_KEY`, `AI_BUDGET_USD`, `AI_BUDGET_WARN_USD` | ai only | Exists. The model is a constant in code, not a setting |
-| `AI_MODE` | ai | `mock` or `real`. Mock until a key is set |
+| `AI_MODE` | ai, init | `mock` or `real`. Mock until a key is set. With `real`, `init` refuses to start when two of `POSTGRES_PASSWORD`, `DB_PASS_APP`, `DB_PASS_JOBS` and `DB_PASS_AI` are equal or one is a local-only default. So the fallbacks serve mock mode only |
 | `AI_MOCK_FAIL` and the other mock switches | mocks | [mocks.md](mocks.md) |
+
+Each part's environment in the compose file lists only the names in its row above. No app part loads a shared environment file. The child process that opens a file gets an empty environment.
