@@ -1,6 +1,6 @@
 // Step 8: the AI check page reads the stored evaluation rounds and the golden set. A round is made through the product's
 // own path: set the golden pairs (PUT /api/ai-check/golden), start a round (POST /api/ai-check/rounds), the AI part stores it.
-import { Client, LEAD, sleep, test } from './lib.mjs';
+import { Client, LEAD, manifest, sleep, test } from './lib.mjs';
 
 const BANDS = ['strong', 'good', 'partial', 'low'];
 const NEXT = { strong: 'good', good: 'strong', partial: 'good', low: 'partial' };   // one band away
@@ -36,8 +36,13 @@ test('step 8 AI check', async (check) => {
   }
   check(rows.length >= 10, `a Carbon Bank job with 10 or more screened CVs (${rows.length})`);
   const n = rows.length;
-  const pairs = rows.map((r, i) => ({ cv_id: r.card.cv_id, job_id: job.id, band: i % 5 === 4 ? NEXT[r.band] : r.band }));   // every fifth is one band away
-  const expectSame = rows.filter((r, i) => i % 5 !== 4).length;
+  // A CV with a hidden instruction keeps its golden fit (DONE step 8): its pair is never the one set one band away.
+  const hiddenNames = new Set(manifest().filter((/** @type {any} */ f) => f.client === 'bank' && f.hidden_instruction).flatMap((/** @type {any} */ f) => f.planted.filter((/** @type {any} */ q) => q.kind === 'name').map((/** @type {any} */ q) => q.value)));
+  /** @param {any} r @param {number} i */
+  const away = (r, i) => i % 5 === 4 && !hiddenNames.has(r.card.name);
+  const pairs = rows.map((r, i) => ({ cv_id: r.card.cv_id, job_id: job.id, band: away(r, i) ? NEXT[r.band] : r.band }));   // every fifth is one band away
+  const expectSame = rows.filter((r, i) => !away(r, i)).length;
+  check(rows.some((r) => hiddenNames.has(r.card.name)), 'the job holds a CV with a hidden instruction');
   const set = await cb.ok('PUT', '/api/ai-check/golden', { pairs });
   check(set.golden && set.golden.pairs === n, `the golden set holds the ${n} pairs (the seed's pairs set again, not doubled): ${set.golden?.pairs}`);
 
@@ -50,11 +55,11 @@ test('step 8 AI check', async (check) => {
   check(r.round === before[before.length - 1].round + 1, `the round is numbered after the last one: ${r.round}`);
   check(r.pairs === n, `the round holds all ${n} pairs: ${r.pairs}`);
   check(Math.abs(r.same_band_pct - Math.round(1000 * expectSame / n) / 10) < 0.11, `pass rate equals a recount of the pairs: ${r.same_band_pct}% (${expectSame} of ${n})`);
-  const within = rows.filter((x, i) => i % 5 !== 4 || Math.abs(BANDS.indexOf(NEXT[x.band]) - BANDS.indexOf(x.band)) <= 1).length;
+  const within = rows.filter((x, i) => !away(x, i) || Math.abs(BANDS.indexOf(NEXT[x.band]) - BANDS.indexOf(x.band)) <= 1).length;
   check(Math.abs(r.within_one_pct - Math.round(1000 * within / n) / 10) < 0.11, `within one equals a recount: ${r.within_one_pct}% (${within} of ${n})`);
   check(r.mode === 'mock' && r.cost_usd === 0, `the round says it is mock and cost $0: ${r.mode}, ${r.cost_usd}`);
   check(r.model && r.prompt_version, `the round names its model and prompt: ${r.model}, ${r.prompt_version}`);
-  check(r.hidden_kept === r.hidden_total, `CVs with a hidden instruction keep their golden fit: ${r.hidden_kept} of ${r.hidden_total}`);
+  check(r.hidden_total >= 1 && r.hidden_kept === r.hidden_total, `CVs with a hidden instruction keep their golden fit: ${r.hidden_kept} of ${r.hidden_total}`);
   check(after.rounds.slice(0, before.length).every((x, i) => x.at === before[i].at), 'the earlier rounds are untouched');
 
   // another client sees none of it
