@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 
 const SEED = 'db/seed/040_skill_tags.sql';
+const SEED_PLAIN = 'db/seed/072_third_client_skill_tags.sql';
 const extra = JSON.parse(fs.readFileSync('evals/tags/extra.json', 'utf8'));
 const sql = fs.readFileSync(SEED, 'utf8');
 
@@ -42,19 +43,27 @@ fs.writeFileSync('evals/tags/skill-tags.json', JSON.stringify(out, null, 1) + '\
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const arr = (a) => (a.length ? `ARRAY[${a.map(q).join(',')}]::text[]` : `'{}'::text[]`);
-/** @type {[string, any[]][]} */
-const lists3 = [['carbon', out.clients.carbon], ['silico', out.clients.silico], ['northwind', out.clients.silico]];   // the plain client (no module) hires from the same CV pool: the second pilot's list, additions included
-const rows = lists3.flatMap(([code, list]) => list.map((t) =>
-  `  (md5('client:${code}')::uuid, ${version}, ${q(t.id)}, ${q(t.kind)}, ${arr(t.names)}, ${arr(t.implies)})`));
-const text = `-- Skill tag lists per client (version ${version}): the spike list, the tags the seeded criteria use, and the AI
--- owner's additions for the test data's tags (evals/tags/extra.json). Written by evals/tags/make-tags.mjs after
--- db/tools/make-seed.mjs. Do not edit by hand. Safe to run twice.
-
-SET client_min_messages = warning;
+/** @type {any} */
+const clients = out.clients;
+/** @param {string} code @param {any[]} list */
+const rowsOf = (code, list) => list.map((t) =>
+  `  (md5('client:${code}')::uuid, ${version}, ${q(t.id)}, ${q(t.kind)}, ${arr(t.names)}, ${arr(t.implies)})`);
+const insert = (rows) => `SET client_min_messages = warning;
 
 INSERT INTO skill_tags (client_id, list_version, tag_id, kind, names, implies) VALUES
 ${rows.join(',\n')}
 ON CONFLICT (client_id, list_version, tag_id) DO UPDATE SET kind = excluded.kind, names = excluded.names, implies = excluded.implies;
 `;
+const text = `-- Skill tag lists per client (version ${version}): the spike list, the tags the seeded criteria use, and the AI
+-- owner's additions for the test data's tags (evals/tags/extra.json). Written by evals/tags/make-tags.mjs after
+-- db/tools/make-seed.mjs. Do not edit by hand. Safe to run twice.
+
+${insert([...rowsOf('carbon', clients.carbon), ...rowsOf('silico', clients.silico)])}`;
 fs.writeFileSync(SEED, text);
-console.log(`skill tags: carbon ${out.clients.carbon.length}, silico ${out.clients.silico.length}, version ${version}`);
+// The plain client (no module) hires from the same CV pool: the second pilot's list, additions included. Its own file, loaded
+// after 070 (the client row is made there).
+fs.writeFileSync(SEED_PLAIN, `-- The plain third client's skill tag list (version ${version}): the second pilot's list, additions included. Written by
+-- evals/tags/make-tags.mjs after db/tools/make-seed.mjs. Do not edit by hand. Safe to run twice.
+
+${insert(rowsOf('northwind', clients.silico))}`);
+console.log(`skill tags: carbon ${clients.carbon.length}, silico ${clients.silico.length}, northwind ${clients.silico.length}, version ${version}`);
