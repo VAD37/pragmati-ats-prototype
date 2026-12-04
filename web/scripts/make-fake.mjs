@@ -35,14 +35,23 @@ const minutesAgo = (m) => iso(NOW - m * 60000);
 
 const CLIENT = { bank: 'ten_carbon_bank', silico: 'ten_silico_vn' };
 const clientInfo = {
-  ten_carbon_bank: { code: 'carbon-bank', name: 'Carbon Bank', next_stage_label: 'Ready for HR', link_levels: ['masked'] },
-  ten_silico_vn: { code: 'silico', name: 'Silico', next_stage_label: 'Interview', link_levels: ['anonymous'] },
+  // job_ref and unit_kinds as the session sends them (core pass, round 002); accent and logo from the client's brand setting.
+  ten_carbon_bank: { code: 'carbon-bank', name: 'Carbon Bank', next_stage_label: 'Ready for HR', link_levels: ['masked'], accent: '#1F6F5C', logo: 'carbon_bank', job_ref: { label: 'Budgeted position', required: true, lookup: true }, unit_kinds: pods.unit_kinds.ten_carbon_bank },
+  ten_silico_vn: { code: 'silico', name: 'Silico', next_stage_label: 'Interview', link_levels: ['anonymous'], accent: '#3B5BDB', logo: 'silico', job_ref: null, unit_kinds: pods.unit_kinds.ten_silico_vn },
 };
 
 // ---------- units, sources, tags ----------
+// Each unit carries its kind, the client's word for it (unit_kinds) and the unit above it (parent_id), as the session sends them.
+/** @param {string} client @param {string} kind */
+const kindWords = (client, kind) => {
+  const k = pods.unit_kinds[client].find((/** @type {{kind: string}} */ x) => x.kind === kind);
+  return { kind_label: k.word, kind_label_plural: k.plural };
+};
 const units = {
-  ten_carbon_bank: pods.org_units.filter((u) => u.client === 'ten_carbon_bank').map((u) => ({ id: uuid(u.id), name: u.name, kind: 'unit', key: u.id })),
-  ten_silico_vn: pods.pods.map((p) => ({ id: uuid(p.id), name: `${p.name} (${p.end_client})`, kind: 'pod', key: p.id })),
+  ten_carbon_bank: pods.org_units
+    .filter((u) => u.client === 'ten_carbon_bank')
+    .map((u) => ({ id: uuid(u.id), name: u.name, kind: u.kind, parent_id: u.parent ? uuid(u.parent) : null, ...kindWords(u.client, u.kind), key: u.id })),
+  ten_silico_vn: pods.pods.map((p) => ({ id: uuid(p.id), name: `${p.name} (${p.end_client})`, kind: p.kind || 'pod', parent_id: null, ...kindWords(p.client, p.kind || 'pod'), key: p.id })),
 };
 const unitByKey = Object.fromEntries([...units.ten_carbon_bank, ...units.ten_silico_vn].map((u) => [u.key, u]));
 const sources = {};
@@ -65,13 +74,14 @@ const sessionUsers = users
       name: u.name,
       role: roleOf(u.type),
       title: u.title,
+      primary: !!u.sign_in,
       client_key: u.client,
       unit_keys: mine.map((x) => x.key),
       pay_bands: bandsSeen,
       session: {
         user: { code: u.id.replace(/^u_/, '').replace(/_/g, '-'), name: u.name, role: roleOf(u.type), title: u.title },
         client: clientInfo[u.client],
-        units: mine.map(({ id, name, kind }) => ({ id, name, kind })),
+        units: mine.map(({ key, ...u }) => u),
         pay_top: top,
         idle_minutes: u.client === 'ten_carbon_bank' ? 15 : 30,
       },
@@ -199,7 +209,7 @@ for (const jf of jobsFx) {
     id,
     title: jf.title,
     unit: { id: unit.id, name: unit.name },
-    hr_position_id: jf.position_id || null,
+    external_ref: jf.position_id || null,
     level: jf.level,
     place: jf.place,
     pay_band: jf.pay_band ? payBands.bands.find((b) => b.id === jf.pay_band).name : null,

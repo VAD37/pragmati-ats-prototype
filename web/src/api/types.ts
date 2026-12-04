@@ -24,19 +24,22 @@ export interface Brand {
 }
 export interface Session {
   user: SessionUser;
-  // job_ref is the new name of hr_system (core agent rename, round 002); the UI reads both until it lands.
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; hr_system?: boolean; job_ref?: { label: string; required: boolean } | null } & Brand;
+  // job_ref: the client's outside reference for a job (its own `label`); null: no field. unit_kinds: the client's words, in its order.
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[] } & Brand;
   units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
 }
-/** kind: 'branch' | 'head_office' | 'pod' (tables.md). The word on screen comes from the client's data, never from code. */
+export type JobRefSetting = { label: string; required: boolean; lookup?: boolean };
+export type UnitKind = { kind: string; word: string; plural: string };
+/** A unit of the client. The word on screen is its kind_label, from the client's data, never from code. */
 export interface Unit {
   id: string;
   name: string;
   kind: string;
-  kind_label?: string; // gap: the client's word for this kind, for example "branch", "department", "client pod"
-  kind_label_plural?: string; // gap: its plural, for example "branches"
+  kind_label?: string; // the client's word for this kind, for example "main branch", "client pod"
+  kind_label_plural?: string;
+  parent_id?: string | null; // the unit above, for example a branch's main branch
 }
 // gap: api.md says "the seeded users to pick from" with no shape
 export interface PickUser {
@@ -61,14 +64,16 @@ export interface Template {
   pay_band?: string | null;
   criteria?: { must: boolean; kind: string; tag: string; level: string | number | null; text: string }[];
 }
-// gap: api.md names the route but not the shape
-export interface HrPosition {
+/** GET /api/job-refs: one outside reference a job can fill (for a bank, a budgeted position). */
+export interface JobRefItem {
   id: string;
   title: string;
   unit_id: string;
   grade: string;
   open: number;
 }
+/** The old name, still used by `client.ts` (the back end's file). */
+export type HrPosition = JobRefItem;
 
 export type CriterionKind = 'skill' | 'years' | 'certificate' | 'language' | 'field';
 export interface Criterion {
@@ -88,7 +93,6 @@ export interface Job {
   id: string;
   title: string;
   unit: Named;
-  hr_position_id: string | null; // old name of external_ref
   external_ref?: string | null;
   description?: string | null; // gap: the full job text, editable (DONE 79)
   text?: string | null; // the same, under the template list's name
@@ -120,7 +124,6 @@ export interface NewJob {
   level?: string;
   place?: string;
   pay_band?: string;
-  hr_position_id?: string; // old name of external_ref, sent with it until the rename lands
   external_ref?: string;
 }
 /** GET /api/cvs/{id}/text: the read text by page and line. */

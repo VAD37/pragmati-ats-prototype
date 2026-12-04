@@ -30,37 +30,8 @@ for (const rows of Object.values(D.applications) as any[]) {
     break;
   }
 }
-// Round 002, owner feedback: what the back end now sends and data.json does not hold yet.
-// The brand is the client's `brand` settings row (db/seed/030_settings.sql); the unit kinds are tables.md's.
-// job_ref is the new name of hr_system (core agent, round 002); both are sent until the rename lands.
-const BRAND: Record<string, { accent: string; logo: string; hr_system: boolean; job_ref: { label: string; required: boolean } | null }> = {
-  ten_carbon_bank: { accent: '#1F6F5C', logo: 'carbon_bank', hr_system: true, job_ref: { label: 'Budgeted position', required: true } },
-  ten_silico_vn: { accent: '#3B5BDB', logo: 'silico', hr_system: false, job_ref: null },
-};
-// The client's own word for each unit kind, as the back end is asked to send it (unit.kind_label, kind_label_plural).
-const KIND_LABEL: Record<string, [string, string]> = { branch: ['branch', 'branches'], head_office: ['department', 'departments'], pod: ['client pod', 'client pods'] };
-const unitKind = (ck: string, name: string) => (ck === 'ten_silico_vn' ? 'pod' : /Branch|Transaction Office/.test(name) ? 'branch' : 'head_office');
-for (const x of D.users) {
-  Object.assign(x.session.client, BRAND[x.client_key]);
-  for (const un of x.session.units) {
-    un.kind = unitKind(x.client_key, un.name);
-    [un.kind_label, un.kind_label_plural] = KIND_LABEL[un.kind];
-  }
-}
-// One recruiter per client (DONE 60, fixtures/seed/users.json "sign_in": true): every unit, every pay band, every action.
-// The sign-in list sends only these two; the other sample users stay for scoped views by code.
-const RECRUITER: Record<string, { name: string; title: string }> = {
-  ten_carbon_bank: { name: 'Khanh Bui', title: 'Lead Recruitment Operations Coordinator' },
-  ten_silico_vn: { name: 'Huy Tran', title: 'Senior Technical Recruiter' },
-};
-for (const ck of Object.keys(BRAND)) {
-  const base = D.users.filter((x: any) => x.client_key === ck && x.role === 'admin').sort((a: any, b: any) => b.unit_keys.length - a.unit_keys.length)[0];
-  if (!base) continue;
-  const lead = structuredClone(base);
-  Object.assign(lead, { code: `${ck}-recruiter`, role: 'recruiter', ...RECRUITER[ck], primary: true });
-  lead.session.user = { ...lead.session.user, code: lead.code, name: lead.name, title: lead.title, role: 'recruiter' };
-  D.users.unshift(lead);
-}
+// The clients, from data.json: brand, job_ref, unit_kinds and each unit's kind words and parent come from make-fake.mjs.
+const CLIENTS = Object.keys(D.units);
 // Round 002 wave 4 (ui3): what the screens now read that data.json does not hold.
 // The job description: the text the job was made from; for sample jobs, written from the job's criteria.
 const describe = (j: any) =>
@@ -74,7 +45,7 @@ for (const ck of Object.keys(D.tags)) {
   for (const w of TAG_WORDS) for (const s of TAG_SIDE) if (!have.has((w + s).toLowerCase())) D.tags[ck].push({ id: crypto.randomUUID(), name: w + s });
 }
 // Two people with the same name on one job's list (DONE 74): the fourth row takes the second row's name.
-for (const ck of Object.keys(BRAND)) {
+for (const ck of CLIENTS) {
   const job = D.jobs.find((j: any) => j._client === ck && (D.applications[j.id] || []).length >= 6);
   if (!job) continue;
   const rows = D.applications[job.id];
@@ -211,12 +182,15 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     return ok(page(js.map((j: any) => ({ ...strip(j), criteria: [] })), q));
   }
   if (p === '/jobs' && method === 'POST') {
-    // The client's module (app/modules): a client with an HR system fills a budgeted position with every job.
-    const ref = body.external_ref || body.hr_position_id;
-    if (user.session.client.hr_system && !ref) return err(422, 'bad_request', 'Pick the budgeted position this job fills.', 'external_ref');
+    // The client's module (app/modules): a client whose job_ref is required fills one with every job.
+    const ref = body.external_ref;
+    if (user.session.client.job_ref?.required && !ref) return err(422, 'bad_request', 'Pick the budgeted position this job fills.', 'external_ref');
     if (body.title && String(body.title).length > 80) return err(422, 'bad_request', 'Title is over 80 characters. Shorten it.', 'title');
     const unit = user.session.units.find((x: any) => x.id === body.unit_id);
-    if (!unit) return err(422, 'bad_request', 'The unit is missing or in the wrong form. Fix it and try again.', 'unit_id');
+    if (!unit) {
+      const w = (user.session.client.unit_kinds || []).map((k: any) => k.word);
+      return err(422, 'bad_request', `Pick the ${w.length > 1 ? `${w.slice(0, -1).join(', ')} or ${w[w.length - 1]}` : w[0] || 'unit'} this job belongs to.`, 'unit_id');
+    }
     const unitKey = user.unit_keys[user.session.units.indexOf(unit)];
     const tplCrit = body.template_id ? D.template_criteria[body.template_id] : null;
     const tpl = body.template_id ? D.templates.find((t: any) => t.id === body.template_id) : null;
@@ -224,7 +198,6 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
       id: uid(),
       title: body.title || tpl?.title || guessTitle(body.text) || 'New job',
       unit: { id: unit.id, name: unit.name },
-      hr_position_id: ref || null,
       external_ref: ref || null,
       level: body.level || tpl?.level || '',
       place: body.place || '',
@@ -543,7 +516,7 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
 }
 
 function logBlocked(user: any, target_kind: string) {
-  D.events.unshift({ id: uid(), at: new Date().toISOString(), name: 'access.blocked', actor_kind: 'user', actor_role: user.role, details: { reason: user.client_key === 'ten_carbon_bank' ? 'pay_band' : 'fence', target_kind }, _client: user.client_key, _unit: user.unit_keys[0] });
+  D.events.unshift({ id: uid(), at: new Date().toISOString(), name: 'access.blocked', actor_kind: 'user', actor_role: user.role, details: { reason: user.pay_bands ? 'pay_band' : 'person_scope', target_kind }, _client: user.client_key, _unit: user.unit_keys[0] });
 }
 
 function critFrom(c: any, i: number, by: 'ai' | 'person'): Criterion {

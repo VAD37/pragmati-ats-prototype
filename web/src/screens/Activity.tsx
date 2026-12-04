@@ -11,8 +11,9 @@ const STAGE_OPTS = [
   { k: 'identity_hidden', label: 'Identity hidden' },
   { k: 'screened', label: 'Screened' },
 ];
-const FAIL: Record<string, string> = { empty_file: 'the file is empty', wrong_type: 'not a PDF or Word file', cut_off_pdf: 'the PDF is cut off' };
-const BLOCK: Record<string, string> = { pay_band: 'pay band', fence: 'another pod', unit: 'another branch or department' };
+const FAIL: Record<string, string> = { empty_file: 'the file is empty', wrong_type: 'not a PDF or Word file', cut_off_pdf: 'the PDF is cut off', work_failed: 'the work on it stopped on an error', crash: 'the system stopped while reading it' };
+// Hidden reasons (api.md): unit and pay band, and person_scope for a person kept to named units (event person.restricted).
+const BLOCK: Record<string, string> = { pay_band: 'a higher pay band', person_scope: 'a person kept to other units', unit: 'units you do not cover' };
 const ROLE: Record<string, string> = { recruiter: 'Recruiter', manager: 'Manager', admin: 'Admin', jobs: 'System', ai: 'AI', bank_manager: 'Bank manager', client_manager: 'Client manager' };
 
 function hidden(d: Record<string, unknown>) {
@@ -55,6 +56,8 @@ export function say(e: Event): string {
       return `File refused: ${FAIL[d.reason] || 'not a CV file'}`;
     case 'cv.duplicate_skipped':
       return 'Repeat file skipped. No AI call';
+    case 'person.restricted':
+      return `Person kept to ${plural([d.units].flat().filter(Boolean).length, 'unit')}${d.reason ? `: ${d.reason}` : ''}`;
     case 'person.merged':
       return `Same person found in ${d.sources} sources, kept as one`;
     case 'cv.identity_hidden':

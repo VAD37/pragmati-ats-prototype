@@ -25,7 +25,7 @@ All of it is off when the browser asks for reduced motion (one rule at the end o
 Ideas are taken from Hyperplexed's public demos. No code is copied from them.
 
 **Pointer glow.** Cards in a `GlowGroup` get a soft light, and a lit rim, that follow the pointer, in the client's colour.
-One pointer listener per group writes `--mx` and `--my`; CSS draws two radial gradients. Used on the sign-in cards, the Home numbers, templates, HR positions and Settings.
+One pointer listener per group writes `--mx` and `--my`; CSS draws two radial gradients. Used on the sign-in cards, the Home numbers, templates, the client's job references and Settings.
 
 **Staggered arrival.** Items of a list with class `stagger` rise 8 px and fade in, 24 ms apart, 280 ms each, ten steps at most.
 Only items that are new to the list move, so a filter shows which rows arrived. Used on jobs, CV rows, criteria, the Home list and templates.

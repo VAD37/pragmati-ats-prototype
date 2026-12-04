@@ -1,7 +1,7 @@
 // Calls the UI needs that `client.ts` (the back end owner's file) does not have yet, and calls whose
 // error must keep the server's `field`. Same headers and fake-mode path as `client.ts`.
 import { FAKE, HttpError } from './client';
-import type { CvText, HrPosition, Job, List, Named, NewJob } from './types';
+import type { CvText, Job, JobRefItem, List, Named, NewJob } from './types';
 
 /** An HttpError that also says which request field the message is about, when the server names one. */
 export class FieldError extends HttpError {
@@ -58,12 +58,8 @@ async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, b
 }
 
 export const calls = {
-  /** The new route name first; the old one while the rename lands (ui3 brief, item 5). */
-  jobRefs: () =>
-    call<List<HrPosition>>('GET', '/api/job-refs').catch((e: FieldError) => {
-      if (e.status === 404 || e.status === 405) return call<List<HrPosition>>('GET', '/api/hr-positions');
-      throw e;
-    }),
+  /** The client's outside references to pick from (`client.job_ref.lookup`); empty for a client with none. */
+  jobRefs: () => call<List<JobRefItem>>('GET', '/api/job-refs'),
   makeJob: (b: NewJob) => call<Job>('POST', '/api/jobs', b),
   patchJob: (id: string, b: { title?: string; description?: string }) => call<Job>('PATCH', `/api/jobs/${id}`, b),
   cvText: (id: string) => call<CvText>('GET', `/api/cvs/${id}/text`),

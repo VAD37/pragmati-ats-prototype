@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Brand, Job, Unit } from '../api/types';
+import { t } from '../i18n';
 
 // The client's look comes from data (session.client.accent and .logo), never from a client code.
 
@@ -44,22 +45,29 @@ const byKind = (units: Unit[]) => {
   }
   return [...m.values()];
 };
-/** "Thu Duc Transaction Office", or "2 branches and 4 departments". */
+/** "a, b and c" or "a, b or c", in the screen's language. */
+const join = (xs: string[], type: 'conjunction' | 'disjunction') =>
+  xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${t(type === 'conjunction' ? 'common.and' : 'common.or')} ${xs[xs.length - 1]}`;
+/** "Thu Duc Transaction Office", or "6 main branches, 42 branches and 8 departments". */
 export function unitsLine(units: Unit[]) {
   if (units.length === 1) return units[0].name;
-  return byKind(units)
-    .map(({ u, n }) => `${n} ${unitWord(u, n)}`)
-    .join(' and ');
+  return join(byKind(units).map(({ u, n }) => `${n} ${unitWord(u, n)}`), 'conjunction');
 }
-/** Plural words for all kinds: "Branches and departments". */
+/** Plural words for all kinds: "Main branches, branches and departments". */
 export function unitsTitle(units: Unit[]) {
-  return cap(byKind(units).map(({ u }) => unitWord(u, 2)).join(' and '));
+  return cap(join(byKind(units).map(({ u }) => unitWord(u, 2)), 'conjunction'));
 }
-/** The label for a field that picks one of these units: "Branch or department", "Client pod". */
+/** The label for a field that picks one of these units: "Main branch, branch or department", "Client pod". */
 export function unitLabel(units: Unit[]) {
-  return cap(byKind(units).map(({ u }) => unitWord(u)).join(' or '));
+  return cap(join(byKind(units).map(({ u }) => unitWord(u)), 'disjunction'));
+}
+/** Units grouped under the unit above them (`parent_id`): each top unit with the units under it, in the order sent. */
+export function unitTree(units: Unit[]) {
+  const ids = new Set(units.map((u) => u.id));
+  const isTop = (u: Unit) => !u.parent_id || !ids.has(u.parent_id);
+  return units.filter(isTop).map((top) => ({ top, under: units.filter((u) => u.parent_id === top.id) }));
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The job's outside reference (a budgeted position): `external_ref`, or its old name until the rename lands. */
-export const jobRef = (j: Job) => j.external_ref || j.hr_position_id || null;
+/** The job's outside reference, in the client's own system (`client.job_ref.label` names it). */
+export const jobRef = (j: Job) => j.external_ref || null;

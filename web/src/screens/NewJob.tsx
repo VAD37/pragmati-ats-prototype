@@ -6,13 +6,14 @@ import type { Template } from '../api/types';
 import { useMe } from '../session';
 import { toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
-import { unitLabel } from '../ui/brand';
+import { unitLabel, unitTree } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
 import { JobSteps, markNew } from './job/steps';
 
-// DONE 66: "New job" offers the templates by name, a pasted text, or the HR position (when the client has one).
+// DONE 66: "New job" offers the templates by name, a pasted text, or one of the client's outside references (when it has a list).
 // After "Create job" the user lands on the job's page. Every step says in one line what happens next.
-// A client with an HR system fills a budgeted position with every job, so then the position is asked on every path.
+// `client.job_ref` names the reference in the client's own word (`label`); required: it is asked on every path.
+// lookup: picked from GET /api/job-refs; else typed. Null: no field.
 
 type From = 'template' | 'text' | 'file' | 'hr';
 type Field = 'position' | 'unit' | 'title' | 'template' | 'text' | 'file';
@@ -28,33 +29,24 @@ export const TITLE_MAX = 80;
 // The request field the server names (error.field), as a field of this form.
 const FIELD_OF: Record<string, Field> = { external_ref: 'position', unit_id: 'unit', title: 'title', template_id: 'template', text: 'text', file: 'file' };
 
-/** Which field a refusal from the server is about: its `field` when sent, else from its words (the fallback). */
-function fieldOf(msg: string, field?: string): Field | null {
-  if (field) return FIELD_OF[field] || null;
-  if (/position/i.test(msg)) return 'position';
-  if (/title/i.test(msg)) return 'title';
-  if (/template|saved job/i.test(msg)) return 'template';
-  if (/file/i.test(msg)) return 'file';
-  if (/text/i.test(msg)) return 'text';
-  if (/unit|branch|department|pod/i.test(msg)) return 'unit';
-  return null;
-}
+/** Which field a refusal from the server is about: its `field` (api.md, errors). None: the message shows under the form. */
+const fieldOf = (field?: string): Field | null => (field && FIELD_OF[field]) || null;
 
 export function NewJob() {
   const me = useMe();
   const nav = useNavigate();
   const templates = useLoad(() => api.templates(), []);
-  // client.job_ref is the new name of client.hr_system; read both until the rename lands.
-  const ref = me.client.job_ref;
-  const hrOn = ref !== undefined ? !!ref : me.client.hr_system !== false;
-  const refRequired = ref !== undefined ? !!ref?.required : me.client.hr_system === true;
-  const positions = useLoad(() => (hrOn ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [hrOn]);
+  const ref = me.client.job_ref || null;
+  const refRequired = !!ref?.required;
+  const refList = !!ref?.lookup;
+  const positions = useLoad(() => (refList ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [refList]);
   const [from, setFrom] = useState<From>('template');
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [unit, setUnit] = useState(me.units.length === 1 ? me.units[0].id : '');
   const [pos, setPos] = useState('');
+  const [refText, setRefText] = useState('');
   const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
   const [title, setTitle] = useState('');
   const [titleEdited, setTitleEdited] = useState(false);
@@ -65,8 +57,11 @@ export function NewJob() {
 
   const tplList = templates.data?.items || [];
   const posList = positions.data?.items || [];
-  // The client has an HR system: the session says so, or (until it does) the HR system lists positions.
-  const hasHr = refRequired || (hrOn && posList.length > 0);
+  // A reference picked from the client's list: the unit comes with it.
+  const hasHr = refList && (refRequired || posList.length > 0);
+  // A reference typed as the client's system writes it; the unit is picked as usual.
+  const typedRef = !!ref && !refList;
+  const label = ref?.label || '';
   const position = hasHr ? posList.find((p) => p.id === pos) : undefined;
   const unitId = position ? position.unit_id : unit;
   const chosen = tplList.find((t) => t.id === tpl);
@@ -78,12 +73,13 @@ export function NewJob() {
   const missing = useMemo(() => {
     const m: Field[] = [];
     if (hasHr && !pos) m.push('position');
+    if (typedRef && refRequired && !refText.trim()) m.push('position');
     if (!hasHr && !unitId) m.push('unit');
     if (made === 'template' && !tpl) m.push('template');
     if (made === 'text' && text.trim().length < MIN_TEXT) m.push('text');
     if (made === 'file' && !file) m.push('file');
     return m;
-  }, [hasHr, pos, unitId, made, tpl, text, file]);
+  }, [hasHr, typedRef, refRequired, refText, pos, unitId, made, tpl, text, file]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,8 +93,7 @@ export function NewJob() {
         template_id: made === 'template' ? tpl : undefined,
         text: made === 'text' ? text : undefined,
         unit_id: unitId,
-        external_ref: position?.id,
-        hr_position_id: position?.id, // old name, until the rename lands
+        external_ref: position?.id || (typedRef ? refText.trim() || undefined : undefined),
         title: shownTitle.trim() || undefined,
       });
       if (made === 'file' && file) await api.jobFile(job.id, file);
@@ -109,7 +104,7 @@ export function NewJob() {
       // Keep everything the user entered; show the message beside the field it is about.
       const msg = e instanceof HttpError ? e.message : t('nj.notSaved');
       const named = e instanceof FieldError ? e.field : undefined;
-      setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(msg, named) : null, msg });
+      setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(named) : null, msg });
       setBusy(false);
     }
   };
@@ -121,7 +116,7 @@ export function NewJob() {
 
   const positionSelect = (
     <label className="field" style={{ maxWidth: 620 }}>
-      <span>{t('nj.posWhich')}</span>
+      <span>{t('nj.posWhich', { label })}</span>
       <select className={`input${bad('position') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
         <option value="">{t('nj.posPick')}</option>
         {posList.map((p) => (
@@ -130,9 +125,17 @@ export function NewJob() {
           </option>
         ))}
       </select>
-      {errFor('position', t('nj.posMissing'))}
+      {errFor('position', t('nj.posMissing', { label }))}
     </label>
   );
+  const refInput = (
+    <label className="field" style={{ maxWidth: 420 }}>
+      <span>{refRequired ? label : t('nj.refOptional', { label })}</span>
+      <input className={`input${bad('position') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
+      {errFor('position', t('nj.refMissing', { label })) || <div className="hint">{t('nj.refHint')}</div>}
+    </label>
+  );
+  const tree = unitTree(me.units);
 
   return (
     <div className="page" style={{ maxWidth: 940 }}>
@@ -160,25 +163,37 @@ export function NewJob() {
             </button>
             {hasHr && (
               <button type="button" className="from-tile" aria-pressed={from === 'hr'} onClick={() => setFrom('hr')}>
-                <b>{t('nj.fromPos')}</b>
+                <b>{label}</b>
                 <span>{tn('nj.fromPosLong', posList.length)}</span>
               </button>
             )}
           </div>
-          {positions.error && hrOn && <p className="field-msg">{t('nj.posDown')}</p>}
+          {positions.error && refList && <p className="field-msg">{t('nj.posDown', { label })}</p>}
         </div>
 
         {hasHr && from !== 'hr' && positionSelect}
+        {typedRef && refInput}
         {!hasHr && me.units.length > 1 && (
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>
             <select className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
               <option value="">{t('nj.pickOne')}</option>
-              {me.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
+              {tree.map(({ top, under }) =>
+                under.length ? (
+                  <optgroup key={top.id} label={top.name}>
+                    <option value={top.id}>{top.name}</option>
+                    {under.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : (
+                  <option key={top.id} value={top.id}>
+                    {top.name}
+                  </option>
+                ),
+              )}
             </select>
             {errFor('unit', t('nj.unitMissing'))}
           </label>
@@ -186,7 +201,7 @@ export function NewJob() {
 
         {from === 'hr' && (
           <div>
-            <span className="field-label">{t('nj.posWhich')}</span>
+            <span className="field-label">{t('nj.posWhich', { label })}</span>
             <GlowGroup as="ul" className="tplcards stagger">
               {posList.map((p) => (
                 <li key={p.id}>
@@ -200,7 +215,7 @@ export function NewJob() {
                 </li>
               ))}
             </GlowGroup>
-            {errFor('position', t('nj.posMissing'))}
+            {errFor('position', t('nj.posMissing', { label }))}
             {position && (
               <div style={{ marginTop: 14 }}>
                 <span className="field-label">{t('nj.critFrom')}</span>
