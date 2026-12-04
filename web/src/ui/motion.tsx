@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 // Small motion helpers. Each one explains a change, lasts 150 to 400 ms, never blocks a click,
 // and does nothing when the browser asks for reduced motion. Patterns: .agents/docs/ui-style.md.
 
-export const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off');
 
 /** A number that counts up to its value (400 ms), and counts again from where it was when it changes. */
 export function Num({ value, format = (n: number) => n.toLocaleString('en') }: { value: number; format?: (n: number) => string }) {
