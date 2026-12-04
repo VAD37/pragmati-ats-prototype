@@ -31,8 +31,10 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `delivery` (`delivery-report.md`, first pass done 01:40, commits 57ef488 to d712937): the ledger `.agents/docs/delivery/ledger.md` (49 rows: proved by gate 4 0, written and not proved 32, failing 7, missing 3, left out 5) and the page `.agents/docs/delivery/site/index.html` (773 KB, five pages, 7 screenshots, 0 broken links). Every proof section says "not yet proved" until gate 4 lands; it is resumed then. Check 2 of the outcome file: 5 pass, 3 fail (numbers not all linked to Source; clinic rows, collision blocks and the screen-action field missing; not published), 1 owner only. It added three exempt coverage lines to `tests/checks/health-baseline.json`. Not published (inbox item 5).
 
+**Gate 4, first run** (`gate4.md`, 5d743f1; every verdict pinned at efead90, older than server-fix-3): pass 10 (checks 2, 4, 5, 7, 11, 12, 14, 15, 17, 18), pass with limits 3 (3, 10, 16), fail 4 (1, 6, 8, 9), not run 1 (13). Must steps passing for both clients: 14 of 23 (Carbon fails 8, 10, P1, P2, P3; Silico fails 8, 9, 10, 11, 12, 17, P1, P2; the plain client fails 20, from its job form). Cost per evaluation $0.000788. A screen action shows as a stored event in 1.1 to 1.4 s on live. Check 9: with the AI down the run page says only "Running". Issue rows 40 to 42. The live half of check 1 was not run. Of its fails, server-fix-3 reports fixing 11, 12, 17, the plain client's job and P2's figures; nothing is re-gated. Next: a second run on the live site from a clean reset once `server-fix-4`, `wire-3` and `stories-2` are in.
+
 Running now:
-- Gate 4 runner (Sonnet, from 00:27): story run done on its stack, capturing examples.
+- `delivery` (Opus, resumed 01:50, 40 minutes): fills the ledger and the page from gate 4.
 - `server-fix-4` (from 01:38, 60 minutes): the AI check round through the product's own path, per client, in the seed (row 28, must step 8).
 - `stories-2` (from 01:38, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
 - `wire-3` (from 01:38, 60 minutes): duration units on Numbers, the same two cost lines on both pages, the plain client's job form, tags and a note on a job (rows 29, 39), split on a real server (27).
