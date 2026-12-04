@@ -261,7 +261,7 @@ const R_SILENT = /except\b[^\n]*:[ \t]*(?:#[^\n]*)?\n[ \t]*pass\b|except\b[^\n]*
 const R_ANY = /(?:[:<,|&(]\s*|\bas\s+)any\b(?!\s*[\w'"])/g;
 const R_CAST = /\bas\s+(?!const\b)[A-Za-z_{[(]/; const R_CAST_SKIP = /^\s*(import|export)\b/;
 const R_SUPP = /eslint-disable|#\s*noqa|type:\s*ignore|@ts-(?:ignore|expect-error|nocheck)|pyright:\s*ignore/g;
-const R_BODY = /\bbody:\s*dict\b/g; const R_CATCH = /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g;
+const R_BODY = /\bbody:\s*dict\b|\b\w+:\s*Obj\b/g; const R_CATCH = /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g;
 const APP_PY = PY.filter((f) => f.startsWith('app/')); const JS_ONLY = CODE.filter((f) => !f.endsWith('.py'));
 add(6, 'counts: any, casts, suppressions, dict bodies, built SQL, silent except', /\.(py|ts|tsx|mts|mjs|js|cjs)$/, () => {
   const counts: Record<string, number> = {

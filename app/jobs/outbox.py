@@ -1,13 +1,12 @@
 """The listeners of the outbox, and the loop that pumps them (jobs part). See app/core/outbox.py.
 
-Both belong to one module of every client that has it, `mock_notify` ("mock email and notification", DONE default
-83: a message on screen and a line in the log; nothing is really sent). A client without the module gets neither.
-
-feed  Events become the notification feed: the bell and "Recent" (DONE default 73). Built from stored events by this
-      listener, not by a second log.
-mail  A mock notice in the sender's own message box when a reviewer opens a link for the first time and when a link is
-      fully answered. It carries no link code and no password: those are posted once, by the request that makes
-      the link, and are in no event. The box is the one named when the link was made.
+feed  Core, for every client: events become the "Recent" feed and the bell (DONE default 73). Built from stored
+      events by this listener, not by a second log. A client with no module has it too (default 84).
+mail  The module `mock_notify` ("mock email and notification", DONE default 83: a message on screen and a line in the
+      log; nothing is really sent), only for a client that has it on: a mock notice in the sender's own message box
+      when a reviewer opens a link for the first time and when a link is fully answered. It carries no link code
+      and no password: those are posted once, by the request that makes the link, and are in no event. The box is
+      the one named when the link was made.
 """
 
 from __future__ import annotations
@@ -48,9 +47,8 @@ def has_module(cur, client_id, seen: dict) -> bool:
 
 @outbox.listener("feed", list(FEED), atomic=True)
 def feed(events: list[dict], cur) -> None:
-    seen: dict = {}
     for e in events:
-        if e["client_id"] is None or not has_module(cur, e["client_id"], seen):
+        if e["client_id"] is None:
             continue
         details = e["details"] or {}
         if e["name"] == "link.opened" and not details.get("first"):
@@ -127,7 +125,7 @@ def loop(stop: threading.Event) -> None:
         except (psycopg.errors.UndefinedFunction, psycopg.errors.UndefinedTable):
             stop.wait(30)  # the schema has no outbox yet
             continue
-        except psycopg.Error as e:
+        except Exception as e:
             log.warning("outbox pump failed: %s", type(e).__name__)
             stop.wait(5)
             continue
