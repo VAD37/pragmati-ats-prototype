@@ -29,9 +29,10 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `server-fix-3` (`server-fix-3-report.md`, done 01:35, live on 499b626 and seeded): the employer left in Silico's anonymous view (31); the plain client makes a job with no pay band (35); the rows left after Silico's erase were the plain client's copies of the same fixture people, fixed in the seed (36); the api's memory: malloc arenas and 40 threads, now about 205 MiB under a local load, not proved on the node (33, 38); the fence seed (30); screening time and the two cost figures (34, 37); the scoring setting; AI call counts agree. 396 SQL tests. Left: the AI check round (28). One full API run after its last fixes was not made. Not gated.
 
+`delivery` (`delivery-report.md`, first pass done 01:40, commits 57ef488 to d712937): the ledger `.agents/docs/delivery/ledger.md` (49 rows: proved by gate 4 0, written and not proved 32, failing 7, missing 3, left out 5) and the page `.agents/docs/delivery/site/index.html` (773 KB, five pages, 7 screenshots, 0 broken links). Every proof section says "not yet proved" until gate 4 lands; it is resumed then. Check 2 of the outcome file: 5 pass, 3 fail (numbers not all linked to Source; clinic rows, collision blocks and the screen-action field missing; not published), 1 owner only. It added three exempt coverage lines to `tests/checks/health-baseline.json`. Not published (inbox item 5).
+
 Running now:
 - Gate 4 runner (Sonnet, from 00:27): story run done on its stack, capturing examples.
-- `delivery` (Opus, from 01:20, brief `delivery-brief.md`): owns the Week 3 delivery: the ledger (49 rows) and the one page for Artifacts 10 to 12 under `.agents/docs/delivery/`. Takes its proof from gate 4. Not published (inbox item 5).
 - `server-fix-4` (from 01:38, 60 minutes): the AI check round through the product's own path, per client, in the seed (row 28, must step 8).
 - `stories-2` (from 01:38, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
 - `wire-3` (from 01:38, 60 minutes): duration units on Numbers, the same two cost lines on both pages, the plain client's job form, tags and a note on a job (rows 29, 39), split on a real server (27).
