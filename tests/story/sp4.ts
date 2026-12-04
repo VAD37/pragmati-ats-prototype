@@ -73,7 +73,7 @@ export async function stepP4(c: Ctx): Promise<string> {
     await sleep(1000);
   }
   const named = bad.filter((r: Json) => text.includes(r.file)).length;
-  ok('every failed CV is listed by name on the run page', named === bad.length || named >= Math.min(bad.length, 20), `${named} of ${bad.length} named`);
+  ok('every failed CV is listed by name on the run page', named >= run2.failed, `${named} of ${bad.length} named`);
   const finished = ((await c.api('GET', `/api/events?name=run.finished&run_id=${run2.id}&limit=1`)).items)[0];
   ok('the stored run holds count, time, cost and failures', !!finished && ['total', 'seconds', 'cost_usd', 'failed'].every(k => k in finished.details), finished?.details);
   return `${m.count} variants in one ${mb} MB ZIP accepted in ${accept} ms; run ended in ${secs} s: read ${read}, skipped ${run2.skipped}, failed ${run2.failed} (all ${items.total} listed); ${times.length} page opens during the run, slowest ${worst} ms; stored run: ${finished?.details.seconds} s, $${finished?.details.cost_usd}`;

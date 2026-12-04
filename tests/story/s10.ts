@@ -11,7 +11,7 @@ export async function step10(c: Ctx): Promise<string> {
   const tag = `Story tag ${Date.now().toString().slice(-6)}`;
 
   // a tag on a CV, from its actions menu
-  const row = page.locator('ul.cvlist li').nth(3);
+  const row = page.locator('ul.cvlist li').nth(1);
   const name = (await row.locator('.cv-l1 b').innerText()).trim();
   await pickAction(page, row.getByRole('button', { name: `Actions for ${name}` }), /^Tags/);
   const picker = page.getByRole('dialog').getByRole('combobox').or(page.getByRole('dialog').getByRole('textbox')).first();

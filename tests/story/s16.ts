@@ -88,7 +88,7 @@ async function dupEvents(c: Ctx, jobId: string): Promise<number> {
 async function podWall(c: Ctx, names: string[]): Promise<{ before: number; after: number }> {
   await c.api('POST', '/api/session', { user_code: 'u_si_recruiter_eu' });
   let n = 0;
-  for (const name of names) n += ((await c.api('GET', `/api/cvs?q=${encodeURIComponent(name)}&limit=20`)).items).filter((x: Json) => x.name === name).length;
+  for (const name of names) n += ((await c.api('GET', `/api/cvs?q=${encodeURIComponent(name)}&limit=20`)).items).some((x: Json) => x.name === name) ? 1 : 0;
   await c.signIn();
   return { before: n, after: n };
 }

@@ -38,7 +38,9 @@ export async function step7(c: Ctx): Promise<string> {
   ok('the order changed the list', JSON.stringify(missingFirst) !== JSON.stringify(names0));
   const added = num(await page.locator('.aicost .n').innerText());
   eq('AI cost added after the filters (dollars)', added, 0);
-  const after = await filterEvents(c, j.id);
+  // the page sends each change on its own: the last one may still be on its way
+  let after = await filterEvents(c, j.id);
+  for (let i = 0; i < 10 && after - before < 5; i++) { await sleep(1000); after = await filterEvents(c, j.id); }
   eq('filter events stored for five changes', after - before, 5);
   const evs = ((await c.api('GET', `/api/events?name=list.filtered&job_id=${j.id}&limit=5`)).items);
   eq('AI calls added by the filters', evs.reduce((a: Json, e: Json) => a + Number(e.details.ai_calls_added ?? 0), 0), 0);

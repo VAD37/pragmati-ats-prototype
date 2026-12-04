@@ -75,8 +75,8 @@ for (const client of clients) {
     const shot = await ctx.shot(`${s.id}-${status === 'PASS' ? 'pass' : status.toLowerCase()}`);
     report(client, s.id, status, reason, shot, Date.now() - t0);
     if (status === 'FAIL' && s.must !== false) failedMust++;
-    // a failed step may leave a dialog open on top of the menu: the next step starts from the home page
-    if (status === 'FAIL') await page.goto(base + '/').catch(() => undefined);
+    // a failed step may leave a dialog open on top of the menu: the next step starts signed in again with the client's own user, at the home page
+    if (status === 'FAIL') await ctx.signIn().catch(() => undefined);
   }
   if (errors.length) process.stdout.write(`note ${client.code}: ${errors.length} page error(s), first: ${errors[0]}\n`);
   await bctx.close(); await browser.close();

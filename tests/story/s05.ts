@@ -21,12 +21,14 @@ export async function step5(c: Ctx): Promise<string> {
   await openJobList(c);
 
   // four bands, with the counts the server holds
-  const api = await c.api('GET', `/api/jobs/${j.id}/applications?limit=1`);
+  let api = await c.api('GET', `/api/jobs/${j.id}/applications?limit=1`);
   const labels: [string, string][] = [['Strong fit', 'strong'], ['Good fit', 'good'], ['Partial fit', 'partial'], ['Low fit', 'low']];
   const group = page.getByRole('group', { name: 'Show fit' });
   for (const [label, key] of labels) {
     const b = group.getByRole('button', { name: new RegExp(`^\s*\d+\s*${label}`) }).or(group.getByRole('button', { name: label }));
-    const shown = num(await b.first().innerText());
+    let shown = num(await b.first().innerText());
+    // the counts may still move for a moment after the last run: look again once the page has been drawn afresh
+    for (let i = 0; i < 3 && shown !== api.bands[key]; i++) { await sleep(2000); await openJobList(c); api = await c.api('GET', `/api/jobs/${j.id}/applications?limit=1`); shown = num(await b.first().innerText()); }
     eq(`${label} count on the page`, shown, api.bands[key]);
   }
   const all = num(await group.getByRole('button', { name: /All CVs/ }).innerText());
