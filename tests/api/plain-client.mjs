@@ -66,7 +66,7 @@ test('plain client', async (check) => {
   const checked = job.criteria.map((x) => ({ ...x, must: x.must && !String(x.tag).startsWith('new:') && ++n <= 8 }));
   job = await c.ok('PUT', `/api/jobs/${job.id}/criteria`, { criteria: checked });
   job = await c.ok('POST', `/api/jobs/${job.id}/confirm`);
-  check(job.status === 'confirmed' && job.pay_band === 'nw_rank_store', `step 1: confirmed (${job.status}, rank ${job.pay_band})`);
+  check(job.status === 'confirmed' && job.pay_band === 'nw_rank_management', `step 1: confirmed (${job.status}, rank ${job.pay_band})`);
 
   // Step 2: an upload run from one of its own sources.
   const files = manifest().filter((f) => f.client === 'silico' && f.role === 'data' && !(f.flags || []).includes('bad_file')).slice(0, 4);
