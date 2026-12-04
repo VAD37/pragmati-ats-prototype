@@ -1,0 +1,38 @@
+
+- Why we have the word demo everywhere. Treat this as real Product pilot pls. (maybe only first home page is acceptable for showing demo information)
+## suggestion improvement QOL
+- why tag is dropdown? what happen if we have > 100 tags invented. Can we even search by tags?
+- where is my notification? how do I know what have been done recently
+- how do I know different CV? what if they have same name, same tittle
+- what happen if our DB have >1000CV and it is out-of-date?
+- how do one reuse old CV from previous jobs, or slightly different JD?
+- how do one even filter old CV away? out of date?
+- Silico, Carbon bank login should have single user right? Single user here is Recruiter user. they should have full admin right to do everything, change anything, do everything within access. Idk why we have signin persona bullshit follow dataroom. This is just a simple demo between 2 pilot programs to showcase that it can handle AI screening and massive CV uploading and solving workflows problems
+- I think we forget about language compabilities issue of user. User is Vietnamese, and maybe English as well.
+- is it possible to have multiple color theme switch on UI/UX
+- Why I cant edit Job description? where is job title, full description go
+## problems
+- Why i need to download PDF, raw file? isnt law forbid us keeping cache on local machine? where is preview on web
+- Demo signin page: I dont remember name, also dont recall what is special between normal user, pods??. I only know about Silico and Carbon Bank. why would I care about 10 different people workflow, views. why demo is simply a super users to testing everything under happy path
+- UI/UX: I cant read text well. I didnt know I am working at Carbon bank or Silico demo (where is fake logo)
+- mock data didnt follow dataroom?
+  - example: carbon bank have over >40 branch right. maybe some main branch and dedicated workspace too. Why "team", who control bank/team, who is manager signature of these team?
+  - example: silico have >10 clients
+  - who can edit original mock schema data live? can admin/setting edit all mock data loaded inside demo? (i think it should be right? just a normal routine check without going through support or code changes, code edit)
+- I consider anything that would cost support time, people time to edit config would be a crime and cost cut. Example: i dont even know which name under sign-in is poweruser,admin, what special about them, or even know which one belong to which company.
+- Why the heck we have multiple account sign in from multiple pods? arent it all shared by same single user who handle multiple clients data?
+- I want Hyperplexed persona, role to improve all UI/UX flows. where all animation and fun stuff go? (can we have skills from this guy to help frontend design? https://github.com/githyperplexed)
+- User failed to create a Job description and see where it go. JD from template? where is the template?
+- CV demo mock database should have > 100 CV right? included 25 real one too
+- where is massive > 1000 CV db of silico receiving every quarter?
+- Look at real work loads. It normal to have >100 CV for junior jobs apply within 2 days. Even stop limit from having more CV rights?
+- mock data in demo should included original CV by real engineer right?
+- workflows import >100 CV at one should included a test module where it try import manual trigger source from topCV, linkledln,etc as test?
+## 4 Dec evening (recorded as rows 26 to 32 of .agents/owner-feedback.md)
+- Carbon bank requirement is running on low hardware machine, low RAM, lowvram, small screen 1300p. UX suppose to be instant, turn off all fancy stuff like animation
+- Activity log click didnt show full log json, or full text log. not all logs can fit When, what happened right. also why Logs follow format of When,What happened,CV,Job,WHo???. Logs here is whole system log that show what happening for whole system. --> same reasoning apply with Runs/Jobs
+- why uploads CVs is pick a source? Isnt upload default hand manual upload?
+- i though we have a module to allow UI/UX showup to support new upload area where it can check how many new CV showup in other sources (external one like linkedln) -> can instantly upload it from mock database or we fake data.
+- I have no clue where all the fake CV uploads, zip file coming from. I have no clue where is our evals, mock upload data. thats why we have module which included Mock Module allow us one click upload random CV for AI test run so nobody have to drop anything. random CV is just a real pdf file we prep under mockdata. a pdf that didnt collide with any uploaded data yet with 10% repeat hit rate -> also allow spam click and abuse.
+- Why the heck we have `When the people agreed` area drop down? where is the desscription? -> this shit is unnecessary for power user of recruiter right? only belong to settings?? why it belong to upload CV?
+- why somany UI,UX click flow require me click several time to get to actions I want? (i like calendar dropdown just to pick a few days away everytime-- like when shortlist expire)
