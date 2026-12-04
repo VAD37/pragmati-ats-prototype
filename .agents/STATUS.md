@@ -53,11 +53,13 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 `server-fix-7` (`server-fix-7-report.md`, done 05:40, live on 891388e, data kept, seed rerun exit 0): referee names hidden from the AI and at every shared level, the scan fails if one is left (mask.v5, row 53; the new tests were not run against the old code); the proxy retries a failed dial for 15 s, the api runs 12 threads with a pool of 6 (row 55; the 502 was not reproduced locally, so the cause on the node is not proven); the seed waits for the site and finishes a half-made run; a golden set for the plain client (row 54). All 37 API files on a clean reset. Not gated.
 
+**Gate 4, third run, narrow** (`gate4-r3.md`, 4c31e1c; on live at 891388e after a reset): must steps passing for both pilots: **21 of 23** (Silico no failing step; Carbon Bank fails step 4: 28 identity-hidden events for 29 CVs read, new at this commit, row 56; P4 skipped on live by rule). The plain client: 20 pass, 1 fail (step 8, on the story's own text check; its AI check page shows a golden set and a round; row 57), 2 skip. 502 answers in the three story logs: 0 (row 55 closed on this sample). Scan of 9,364 stored rows (events, AI usage, AI calls) for the fixtures' names, referees included, emails, phones, ids: 0 hits (row 53 closed on live); the referee line of one CV as sent to the AI reads "Referee: [NAME], [PHONE]", employers and skills kept. Live left reset and seeded at 06:18 (seed exit 0, both pilots' AI limit $10, health ok).
+
 Running now:
-- **Gate 4, third run, narrow** (Sonnet, from 05:42, 45 minutes) -> `gate4-r3.md`: on live at 891388e after a reset: the story for three clients, the 502 count, the scan for the referee name, the plain client's AI check; leaves live reset and seeded for the clinic.
+- `server-fix-8` (Sonnet, from 05:55, 35 minutes, local stack): the cause of Carbon Bank's step 4 on mask.v5; it pushes only after the gate's stories on live have ended.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Next: the delivery owner updates the three failing rows from `gate4-r3.md`.
+Next: Carbon Bank's story once more on live after that fix deploys; then the delivery owner updates the page from the third run.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
@@ -65,7 +67,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 22 of 23 on the live site at 6572cf6 (`gate4-r2.md`; P4 skipped on live by rule). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 21 of 23 on the live site at 891388e (`gate4-r3.md`; step 4 for Carbon Bank, P4 skipped by rule); 22 of 23 at 6572cf6 (`gate4-r2.md`). Slices tagged: 0 of 3. Inbox items open: 7. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
