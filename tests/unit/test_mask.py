@@ -395,3 +395,19 @@ def test_a_referee_is_hidden_in_every_shared_level() -> None:
     shown = M._apply("Người tham chiếu: Đặng Anh Toàn, 0912 345 678", [s for s in sp if s[2] in ("phone", "referee")])
     assert shown == "Người tham chiếu: [NAME], [PHONE]"
     assert share  # the shared view reads the same spans and always hides found_by "referee"
+
+
+def test_a_references_heading_at_the_end_of_a_page_does_not_reach_the_next_page() -> None:
+    # gate 4 r3 (row 56): "NGƯỜI THAM CHIẾU" ends page 3, page 4 opens with the name then a title in capitals; the
+    # scan read the pages as one text and took "Regional Branch" for a referee, so the CV stopped with no event.
+    pages = [
+        {"page": 1, "lines": ["Nguyễn Văn An", "Giám đốc chi nhánh", "Email: an@example.com"]},
+        {"page": 2, "lines": ["NGƯỜI THAM CHIẾU", "Có thể cung cấp người tham chiếu khi được yêu cầu."]},
+        {"page": 3, "lines": ["Nguyễn Văn An", "Regional Branch Director", "Phone: 0912 345 678"]},
+    ]
+    m = M.mask_cv(pages)
+    assert m["scan_ok"] is True
+    assert [ln["text"] for ln in m["lines"] if ln["page"] == 3][1] == "Regional Branch Director"
+    # a referee left after the heading on the same page still fails the scan
+    assert M.scan("NGƯỜI THAM CHIẾU\nĐặng Anh Toàn\fSkills", []) is False
+    assert M.scan("NGƯỜI THAM CHIẾU\n\fRegional Branch Director", []) is True

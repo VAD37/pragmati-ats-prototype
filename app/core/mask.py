@@ -232,9 +232,13 @@ def _apply(text: str, spans: list[tuple[int, int, str]]) -> str:
 def scan(text: str, tokens: list[str], values: Values | None = None, referees: list[str] | None = None) -> bool:
     """True when the masked text holds none of the person's values and no layer 1 hit the AI part blocks on, and no
     referee's name is left (one the mask step found, or one the referee rules still find in the text)."""
+    # A form feed ends a page: the referee rules run per page, as the mask step does (a references heading at the end
+    # of one page must not reach the first lines of the next).
+    pages = text.split("\f")
+    text = text.replace("\f", "\n")
     if P.layer1_hits(text, P.LAST_SCAN) or any(rx.search(text) for _, rx in values or []):
         return False
-    if any(P.referee_spans(text.split("\n"))):
+    if any(any(P.referee_spans(pg.split("\n"))) for pg in pages):
         return False
     folded = P.fold(text)
     if any(re.search(rf"(?<![\w]){re.escape(P.fold(r))}(?![\w])", folded) for r in referees or [] if r):
@@ -267,12 +271,13 @@ def mask_cv(
     tokens = _name_tokens(names, extra_tokens or []) if names else []
     values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
-    all_text = []
+    all_text = []  # per page, the masked lines; a held-back line stays as an empty one so the lines keep their places
     learned = learned_employers(pages)
     ref_names: list[str] = []
     for p in pages:
         plines = p.get("lines") or []
         refs = P.referee_spans(plines)
+        page_text: list[str] = []
         for n, raw in enumerate(plines, start=1):
             ref_names += [raw[a:b] for a, b in refs[n - 1]]
             sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1])
@@ -294,9 +299,9 @@ def mask_cv(
             lines.append(
                 {"page": p["page"], "line": n, "line_id": line_id(p["page"], n), "text": masked, "held_back": hb}
             )
-            if not hb:
-                all_text.append(masked)
-    ok = bool(name) and scan("\n".join(all_text), tokens, values, ref_names)
+            page_text.append("" if hb else masked)
+        all_text.append("\n".join(page_text))
+    ok = bool(name) and scan("\f".join(all_text), tokens, values, ref_names)
     return {
         "lines": lines,
         "spans": spans,
