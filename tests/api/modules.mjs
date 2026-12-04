@@ -4,8 +4,6 @@
 import { Client, LEAD, test } from './lib.mjs';
 
 const CARBON = ['hcm', 'light_screen', 'carbon_numbers', 'linkedin', 'mock_import', 'mock_notify'];
-// Packages other builders write (server-c, server-b): until theirs land, the list shows the seed row with a plain "not installed" line.
-const OTHERS = ['carbon_numbers', 'silico_numbers', 'linkedin', 'mock_import', 'mock_notify'];
 const SILICO = ['silico_pod_wall', 'silico_client_review', 'silico_placed_person', 'silico_numbers', 'linkedin', 'mock_import', 'mock_notify'];
 
 /** @param {Client} c @param {any} job @returns {Promise<any>} */
@@ -21,11 +19,12 @@ test('modules', async (check) => {
   // The lists.
   const mc = await cb.ok('GET', '/api/modules');
   check(mc.total === 6 && mc.items.map((/** @type {any} */ m) => m.name).join() === CARBON.join(), `Carbon Bank has 6 modules in order (${mc.items.map((/** @type {any} */ m) => m.name).join(', ')})`);
-  check(mc.items.every((/** @type {any} */ m) => typeof m.title === 'string' && m.title && typeof m.description === 'string' && m.description.length > 20 && (OTHERS.includes(m.name) || !/not installed/.test(m.description)) && m.on === true), 'each has a title, a plain description and is on');
+  check(mc.items.every((/** @type {any} */ m) => typeof m.title === 'string' && m.title && typeof m.description === 'string' && m.description.length > 20 && !/not installed/.test(m.description) && m.on === true), 'each has a title, a plain description and is on');
   check(mc.items.every((/** @type {any} */ m, /** @type {number} */ i) => m.position === i + 1), 'positions run 1 to 6');
+  check(mc.items.every((/** @type {any} */ m) => m.translations?.vi?.title && m.translations.vi.description.length > 20), 'every module sends its Vietnamese title and line under translations.vi');
   const ms = await si.ok('GET', '/api/modules');
   check(ms.total === 7 && ms.items.map((/** @type {any} */ m) => m.name).join() === SILICO.join(), `Silico has 7 modules in order (${ms.items.map((/** @type {any} */ m) => m.name).join(', ')})`);
-  check(ms.items.every((/** @type {any} */ m) => m.description && (OTHERS.includes(m.name) || !/not installed/.test(m.description)) && m.on === true), 'each of Silico\'s has a plain description and is on');
+  check(ms.items.every((/** @type {any} */ m) => m.description && !/not installed/.test(m.description) && m.on === true), 'each of Silico\'s has a plain description and is on');
   check(!ms.items.some((/** @type {any} */ m) => /hcm|light_screen/.test(m.name)) && !mc.items.some((/** @type {any} */ m) => /^silico_/.test(m.name)), 'no module of the other pilot is listed');
   const hcmBefore = mc.items[0];
 
@@ -84,6 +83,7 @@ test('modules', async (check) => {
   const after = (await cb.ok('GET', '/api/modules')).items.find((/** @type {any} */ m) => m.name === 'hcm');
   check(hcmBefore.last === null || hcmBefore.last.event === 'module.confirmed', 'before: nothing, or an older answer');
   check(after.last && after.last.event === 'module.confirmed' && /continue/i.test(after.last.text) && !!after.last.at, `after: HCM's last action is the answer given (${after.last?.text})`);
+  check(after.last.code === 'module.confirmed' && after.last.values?.reason === 'position_missing' && after.last.values?.action === 'job.confirm' && !('module' in after.last.values), `after: the last line comes with a stable code and its values (${after.last.code} ${JSON.stringify(after.last.values)})`);
   const none = (await si.ok('GET', '/api/modules')).items.find((/** @type {any} */ m) => m.name === 'silico_placed_person');
   check(none.last === null || none.last.event === 'person.restricted', 'Silico: the placed-person module has nothing from HCM in its line');
 

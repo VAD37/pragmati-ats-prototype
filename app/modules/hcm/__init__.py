@@ -107,3 +107,10 @@ def job_refs(core: Core) -> list[dict]:
             }
         )
     return out
+
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "HCM",
+    "description": "Kiểm tra vị trí của từng công việc trong HCM, hệ thống nhân sự. Khi vị trí thiếu hoặc không có ngân sách, hệ thống hỏi có tiếp tục không.",
+}

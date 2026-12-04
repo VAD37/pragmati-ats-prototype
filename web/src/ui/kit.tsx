@@ -288,10 +288,13 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 /** A dialog keeps focus inside while it is open (Tab and Shift+Tab wrap), closes on Escape, and gives focus back to what opened it. */
-export function Dialog({ title, children, onClose, footer }: { title: string; children: ReactNode; onClose: () => void; footer: ReactNode }) {
+/** `modal`: Escape and a click on the dimmed page do not close it; only its own buttons do (a dialog that shows something once, or is busy). */
+export function Dialog({ title, children, onClose, footer, modal }: { title: string; children: ReactNode; onClose: () => void; footer: ReactNode; modal?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose; // a new onClose each render must not move focus again
+  const hold = useRef(!!modal);
+  hold.current = !!modal;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const box = ref.current;
@@ -299,7 +302,7 @@ export function Dialog({ title, children, onClose, footer }: { title: string; ch
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        close.current();
+        if (!hold.current) close.current();
       }
       if (e.key !== 'Tab' || !box) return;
       const els = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null || x === document.activeElement);
@@ -325,7 +328,7 @@ export function Dialog({ title, children, onClose, footer }: { title: string; ch
     };
   }, []);
   return createPortal(
-    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && close.current()}>
+    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && !hold.current && close.current()}>
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref} tabIndex={-1}>
         <header>
           <h2 id="dlg-title">{title}</h2>

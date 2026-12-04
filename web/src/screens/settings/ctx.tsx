@@ -9,6 +9,8 @@ interface Ctx {
   load: Load<Settings>;
   /** Read the settings and the session again, after any change. */
   changed: () => Promise<void>;
+  /** Read the settings again and nothing else (no session refresh, so the page keeps its place). */
+  reread: () => Promise<void>;
   /** Save one setting by key, then read again. */
   put: <T>(key: SettingKey, value: T) => Promise<void>;
 }
@@ -30,9 +32,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
     await refresh();
   };
+  const reread = async () => {
+    try {
+      load.set(await admin.settings());
+    } catch {
+      load.reload();
+    }
+  };
   const put = async <T,>(key: SettingKey, value: T) => {
     await admin.setValue(key, value);
     await changed();
   };
-  return <C.Provider value={{ load, changed, put }}>{children}</C.Provider>;
+  return <C.Provider value={{ load, changed, reread, put }}>{children}</C.Provider>;
 }

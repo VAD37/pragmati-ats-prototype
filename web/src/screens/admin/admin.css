@@ -17,7 +17,7 @@
 
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .rowline { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.grow { flex: 1 1 auto; min-width: 0; }
+.rowline > .grow { flex: 1 1 auto; min-width: 0; }
 .save-note { font-size: var(--fs-s); color: var(--ink-3); min-height: 20px; }
 .save-note.ok { color: var(--strong-ink); }
 .save-note.bad, .field-msg.bad { color: var(--error-ink); }
@@ -44,9 +44,6 @@
 .uedit { margin: 0 0 var(--sp-3) 38px; padding: var(--sp-4); background: var(--well); border: 1px solid var(--line); border-radius: var(--r-m); display: grid; gap: var(--sp-4); }
 .uedit h3 { font-size: var(--fs-m); margin-bottom: var(--sp-2); }
 .mgrs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip-x { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 4px 0 10px; border-radius: 15px; background: var(--act-soft); color: var(--act-ink); font-size: var(--fs-s); font-weight: 500; }
-.chip-x button { border: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; color: inherit; font-size: 16px; line-height: 1; }
-.chip-x button:hover { background: var(--act-line); }
 .route { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); counter-reset: rt; }
 .route li { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
 .route .stepno { min-width: 74px; font-weight: 600; color: var(--ink-2); font-size: var(--fs-s); }

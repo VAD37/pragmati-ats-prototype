@@ -1,4 +1,5 @@
 import type { ClientUi } from '../api/types';
+import { store } from './store';
 
 // The low-hardware look (DONE 85). Driven only by data: `session.client.ui` ({motion: "off" | "full", density: "compact" | "normal"}),
 // which the client's light-screen module sets. Two attributes on the root element; the CSS at the end of styles.css does the rest
@@ -15,7 +16,7 @@ export function applyUi(ui: ClientUi | null | undefined) {
   if (root.dataset.motion !== motion) root.dataset.motion = motion;
   if (root.dataset.density !== density) root.dataset.density = density;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ motion, density }));
+    store.set(KEY, JSON.stringify({ motion, density }));
   } catch {
     /* storage may be off: the look still applies for this tab */
   }
@@ -24,7 +25,7 @@ export function applyUi(ui: ClientUi | null | undefined) {
 /** Before the first render: the look of the last session on this machine. */
 export function startUi() {
   try {
-    const saved: ClientUi | null = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const saved: ClientUi | null = JSON.parse(store.get(KEY) || 'null');
     applyUi(saved);
   } catch {
     applyUi(null);

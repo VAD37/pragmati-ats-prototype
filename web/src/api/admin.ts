@@ -93,12 +93,11 @@ export interface TemplateFull {
   title: string;
   level: string;
   pay_band?: string | null;
-  unit?: Named | null;
   text?: string;
   criteria: TemplateCriterion[];
   criteria_count: number;
 }
-export type TemplateBody = { title: string; level?: string; pay_band?: string | null; unit_id: string; text?: string; criteria: TemplateCriterion[] };
+export type TemplateBody = { title: string; level?: string; pay_band?: string | null; unit_id?: string; text?: string; criteria: TemplateCriterion[] };
 
 // ---------- Erasing ----------
 export interface Receipt {
@@ -118,7 +117,8 @@ export interface Receipt {
 
 // ---------- Operations and numbers ----------
 export interface Ops {
-  at: string;
+  /** When the server read it: epoch seconds, as the real server sends it (api.md's own rule of ISO times is not kept here). */
+  at: number;
   runs: { running: number; waiting_files: number };
   work: { kind: string; ready: number; running: number; failed: number }[];
   last_run?: { id: string; kind: string; status: string; total: number; ok: number; skipped: number; failed: number; seconds: number; ai_calls: number; cost_usd: number } | null;
@@ -172,6 +172,8 @@ export interface WaitingSource {
   source: { id: string | null; name: string; kind: string };
   waiting: number | null;
   max_per_pull: number;
+  /** `all`: one click takes everything that waits; `count`: one click takes a batch, however many wait (a count is no use to show). */
+  pick?: 'all' | 'count';
   last: { at: string; count: number; run_id: string } | null;
   up: boolean;
   installed?: boolean;

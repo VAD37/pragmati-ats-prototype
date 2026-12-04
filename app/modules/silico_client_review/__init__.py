@@ -13,3 +13,9 @@ LAST = {
     "link.made": "Sent a shortlist to the end client",
     "review.confirmed": "The recruiter confirmed what the end client answered",
 }
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "Duyệt ẩn danh của khách hàng",
+    "description": "Gửi cho khách hàng cuối một shortlist đã ẩn tên và thông tin liên lạc, rồi nhận câu trả lời có, chờ hoặc không của họ.",
+}

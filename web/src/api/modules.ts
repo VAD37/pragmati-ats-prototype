@@ -4,12 +4,15 @@ import { call, errorOf, send, FieldError } from './calls';
 import { reportStatus } from './signout';
 import type { Job, NewJob } from './types';
 
+/** What a module last did: the English line, and a stable code with plain values so a screen can word it in either language. */
+export type ModuleLast = { at: string; text: string; code: string; values: Record<string, string | number> };
 export type ModuleCard = {
   code: string;
-  name: string; // the server's words, shown unchanged unless the dictionary knows the code
-  description: string;
+  name: string; // the server's title, in English
+  description: string; // the server's line, in English
+  translations: Record<string, { title: string; description: string }>; // `{vi: {title, description}}` when the module has them
   enabled: boolean;
-  last: { at: string; text: string } | null;
+  last: ModuleLast | null;
 };
 
 type Raw = Record<string, unknown>;
@@ -21,12 +24,20 @@ function card(r: Raw): ModuleCard {
   const last = rec(r.last ?? r.last_action ?? r.last_did);
   const at = last ? str(last.at ?? last.when ?? last.time) : '';
   const text = last ? str(last.text ?? last.summary ?? last.what ?? last.name ?? last.message) : '';
+  const values: ModuleLast['values'] = {};
+  for (const [k, v] of Object.entries(rec(last?.values) ?? {})) if (typeof v === 'string' || typeof v === 'number') values[k] = v;
+  const translations: ModuleCard['translations'] = {};
+  for (const [l, v] of Object.entries(rec(r.translations) ?? {})) {
+    const x = rec(v);
+    if (x) translations[l] = { title: str(x.title), description: str(x.description) };
+  }
   return {
     code: str(r.name ?? r.code ?? r.module),
     name: str(r.title ?? r.name),
     description: str(r.description ?? r.does ?? r.about),
+    translations,
     enabled: typeof r.on === 'boolean' ? r.on : typeof r.enabled === 'boolean' ? r.enabled : str(r.state ?? r.status) !== 'off',
-    last: at || text ? { at, text } : null,
+    last: at || text ? { at, text, code: last ? str(last.code ?? last.event) : '', values } : null,
   };
 }
 

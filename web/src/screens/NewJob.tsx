@@ -5,6 +5,7 @@ import { calls, FieldError } from '../api/calls';
 import { makeJobAsking, type ConfirmNeeded } from '../api/modules';
 import type { NewJob as NewJobBody, Template } from '../api/types';
 import { useMe } from '../session';
+import { store } from '../ui/store';
 import { Dialog, toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
 import { unitLabel, unitTree } from '../ui/brand';
@@ -49,11 +50,13 @@ export function NewJob() {
   const unitKey = `lastUnit:${me.client.code}`;
   const [unit, setUnit] = useState(() => {
     if (me.units.length === 1) return me.units[0].id;
-    const last = localStorage.getItem(unitKey);
+    const last = store.get(unitKey);
     return me.units.find((u) => u.id === last)?.id ?? '';
   });
   const [pos, setPos] = useState('');
   const [refText, setRefText] = useState('');
+  // A client with a list may still type a reference by hand (the contract allows any text; its module may ask about it).
+  const [byHand, setByHand] = useState(false);
   const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
   const [title, setTitle] = useState('');
   const [titleEdited, setTitleEdited] = useState(false);
@@ -72,9 +75,9 @@ export function NewJob() {
   }, [noTemplates]);
   const posList = refItems.data?.items || [];
   // A reference picked from the client's list: the unit comes with it.
-  const fromList = refList && (refRequired || posList.length > 0);
+  const fromList = refList && !byHand && (refRequired || posList.length > 0);
   // A reference typed as the client's system writes it; the unit is picked as usual.
-  const typedRef = !!ref && !refList;
+  const typedRef = !!ref && (!refList || byHand);
   const label = ref?.label || '';
   const picked = fromList ? posList.find((p) => p.id === pos) : undefined;
   const unitId = picked ? picked.unit_id : unit;
@@ -107,7 +110,7 @@ export function NewJob() {
       }
       const job = r.job;
       if (body.made_from === 'file' && f) await api.jobFile(job.id, f);
-      if (me.units.length > 1) localStorage.setItem(unitKey, body.unit_id);
+      if (me.units.length > 1) store.set(unitKey, body.unit_id);
       markNew(job.id);
       toast(t('nj.made', { title: job.title }));
       nav(`/jobs/${job.id}`);
@@ -224,6 +227,24 @@ export function NewJob() {
 
         {fromList && from !== 'hr' && positionSelect}
         {typedRef && refInput}
+        {refList && (
+          <p className="hint" style={{ marginTop: -8 }}>
+            <button
+              type="button"
+              className="linkbtn"
+              aria-pressed={byHand}
+              onClick={() => {
+                setByHand(!byHand);
+                setPos('');
+                setRefText('');
+                setFrom((f) => (f === 'hr' ? 'template' : f));
+                setError(null);
+              }}
+            >
+              {byHand ? t('nj.refFromList', { label }) : t('nj.refByHand', { label })}
+            </button>
+          </p>
+        )}
         {!fromList && me.units.length > 1 && (
           <label className="field" style={{ maxWidth: 520 }}>
             <span>{unitLabel(me.units)}</span>
@@ -388,12 +409,12 @@ export function NewJob() {
       </form>
       {ask && (
         <Dialog
-          title={t('hcm.title')}
+          title={t('ask.title')}
           onClose={pickAnother}
           footer={
             <>
               <button className="btn" onClick={pickAnother}>
-                {t('hcm.back')}
+                {t('ask.back')}
               </button>
               <button
                 className="btn primary"
@@ -403,14 +424,14 @@ export function NewJob() {
                   void send({ ...a.body, confirmed: true }, a.file);
                 }}
               >
-                {t('hcm.go')}
+                {t('ask.go')}
               </button>
             </>
           }
         >
           <p>{ask.q.question}</p>
           <p className="hint" style={{ marginTop: 8 }}>
-            {t('hcm.note')}
+            {t('ask.note')}
           </p>
         </Dialog>
       )}

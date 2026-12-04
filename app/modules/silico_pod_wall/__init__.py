@@ -8,3 +8,9 @@ this client and holds the setting it stands for: `unit_kind`, the kind of unit t
 NAME = "silico_pod_wall"
 TITLE = "Client pod wall"
 DESCRIPTION = "Keeps each end client's pod apart: a recruiter sees only the pods they are given."
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "Tường ngăn nhóm khách hàng",
+    "description": "Giữ nhóm của từng khách hàng cuối tách biệt: một nhà tuyển dụng chỉ thấy các nhóm được giao cho họ.",
+}

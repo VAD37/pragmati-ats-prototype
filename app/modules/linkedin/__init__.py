@@ -19,3 +19,9 @@ IMPORT = {
     "share": "even",  # the files this source holds: every second one of the mock's list
     "pick": "all_waiting",  # a click takes everything that waits: no cap (owner: more than 100 CVs in one import)
 }
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "LinkedIn",
+    "description": "Cho biết có bao nhiêu CV mới đang chờ trên LinkedIn và nhập chúng vào một công việc chỉ với một lần bấm, qua đúng các bước của một lần tải lên.",
+}

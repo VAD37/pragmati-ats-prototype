@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPerson } from '../../api/share';
 import { t, tn } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
@@ -27,10 +27,9 @@ function whyOf(e: unknown): Why {
 }
 
 export default function Guest() {
-  const { code: fromPath } = useParams();
   const { hash } = useLocation();
-  // The code can ride after # (so it reaches no server log) or sit in the path.
-  const code = (fromPath || hash.replace(/^#/, '')).trim();
+  // The code rides after # only, so it reaches no server log and no proxy log; a code in the path is not read.
+  const code = hash.replace(/^#/, '').trim();
   const [list, setList] = useState<GuestList | null>(null);
   const [note, setNote] = useState<Why | null>(null);
   const [client, setClient] = useState<GuestClient | null>(null);

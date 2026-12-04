@@ -42,7 +42,7 @@ export function ImportPanel({ jobId }: { jobId: string }) {
         <p className="hint">{t('imp.lede')}</p>
       </div>
       {load.data.items.map((m) => {
-        const sample = m.module === 'mock_import';
+        const sample = m.pick === 'count';
         const off = m.installed === false || !m.up;
         const empty = !off && (m.waiting ?? 0) === 0;
         return (

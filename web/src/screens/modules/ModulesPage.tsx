@@ -1,32 +1,40 @@
-import { listModules, type ModuleCard } from '../../api/modules';
+import { listModules, type ModuleCard, type ModuleLast } from '../../api/modules';
 import { Empty, Show, ago, useLoad, when } from '../../ui/kit';
-import { isKey, t, tn } from '../../i18n';
+import { getLang, isKey, t, tn } from '../../i18n';
 
 // DONE 83: the signed-in client's modules, one card each: its name, one plain line of what it does, on or off,
 // and what it last did and when. From GET /api/modules. A client with none runs on the core alone.
-// The words of a module the product knows by code come from the dictionary (both languages); any other shows the server's words.
+// The page words nothing by module name: the title and the line come from the server (English), or from its `translations` in
+// Vietnamese. What a module last did comes as a stable code and plain values; a dictionary word for the code is used when there is one,
+// else the server's English line.
 
-// A module's code may carry its client's name as a first part ("<client>_pod_wall"): the words are looked up by the full code, then without that part.
-const word = (kind: 'n' | 'd', m: ModuleCard) => {
-  const full = `mod.${kind}.${m.code}`;
-  const short = `mod.${kind}.${m.code.split('_').slice(1).join('_')}`;
-  const k = isKey(full) ? full : isKey(short) ? short : null;
-  return k ? t(k) : kind === 'n' ? m.name || m.code : m.description;
+const ownWords = (m: ModuleCard) => {
+  const l = getLang();
+  const own = l === 'en' ? undefined : m.translations[l];
+  return { title: own?.title || m.name || m.code, line: own?.description || m.description };
 };
 
+function lastLine(last: ModuleLast) {
+  const k = `last.${last.code}`;
+  if (!isKey(k)) return last.text;
+  const said = t(k, last.values);
+  return said.includes('{') ? last.text : said;
+}
+
 function Card({ m }: { m: ModuleCard }) {
+  const own = ownWords(m);
   return (
     <li className="modcard panel panel-pad">
       <div className="row">
-        <h2 className="grow">{word('n', m)}</h2>
+        <h2 className="grow">{own.title}</h2>
         <span className={`modstate ${m.enabled ? 'on' : 'off'}`}>{m.enabled ? t('mod.on') : t('mod.off')}</span>
       </div>
-      <p className="muted">{word('d', m)}</p>
+      <p className="muted">{own.line}</p>
       <div className="modlast">
         <span className="hint">{t('mod.last')}</span>
         {m.last ? (
           <p>
-            {m.last.text}
+            {lastLine(m.last)}
             {m.last.at && (
               <>
                 {' '}

@@ -4,6 +4,7 @@ import { useMe } from '../../session';
 import { Failed, Loading, useLoad } from '../../ui/kit';
 import { t, tn } from '../../i18n';
 import { ConfirmRemove, InlineText, PickSave, SaveNote, Section, useSave } from './parts';
+import { useSettings } from './ctx';
 
 // Job templates: a saved job to start from. Title, level and every criterion are edited where they stand; each change is saved at once.
 const KINDS = ['skill', 'years', 'certificate', 'language', 'field'] as const;
@@ -14,6 +15,7 @@ export function Templates() {
   const [open, setOpen] = useState<string | null>(null);
   const [removing, setRemoving] = useState<TemplateFull | null>(null);
   const me = useMe();
+  const { load: sl, reread } = useSettings();
   const [title, setTitle] = useState('');
   const [unitId, setUnitId] = useState(me.units[0]?.id || '');
   const add = useSave();
@@ -27,6 +29,7 @@ export function Templates() {
           if (made) {
             setTitle('');
             list.reload();
+            await reread(); // the new template's unit comes from this read: open the editor after it
             setOpen(made.id);
           }
         }}
@@ -65,13 +68,13 @@ export function Templates() {
                   {t('set.remove')}
                 </button>
               </div>
-              {open === tp.id && <TemplateEditor tp={tp} onChanged={list.reload} />}
+              {open === tp.id && <TemplateEditor tp={tp} unit={sl.data?.templates.find((x) => x.id === tp.id)?.unit ?? null} onChanged={() => (list.reload(), void reread())} />}
             </li>
           ))}
         </ul>
       )}
       {removing && (
-        <ConfirmRemove title={t('tpl.removeTitle', { name: removing.title })} onClose={() => setRemoving(null)} onYes={async () => { await admin.deleteTemplate(removing.id); list.reload(); }}>
+        <ConfirmRemove title={t('tpl.removeTitle', { name: removing.title })} onClose={() => setRemoving(null)} onYes={async () => { await admin.deleteTemplate(removing.id); list.reload(); void reread(); }}>
           <p>{t('tpl.removeBody')}</p>
         </ConfirmRemove>
       )}
@@ -79,12 +82,13 @@ export function Templates() {
   );
 }
 
-function TemplateEditor({ tp, onChanged }: { tp: TemplateFull; onChanged: () => void }) {
+/** `unit`: the template's own unit, from the settings read (`GET /api/job-templates` does not carry it). It is never guessed: with none known, none is sent. */
+function TemplateEditor({ tp, unit, onChanged }: { tp: TemplateFull; unit: { id: string; name: string } | null; onChanged: () => void }) {
   const me = useMe();
   const save = useSave();
   const crit = tp.criteria || [];
   /** The whole template is sent each time (`PUT` replaces it), with one part changed. */
-  const body = (patch: Partial<TemplateBody>): TemplateBody => ({ title: tp.title, level: tp.level, pay_band: tp.pay_band ?? null, unit_id: tp.unit?.id || me.units[0]?.id || '', text: tp.text, criteria: crit, ...patch });
+  const body = (patch: Partial<TemplateBody>): TemplateBody => ({ title: tp.title, level: tp.level, pay_band: tp.pay_band ?? null, unit_id: unit?.id, text: tp.text, criteria: crit, ...patch });
   const send = async (patch: Partial<TemplateBody>) => {
     await admin.putTemplate(tp.id, body(patch));
     onChanged();
@@ -99,7 +103,7 @@ function TemplateEditor({ tp, onChanged }: { tp: TemplateFull; onChanged: () => 
         <InlineText label={t('tpl.level')} hideLabel={false} value={tp.level} field="level" max={40} width={200} onSave={(v) => send({ level: v })} />
         <span className="inl">
           <span className="field-label">{t('tpl.unit')}</span>
-          <PickSave label={t('tpl.unit')} value={tp.unit?.id || ''} options={me.units.map((u) => ({ value: u.id, label: u.name }))} onSave={(v) => send({ unit_id: v })} />
+          <PickSave label={t('tpl.unit')} value={unit?.id || ''} options={me.units.map((u) => ({ value: u.id, label: u.name }))} onSave={(v) => send({ unit_id: v })} />
         </span>
       </div>
       <div>

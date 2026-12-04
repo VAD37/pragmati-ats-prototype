@@ -397,6 +397,8 @@ export const en = {
   'nj.refOptional': '{label} (if there is one)',
   'nj.refMissing': '{label}: type it as your system writes it.',
   'nj.refHint': 'As your own system writes it.',
+  'nj.refByHand': 'Type the {label} by hand instead',
+  'nj.refFromList': 'Pick the {label} from the list instead',
   'common.and': 'and',
   'common.or': 'or',
   'signin.ended': 'Your session ended. Open your client again to go on where you were.',

@@ -21,3 +21,9 @@ IMPORT = {
     "default_count": 10,
     "repeat_in": 10,  # about one in ten is a repeat
 }
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "CV mẫu",
+    "description": "Nhập một số CV mẫu chuẩn bị sẵn chỉ với một lần bấm, khoảng một phần mười là CV lặp lại, để thử một đợt xử lý mà không cần thả tệp.",
+}

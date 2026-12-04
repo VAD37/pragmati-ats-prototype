@@ -11,4 +11,13 @@ DESCRIPTION = (
     "Shows a message on screen and a line in the log when something needs a person, such as a link opened or "
     "answered. Nothing is really sent."
 )
-LAST = {"link.opened": "Told the sender a reviewer opened a link", "review.answered": "Told the sender a reviewer answered"}
+LAST = {
+    "link.opened": "Told the sender a reviewer opened a link",
+    "review.answered": "Told the sender a reviewer answered",
+}
+
+# The same two lines in Vietnamese; the API sends them under `translations.vi`.
+VI = {
+    "title": "Email và thông báo",
+    "description": "Hiện một tin nhắn trên màn hình và ghi một dòng vào nhật ký khi có việc cần một người, ví dụ khi một liên kết được mở hoặc được trả lời. Không có gì thực sự được gửi đi.",
+}

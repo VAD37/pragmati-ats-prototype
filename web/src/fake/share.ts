@@ -170,13 +170,14 @@ export function shareHome(D: any, user: any) {
   return { links_waiting: visibleLinks(D, user).filter((l) => ['waiting', 'answered'].includes(stateOf(l)) && !l.confirmed_at).length, answers_waiting: needs(D, user).filter((n: any) => n.kind === 'answer').length };
 }
 
+// The words and codes of app/api/guest.py, as the real server sends them (no `reason`: the page reads the words).
 const REFUSED: Record<string, string> = {
-  wrong: 'This link or password did not work. Check both, or ask for a new link.',
-  locked: 'Too many tries, so this link is locked. Ask the recruiter for a new one.',
-  ended: 'This link has ended. Ask the recruiter for a new one.',
-  taken_back: 'The recruiter has taken this link back. Ask them for a new one.',
+  wrong: 'The link or the password is wrong. Check both and try again.',
+  locked: 'This link is locked after too many wrong passwords. Ask the sender for a new one.',
+  ended: 'This link has ended. Ask the sender for a new one.',
+  taken_back: 'The sender took this link back. Ask them for a new one.',
 };
-const refused = (reason: string) => err(403, 'link_refused', REFUSED[reason], { reason: reason === 'wrong' ? 'wrong_password' : reason });
+const refused = (reason: string) => err(403, 'link_refused', REFUSED[reason] ?? REFUSED.wrong ?? '');
 
 // ---------- no sign-in ----------
 export function guestRoute(D: any, method: string, p: string, body: any): Reply | null {
@@ -204,7 +205,7 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
     return ok(undefined, 204);
   }
   const l = S.links.find((x) => x.id === S.guest);
-  if (!l) return err(401, 'not_signed_in', 'Open the link again and type the password.');
+  if (!l) return err(403, 'link_refused', 'This page has ended. Open the link again with its password.');
   const st = stateOf(l);
   if (st === 'taken_back' || st === 'locked' || st === 'ended') return refused(st);
   const app = (id: string) => D.applications[l.job_id].find((r: any) => r.id === id);
@@ -231,7 +232,7 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
     if (m[2] === '/answer' && method === 'POST') {
       if (!['yes', 'hold', 'no'].includes(body?.value)) return err(422, 'bad_request', 'Pick yes, hold or no.', { field: 'value' });
       if (l.answers[r.id]) return err(409, 'already_answered', 'You already answered for this person. The first answer stands.');
-      if (String(body?.comment || '').length > 1000) return err(422, 'bad_request', 'The comment is over 1,000 characters. Shorten it.', { field: 'comment' });
+      if (String(body?.comment || '').trim().length > 2000) return err(422, 'bad_request', 'The comment is over 2,000 characters. Shorten it.', { field: 'comment' });
       l.answers[r.id] = { value: body.value, comment: String(body.comment || '').trim(), at: iso(Date.now()) };
       event(D, null, l, 'review.answered', { value: body.value, comment_chars: String(body.comment || '').length }, true);
       return ok({ token: token(l, r.id), answer: body.value }, 201);
@@ -274,7 +275,7 @@ export function shareRoute(D: any, user: any, method: string, p: string, q: URLS
     if (!j) return notFound();
     const level = body?.level || user.session.client.link_levels?.[0] || 'anonymous';
     const rows = shortlisted(D, j.id);
-    if (!rows.length) return err(409, 'shortlist_empty', 'Nobody is on the shortlist yet. Add people first.');
+    if (!rows.length) return err(422, 'nothing_to_send', 'The shortlist is empty. Add at least one person, then send it.');
     S.hidden[j.id] = rows.map((r) => r.id);
     const total: Record<string, number> = {};
     for (const r of rows) for (const [k, n] of Object.entries(perPerson(r.id, level))) total[k] = (total[k] || 0) + n;
@@ -318,9 +319,9 @@ export function shareRoute(D: any, user: any, method: string, p: string, q: URLS
     const unit = user.session.units.find((u: any) => `rv-${u.id}` === body?.reviewer_id);
     if (!unit) return err(422, 'bad_request', 'Pick who checks the shortlist.', { field: 'reviewer_id' });
     const days = body?.expires_in_days == null ? 3 : Number(body.expires_in_days);
-    if (!Number.isInteger(days) || days < 1 || days > 90) return err(422, 'bad_request', 'A link can last from 1 to 90 days.', { field: 'expires_in_days' });
+    if (!Number.isInteger(days) || days < 1 || days > 60) return err(422, 'bad_request', 'Pick when the link ends: 1 to 60 days.', { field: 'expires_in_days' });
     const rows = shortlisted(D, j.id);
-    if (!rows.length) return err(409, 'shortlist_empty', 'Nobody is on the shortlist yet. Add people first.');
+    if (!rows.length) return err(422, 'nothing_to_send', 'The shortlist is empty. Add at least one person, then send it.');
     S.hidden[j.id] = rows.map((r) => r.id); // like live: making a link makes the views first
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const rnd = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => chars[b % chars.length]).join('');
