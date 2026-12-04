@@ -9,7 +9,7 @@ Pure: the same facts, roles, criteria and tag list always give the same results,
     result["open"]          criterion ids with no stored answer: what an ai_judge call would ask
 
 `load(cur, cv_id, job_id)` reads the inputs as r_jobs or r_ai (both may read criteria, facts, cv_roles, cv_reads,
-skill_tags, jobs is r_jobs only: nice_half falls back to 0.5 when it cannot be read).
+skill_tags; nice_half comes from job_nice_half(), 0.5 when the job sets none).
 """
 from __future__ import annotations
 
@@ -172,15 +172,10 @@ def load(cur, cv_id: str, job_id: str) -> dict:
         cur.execute("select tag_id from skill_tags where list_version = %s", (read_version,))
         read_tags = {r["tag_id"] for r in cur.fetchall()}
     nice_half = 0.5
-    try:
-        cur.execute("savepoint nh")
-        cur.execute("select nice_half from jobs where id = %s", (job_id,))
-        r = cur.fetchone()
-        if r and r["nice_half"] is not None:
-            nice_half = float(r["nice_half"])
-        cur.execute("release savepoint nh")
-    except Exception:  # noqa: BLE001 - r_ai cannot read jobs; the default half is used
-        cur.execute("rollback to savepoint nh")
+    cur.execute("select job_nice_half(%s) as v", (job_id,))   # r_ai reads no column of jobs: this one number, by function
+    r = cur.fetchone()
+    if r and r["v"] is not None:
+        nice_half = float(r["v"])
     return {"criteria": criteria, "roles": roles, "facts": facts, "tl": tl, "read_tags": read_tags,
             "nice_half": nice_half}
 

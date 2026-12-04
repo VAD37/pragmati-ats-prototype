@@ -2422,6 +2422,13 @@ BEGIN
   RETURN n;
 END $$;
 
+-- A job's own "how many nice-to-haves make a strong CV" (a share, 0 to 1), for the scoring the AI part runs. The AI role
+-- reads no column of jobs (pay band, unit and title stay out of its reach): this one number, for a job of its client.
+CREATE FUNCTION job_nice_half(p_job uuid) RETURNS numeric
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT nice_half FROM jobs WHERE id = p_job AND client_id = ctx_client()
+$$;
+
 -- What the AI calls cost, summed for one run, for one CV, or for both, inside the caller's client. A CV's rows
 -- are the usage row of its read (cv_reads.usage_id) and the rows whose call key is a stored call of that CV.
 -- read_fresh: the CV's read was a new AI call among these rows (false: a stored read was used).
@@ -2568,6 +2575,7 @@ GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_us
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
 GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
+GRANT EXECUTE ON FUNCTION job_nice_half(uuid) TO r_ai, r_jobs;
 REVOKE EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;
