@@ -22,10 +22,13 @@ import { AiCheckPage } from './screens/AiCheck';
 import { Activity } from './screens/Activity';
 import { Settings } from './screens/Settings';
 import { Toaster } from './ui/kit';
+import { LangProvider, startLang } from './i18n';
+import { startTheme } from './ui/prefs';
 
 function App() {
   return (
     <BrowserRouter>
+      <LangProvider>
       <SessionProvider>
         <Routes>
           <Route path="/sign-in" element={<SignIn />} />
@@ -53,8 +56,10 @@ function App() {
         </Routes>
         <Toaster />
       </SessionProvider>
+      </LangProvider>
     </BrowserRouter>
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+startTheme();
+void startLang().then(() => createRoot(document.getElementById('root')!).render(<App />));

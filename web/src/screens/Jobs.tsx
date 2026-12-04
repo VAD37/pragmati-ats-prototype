@@ -5,21 +5,23 @@ import { api } from '../api/client';
 import type { Job } from '../api/types';
 import { Empty, MiniBar, Pager, Show, ago, useLoad } from '../ui/kit';
 import { isNew } from './job/steps';
+import { t } from '../i18n';
+import type { Key } from '../i18n';
 
 export function jobState(j: Job): { label: string; tone: 'todo' | 'wait' | 'open' | 'closed' | 'bad' } {
-  if (j.status === 'closed') return { label: 'Closed', tone: 'closed' };
-  if (j.status === 'confirmed') return { label: 'Open', tone: 'open' };
-  if (j.criteria_state === 'drafting') return { label: 'Drafting criteria', tone: 'wait' };
-  if (j.criteria_state === 'failed') return { label: 'Write the criteria', tone: 'bad' };
-  if (j.criteria_state === 'none') return { label: 'Waiting for the job text', tone: 'wait' };
-  return { label: 'Check and confirm criteria', tone: 'todo' };
+  if (j.status === 'closed') return { label: t('jobs.state.closed'), tone: 'closed' };
+  if (j.status === 'confirmed') return { label: t('jobs.state.open'), tone: 'open' };
+  if (j.criteria_state === 'drafting') return { label: t('jobs.state.drafting'), tone: 'wait' };
+  if (j.criteria_state === 'failed') return { label: t('jobs.state.failed'), tone: 'bad' };
+  if (j.criteria_state === 'none') return { label: t('jobs.state.waiting'), tone: 'wait' };
+  return { label: t('jobs.state.check'), tone: 'todo' };
 }
 
-const FILTERS = [
-  { key: 'open', label: 'Open', status: 'confirmed' },
-  { key: 'draft', label: 'Drafts', status: 'draft' },
-  { key: 'closed', label: 'Closed', status: 'closed' },
-  { key: 'all', label: 'All', status: '' },
+const FILTERS: { key: string; label: Key; status: string }[] = [
+  { key: 'open', label: 'jobs.f.open', status: 'confirmed' },
+  { key: 'draft', label: 'jobs.f.draft', status: 'draft' },
+  { key: 'closed', label: 'jobs.f.closed', status: 'closed' },
+  { key: 'all', label: 'jobs.f.all', status: '' },
 ];
 
 export function Jobs() {
@@ -34,30 +36,30 @@ export function Jobs() {
     <div className="page">
       <div className="head">
         <div className="grow">
-          <h1>Jobs</h1>
+          <h1>{t('nav.jobs')}</h1>
         </div>
         <Link className="btn primary" to="/jobs/new">
-          New job
+          {t('jobs.new')}
         </Link>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
-        <div className="seg" role="group" aria-label="Show">
+        <div className="seg" role="group" aria-label={t('jobs.show')}>
           {FILTERS.map((x) => (
             <button key={x.key} aria-pressed={f === x.key} onClick={() => (setF(x.key), setOffset(0))}>
-              {x.label}
+              {t(x.label)}
             </button>
           ))}
         </div>
-        <input className="input" style={{ width: 260, marginLeft: 'auto' }} type="search" placeholder="Search job titles" aria-label="Search job titles" value={q} onChange={(e) => (setQ(e.target.value), setOffset(0))} />
+        <input className="input" style={{ width: 260, marginLeft: 'auto' }} type="search" placeholder={t('jobs.search')} aria-label={t('jobs.search')} value={q} onChange={(e) => (setQ(e.target.value), setOffset(0))} />
       </div>
       <Show
         load={jobs}
         empty={(d) =>
           d.items.length ? null : q ? (
-            <Empty title="No jobs match.">Check the spelling, or clear the search.</Empty>
+            <Empty title={t('jobs.noMatch')}>{t('jobs.noMatchLong')}</Empty>
           ) : (
-            <Empty title="No jobs here yet." action={<Link className="btn primary" to="/jobs/new">New job</Link>}>
-              Make a job from a template, pasted text or a file.
+            <Empty title={t('jobs.none')} action={<Link className="btn primary" to="/jobs/new">{t('jobs.new')}</Link>}>
+              {t('jobs.noneLong')}
             </Empty>
           )
         }
@@ -68,12 +70,12 @@ export function Jobs() {
               <table className="t">
                 <thead>
                   <tr>
-                    <th>Job</th>
-                    <th>State</th>
-                    <th className="r">CVs</th>
-                    <th>Fit</th>
-                    <th className="r">Strong fits</th>
-                    <th>Confirmed</th>
+                    <th>{t('jobs.th.job')}</th>
+                    <th>{t('jobs.th.state')}</th>
+                    <th className="r">{t('jobs.th.cvs')}</th>
+                    <th>{t('jobs.th.fit')}</th>
+                    <th className="r">{t('jobs.th.strong')}</th>
+                    <th>{t('jobs.th.confirmed')}</th>
                   </tr>
                 </thead>
                 <tbody className="stagger">
@@ -86,19 +88,19 @@ export function Jobs() {
                           <Link to={`/jobs/${j.id}`} onClick={(e) => e.stopPropagation()}>
                             <b className="clip" style={{ display: 'block' }}>
                               {j.title}
-                              {fresh && <span className="badge-new">New</span>}
+                              {fresh && <span className="badge-new">{t('jobs.newMark')}</span>}
                             </b>
                           </Link>
                           <span className="hint clip" style={{ display: 'block' }}>
                             {j.unit.name}
-                            {jobRef(j) ? `, position ${jobRef(j)}` : ''}
+                            {jobRef(j) ? `, ${t('job.position', { ref: jobRef(j) || '' })}` : ''}
                           </span>
                         </td>
                         <td>
                           <span className={`jstate ${s.tone}`}>{s.label}</span>
                         </td>
                         <td className="r num">{j.counts.cvs || ''}</td>
-                        <td>{j.status === 'draft' ? <span className="hint">Not screened</span> : <MiniBar b={j.counts.by_band} />}</td>
+                        <td>{j.status === 'draft' ? <span className="hint">{t('jobs.notScreened')}</span> : <MiniBar b={j.counts.by_band} />}</td>
                         <td className="r num">{j.status === 'draft' ? '' : j.counts.by_band.strong}</td>
                         <td className="hint nowrap">{j.confirmed ? ago(j.confirmed.at) : ''}</td>
                       </tr>

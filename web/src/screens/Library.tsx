@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Card } from '../api/types';
-import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, mb, plural, useLoad } from '../ui/kit';
-import { downloadOriginal } from './job/actions';
+import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, useLoad } from '../ui/kit';
 import { useQuickLook } from './job/QuickLook';
+import { CvReader } from './job/CvReader';
+import { TagFilter } from '../ui/TagPicker';
+import { ref, tellApart } from '../ui/sameName';
+import { t, tn } from '../i18n';
 
 export function Library() {
   const [q, setQ] = useState('');
@@ -13,7 +16,8 @@ export function Library() {
   const [offset, setOffset] = useState(0);
   const [sel, setSel] = useState<Card | null>(null);
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
-  const cvs = useLoad(() => api.cvs({ q, tag, limit: 50, offset }), [q, tag, offset]);
+  const cvs = useLoad(() => api.cvs({ q, tag: tag || undefined, limit: 50, offset }), [q, tag, offset]);
+  const apart = useMemo(() => tellApart((cvs.data?.items || []).map((card) => ({ card }))), [cvs.data]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -27,8 +31,8 @@ export function Library() {
     <div className="page wide">
       <div className="head">
         <div className="grow">
-          <h1>CVs</h1>
-          <p className="muted">Every CV you may see, across your jobs.</p>
+          <h1>{t('nav.cvs')}</h1>
+          <p className="muted">{t('lib.lede')}</p>
         </div>
       </div>
       <form
@@ -40,16 +44,9 @@ export function Library() {
           setQ(typed.trim());
         }}
       >
-        <input className="input" style={{ width: 380 }} type="search" placeholder="Search by name, job title or skill" aria-label="Search CVs" value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus />
-        <select className="input" style={{ width: 220 }} aria-label="Tag" value={tag} onChange={(e) => (setTag(e.target.value), setOffset(0))}>
-          <option value="">Any tag</option>
-          {(tags.data?.items || []).map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-        <button className="btn primary">Search</button>
+        <input className="input" style={{ width: 380 }} type="search" placeholder={t('lib.searchPh')} aria-label={t('lib.search')} value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus />
+        <TagFilter tags={tags.data?.items || []} value={tag || undefined} onChange={(x) => (setTag(x || ''), setOffset(0))} />
+        <button className="btn primary">{t('lib.searchBtn')}</button>
       </form>
       <div className="split">
         <div>
@@ -57,14 +54,14 @@ export function Library() {
             load={cvs}
             empty={(d) =>
               d.items.length ? null : (
-                <Empty title={q ? `No CVs found for “${q}”.` : 'No CVs yet.'}>{q ? 'Check the spelling, or search a job title or skill.' : 'CVs show here once they are uploaded to a job.'}</Empty>
+                <Empty title={q ? t('lib.noneFor', { q }) : t('lib.none')}>{q ? t('lib.noneForLong') : t('lib.noneLong')}</Empty>
               )
             }
           >
             {(d) => (
               <>
                 <p className="hint" style={{ marginBottom: 6 }}>
-                  {q ? `${plural(d.total, 'CV')} found` : `${plural(d.total, 'CV')}`}
+                  {q ? tn('lib.found', d.total) : tn('lib.count', d.total)}
                 </p>
                 <ul className="cards">
                   {d.items.map((c) => (
@@ -73,8 +70,9 @@ export function Library() {
                         <b className="clip">{c.name}</b>
                         <span className="muted clip">
                           {c.title}
-                          {c.years != null ? `, ${plural(c.years, 'year')}` : ''}
+                          {c.years != null ? `, ${tn('cv.years', c.years)}` : ''}
                         </span>
+                        {apart.get(c.cv_id) && <span className="cv-apart clip">{apart.get(c.cv_id)}</span>}
                         {c.short_line && <span className="cv-l2 clip">{c.short_line}</span>}
                         {c.tags.length > 0 && (
                           <span className="row wrap" style={{ gap: 4 }}>
@@ -94,8 +92,8 @@ export function Library() {
             )}
           </Show>
         </div>
-        <aside className="split-side" aria-label="Quick look">
-          {sel ? <CvLook card={sel} onClose={() => setSel(null)} /> : <div className="panel panel-pad hint">Click a CV for its short version. The original file opens only when you ask.</div>}
+        <aside className="split-side" aria-label={t('ql.label')}>
+          {sel ? <CvLook key={sel.cv_id} card={sel} onClose={() => setSel(null)} /> : <div className="panel panel-pad hint">{t('lib.pick')}</div>}
         </aside>
       </div>
     </div>
@@ -104,6 +102,7 @@ export function Library() {
 
 function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
   const ql = useQuickLook(card.cv_id);
+  const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   return (
     <div className="panel ql">
       <div className="ql-head">
@@ -111,13 +110,28 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
           <h2 className="clip">{card.name}</h2>
           <p className="muted clip">
             {card.title}
-            {card.years != null ? `, ${plural(card.years, 'year')}` : ''}
+            {card.years != null ? `, ${tn('cv.years', card.years)}` : ''}
+            {' · '}
+            {t('cv.ref', { ref: ref(card.cv_id) })}
           </p>
         </div>
-        <button className="btn small ghost" onClick={onClose} aria-label="Close quick look">
-          Close
+        <button className="btn small ghost" onClick={onClose} aria-label={t('ql.close')}>
+          {t('common.close')}
         </button>
       </div>
+      <div className="seg ql-tabs" role="tablist" aria-label={t('ql.label')}>
+        <button role="tab" aria-selected={tab === 'sum'} aria-pressed={tab === 'sum'} onClick={() => setTab('sum')}>
+          {t('ql.summary')}
+        </button>
+        <button role="tab" aria-selected={tab === 'cv'} aria-pressed={tab === 'cv'} onClick={() => setTab('cv')}>
+          {t('ql.readCv')}
+        </button>
+      </div>
+      {tab === 'cv' ? (
+        <div className="ql-body">
+          <CvReader cvId={card.cv_id} />
+        </div>
+      ) : (
       <div className="ql-body">
         {card.short_line && <p className="ql-line">{card.short_line}</p>}
         {ql.error ? (
@@ -126,7 +140,7 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
           <Loading rows={4} />
         ) : (
           <>
-            <h3 className="ql-sub">On jobs</h3>
+            <h3 className="ql-sub">{t('lib.onJobs')}</h3>
             <ul className="plain">
               {ql.data.on_jobs.map((o) => (
                 <li key={o.application_id}>
@@ -135,39 +149,38 @@ function CvLook({ card, onClose }: { card: Card; onClose: () => void }) {
                 </li>
               ))}
             </ul>
-            <h3 className="ql-sub">Found in the CV</h3>
+            <h3 className="ql-sub">{t('lib.found.title')}</h3>
             <ul className="facts-list">
               {ql.data.facts.slice(0, 10).map((f, i) => (
                 <li key={i}>
                   <span className={f.status === 'found' ? '' : 'part'}>
                     {f.tag_name || f.tag}
-                    {f.kind === 'years' ? `, ${f.level} years` : f.kind === 'language' && f.level ? `, ${f.level}` : ''}
-                    {f.status !== 'found' ? ', partly' : ''}
+                    {f.kind === 'years' ? `, ${tn('cv.years', Number(f.level) || 0)}` : f.kind === 'language' && f.level ? `, ${f.level}` : ''}
+                    {f.status !== 'found' ? `, ${t('lib.partly')}` : ''}
                   </span>
-                  {f.quotes[0] && <span className="hint clip" style={{ display: 'block' }}>“{f.quotes[0].text}” p. {f.quotes[0].page}</span>}
+                  {f.quotes[0] && <span className="hint clip" style={{ display: 'block' }}>“{f.quotes[0].text}” {t('ql.pg', { n: f.quotes[0].page })}</span>}
                 </li>
               ))}
             </ul>
             <dl className="kv" style={{ marginTop: 12 }}>
-              <dt>Came from</dt>
+              <dt>{t('ql.from')}</dt>
               <dd>
                 {ql.data.person.sources.map((s, i) => (
                   <span key={i} style={{ display: 'block' }}>
-                    {s.name}, agreed {day(s.consent_at)}
+                    {t('ql.agreed', { name: s.name, day: day(s.consent_at) })}
                   </span>
                 ))}
               </dd>
-              <dt>Pages</dt>
-              <dd>
-                {ql.data.pages.filter((p) => p.status === 'text').length} of {ql.data.pages_total} read
-              </dd>
+              <dt>{t('lib.pages')}</dt>
+              <dd>{t('lib.pagesRead', { a: ql.data.pages.filter((p) => p.status === 'text').length, b: ql.data.pages_total })}</dd>
             </dl>
-            <button className="linkbtn" style={{ marginTop: 10 }} onClick={() => downloadOriginal(card.cv_id)}>
-              Download the original ({ql.data.file.kind === 'word' ? 'Word' : 'PDF'}, {mb(ql.data.file.bytes_size)})
+            <button className="linkbtn" style={{ marginTop: 10 }} onClick={() => setTab('cv')}>
+              {tn('ql.readCvPages', ql.data.pages_total)}
             </button>
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

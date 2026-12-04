@@ -15,7 +15,7 @@ With no logo key, a tile with the client's first letter in its accent colour sta
 ## Reading
 
 Body text 16 px, nothing a user must read under 14 px (`--fs-xs` and `--fs-s` are both 14 px). Measured per screen by `.agents/local/ui2/shots2.mjs`.
-Text contrast 5:1 or better on every surface; hints are #4f5b67 (6.6:1 on white). The only smaller glyphs are the ✓ ½ ✕ ? marks, which are icons with a text label beside them.
+Text contrast 4.5:1 or better on every surface, the result marks included (the ✓ on its green fill is 5.5:1, `--strong-fill`); hints are #4f5b67 (6.6:1 on white). Glyphs inside the marks are 14 px.
 
 ## Motion
 
@@ -40,7 +40,7 @@ It shows a change in a count: the Home numbers, the fit strip on a job, the stag
 The motion stops the moment the run ends, so a still bar means nothing is moving.
 
 **A sign-in with character.** Two large client cards on a dotted canvas, each with its logo, a large faded copy of the logo that turns on hover, a bar that fills, and the pointer glow.
-They arrive 70 ms apart. One click opens the client as its demo lead.
+They arrive 70 ms apart. One click opens the client as its one recruiter (`DONE.md` 60); nothing else on the page is about people.
 
 **Steps of a new job.** Make the job, confirm criteria, upload CVs, see who fits: a strip of four steps; the current one pops in.
 Under it, one line says what happens next. A new job is marked "New" in the jobs list for the rest of the tab.
@@ -52,3 +52,21 @@ Page content rises in once (260 ms) on each page change.
 
 Units are named with the client's own word for their kind, sent as `unit.kind_label` and `unit.kind_label_plural` (for example branch, department, client pod). Without it the screen shows the kind as sent. The front end holds no word list. Never "team".
 A unit line reads "2 branches and 4 departments" or the unit's own name.
+
+## Light and dark (round 002 wave 4, `DONE.md` 78)
+
+A switch in the header: Light or Dark, kept in this browser (`theme`); with no choice yet, the system setting decides.
+The client's colour stays the accent in both. Dark mixes it with white for links and marks (`--act`, `--act-ink`) and keeps the plain colour under white text (`--act-fill`), so both reach 4.5:1.
+Every colour is a token at the top of `styles.css`; the dark set is one block at the end. A new surface gets a token, not a hex.
+
+## Two languages (round 002 wave 4, `DONE.md` 77)
+
+VI and EN in the header, kept in this browser (`lang`). Every word on a translated screen comes from `web/src/i18n/en.ts` or `vi.ts`, by key; the type check fails when a key is missing in either.
+Data from the server is shown as sent. Vietnamese is plain recruiter wording: "CV", "AI" and "shortlist" stay as recruiters say them; a tag is "nhãn"; must-have and nice-to-have are "bắt buộc" and "cộng điểm".
+Each dictionary is its own script chunk (about 13 KB), so neither counts against the main script.
+
+## Reading a CV, finding a tag, two people with one name
+
+A CV is read in the page from the text the server read (`GET /api/cvs/{id}/text`), page by page, with the quoted lines marked. There is no download and no file link (`DONE.md` 80).
+A tag is picked by typing: the box lists at most 8 matches, names that start with the letters first, accents ignored, and offers "Make the tag" for new text (`DONE.md` 72).
+When two listed people share a name, each gets a second line in amber with what differs (title, years, source) and a short reference from the CV id (`DONE.md` 74).

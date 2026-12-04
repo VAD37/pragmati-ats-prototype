@@ -3,6 +3,9 @@ import { api, FAKE } from './api/client';
 import { useMe, useSession } from './session';
 import { useLoad } from './ui/kit';
 import { Logo, brandVars, unitsLine } from './ui/brand';
+import { Bell } from './ui/Bell';
+import { Prefs } from './ui/prefs';
+import { t } from './i18n';
 
 export function Shell() {
   const me = useMe();
@@ -19,25 +22,21 @@ export function Shell() {
           <Logo brand={me.client} name={me.client.name} size={44} />
           <b>{me.client.name}</b>
         </div>
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label={t('nav.main')}>
           <NavLink to="/" end>
-            Home
+            {t('nav.home')}
           </NavLink>
-          <NavLink to="/jobs">Jobs</NavLink>
-          <NavLink to="/cvs">CVs</NavLink>
+          <NavLink to="/jobs">{t('nav.jobs')}</NavLink>
+          <NavLink to="/cvs">{t('nav.cvs')}</NavLink>
           <NavLink to="/runs">
-            <span>Runs</span>
-            {runningCount > 0 && (
-              <span className="count" aria-label={`${runningCount} running`}>
-                {runningCount} running
-              </span>
-            )}
+            <span>{t('nav.runs')}</span>
+            {runningCount > 0 && <span className="count">{t('nav.running', { n: runningCount })}</span>}
           </NavLink>
           <div className="nav-sep" />
-          <NavLink to="/activity">Activity log</NavLink>
-          <NavLink to="/cost">AI cost</NavLink>
-          <NavLink to="/ai-check">AI check</NavLink>
-          <NavLink to="/settings">Settings</NavLink>
+          <NavLink to="/activity">{t('nav.activity')}</NavLink>
+          <NavLink to="/cost">{t('nav.cost')}</NavLink>
+          <NavLink to="/ai-check">{t('nav.aiCheck')}</NavLink>
+          <NavLink to="/settings">{t('nav.settings')}</NavLink>
         </nav>
         <div className="me">
           <b>{me.user.name}</b>
@@ -50,12 +49,16 @@ export function Shell() {
               nav('/sign-in');
             }}
           >
-            Switch client
+            {t('nav.switch')}
           </button>
         </div>
       </aside>
       <div className="main">
-        {FAKE && <div className="fakebar">Sample data. Changes last until you close this tab.</div>}
+        {FAKE && <div className="fakebar">{t('shell.sample')}</div>}
+        <header className="topbar">
+          <Bell userCode={me.user.code} />
+          <Prefs />
+        </header>
         <Outlet key={loc.pathname} />
       </div>
     </div>

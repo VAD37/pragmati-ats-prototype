@@ -1,17 +1,17 @@
-import { jobRef } from '../../ui/brand';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { Criterion, CriterionKind, Job } from '../../api/types';
-import { plural, toast } from '../../ui/kit';
+import { toast } from '../../ui/kit';
 import { JobSteps } from './steps';
+import { JobHead, JobText } from './JobHead';
+import { t, tn, type Key } from '../../i18n';
 
-const KINDS: { k: CriterionKind; label: string }[] = [
-  { k: 'skill', label: 'Skill' },
-  { k: 'years', label: 'Years' },
-  { k: 'certificate', label: 'Certificate' },
-  { k: 'language', label: 'Language' },
-  { k: 'field', label: 'Field' },
+const KINDS: { k: CriterionKind; label: Key }[] = [
+  { k: 'skill', label: 'crit.kind.skill' },
+  { k: 'years', label: 'crit.kind.years' },
+  { k: 'certificate', label: 'crit.kind.certificate' },
+  { k: 'language', label: 'crit.kind.language' },
+  { k: 'field', label: 'crit.kind.field' },
 ];
 const MAX_MUST = 8;
 
@@ -62,9 +62,9 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       const j = await api.putCriteria(job.id, payload());
       setDirty(false);
       onChange(j);
-      toast('Criteria saved. Nothing is screened yet.');
+      toast(t('crit.saved'));
     } catch (e) {
-      setError(e instanceof HttpError ? e.message : 'Not saved. Try again.');
+      setError(e instanceof HttpError ? e.message : t('common.notSaved'));
     }
     setBusy(false);
   };
@@ -76,9 +76,9 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       const j = await api.confirm(job.id);
       setDirty(false);
       onChange(j);
-      toast('Criteria confirmed. Next, upload CVs.');
+      toast(t('crit.confirmedToast'));
     } catch (e) {
-      setError(e instanceof HttpError ? e.message : 'Not confirmed. Try again.');
+      setError(e instanceof HttpError ? e.message : t('crit.notConfirmed'));
       setBusy(false);
     }
   };
@@ -88,32 +88,20 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
 
   return (
     <div className="page" style={{ maxWidth: 940 }}>
-      <div className="head">
-        <div className="grow">
-          <Link className="crumb" to="/jobs">
-            Jobs
-          </Link>
-          <h1>{job.title}</h1>
-          <p className="muted">
-            {job.unit.name}
-            {jobRef(job) ? `, position ${jobRef(job)}` : ''}
-            {job.level ? `, ${job.level}` : ''}
-            {job.place ? `, ${job.place}` : ''}
-          </p>
-        </div>
+      <JobHead job={job} onChange={onChange}>
         {!drafting && (
           <div className="row">
             {dirty && (
               <button className="btn" onClick={save} disabled={busy}>
-                Save draft
+                {t('crit.saveDraft')}
               </button>
             )}
             <button className="btn primary" onClick={confirm} disabled={busy || tooMany || blank || !lines.length}>
-              Confirm criteria
+              {t('crit.confirm')}
             </button>
           </div>
         )}
-      </div>
+      </JobHead>
 
       <JobSteps now={1} />
       <div className={`nextline${failed ? ' warn' : ''}`} role="status" aria-live="polite">
@@ -121,16 +109,16 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           <>
             <span className="dot running" />
             <span>
-              <b>The AI is drafting the criteria from the {job.made_from === 'file' ? 'file' : 'job text'}.</b> This page updates by itself. Next, you check each line and confirm.
+              <b>{job.made_from === 'file' ? t('crit.draftingFile') : t('crit.draftingText')}</b> {t('crit.draftingLong')}
             </span>
           </>
         ) : failed ? (
           <span>
-            <b>The AI could not draft criteria from this text.</b> Write them below, then press Confirm criteria.
+            <b>{t('crit.failed')}</b> {t('crit.failedLong')}
           </span>
         ) : (
           <span>
-            <b>Next: check these {plural(lines.length, 'line')}, then press Confirm criteria.</b> {job.made_from === 'template' ? 'They come from the template.' : 'The AI drafted them.'} No CV is screened before you confirm.
+            <b>{tn('crit.next', lines.length)}</b> {job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')} {t('crit.noneBefore')}
           </span>
         )}
       </div>
@@ -140,6 +128,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
         </div>
       )}
 
+      <JobText job={job} onChange={onChange} />
       {drafting ? (
         <div className="panel panel-pad" aria-busy="true">
           {Array.from({ length: 6 }, (_, i) => (
@@ -148,16 +137,16 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
         </div>
       ) : (
         <div className="crit-cols">
-          <Group title="Must-have" count={`${musts.length} of ${MAX_MUST} at most`} bad={tooMany} lines={musts} edit={edit} remove={remove} add={() => add(true)} addLabel="Add a must-have" moveLabel="Make nice-to-have" />
-          <Group title="Nice-to-have" count={`${nices.length}`} lines={nices} edit={edit} remove={remove} add={() => add(false)} addLabel="Add a nice-to-have" moveLabel="Make must-have" />
+          <Group title={t('crit.must')} count={t('crit.mustCount', { n: musts.length, max: MAX_MUST })} bad={tooMany} lines={musts} edit={edit} remove={remove} add={() => add(true)} addLabel={t('crit.addMust')} moveLabel={t('crit.makeNice')} />
+          <Group title={t('crit.nice')} count={`${nices.length}`} lines={nices} edit={edit} remove={remove} add={() => add(false)} addLabel={t('crit.addNice')} moveLabel={t('crit.makeMust')} />
         </div>
       )}
       {tooMany && (
         <p className="field-msg bad" role="alert">
-          A job can have 8 must-haves at most. Move one to nice-to-have.
+          {t('crit.tooMany', { max: MAX_MUST })}
         </p>
       )}
-      {blank && <p className="field-msg bad">Fill in or delete the empty line.</p>}
+      {blank && <p className="field-msg bad">{t('crit.blank')}</p>}
     </div>
   );
 }
@@ -183,32 +172,32 @@ function Group(props: {
       <ol className="crit-list stagger">
         {lines.map((l) => (
           <li key={l.key}>
-            <input className="input crit-text" value={l.text} maxLength={90} aria-label="Criterion" placeholder="One line, for example: 3 years of Go" onChange={(e) => edit(l.key, { text: e.target.value })} />
-            <select className="input crit-kind" value={l.kind} aria-label="Kind" onChange={(e) => edit(l.key, { kind: e.target.value as CriterionKind, level: '' })}>
+            <input className="input crit-text" value={l.text} maxLength={90} aria-label={t('crit.line')} placeholder={t('crit.linePh')} onChange={(e) => edit(l.key, { text: e.target.value })} />
+            <select className="input crit-kind" value={l.kind} aria-label={t('crit.kind')} onChange={(e) => edit(l.key, { kind: e.target.value as CriterionKind, level: '' })}>
               {KINDS.map((k) => (
                 <option key={k.k} value={k.k}>
-                  {k.label}
+                  {t(k.label)}
                 </option>
               ))}
             </select>
             {l.kind === 'years' ? (
-              <input className="input crit-level" type="number" min={0} max={40} aria-label="Years at least" title="Years at least" value={l.level} onChange={(e) => edit(l.key, { level: e.target.value })} />
+              <input className="input crit-level" type="number" min={0} max={40} aria-label={t('crit.yearsMin')} title={t('crit.yearsMin')} value={l.level} onChange={(e) => edit(l.key, { level: e.target.value })} />
             ) : l.kind === 'language' ? (
-              <select className="input crit-level" aria-label="Level" value={l.level || 'working'} onChange={(e) => edit(l.key, { level: e.target.value })}>
-                <option value="basic">Basic</option>
-                <option value="working">Working</option>
-                <option value="fluent">Fluent</option>
-                <option value="native">Native</option>
+              <select className="input crit-level" aria-label={t('crit.level')} value={l.level || 'working'} onChange={(e) => edit(l.key, { level: e.target.value })}>
+                <option value="basic">{t('crit.lv.basic')}</option>
+                <option value="working">{t('crit.lv.working')}</option>
+                <option value="fluent">{t('crit.lv.fluent')}</option>
+                <option value="native">{t('crit.lv.native')}</option>
               </select>
             ) : (
               <span className="crit-level" />
             )}
             <span className="crit-tools">
               <button className="btn small ghost" type="button" onClick={() => edit(l.key, { must: !l.must })} title={props.moveLabel} aria-label={`${props.moveLabel}: ${l.text}`}>
-                {l.must ? 'To nice-to-have' : 'To must-have'}
+                {l.must ? t('crit.toNice') : t('crit.toMust')}
               </button>
-              <button className="btn small ghost" type="button" onClick={() => remove(l.key)} aria-label={`Delete: ${l.text}`} title="Delete">
-                Delete
+              <button className="btn small ghost" type="button" onClick={() => remove(l.key)} aria-label={t('crit.deleteLine', { text: l.text })} title={t('common.delete')}>
+                {t('common.delete')}
               </button>
             </span>
           </li>

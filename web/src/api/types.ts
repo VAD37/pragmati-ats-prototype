@@ -254,6 +254,7 @@ export interface Event {
   actor_role: string;
   run_id?: string | null;
   job_id?: string | null;
+  job_title?: string | null; // added by backend, round 002
   link_id?: string | null;
   item_no?: number | null;
   subject?: { cv_id: string; name: string } | null;

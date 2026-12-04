@@ -6,6 +6,8 @@ import { useSession } from '../session';
 import { Show, useLoad } from '../ui/kit';
 import { Logo, brandVars } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
+import { Prefs } from '../ui/prefs';
+import { t } from '../i18n';
 
 // DONE 60 (revised 4 Dec): two large choices, one per client. One click signs in as that client's one recruiter
 // (`primary` on GET /api/session/users). No personas, no list of other people.
@@ -43,15 +45,18 @@ export function SignIn() {
 
   return (
     <div className="signin">
+      <div className="signin-prefs">
+        <Prefs />
+      </div>
       <div className="signin-box">
-        <span className="signin-mark">Pragmati pilot</span>
-        <h1>Which client are you opening?</h1>
+        <span className="signin-mark">{t('signin.mark')}</span>
+        <h1>{t('signin.title')}</h1>
         {error && (
           <div className="notice bad" role="alert" style={{ marginTop: 16 }}>
             {error}
           </div>
         )}
-        <Show load={users} empty={(d) => (d.items.length ? null : <p className="muted" style={{ marginTop: 24 }}>Nothing to open yet. The pilot data is being loaded; try again shortly.</p>)}>
+        <Show load={users} empty={(d) => (d.items.length ? null : <p className="muted" style={{ marginTop: 24 }}>{t('signin.none')}</p>)}>
           {(d) => (
             <GlowGroup className="clients">
               {byClient(d.items).map((c, i) => (
@@ -63,7 +68,7 @@ export function SignIn() {
                     <Logo brand={c.brand} name={c.name} size={56} />
                     <span className="cname">{c.name}</span>
                     <span className="bar" />
-                    <span className="go">{busy === c.user.code ? 'Opening' : `Open ${c.name}`}</span>
+                    <span className="go">{busy === c.user.code ? t('signin.opening') : t('signin.open', { name: c.name })}</span>
                   </button>
                 </div>
               ))}
@@ -71,7 +76,7 @@ export function SignIn() {
           )}
         </Show>
         <p className="hint" style={{ marginTop: 24 }}>
-          Pilot sign-in. Each client will sign in with its own company account.
+          {t('signin.foot')}
         </p>
       </div>
     </div>

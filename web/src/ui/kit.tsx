@@ -1,49 +1,49 @@
 import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Band, Result, Run, Stage } from '../api/types';
 import { HttpError, inBackground } from '../api/client';
 import { Num } from './motion';
+import { getLang, isKey, locale, t, type Key } from '../i18n';
 
 // ---------- words: one name for one thing ----------
-export const BAND_LABEL: Record<Band, string> = { strong: 'Strong fit', good: 'Good fit', partial: 'Partial fit', low: 'Low fit' };
-export const BAND_HINT: Record<Band, string> = {
-  strong: 'All must-haves met, and half or more of the nice-to-haves',
-  good: 'All must-haves met, fewer nice-to-haves',
-  partial: 'A must-have only partly met',
-  low: 'A must-have not found in the CV',
-};
-export const RESULT_LABEL: Record<Result, string> = { met: 'Met', partly: 'Partly met', not_found: 'Not found', not_checked: 'Not checked' };
-export const STAGES: { key: keyof Run['stages']; label: string }[] = [
-  { key: 'received', label: 'Received' },
-  { key: 'read', label: 'Read' },
-  { key: 'identity_hidden', label: 'Identity hidden' },
-  { key: 'screened', label: 'Screened' },
-  { key: 'done', label: 'Done' },
-];
-export const STAGE_LABEL: Record<Stage, string> = { receiving: 'Receiving files', received: 'Received', read: 'Reading', identity_hidden: 'Hiding identity', screened: 'Screening', done: 'Done' };
-export const KIND_LABEL: Record<Run['kind'], string> = {
-  upload: 'CV upload',
-  rescreen: 'Screen again',
-  reapply: 'Held CVs on a new job',
-  golden: 'AI check: golden set',
-  eval: 'AI check round',
-};
-export const STATUS_LABEL: Record<Run['status'], string> = { running: 'Running', done: 'Done', failed: 'Failed', stopped: 'Stopped' };
-export const DECISION_LABEL: Record<string, string> = { pass: 'Passed', hold: 'On hold', reject: 'Rejected' };
+// Each label is read from the dictionary when used (i18n), so a language change shows at once.
+function words(keys: readonly string[], prefix: string): Record<string, string> {
+  const o: Record<string, string> = {};
+  for (const k of keys) Object.defineProperty(o, k, { get: () => t(keyOf(`${prefix}.${k}`)), enumerable: true });
+  return o;
+}
+// Every key the dictionary has; a missing one reads blank.
+const keyOf = (k: string): Key => (isKey(k) ? k : 'common.unknown');
+export const BAND_LABEL = words(['strong', 'good', 'partial', 'low'] as const, 'band');
+export const BAND_HINT = words(['strong', 'good', 'partial', 'low'] as const, 'bandHint');
+export const RESULT_LABEL = words(['met', 'partly', 'not_found', 'not_checked'] as const, 'result');
+const STAGE_KEYS = ['received', 'read', 'identity_hidden', 'screened', 'done'] as const;
+const STAGE_NAMES = words(STAGE_KEYS, 'stage');
+export const STAGES: { key: keyof Run['stages']; label: string }[] = STAGE_KEYS.map((key) => ({
+  key,
+  get label() {
+    return STAGE_NAMES[key];
+  },
+}));
+export const STAGE_LABEL = words(['receiving', 'received', 'read', 'identity_hidden', 'screened', 'done'] as const, 'stageNow');
+export const KIND_LABEL = words(['upload', 'rescreen', 'reapply', 'golden', 'eval'] as const, 'runKind');
+export const STATUS_LABEL = words(['running', 'done', 'failed', 'stopped'] as const, 'runStatus');
+export const DECISION_LABEL: Record<string, string> = words(['pass', 'hold', 'reject'] as const, 'decision');
 
 // ---------- formatters ----------
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 export function ago(isoTime: string | null | undefined, now = Date.now()) {
   if (!isoTime) return '';
+  const rtf = new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' });
   const s = (Date.parse(isoTime) - now) / 1000;
   const a = Math.abs(s);
-  if (a < 45) return 'just now';
+  if (a < 45) return t('time.justNow');
   if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
   if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
   return rtf.format(Math.round(s / 86400), 'day');
 }
-export const when = (t: string) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-export const day = (t: string) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+export const when = (x: string) => new Date(x).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+export const day = (x: string) => new Date(x).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 export const usd = (n: number, digits = 2) => `$${n.toFixed(digits)}`;
 export const usdSmall = (n: number) => (n === 0 ? '$0.00' : n < 1 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`);
 export const duration = (a: string, b: string | null) => {
@@ -52,6 +52,7 @@ export const duration = (a: string, b: string | null) => {
   return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
 };
 export const mb = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+/** English-only count with a noun, for screens not yet in the dictionary; translated screens use `tn`. */
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 
 // ---------- data loading: the four states ----------
@@ -92,7 +93,7 @@ export function usePoll(on: boolean, ms: number, fn: () => void) {
 
 export function Loading({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="panel panel-pad" aria-busy="true" aria-label="Loading">
+    <div className="panel panel-pad" aria-busy="true" aria-label={t('common.loading')}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="skel" style={{ width: `${90 - i * 12}%`, marginTop: i ? 12 : 0 }} />
       ))}
@@ -111,16 +112,16 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function Failed({ error, retry, back }: { error: HttpError; retry?: () => void; back?: { to: string; label: string } }) {
   return (
     <div className="panel state error" role="alert">
-      <h2>{error.status === 404 ? 'Nothing found.' : 'This did not load.'}</h2>
-      <p>{error.status === 404 ? 'It may have been removed, or it is outside what you can see.' : error.message}</p>
+      <h2>{error.status === 404 ? t('state.notFound') : t('state.failed')}</h2>
+      <p>{error.status === 404 ? t('state.notFoundLong') : error.message}</p>
       {error.status === 404 && (
         <Link className="btn" to={back?.to || '/'}>
-          {back?.label || 'Go to Home'}
+          {back?.label || t('state.home')}
         </Link>
       )}
       {retry && error.status !== 404 && (
         <button className="btn" onClick={retry}>
-          Try again
+          {t('common.retry')}
         </button>
       )}
     </div>
@@ -137,7 +138,7 @@ export function Show<T>({ load, empty, children, rows }: { load: Load<T>; empty?
 
 // ---------- small parts ----------
 export function BandChip({ band, person }: { band: Band | null; person?: boolean }) {
-  if (!band) return <span className="band none">Not checked</span>;
+  if (!band) return <span className="band none">{t('result.not_checked')}</span>;
   return (
     <span className={`band ${band}${person ? ' person' : ''}`} title={BAND_HINT[band]}>
       {BAND_LABEL[band]}
@@ -153,11 +154,11 @@ export function Mark({ r }: { r: Result }) {
   );
 }
 export function MiniBar({ b }: { b: { strong: number; good: number; partial: number; low: number } }) {
-  const t = b.strong + b.good + b.partial + b.low;
-  if (!t) return <span className="hint">No CVs yet</span>;
+  const sum = b.strong + b.good + b.partial + b.low;
+  if (!sum) return <span className="hint">{t('jobs.noCvs')}</span>;
   return (
-    <span className="mini" title={`${b.strong} strong, ${b.good} good, ${b.partial} partial, ${b.low} low`}>
-      {(['strong', 'good', 'partial', 'low'] as const).map((k) => (b[k] ? <i key={k} className={k} style={{ width: `${(b[k] / t) * 100}%` }} /> : null))}
+    <span className="mini" title={t('jobs.mini', { strong: b.strong, good: b.good, partial: b.partial, low: b.low })}>
+      {(['strong', 'good', 'partial', 'low'] as const).map((k) => (b[k] ? <i key={k} className={k} style={{ width: `${(b[k] / sum) * 100}%` }} /> : null))}
     </span>
   );
 }
@@ -174,7 +175,7 @@ export function Track({ run, small }: { run: Run; small?: boolean }) {
   // While a run runs, the first stage not yet full is the one moving: it is marked and its bar is striped.
   const now = run.status === 'running' ? STAGES.find((s) => run.stages[s.key] < run.total)?.key : undefined;
   return (
-    <div className={`track${small ? ' small' : ''}`} role="list" aria-label="Stages">
+    <div className={`track${small ? ' small' : ''}`} role="list" aria-label={t('run.stages')}>
       {STAGES.map((s) => (
         <div key={s.key} className={`st${s.key === now ? ' now' : ''}`} role="listitem">
           <span className="l">{s.label}</span>
@@ -182,7 +183,7 @@ export function Track({ run, small }: { run: Run; small?: boolean }) {
             <Num value={run.stages[s.key]} />
             <span className="muted" style={{ fontWeight: 400 }}>
               {' '}
-              of {total}
+              {t('common.ofN', { n: total })}
             </span>
           </span>
           <span className="fill" style={{ width: `${(run.stages[s.key] / total) * 100}%` }} />
@@ -214,13 +215,13 @@ export function Pager({ total, offset, limit, onPage }: { total: number; offset:
   return (
     <div className="pager">
       <span className="num">
-        {offset + 1} to {Math.min(total, offset + limit)} of {total}
+        {t('pager.range', { a: offset + 1, b: Math.min(total, offset + limit), n: total })}
       </span>
       <button className="btn small" disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - limit))}>
-        Previous
+        {t('pager.prev')}
       </button>
       <button className="btn small" disabled={offset + limit >= total} onClick={() => onPage(offset + limit)}>
-        Next
+        {t('pager.next')}
       </button>
     </div>
   );
@@ -235,7 +236,7 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
     const el = ref.current!;
     const r = el.getBoundingClientRect();
     setPos({ x: Math.min(x, window.innerWidth - r.width - 8), y: Math.min(y, window.innerHeight - r.height - 8) });
-    (el.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus();
+    (el.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus({ preventScroll: true });
   }, [x, y]);
   useEffect(() => {
     const down = (e: MouseEvent) => {
@@ -259,7 +260,8 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
       window.removeEventListener('scroll', onClose, true);
     };
   }, [onClose]);
-  return (
+  // In a portal on <body>: a transformed ancestor (the page's rise) would make `position: fixed` scroll with it.
+  return createPortal(
     <div className="menu" ref={ref} role="menu" aria-label={label} style={{ left: pos.x, top: pos.y }}>
       {items.map((it, i) =>
         it === 'sep' ? (
@@ -280,7 +282,8 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
           </button>
         ),
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -296,7 +299,7 @@ export function Dialog({ title, children, onClose, footer }: { title: string; ch
       prev?.focus?.();
     };
   }, [onClose]);
-  return (
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref}>
         <header>
@@ -305,7 +308,8 @@ export function Dialog({ title, children, onClose, footer }: { title: string; ch
         <div className="body">{children}</div>
         <footer>{footer}</footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

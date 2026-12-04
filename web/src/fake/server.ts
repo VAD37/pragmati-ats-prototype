@@ -61,6 +61,46 @@ for (const ck of Object.keys(BRAND)) {
   lead.session.user = { ...lead.session.user, code: lead.code, name: lead.name, title: lead.title, role: 'recruiter' };
   D.users.unshift(lead);
 }
+// Round 002 wave 4 (ui3): what the screens now read that data.json does not hold.
+// The job description: the text the job was made from; for sample jobs, written from the job's criteria.
+const describe = (j: any) =>
+  `${j.title}, ${j.unit?.name || ''}.\n\nWhat you need:\n${j.criteria.filter((c: any) => c.must).map((c: any) => `- ${c.text}`).join('\n')}\n\nGood to have:\n${j.criteria.filter((c: any) => !c.must).map((c: any) => `- ${c.text}`).join('\n')}`;
+for (const j of D.jobs) j.description = describe(j);
+// Tags at scale (DONE 72): about 500 per client, so the tag search is tried at the size the owner asked about.
+const TAG_WORDS = ['Go', 'Java', 'Python', 'SQL', 'Kafka', 'React', 'Kubernetes', 'AWS', 'Excel', 'KYC', 'AML', 'Credit risk', 'Cash handling', 'Customer service', 'Sales', 'Treasury', 'Audit', 'IFRS', 'English', 'Japanese', 'Korean', 'Leadership', 'Mentoring', 'Agile', 'Testing', 'Security', 'Data', 'Payments', 'Mobile', 'Linux', 'Networking', 'Compliance', 'Operations', 'Product', 'Design', 'Support', 'Night shift', 'Relocation', 'Referral', 'Interviewed'];
+const TAG_SIDE = ['', ' senior', ' junior', ' lead', ' certified', ' 2024', ' 2025', ' 2026', ' follow up', ' shortlist', ' hold', ' recheck'];
+for (const ck of Object.keys(D.tags)) {
+  const have = new Set(D.tags[ck].map((x: any) => x.name.toLowerCase()));
+  for (const w of TAG_WORDS) for (const s of TAG_SIDE) if (!have.has((w + s).toLowerCase())) D.tags[ck].push({ id: crypto.randomUUID(), name: w + s });
+}
+// Two people with the same name on one job's list (DONE 74): the fourth row takes the second row's name.
+for (const ck of Object.keys(BRAND)) {
+  const job = D.jobs.find((j: any) => j._client === ck && (D.applications[j.id] || []).length >= 6);
+  if (!job) continue;
+  const rows = D.applications[job.id];
+  const name = rows[1].card.name;
+  const cvId = rows[3].card.cv_id;
+  for (const r of Object.values<any>(D.applications).flat()) if (r.card.cv_id === cvId) r.card.name = name;
+  for (const c of D.library) if (c.cv_id === cvId) c.name = name;
+  if (D.quick[cvId]) D.quick[cvId].card.name = D.quick[cvId].person.name = name;
+}
+// GET /api/cvs/{id}/text: the read text by page and line, from what the sample holds for the CV.
+function cvText(c: any) {
+  const lines: string[] = [c.card.name, [c.card.title, c.card.years != null ? `${c.card.years} years` : ''].filter(Boolean).join(', ')];
+  if (c.card.short_line) lines.push(c.card.short_line);
+  for (const r of c.roles || []) lines.push(`${r.title}, ${r.employer_kind}, ${r.start} to ${r.end}`, ...(r.tags || []).map((x: string) => `- ${x}`));
+  const quotes = new Map<string, string>();
+  for (const f of c.facts || []) for (const q of f.quotes || []) if (!quotes.has(q.line_id)) quotes.set(q.line_id, q.text);
+  type Page = { page: number; status: string; lines: { id: string; text: string }[] };
+  const pages: Page[] = (c.pages || [{ page: 1, status: 'text' }]).map((p: any) => ({ page: p.page, status: p.status, lines: [] }));
+  const first = pages.find((p: any) => p.status === 'text') || pages[0];
+  lines.forEach((text, i) => first.lines.push({ id: `p${first.page}.h${i}`, text }));
+  for (const [id, text] of quotes) {
+    const pg = pages.find((p: any) => `p${p.page}` === id.split('.')[0] && p.status === 'text') || first;
+    if (!pg.lines.some((l: any) => l.text === text)) pg.lines.push({ id, text });
+  }
+  return { pages };
+}
 type Reply = { status: number; body: unknown };
 
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
@@ -140,6 +180,15 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
 
   if (p === '/units') return ok({ items: user.session.units, total: user.session.units.length });
   if (p === '/sources') return ok({ items: D.sources[ck].map(strip), total: D.sources[ck].length });
+  if (p === '/tags' && method === 'POST') {
+    const name = String(body?.name || '').trim();
+    if (!name || name.length > 60) return err(422, 'bad_request', 'A tag name is 1 to 60 characters.', 'name');
+    const have = D.tags[ck].find((x: any) => x.name.toLowerCase() === name.toLowerCase());
+    if (have) return ok(have);
+    const tag = { id: uid(), name };
+    D.tags[ck].push(tag);
+    return ok(tag, 201);
+  }
   if (p === '/tags') return ok({ items: D.tags[ck], total: D.tags[ck].length });
   if (p === '/hr-positions' || p === '/job-refs') {
     const items = ck === 'ten_carbon_bank' ? D.hr_positions.filter((h: any) => user.session.units.some((x: any) => x.id === h.unit_id)) : [];
@@ -189,6 +238,7 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
       counts: { cvs: 0, shortlisted: 0, by_band: { strong: 0, good: 0, partial: 0, low: 0, none: 0 }, by_source: [] },
       tags: [],
       note_count: 0,
+      description: body.text || (tpl ? `${tpl.title}` : ''),
       _client: ck,
       _unit: unitKey,
       _created: new Date().toISOString(),
@@ -215,7 +265,9 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
       return notFound();
     }
     if (method === 'PATCH') {
-      if (j.status !== 'draft') return err(409, 'job_locked', 'This job is confirmed, so its criteria are fixed. Make a new job to change them.');
+      if (j.status !== 'draft') return err(409, 'job_locked', 'This job is confirmed, so its criteria are fixed. Make a new job to change them.', Object.keys(body || {})[0]);
+      if ('title' in body && (!String(body.title || '').trim() || String(body.title).length > 80)) return err(422, 'bad_request', 'Title is missing or over 80 characters. Fix it and try again.', 'title');
+      if ('description' in body && String(body.description || '').length > 20000) return err(422, 'text_too_long', 'The job text is over 20,000 characters. Shorten it and try again.', 'description');
       Object.assign(j, body);
     }
     return ok(strip(j));
@@ -433,6 +485,20 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     if (all.length > cs.length && s) logBlocked(user, 'cv');
     return ok(page(cs.map(strip), q));
   }
+  mm = m(/^\/cvs\/([^/]+)\/tags$/);
+  if (mm && method === 'PUT') {
+    const c = D.quick[mm[1]];
+    if (!c || !cvVisible(user, c)) return notFound();
+    const tags = (body.tag_ids || []).map((id: string) => D.tags[ck].find((x: any) => x.id === id)).filter(Boolean);
+    for (const card of [c.card, ...D.library.filter((x: any) => x.cv_id === mm![1]), ...Object.values<any>(D.applications).flat().filter((r: any) => r.card.cv_id === mm![1]).map((r: any) => r.card)]) card.tags = tags;
+    return ok({ items: tags, total: tags.length });
+  }
+  mm = m(/^\/cvs\/([^/]+)\/text$/);
+  if (mm) {
+    const c = D.quick[mm[1]];
+    if (!c || !cvVisible(user, c)) return notFound();
+    return ok(cvText(c));
+  }
   mm = m(/^\/cvs\/([^/]+)$/);
   if (mm) {
     const c = D.quick[mm[1]];
@@ -454,7 +520,8 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
       const v = q.get(k);
       if (v) es = es.filter((e: any) => e[k] === v);
     }
-    return ok(page(es.map(strip), q));
+    const title = (id: string) => D.jobs.find((j: any) => j.id === id)?.title || null;
+    return ok(page(es.map((e: any) => ({ ...strip(e), job_title: e.job_id ? title(e.job_id) : null })), q));
   }
   if (p === '/home') {
     const js = D.jobs.filter((j: any) => jobVisible(user, j));

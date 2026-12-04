@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
-import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LABEL, day, mb, plural } from '../../ui/kit';
-import { downloadOriginal } from './actions';
+import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LABEL, day } from '../../ui/kit';
 import { summary } from './Screened';
+import { CvReader } from './CvReader';
+import { ref } from '../../ui/sameName';
+import { t, tn } from '../../i18n';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
@@ -34,7 +36,10 @@ export function useQuickLook(cvId: string) {
 
 export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; onMenu: (x: number, y: number) => void; onClose: () => void }) {
   const ql = useQuickLook(row.card.cv_id);
+  const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   const s = summary(row, crit);
+  // The quoted lines, marked in the CV text.
+  const marked = new Set(row.results.map((r) => r.quote?.line_id).filter((x): x is string => !!x));
   const order = [...row.results].sort((a, b) => {
     const ca = crit.get(a.criterion_id);
     const cb = crit.get(b.criterion_id);
@@ -49,7 +54,9 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: Appli
           <h2 className="clip">{row.card.name}</h2>
           <p className="muted clip">
             {row.card.title}
-            {row.card.years != null ? `, ${plural(row.card.years, 'year')}` : ''}
+            {row.card.years != null ? `, ${tn('cv.years', row.card.years)}` : ''}
+            {' · '}
+            {t('cv.ref', { ref: ref(row.card.cv_id) })}
           </p>
         </div>
         <button
@@ -60,36 +67,49 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: Appli
             onMenu(b.right - 230, b.bottom + 4);
           }}
         >
-          Actions
+          {t('act.actions')}
         </button>
-        <button className="btn small ghost" onClick={onClose} aria-label="Close quick look">
-          Close
+        <button className="btn small ghost" onClick={onClose} aria-label={t('ql.close')}>
+          {t('common.close')}
         </button>
       </div>
+      <div className="seg ql-tabs" role="tablist" aria-label={t('ql.label')}>
+        <button role="tab" aria-selected={tab === 'sum'} aria-pressed={tab === 'sum'} onClick={() => setTab('sum')}>
+          {t('ql.summary')}
+        </button>
+        <button role="tab" aria-selected={tab === 'cv'} aria-pressed={tab === 'cv'} onClick={() => setTab('cv')}>
+          {t('ql.readCv')}
+        </button>
+      </div>
+      {tab === 'cv' ? (
+        <div className="ql-body">
+          <CvReader cvId={row.card.cv_id} marked={marked} />
+        </div>
+      ) : (
       <div className="ql-body">
         <div className="row wrap" style={{ gap: 6 }}>
           {row.person_band && row.person_band !== row.band ? (
             <>
-              <span className="hint">You:</span> <BandChip band={row.person_band} person />
-              <span className="hint">AI:</span> <BandChip band={row.band} />
+              <span className="hint">{t('scr.you')}:</span> <BandChip band={row.person_band} person />
+              <span className="hint">{t('scr.ai')}:</span> <BandChip band={row.band} />
             </>
           ) : (
             <BandChip band={row.band} />
           )}
           {row.decision && <span className={`dec ${row.decision}`}>{DECISION_LABEL[row.decision]}</span>}
           <span className="hint">
-            {s.must.length - s.missing.length - s.partly.length} of {s.must.length} must-haves met, {s.niceMet} of {s.nice.length} nice-to-haves
+            {t('ql.met', { a: s.must.length - s.missing.length - s.partly.length, b: s.must.length, c: s.niceMet, d: s.nice.length })}
           </span>
         </div>
         {row.card.instruction_flag ? (
           <div className="notice warn" style={{ marginTop: 8 }}>
-            This CV has a hidden line telling the AI what to do. It was not followed. Check the original.
+            {t('ql.flag')}
           </div>
         ) : (
           row.card.short_line && <p className="ql-line">{row.card.short_line}</p>
         )}
 
-        <h3 className="ql-sub">Criteria, with the line from the CV</h3>
+        <h3 className="ql-sub">{t('ql.criteria')}</h3>
         <ul className="ev">
           {order.map((r) => {
             const c = crit.get(r.criterion_id);
@@ -97,7 +117,7 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: Appli
           })}
         </ul>
         <p className="hint" style={{ marginTop: 6 }}>
-          Quotes are copied from the CV text. The AI never rejects: you decide.
+          {t('ql.quotesNote')}
         </p>
 
         {ql.error ? (
@@ -105,9 +125,10 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose }: { row: Appli
         ) : !ql.data ? (
           <Loading rows={3} />
         ) : (
-          <Details q={ql.data} jobId={job.id} />
+          <Details q={ql.data} jobId={job.id} onRead={() => setTab('cv')} />
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -120,22 +141,22 @@ function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number
       <div className="grow">
         <div className="ev-c">
           <span>{c?.text}</span>
-          <span className="hint nowrap">{c?.must ? 'Must' : 'Nice'}</span>
+          <span className="hint nowrap">{c?.must ? t('ql.must') : t('ql.nice')}</span>
         </div>
         {r.quote ? (
-          <button className={`ev-q${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} title={open ? 'Show less' : 'Show the whole line'}>
+          <button className={`ev-q${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} title={open ? t('ql.less') : t('ql.whole')}>
             <span className={open ? '' : 'clip'}>“{r.quote.text}”</span>
-            <span className="pg">p. {r.quote.page}</span>
+            <span className="pg">{t('ql.pg', { n: r.quote.page })}</span>
           </button>
         ) : (
-          <div className="ev-none">{r.result === 'not_checked' ? 'Not asked yet' : `${RESULT_LABEL[r.result]} in the CV`}</div>
+          <div className="ev-none">{r.result === 'not_checked' ? t('ql.notAsked') : t('ql.inCv', { r: RESULT_LABEL[r.result] })}</div>
         )}
       </div>
     </li>
   );
 }
 
-function Details({ q, jobId }: { q: QuickLook; jobId: string }) {
+function Details({ q, jobId, onRead }: { q: QuickLook; jobId: string; onRead: () => void }) {
   const read = q.pages.filter((p) => p.status === 'text').length;
   const unread = q.pages.filter((p) => p.status !== 'text');
   const others = q.on_jobs.filter((o) => o.job.id !== jobId);
@@ -143,30 +164,28 @@ function Details({ q, jobId }: { q: QuickLook; jobId: string }) {
     <div className="ql-details">
       {unread.length ? (
         <div className="notice warn">
-          {read} of {q.pages_total} pages read. Page {unread.map((p) => p.page).join(', ')} {unread.length === 1 ? 'is an image' : 'are images'} and was not read. Check {unread.length === 1 ? 'it' : 'them'} in the original.
+          {t('ql.pagesSome', { a: read, b: q.pages_total, list: unread.map((p) => p.page).join(', ') })}
         </div>
       ) : (
-        <p className="hint">
-          All {q.pages_total} {q.pages_total === 1 ? 'page' : 'pages'} read.
-        </p>
+        <p className="hint">{tn('ql.pagesAll', q.pages_total)}</p>
       )}
       <dl className="kv">
-        <dt>Came from</dt>
+        <dt>{t('ql.from')}</dt>
         <dd>
           {q.person.sources.map((s, i) => (
             <span key={i} style={{ display: 'block' }}>
-              {s.name}, agreed {day(s.consent_at)}
+              {t('ql.agreed', { name: s.name, day: day(s.consent_at) })}
             </span>
           ))}
-          {q.person.sources.length > 1 && <span className="hint">One person, found in {q.person.sources.length} sources.</span>}
+          {q.person.sources.length > 1 && <span className="hint">{t('ql.onePerson', { n: q.person.sources.length })}</span>}
         </dd>
         {q.roles.length > 0 && (
           <>
-            <dt>Work</dt>
+            <dt>{t('ql.work')}</dt>
             <dd>
               {q.roles.map((r, i) => (
                 <span key={i} style={{ display: 'block' }}>
-                  {r.title}, {r.employer_kind}, {r.start.slice(0, 4)} to {r.end === 'present' ? 'now' : r.end.slice(0, 4)}
+                  {t('ql.role', { title: r.title, kind: r.employer_kind, a: r.start.slice(0, 4), b: r.end === 'present' ? t('ql.now') : r.end.slice(0, 4) })}
                 </span>
               ))}
             </dd>
@@ -174,7 +193,7 @@ function Details({ q, jobId }: { q: QuickLook; jobId: string }) {
         )}
         {others.length > 0 && (
           <>
-            <dt>Also on</dt>
+            <dt>{t('ql.alsoOn')}</dt>
             <dd>
               {others.map((o) => (
                 <span key={o.application_id} style={{ display: 'block' }}>
@@ -186,8 +205,8 @@ function Details({ q, jobId }: { q: QuickLook; jobId: string }) {
           </>
         )}
       </dl>
-      <button className="linkbtn" onClick={() => downloadOriginal(q.card.cv_id)}>
-        Download the original ({q.file.kind === 'word' ? 'Word' : 'PDF'}, {mb(q.file.bytes_size)})
+      <button className="linkbtn" onClick={onRead}>
+        {tn('ql.readCvPages', q.pages_total)}
       </button>
     </div>
   );
