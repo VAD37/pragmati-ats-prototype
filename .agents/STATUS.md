@@ -29,12 +29,11 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `server-fix-3` (`server-fix-3-report.md`, done 01:35, live on 499b626 and seeded): the employer left in Silico's anonymous view (31); the plain client makes a job with no pay band (35); the rows left after Silico's erase were the plain client's copies of the same fixture people, fixed in the seed (36); the api's memory: malloc arenas and 40 threads, now about 205 MiB under a local load, not proved on the node (33, 38); the fence seed (30); screening time and the two cost figures (34, 37); the scoring setting; AI call counts agree. 396 SQL tests. Left: the AI check round (28). One full API run after its last fixes was not made. Not gated.
 
-`delivery` (`delivery-report.md`, first pass done 01:40, commits 57ef488 to d712937): the ledger `.agents/docs/delivery/ledger.md` (49 rows: proved by gate 4 0, written and not proved 32, failing 7, missing 3, left out 5) and the page `.agents/docs/delivery/site/index.html` (773 KB, five pages, 7 screenshots, 0 broken links). Every proof section says "not yet proved" until gate 4 lands; it is resumed then. Check 2 of the outcome file: 5 pass, 3 fail (numbers not all linked to Source; clinic rows, collision blocks and the screen-action field missing; not published), 1 owner only. It added three exempt coverage lines to `tests/checks/health-baseline.json`. Not published (inbox item 5).
+`delivery` (`delivery-report.md`, second pass done 02:10, commit 4935621): the ledger `.agents/docs/delivery/ledger.md` (50 rows: proved 13, proved with a limit 12, failing 9, not run 1, written and not proved 5, missing 3, left out 5; 6 rows hold a fix made after efead90, written as not yet re-proved) and the page `.agents/docs/delivery/site/index.html` (784 KB, 194 links, 0 unresolved) now take their proof from gate 4. Check 2 of the outcome file: 7 pass (one with a limit), 2 fail (clinic rows, collision blocks and the screen-action field missing; not published), 1 owner only. Resumed again after the second gate 4 run and after the clinic. Not published (inbox item 5).
 
 **Gate 4, first run** (`gate4.md`, 5d743f1; every verdict pinned at efead90, older than server-fix-3): pass 10 (checks 2, 4, 5, 7, 11, 12, 14, 15, 17, 18), pass with limits 3 (3, 10, 16), fail 4 (1, 6, 8, 9), not run 1 (13). Must steps passing for both clients: 14 of 23 (Carbon fails 8, 10, P1, P2, P3; Silico fails 8, 9, 10, 11, 12, 17, P1, P2; the plain client fails 20, from its job form). Cost per evaluation $0.000788. A screen action shows as a stored event in 1.1 to 1.4 s on live. Check 9: with the AI down the run page says only "Running". Issue rows 40 to 42. The live half of check 1 was not run. Of its fails, server-fix-3 reports fixing 11, 12, 17, the plain client's job and P2's figures; nothing is re-gated. Next: a second run on the live site from a clean reset once `server-fix-4`, `wire-3` and `stories-2` are in.
 
 Running now:
-- `delivery` (Opus, resumed 01:50, 40 minutes): fills the ledger and the page from gate 4.
 - `server-fix-4` (from 01:38, 60 minutes): the AI check round through the product's own path, per client, in the seed (row 28, must step 8).
 - `stories-2` (from 01:38, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
 - `wire-3` (from 01:38, 60 minutes): duration units on Numbers, the same two cost lines on both pages, the plain client's job form, tags and a note on a job (rows 29, 39), split on a real server (27).
@@ -46,7 +45,7 @@ Open and known: a send or take-back made while the node builds can fail (load 7 
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 5. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
+Must steps passing for both clients: 15 of 23 local, 12 of 23 live (`stories-report.md`). Slices tagged: 0 of 3. Inbox items open: 6. AI spend: $0.0152 of $10. Usage: 55% at 00:30.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 
