@@ -1,4 +1,5 @@
-// Seeds the demo through the product's own routes, as each client's demo lead (owner feedback 1).
+// Fills the product with its first jobs and CVs through its own routes, as each client's one recruiter
+// (the user the client's setting sign_in_user names; DONE.md default 60).
 // Per client: sign in, make 2 jobs from the job texts in fixtures/jobs/, wait for the drafted criteria, confirm,
 // start one run, upload 20 CVs from fixtures/cvs/, close it, wait until it is done, read the screened list.
 // One line per step. Exits 1 on the first failure.
@@ -23,8 +24,8 @@ const WAIT_RUN_S = 600;
 
 // The two jobs per client: text files, so the job is made from pasted text (step 1).
 const CLIENTS = [
-  { code: 'carbon', fixture: 'bank', lead: 'u_cb_demo_lead', name: 'Carbon Bank', jobs: ['cb_ops', 'cb_branch_mgr'] },
-  { code: 'silico', fixture: 'silico', lead: 'u_si_demo_lead', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'] },
+  { code: 'carbon', fixture: 'bank', lead: 'u_cb_recruiter', name: 'Carbon Bank', jobs: ['cb_ops', 'cb_branch_mgr'] },
+  { code: 'silico', fixture: 'silico', lead: 'u_si_recruiter', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'] },
 ];
 
 const jobsFx = json('fixtures/jobs/jobs.json');
@@ -71,20 +72,25 @@ function line(client, step, msg) {
 async function seedClient(c) {
   jar.clear();
   const s = await call('POST', '/api/session', { user_code: c.lead });
-  line(c.name, 'sign in', `ok as ${s.user.name} (${s.user.role}), ${s.units.length} teams`);
+  // unit counts in the client's own words (unit.kind_label_plural), never a word of this script
+  const kinds = new Map();
+  for (const u of s.units) kinds.set(u.kind_label_plural, (kinds.get(u.kind_label_plural) || 0) + 1);
+  line(c.name, 'sign in', `ok as ${s.user.name} (${s.user.role}): ${[...kinds].map(([w, n]) => `${n} ${w}`).join(', ')}`);
 
-  const positions = (await call('GET', '/api/hr-positions')).items;
-  line(c.name, 'hr positions', `${positions.length} budgeted`);
+  // The job's id in the client's own system (client.job_ref): a list to pick from when the client has one.
+  const ref = s.client.job_ref;
+  const positions = (await call('GET', '/api/job-refs')).items;
+  line(c.name, 'job refs', ref ? `${ref.label}${ref.required ? ' (required)' : ''}: ${positions.length} to pick from` : 'none kept by this client');
 
   const made = [];
   for (const key of c.jobs) {
     const fx = jobList.find((j) => j.id === key);
     const text = read(`fixtures/jobs/${fx.file}`).toString('utf8');
     const pos = fx.position_id ? positions.find((p) => p.id === fx.position_id) : null;
-    if (fx.position_id && !pos) throw new Error(`HR position ${fx.position_id} is not in /api/hr-positions`);
+    if (fx.position_id && !pos) throw new Error(`${fx.position_id} is not in /api/job-refs`);
     const unit_id = pos ? pos.unit_id : md5id(`unit:${c.code}:${fx.pod}`);
     let job = await call('POST', '/api/jobs', {
-      made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { hr_position_id: pos.id } : {}),
+      made_from: 'text', text, unit_id, title: fx.title, ...(pos ? { external_ref: pos.id } : {}),
     });
     const t = Date.now();
     while (job.criteria_state === 'drafting' && Date.now() - t < WAIT_DRAFT_S * 1000) {

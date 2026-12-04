@@ -2,19 +2,30 @@
 
 A module imports this file only. `core` has named calls and nothing else: no database session, no connection, no
 way to run SQL. Each call runs as r_module for the module's own client, inside the savepoint the loader opened.
+No call is named for a client: a new client's module uses the same seven.
 
     core.client_code                      the client's code
-    core.setting(key)                     a value from `settings`
     core.event                            the event a handler was called for (name, details, job_id, run_id), or None
-    core.job(job_id)                      {id, unit_id, hr_position_id, pay_band, title, status} of the client's job
-    core.fence_person(person_id, unit_id) hide a person from every other unit (writes person.fenced)
+    core.setting(key)                     a value from the client's `settings`
+    core.job(job_id)                      {id, unit_id, external_ref, pay_band, title, status} of the client's job
+    core.restrict_person(person_id, unit_ids, reason=None)
+                                          only users with one of these units see the person from now on; an empty
+                                          list opens the person to the client again (writes person.restricted)
     core.data_get(key) / data_put(key, data, person_id=None)   the module's own rows in `module_data`
-    core.hr_position(position_id)         the mock HR system's position, or None when it does not know it
-    core.pay_band_codes()                 the client's pay band codes, lowest rank first
+    core.outside(name, path="")           GET on the outside system the client's setting `connectors` names:
+                                          the parsed answer, or None when that system does not know the thing
+                                          (or the client has no such connector). Raises OutsideDown when it is down
+    core.levels()                         the client's rank ladder (`pay_bands` codes), lowest first
 
-A check returns plain messages that stop the action ([] lets it go on). It may also return
-{"refuse": [...], "set": {...}} to fill values the core asks it for (for job.make and job.confirm: pay_band,
-hr_position_id). The core takes only the keys it named.
+What a module may define, each optional:
+
+    EVENTS = ("review.confirmed", ...)    the events on_event wants
+    on_event(name, event, core)           called in the transaction that wrote the event
+    check(name, payload, core)            called before a core action (job.make, job.confirm). Returns plain messages
+                                          that stop the action ([] lets it go on), or {"refuse": [...], "set": {...},
+                                          "field": "<request field the refusal is about>"}. The core takes from
+                                          "set" only the keys it named (pay_band, external_ref)
+    job_refs(core)                        the list behind GET /api/job-refs: [{id, title, unit_code, ...}]
 """
 from __future__ import annotations
 
@@ -38,8 +49,8 @@ class Core:
     def job(self, job_id: str) -> dict | None:
         return self._calls["job"](job_id)
 
-    def fence_person(self, person_id: str, unit_id: str) -> None:
-        self._calls["fence_person"](person_id, unit_id)
+    def restrict_person(self, person_id: str, unit_ids: list[str], reason: str | None = None) -> None:
+        self._calls["restrict_person"](person_id, list(unit_ids), reason)
 
     def data_get(self, key: str):
         return self._calls["data_get"](key)
@@ -47,15 +58,16 @@ class Core:
     def data_put(self, key: str, data, person_id: str | None = None) -> None:
         self._calls["data_put"](key, data, person_id)
 
-    def hr_position(self, position_id: str) -> dict | None:
-        return self._calls["hr_position"](position_id)
+    def outside(self, name: str, path: str = ""):
+        return self._calls["outside"](name, path)
 
-    def pay_band_codes(self) -> list[str]:
-        return self._calls["pay_band_codes"]()
+    def levels(self) -> list[str]:
+        return self._calls["levels"]()
 
 
 class OutsideDown(Exception):
-    """An outside system (the mock HR system) did not answer. The action stops with outside_system_down."""
+    """An outside system did not answer. The action stops with outside_system_down. `system` is the connector's
+    name in the client's `connectors` setting."""
 
     def __init__(self, system: str):
         super().__init__(system)

@@ -1,0 +1,180 @@
+{
+  "note": "A third client that is rows and settings only: no module, no line of core code, no schema change. Made up. It is not on the sign-in page; tests/api/third-client.mjs signs in as its user by code.",
+  "client": {
+    "code": "northwind",
+    "name": "Northwind Retail Group",
+    "module": "none"
+  },
+  "unit_kinds": [
+    {
+      "kind": "region",
+      "word": "region",
+      "plural": "regions"
+    },
+    {
+      "kind": "store",
+      "word": "store",
+      "plural": "stores"
+    }
+  ],
+  "reviewer_roles": [
+    {
+      "role": "store_manager",
+      "word": "store manager"
+    },
+    {
+      "role": "regional_director",
+      "word": "regional director"
+    }
+  ],
+  "job_ref": {
+    "label": "Requisition number",
+    "required": false
+  },
+  "units": [
+    {
+      "id": "nw_region_north",
+      "name": "North Region",
+      "kind": "region",
+      "parent": null,
+      "manager": {
+        "name": "Helen Castell",
+        "title": "Regional Director, North Region",
+        "role": "regional_director",
+        "email": "helen.castell@northwind.example"
+      }
+    },
+    {
+      "id": "nw_region_south",
+      "name": "South Region",
+      "kind": "region",
+      "parent": null,
+      "manager": {
+        "name": "Omar Haddad",
+        "title": "Regional Director, South Region",
+        "role": "regional_director",
+        "email": "omar.haddad@northwind.example"
+      }
+    },
+    {
+      "id": "nw_store_harbour",
+      "name": "Harbour Street Store",
+      "kind": "store",
+      "parent": "nw_region_north",
+      "manager": {
+        "name": "Grace Whitlock",
+        "title": "Store Manager, Harbour Street Store",
+        "role": "store_manager",
+        "email": "grace.whitlock@northwind.example"
+      }
+    },
+    {
+      "id": "nw_store_mill",
+      "name": "Mill Lane Store",
+      "kind": "store",
+      "parent": "nw_region_north",
+      "manager": {
+        "name": "Peter Lindqvist",
+        "title": "Store Manager, Mill Lane Store",
+        "role": "store_manager",
+        "email": "peter.lindqvist@northwind.example"
+      }
+    },
+    {
+      "id": "nw_store_orchard",
+      "name": "Orchard Road Store",
+      "kind": "store",
+      "parent": "nw_region_south",
+      "manager": {
+        "name": "Anita Deshmukh",
+        "title": "Store Manager, Orchard Road Store",
+        "role": "store_manager",
+        "email": "anita.deshmukh@northwind.example"
+      }
+    },
+    {
+      "id": "nw_store_quay",
+      "name": "Quayside Store",
+      "kind": "store",
+      "parent": "nw_region_south",
+      "manager": {
+        "name": "Samuel Okafor",
+        "title": "Store Manager, Quayside Store",
+        "role": "store_manager",
+        "email": "samuel.okafor@northwind.example"
+      }
+    }
+  ],
+  "ranks": [
+    {
+      "id": "nw_rank_store",
+      "name": "Store staff"
+    },
+    {
+      "id": "nw_rank_management",
+      "name": "Management"
+    }
+  ],
+  "users": [
+    {
+      "id": "u_nw_recruiter",
+      "client": "northwind",
+      "type": "recruiter",
+      "name": "Laura Benning",
+      "title": "Talent Partner",
+      "email": "laura.benning@northwind.example",
+      "language": "en",
+      "units": [
+        "nw_region_north",
+        "nw_region_south"
+      ],
+      "top_rank": true
+    },
+    {
+      "id": "u_nw_north",
+      "client": "northwind",
+      "type": "recruiter",
+      "name": "Tomas Reyes",
+      "title": "Recruiter, North Region",
+      "email": "tomas.reyes@northwind.example",
+      "language": "en",
+      "units": [
+        "nw_region_north"
+      ],
+      "rank": 1
+    }
+  ],
+  "sources": [
+    {
+      "id": "careers_page",
+      "label": "Careers page",
+      "kind": "own_site"
+    },
+    {
+      "id": "walk_in",
+      "label": "Walk-in",
+      "kind": "other"
+    }
+  ],
+  "tags": [
+    {
+      "id": "tag_nw_1",
+      "label": "Weekend shifts"
+    }
+  ],
+  "settings": {
+    "session_idle_minutes": 30,
+    "link_levels_offered": [
+      "masked",
+      "anonymous"
+    ],
+    "link_default_level": "masked",
+    "link_hours": 72,
+    "link_max_wrong": 5,
+    "next_stage_label": "Interview",
+    "brand": {
+      "accent": "#8A5A2B",
+      "logo": "northwind"
+    }
+  }
+}

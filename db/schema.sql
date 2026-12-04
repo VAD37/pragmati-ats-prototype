@@ -95,11 +95,15 @@ CREATE TABLE units (
   client_id   uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
   code        text NOT NULL,
   name        text NOT NULL,
-  kind        text NOT NULL CHECK (kind IN ('pod','branch','head_office')),
+  kind        text NOT NULL CHECK (kind ~ '^[a-z][a-z0-9_]{0,39}$'),   -- a word of the client's setting unit_kinds
+  parent_id   uuid,                                                    -- the unit this one sits under, or null
   created_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (client_id, code),
-  UNIQUE (id, client_id)
+  UNIQUE (id, client_id),
+  CHECK (parent_id IS NULL OR parent_id <> id),
+  FOREIGN KEY (parent_id, client_id) REFERENCES units(id, client_id) ON DELETE SET NULL (parent_id)
 );
+CREATE INDEX units_parent ON units (parent_id);
 
 CREATE TABLE pay_bands (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -117,8 +121,7 @@ CREATE TABLE users (
   client_id     uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
   code          text NOT NULL UNIQUE,
   name          text NOT NULL,
-  role          text NOT NULL CHECK (role IN ('recruiter','manager','admin')),
-  user_type     text NOT NULL,
+  role          text NOT NULL CHECK (role ~ '^[a-z][a-z0-9_]{0,39}$'),   -- a label only: no right hangs on it
   title         text,
   pay_top_rank  int,
   created_at    timestamptz NOT NULL DEFAULT now(),
@@ -168,11 +171,27 @@ CREATE TABLE sources (
 CREATE TABLE reviewers (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id     uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  unit_id       uuid,                                                    -- the unit this person signs for, or null
   label         text NOT NULL,
-  role          text NOT NULL CHECK (role IN ('bank_manager','client_manager')),
+  role          text NOT NULL CHECK (role ~ '^[a-z][a-z0-9_]{0,39}$'),   -- a word of the client's setting reviewer_roles
   mock_address  text NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (id, client_id)
+  UNIQUE (id, client_id),
+  FOREIGN KEY (unit_id, client_id) REFERENCES units(id, client_id) ON DELETE SET NULL (unit_id)
+);
+
+-- Who checks a unit's shortlists: in what order (step; the same step means together) and what each one sees.
+CREATE TABLE review_routes (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id    uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  unit_id      uuid NOT NULL,
+  step         int  NOT NULL CHECK (step >= 1),
+  reviewer_id  uuid NOT NULL,
+  level        text NOT NULL CHECK (level IN ('anonymous','masked')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (unit_id, step, reviewer_id),
+  FOREIGN KEY (unit_id, client_id)     REFERENCES units(id, client_id)     ON DELETE CASCADE,
+  FOREIGN KEY (reviewer_id, client_id) REFERENCES reviewers(id, client_id) ON DELETE CASCADE
 );
 
 -- Jobs
@@ -180,8 +199,8 @@ CREATE TABLE jobs (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id       uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
   unit_id         uuid NOT NULL,
-  hr_position_id  text,
-  title           text NOT NULL CHECK (length(title) <= 120),
+  external_ref    text CHECK (length(external_ref) <= 80),   -- this job's id in the client's own system, or null
+  title           text NOT NULL CHECK (length(title) <= 80),
   level           text,
   place           text,
   pay_band        text,
@@ -283,13 +302,26 @@ CREATE TABLE persons (
   name            text,
   email           text,
   phone           text,
-  fenced_unit_id  uuid,
   provisional     boolean NOT NULL DEFAULT false,
   created_at      timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (id, client_id),
-  FOREIGN KEY (fenced_unit_id, client_id) REFERENCES units(id, client_id) ON DELETE SET NULL (fenced_unit_id)
+  UNIQUE (id, client_id)
 );
 CREATE INDEX persons_client ON persons (client_id);
+
+-- Who may see a person. No rows: every user of the client (under the rank rule). Rows: only users with one of
+-- these units. Written by restrict_person only.
+CREATE TABLE person_scopes (
+  person_id   uuid NOT NULL,
+  unit_id     uuid NOT NULL,
+  client_id   uuid NOT NULL,
+  reason      text CHECK (reason ~ '^[a-z][a-z0-9_]{0,39}$'),
+  set_by      text NOT NULL CHECK (set_by IN ('user','module')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (person_id, unit_id),
+  FOREIGN KEY (person_id, client_id) REFERENCES persons(id, client_id) ON DELETE CASCADE,
+  FOREIGN KEY (unit_id, client_id)   REFERENCES units(id, client_id)   ON DELETE CASCADE
+);
+CREATE INDEX person_scopes_unit ON person_scopes (unit_id);
 
 CREATE TABLE person_keys (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -571,7 +603,7 @@ CREATE TABLE links (
   job_id           uuid NOT NULL,
   level            text NOT NULL CHECK (level IN ('anonymous','masked','original')),
   reviewer_id      uuid,
-  reviewer_role    text NOT NULL CHECK (reviewer_role IN ('bank_manager','client_manager')),
+  reviewer_role    text NOT NULL,                             -- the reviewer's role when the link was made
   code_hash        text NOT NULL UNIQUE,
   pw_hash          text NOT NULL,
   pw_salt          text NOT NULL,
@@ -907,7 +939,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('link.taken_back','','none'),
  ('review.confirmed','accepted','num'),('review.confirmed','held','num'),('review.confirmed','declined','num'),
  ('application.status_changed','old','code'),('application.status_changed','new','code'),('application.status_changed','via','code'),('application.status_changed','decision_id','code'),
- ('person.fenced','unit_id','code'),('person.fenced','module','code'),
+ ('person.restricted','units','num'),('person.restricted','reason','code'),('person.restricted','by','code'),
  ('person.erased','receipt_id','code'),('person.erased','tables','num'),('person.erased','rows','num'),
  ('cv.original_opened','','none'),
  ('module.failed','module','code'),('module.failed','event','code'),
@@ -984,6 +1016,100 @@ CREATE TRIGGER notes_unit BEFORE INSERT OR UPDATE OF unit_id, job_id, applicatio
 CREATE TRIGGER tag_links_unit BEFORE INSERT OR UPDATE OF unit_id, job_id, application_id ON tag_links
   FOR EACH ROW EXECUTE FUNCTION unit_of_row();
 
+-- The client's own words. A unit's kind and a reviewer's role are words of the client's settings unit_kinds
+-- ([{kind, word, plural}]) and reviewer_roles ([{role, word}]). A save is checked against the list when the
+-- client has one; saving the list is refused while a row uses a word the new list leaves out.
+CREATE FUNCTION _vocab(p_client uuid, p_key text, p_field text) RETURNS text[]
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT array_agg(e ->> p_field)
+  FROM settings s, jsonb_array_elements(CASE WHEN jsonb_typeof(s.value) = 'array' THEN s.value ELSE '[]'::jsonb END) e
+  WHERE s.client_id = p_client AND s.key = p_key
+$$;
+
+-- The client's word for a unit kind, one or many. No setting: the kind itself.
+CREATE FUNCTION _unit_word(p_client uuid, p_kind text, p_plural boolean) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT coalesce(
+    (SELECT CASE WHEN p_plural THEN e ->> 'plural' ELSE e ->> 'word' END
+     FROM settings s, jsonb_array_elements(CASE WHEN jsonb_typeof(s.value) = 'array' THEN s.value ELSE '[]'::jsonb END) e
+     WHERE s.client_id = p_client AND s.key = 'unit_kinds' AND e ->> 'kind' = p_kind LIMIT 1),
+    replace(p_kind, '_', ' ') || CASE WHEN p_plural THEN 's' ELSE '' END)
+$$;
+
+-- Where a kind stands in the client's own list (the order its screens and lines use). Not listed: last.
+CREATE FUNCTION _unit_order(p_client uuid, p_kind text) RETURNS int
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT coalesce(
+    (SELECT o.ord::int FROM settings s,
+            jsonb_array_elements(CASE WHEN jsonb_typeof(s.value) = 'array' THEN s.value ELSE '[]'::jsonb END)
+              WITH ORDINALITY o(e, ord)
+     WHERE s.client_id = p_client AND s.key = 'unit_kinds' AND o.e ->> 'kind' = p_kind LIMIT 1), 999)
+$$;
+
+-- A unit's kind is one of the client's; a unit is never above itself.
+CREATE FUNCTION units_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+DECLARE kinds text[] := _vocab(NEW.client_id, 'unit_kinds', 'kind'); up uuid := NEW.parent_id; hops int := 0;
+BEGIN
+  IF kinds IS NOT NULL AND NOT (NEW.kind = ANY (kinds)) THEN
+    RAISE EXCEPTION 'unit_kind_unknown: %', NEW.kind USING ERRCODE = '23514';
+  END IF;
+  WHILE up IS NOT NULL LOOP
+    hops := hops + 1;
+    IF up = NEW.id OR hops > 20 THEN RAISE EXCEPTION 'unit_tree_loop' USING ERRCODE = '23514'; END IF;
+    up := (SELECT u.parent_id FROM units u WHERE u.id = up);
+  END LOOP;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER units_guard BEFORE INSERT OR UPDATE OF kind, parent_id, client_id ON units
+  FOR EACH ROW EXECUTE FUNCTION units_guard();
+
+CREATE FUNCTION reviewers_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+DECLARE roles text[] := _vocab(NEW.client_id, 'reviewer_roles', 'role');
+BEGIN
+  IF roles IS NOT NULL AND NOT (NEW.role = ANY (roles)) THEN
+    RAISE EXCEPTION 'reviewer_role_unknown: %', NEW.role USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER reviewers_guard BEFORE INSERT OR UPDATE OF role, client_id ON reviewers
+  FOR EACH ROW EXECUTE FUNCTION reviewers_guard();
+
+CREATE FUNCTION settings_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+DECLARE field text; used text;
+BEGIN
+  IF NEW.key IN ('unit_kinds', 'reviewer_roles') THEN
+    field := CASE NEW.key WHEN 'unit_kinds' THEN 'kind' ELSE 'role' END;
+    IF jsonb_typeof(NEW.value) IS DISTINCT FROM 'array' THEN
+      RAISE EXCEPTION 'setting_bad_shape: % is a list', NEW.key USING ERRCODE = '23514';
+    END IF;
+    IF EXISTS (SELECT 1 FROM jsonb_array_elements(NEW.value) e
+               WHERE jsonb_typeof(e) <> 'object' OR coalesce(e ->> field, '') !~ '^[a-z][a-z0-9_]{0,39}$'
+                  OR coalesce(e ->> 'word', '') = '' OR (NEW.key = 'unit_kinds' AND coalesce(e ->> 'plural', '') = '')) THEN
+      RAISE EXCEPTION 'setting_bad_shape: % needs % and word on every line (unit_kinds also plural)', NEW.key, field
+        USING ERRCODE = '23514';
+    END IF;
+    IF NEW.key = 'unit_kinds' THEN
+      used := (SELECT u.kind FROM units u WHERE u.client_id = NEW.client_id
+               AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(NEW.value) e WHERE e ->> 'kind' = u.kind) LIMIT 1);
+    ELSE
+      used := (SELECT r.role FROM reviewers r WHERE r.client_id = NEW.client_id
+               AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(NEW.value) e WHERE e ->> 'role' = r.role) LIMIT 1);
+    END IF;
+    IF used IS NOT NULL THEN RAISE EXCEPTION 'setting_word_in_use: %', used USING ERRCODE = '23514'; END IF;
+  ELSIF NEW.key = 'job_ref' THEN
+    IF jsonb_typeof(NEW.value) IS DISTINCT FROM 'object' OR coalesce(NEW.value ->> 'label', '') = ''
+       OR jsonb_typeof(NEW.value -> 'required') IS DISTINCT FROM 'boolean' THEN
+      RAISE EXCEPTION 'setting_bad_shape: job_ref is {label, required}' USING ERRCODE = '23514';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER settings_guard BEFORE INSERT OR UPDATE OF key, value, client_id ON settings
+  FOR EACH ROW EXECUTE FUNCTION settings_guard();
+
 -- Space after an erase: the cleaner visits every table with person_id soon after a delete.
 DO $$
 DECLARE t text;
@@ -1008,27 +1134,34 @@ SET search_path = public, pg_temp AS $$
       AND (j.pay_rank IS NULL OR j.pay_rank <= ctx_pay()))
 $$;
 
--- PERSON for r_user. Not fenced, or fenced to one of the user's units; and:
---   a manager sees a person only through an application on a job the manager can see;
+-- PERSON for r_user. The person has no scope rows, or one names a unit of the user's; and:
 --   a user below the client's top pay rank sees a person only when the person is on a job
 --   the user can see, or on no job yet (orchestrator, round 002: DONE.md line 44, no tolerance on pay bands);
---   a user at the top rank, or of a client with no pay bands, sees every unfenced person.
+--   a user at the top rank, or of a client with no pay bands, sees every person the scopes allow.
+-- The user's role plays no part (DONE.md default 68).
 CREATE FUNCTION person_visible(p_person uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = public, pg_temp AS $$
   SELECT EXISTS (
     SELECT 1 FROM persons x
     WHERE x.id = p_person AND x.client_id = ctx_client()
-      AND (x.fenced_unit_id IS NULL OR x.fenced_unit_id = ANY (ctx_units()))
+      AND (NOT EXISTS (SELECT 1 FROM person_scopes s WHERE s.person_id = x.id)
+           OR EXISTS (SELECT 1 FROM person_scopes s WHERE s.person_id = x.id AND s.unit_id = ANY (ctx_units())))
       AND (
-        (ctx_role() <> 'manager'
-          AND NOT EXISTS (SELECT 1 FROM pay_bands b WHERE b.client_id = ctx_client() AND b.rank > coalesce(ctx_pay(), 0)))
-        OR (ctx_role() <> 'manager'
-          AND NOT EXISTS (SELECT 1 FROM applications a0 WHERE a0.person_id = p_person))
+        NOT EXISTS (SELECT 1 FROM pay_bands b WHERE b.client_id = ctx_client() AND b.rank > coalesce(ctx_pay(), 0))
+        OR NOT EXISTS (SELECT 1 FROM applications a0 WHERE a0.person_id = p_person)
         OR EXISTS (
             SELECT 1 FROM applications a JOIN jobs j ON j.id = a.job_id
             WHERE a.person_id = p_person AND j.client_id = ctx_client()
               AND j.unit_id = ANY (ctx_units())
               AND (j.pay_rank IS NULL OR j.pay_rank <= ctx_pay()))))
+$$;
+
+-- Nothing in the client is hidden from this user: every unit, and the top pay rank (or the client has none).
+-- Only such a user reads the access.blocked events, so a refusal never tells the refused user what exists.
+CREATE FUNCTION sees_all() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+  SELECT NOT EXISTS (SELECT 1 FROM units u WHERE u.client_id = ctx_client() AND NOT (u.id = ANY (ctx_units())))
+     AND NOT EXISTS (SELECT 1 FROM pay_bands b WHERE b.client_id = ctx_client() AND b.rank > coalesce(ctx_pay(), 0))
 $$;
 
 CREATE FUNCTION run_visible(p_run uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
@@ -1063,10 +1196,12 @@ CREATE POLICY c ON user_units TO r_user                   USING (client_id = ctx
 CREATE POLICY c ON settings   TO r_user, r_jobs, r_ai, r_module USING (client_id = ctx_client());
 CREATE POLICY c ON sources    TO r_user, r_jobs           USING (client_id = ctx_client());
 CREATE POLICY c ON reviewers  TO r_user                   USING (client_id = ctx_client());
+CREATE POLICY c ON review_routes TO r_user                USING (client_id = ctx_client());
 
 -- People and CVs
 CREATE POLICY u ON persons TO r_user USING (client_id = ctx_client() AND person_visible(id));
-CREATE POLICY c ON persons TO r_jobs, r_module USING (client_id = ctx_client());
+CREATE POLICY c ON persons TO r_jobs USING (client_id = ctx_client());
+CREATE POLICY u ON person_scopes TO r_user USING (client_id = ctx_client() AND person_visible(person_id));
 CREATE POLICY c ON person_keys TO r_jobs USING (client_id = ctx_client());
 
 CREATE POLICY u ON person_sources  TO r_user USING (client_id = ctx_client() AND person_visible(person_id));
@@ -1139,11 +1274,10 @@ CREATE POLICY c ON overrules TO r_jobs USING (client_id = ctx_client());
 
 -- What happened
 CREATE POLICY u ON events TO r_user USING (
-  (client_id = ctx_client()
+   client_id = ctx_client()
    AND (job_id IS NULL OR job_visible(job_id)) AND (unit_id IS NULL OR unit_id = ANY (ctx_units()))
-   AND (name <> 'access.blocked' OR ctx_role() = 'admin'))
-  OR (client_id IS NULL AND ctx_role() = 'admin'));
-CREATE POLICY u ON erasure_receipts TO r_user USING (client_id = ctx_client() AND ctx_role() = 'admin');
+   AND (name <> 'access.blocked' OR sees_all()));      -- an event with no client is read by no user
+CREATE POLICY u ON erasure_receipts TO r_user USING (client_id = ctx_client());
 
 -- Modules
 CREATE POLICY c ON module_data TO r_module USING (client_id = ctx_client());
@@ -1157,8 +1291,9 @@ CREATE POLICY c ON module_data TO r_module USING (client_id = ctx_client());
 GRANT SELECT (id, code, name, module, created_at) ON clients TO r_user, r_module;
 GRANT SELECT (id, code) ON clients TO r_ai;
 GRANT SELECT ON clients TO r_jobs;
-GRANT SELECT ON units, pay_bands, users, user_units, settings, sources, reviewers TO r_user;
+GRANT SELECT ON units, pay_bands, users, user_units, settings, sources, reviewers, review_routes TO r_user;
 GRANT SELECT, INSERT, UPDATE ON persons TO r_user;               -- delete only through erase_person
+GRANT SELECT ON person_scopes TO r_user;                         -- written only by restrict_person
 GRANT SELECT ON person_sources, cvs, cv_files, cv_pages, cv_text, mask_spans TO r_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON jobs, job_texts, criteria TO r_user;
 GRANT SELECT, INSERT, UPDATE ON applications TO r_user;
@@ -1188,9 +1323,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON criteria, cv_reads, cv_roles, facts TO r
 GRANT UPDATE (stage, outcome, fail_code) ON run_items TO r_ai;
 
 -- r_module (M)
-GRANT SELECT ON units, pay_bands, settings, jobs TO r_module;
-GRANT SELECT (id, client_id, fenced_unit_id) ON persons TO r_module;
-GRANT UPDATE (fenced_unit_id) ON persons TO r_module;
+GRANT SELECT ON units, pay_bands, settings, jobs TO r_module;     -- people only through restrict_person
 GRANT SELECT, INSERT, UPDATE, DELETE ON module_data TO r_module;
 
 -- r_gate and r_guest: no table at all.
@@ -1262,21 +1395,32 @@ BEGIN
                       p_stage, p_unit_id, a_kind, a_role);
 END $$;
 
--- Refuses unless the caller is r_user with one of the roles named.
-CREATE FUNCTION _need_user(p_roles text[]) RETURNS void LANGUAGE plpgsql STABLE AS $$
+-- Refuses unless the caller is a signed-in user. Every user may take every action (DONE.md default 68):
+-- what differs between users is the rows they see, which each function checks itself.
+CREATE FUNCTION _need_user() RETURNS void LANGUAGE plpgsql STABLE AS $$
 BEGIN
-  IF current_setting('role') <> 'r_user' OR NOT (ctx_role() = ANY (p_roles)) THEN
+  IF current_setting('role') <> 'r_user' OR ctx_user() IS NULL THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
   END IF;
 END $$;
 
 -- Sign-in ---------------------------------------------------------------
+-- A user's units: the ones the user is given and every unit below them. Worked out once, at sign-in.
+CREATE FUNCTION user_unit_ids(p_user uuid) RETURNS uuid[]
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  WITH RECURSIVE t(id, depth) AS (
+    SELECT uu.unit_id, 0 FROM user_units uu WHERE uu.user_id = p_user
+    UNION
+    SELECT u.id, t.depth + 1 FROM units u JOIN t ON u.parent_id = t.id WHERE t.depth < 20)
+  SELECT coalesce(array_agg(DISTINCT t.id ORDER BY t.id), '{}') FROM t
+$$;
+
 CREATE FUNCTION _session_facts(p_token_hash text)
 RETURNS TABLE (client_id uuid, client_code text, user_id uuid, user_code text, user_name text, role text,
-               user_type text, unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
+               unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT s.client_id, c.code, u.id, u.code, u.name, u.role, u.user_type,
-         ARRAY(SELECT uu.unit_id FROM user_units uu WHERE uu.user_id = u.id ORDER BY uu.unit_id),
+  SELECT s.client_id, c.code, u.id, u.code, u.name, u.role,
+         user_unit_ids(u.id),
          u.pay_top_rank,
          coalesce((SELECT (st.value #>> '{}')::int FROM settings st WHERE st.client_id = s.client_id AND st.key = 'session_idle_minutes'), 15),
          s.expires_at
@@ -1286,7 +1430,7 @@ $$;
 
 CREATE FUNCTION session_start(p_user_code text, p_token_hash text)
 RETURNS TABLE (client_id uuid, client_code text, user_id uuid, user_code text, user_name text, role text,
-               user_type text, unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
+               unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 #variable_conflict use_column
 DECLARE u users;
@@ -1302,7 +1446,7 @@ END $$;
 -- Moves last_seen_at only when p_renew is true (a request the user made, not a poll).
 CREATE FUNCTION session_get(p_token_hash text, p_renew boolean DEFAULT true)
 RETURNS TABLE (client_id uuid, client_code text, user_id uuid, user_code text, user_name text, role text,
-               user_type text, unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
+               unit_ids uuid[], pay_rank int, idle_minutes int, expires_at timestamptz)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 #variable_conflict use_column
 DECLARE f record;
@@ -1323,23 +1467,32 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
   DELETE FROM sessions WHERE token_hash = p_token_hash
 $$;
 
--- The sign-in page: who can sign in, and what each one sees (owner feedback 1, 4 Dec). Demo users only;
--- no email, no id. Added by backend, round 002.
+-- The sign-in page: one user per client, the one the client's setting sign_in_user names, with what that user
+-- sees. A client with no such setting is not on the page. No email, no id.
 CREATE FUNCTION session_users()
-RETURNS TABLE (code text, client_code text, client_name text, name text, title text, role text, user_type text,
-               unit_names text[], unit_count int, client_unit_count int, pay_top text, pay_max text, brand jsonb)
+RETURNS TABLE (code text, client_code text, client_name text, name text, title text, role text,
+               units jsonb, unit_count int, client_unit_count int, unit_names text[], pay_top text, pay_max text,
+               brand jsonb)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT u.code, c.code, c.name, u.name, coalesce(u.title, ''), u.role, u.user_type,
-         coalesce((SELECT array_agg(n.name ORDER BY n.name) FROM user_units uu JOIN units n ON n.id = uu.unit_id
-                   WHERE uu.user_id = u.id), '{}'),
-         (SELECT count(*)::int FROM user_units uu WHERE uu.user_id = u.id),
+  SELECT u.code, c.code, c.name, u.name, coalesce(u.title, ''), u.role,
+         (SELECT coalesce(jsonb_agg(jsonb_build_object('kind', k.kind, 'kind_label', _unit_word(u.client_id, k.kind, false),
+                    'kind_label_plural', _unit_word(u.client_id, k.kind, true), 'count', k.n)
+                    ORDER BY _unit_order(u.client_id, k.kind), k.kind), '[]')
+          FROM (SELECT n.kind, count(*)::int AS n FROM units n WHERE n.id = ANY (x.ids) GROUP BY n.kind) k),
+         cardinality(x.ids),
          (SELECT count(*)::int FROM units n WHERE n.client_id = u.client_id),
+         CASE WHEN cardinality(x.ids) <= 3
+              THEN ARRAY(SELECT n.name FROM units n WHERE n.id = ANY (x.ids) ORDER BY n.name) ELSE '{}'::text[] END,
          (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id AND b.rank <= coalesce(u.pay_top_rank, 0)
           ORDER BY b.rank DESC LIMIT 1),
          (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id ORDER BY b.rank DESC LIMIT 1),
          (SELECT st.value FROM settings st WHERE st.client_id = u.client_id AND st.key = 'brand')
-  FROM users u JOIN clients c ON c.id = u.client_id
-  ORDER BY c.name, u.user_type <> 'demo_lead', u.name
+  FROM settings s
+  JOIN users u ON u.client_id = s.client_id AND u.code = s.value #>> '{}'
+  JOIN clients c ON c.id = u.client_id
+  CROSS JOIN LATERAL (SELECT user_unit_ids(u.id) AS ids) x
+  WHERE s.key = 'sign_in_user'
+  ORDER BY c.name
 $$;
 
 -- Links -----------------------------------------------------------------
@@ -1420,7 +1573,7 @@ CREATE FUNCTION link_make(p_job_id uuid, p_reviewer_id uuid, p_level text, p_cod
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); r reviewers; hours int; lid uuid; ends timestamptz; people int;
 BEGIN
-  PERFORM _need_user(ARRAY['recruiter','admin']);
+  PERFORM _need_user();
   IF NOT job_visible(p_job_id) THEN RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'P0002'; END IF;
   SELECT * INTO r FROM reviewers WHERE id = p_reviewer_id AND client_id = c;
   IF NOT FOUND THEN RAISE EXCEPTION 'reviewer_not_found' USING ERRCODE = 'P0002'; END IF;
@@ -1446,7 +1599,7 @@ CREATE FUNCTION link_take_back(p_link_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE l links;
 BEGIN
-  PERFORM _need_user(ARRAY['recruiter','admin']);
+  PERFORM _need_user();
   l := _user_link(p_link_id);
   UPDATE links SET state = 'taken_back', taken_back_at = now() WHERE id = l.id;
   DELETE FROM guest_sessions WHERE link_id = l.id;
@@ -1459,7 +1612,7 @@ CREATE FUNCTION link_confirm(p_link_id uuid) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE l links; a record; acc int := 0; held int := 0; dec int := 0; did uuid; old_status text;
 BEGIN
-  PERFORM _need_user(ARRAY['recruiter','admin']);
+  PERFORM _need_user();
   l := _user_link(p_link_id);
   FOR a IN SELECT la.id AS answer_id, la.value, ap.* FROM link_answers la JOIN applications ap ON ap.id = la.application_id
            WHERE la.link_id = l.id AND la.confirmed_at IS NULL FOR UPDATE OF la, ap LOOP
@@ -1663,7 +1816,7 @@ CREATE FUNCTION run_stop(p_run_id uuid) RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE r runs; dropped int;
 BEGIN
-  PERFORM _need_user(ARRAY['recruiter','admin']);
+  PERFORM _need_user();
   SELECT * INTO r FROM runs WHERE id = p_run_id AND client_id = ctx_client();
   IF NOT FOUND OR NOT run_visible(r.id) THEN RAISE EXCEPTION 'run_not_found' USING ERRCODE = 'P0002'; END IF;
   UPDATE runs SET status = 'stopped', closed_at = coalesce(closed_at, now()) WHERE id = r.id;
@@ -1722,13 +1875,13 @@ BEGIN
                FROM keep.budget b WHERE b.id = 1;
 END $$;
 
--- Lower the limit freely; raise it only up to p_max_usd (AI_BUDGET_USD). Admin only, once a minute
+-- Lower the limit freely; raise it only up to p_max_usd (AI_BUDGET_USD). Any signed-in user, once a minute
 -- (counted from budget.changed events, which the API writes). Returns the old limit.
 CREATE FUNCTION budget_set_limit(p_usd numeric, p_max_usd numeric) RETURNS numeric
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE old numeric;
 BEGIN
-  PERFORM _need_user(ARRAY['admin']);
+  PERFORM _need_user();
   IF p_usd < 0 OR p_usd > p_max_usd THEN RAISE EXCEPTION 'budget_over_max' USING ERRCODE = '22023'; END IF;
   IF EXISTS (SELECT 1 FROM events WHERE name = 'budget.changed' AND at > now() - interval '1 minute') THEN
     RAISE EXCEPTION 'slow_down' USING ERRCODE = '53400';
@@ -1739,8 +1892,15 @@ BEGIN
 END $$;
 
 -- Refusals ------------------------------------------------------------------
--- Would a search or an id match something outside the caller's units, pay rank or fence,
--- inside the same client? Returns unit | pay_band | fence, or null. Internal.
+-- The person has scope rows and none names a unit of the caller's. Internal.
+CREATE FUNCTION _scoped_out(p_person uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT EXISTS (SELECT 1 FROM person_scopes s WHERE s.person_id = p_person)
+     AND NOT EXISTS (SELECT 1 FROM person_scopes s WHERE s.person_id = p_person AND s.unit_id = ANY (ctx_units()))
+$$;
+
+-- Would a search or an id match something outside the caller's units, pay rank or a person's scope,
+-- inside the same client? Returns unit | pay_band | person_scope, or null. Internal.
 CREATE FUNCTION _hidden_reason(p_kind text, p_q text) RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); q text := lower(btrim(coalesce(p_q, ''))); j jobs; p persons; pid uuid; w text;
@@ -1760,7 +1920,7 @@ BEGIN
     ELSE pid := q::uuid; END IF;
     SELECT * INTO p FROM persons WHERE id = pid AND client_id = c;
     IF NOT FOUND OR person_visible(p.id) THEN RETURN NULL; END IF;
-    IF p.fenced_unit_id IS NOT NULL AND NOT (p.fenced_unit_id = ANY (ctx_units())) THEN RETURN 'fence'; END IF;
+    IF _scoped_out(p.id) THEN RETURN 'person_scope'; END IF;
     IF EXISTS (SELECT 1 FROM applications a JOIN jobs jj ON jj.id = a.job_id
                WHERE a.person_id = p.id AND jj.pay_rank > coalesce(ctx_pay(), 0)) THEN
       RETURN 'pay_band';
@@ -1777,7 +1937,7 @@ BEGIN
     END LOOP;
     SELECT * INTO j FROM jobs jj WHERE jj.client_id = c AND NOT job_visible(jj.id)
       AND (position(q IN lower(jj.title)) > 0 OR position(q IN lower(coalesce(jj.pay_band, ''))) > 0
-           OR lower(coalesce(jj.hr_position_id, '')) = q)
+           OR lower(coalesce(jj.external_ref, '')) = q)
     ORDER BY (jj.unit_id = ANY (ctx_units())) DESC LIMIT 1;
     IF FOUND THEN RETURN CASE WHEN j.unit_id = ANY (ctx_units()) THEN 'pay_band' ELSE 'unit' END; END IF;
     FOR p IN SELECT * FROM persons x WHERE x.client_id = c
@@ -1786,7 +1946,7 @@ BEGIN
                         AND regexp_replace(coalesce(x.phone, ''), '\D', '', 'g') = regexp_replace(q, '\D', '', 'g')))
              LIMIT 50 LOOP
       IF NOT person_visible(p.id) THEN
-        IF p.fenced_unit_id IS NOT NULL AND NOT (p.fenced_unit_id = ANY (ctx_units())) THEN RETURN 'fence'; END IF;
+        IF _scoped_out(p.id) THEN RETURN 'person_scope'; END IF;
         IF EXISTS (SELECT 1 FROM applications a JOIN jobs jj ON jj.id = a.job_id
                    WHERE a.person_id = p.id AND jj.pay_rank > coalesce(ctx_pay(), 0)) THEN RETURN 'pay_band'; END IF;
         RETURN 'unit';
@@ -1813,17 +1973,17 @@ BEGIN
 END $$;
 
 -- People ----------------------------------------------------------------------
--- The erase walk (security design, question 2 and section 3). Admin only, person of the caller's client,
--- 10 an hour per client. Returns the receipt id. The receipt holds counts, never a personal field.
+-- The erase walk (security design, question 2 and section 3). Any signed-in user (DONE.md default 68), for a
+-- person the caller can see, 10 an hour per client. Returns the receipt id. The receipt holds counts, never a personal field.
 CREATE FUNCTION erase_person(p_person_id uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); pr persons; t record; n bigint; total bigint := 0; ntab int := 1;
         counts jsonb := '{}'; cv_ids uuid[]; run_ids uuid[]; blanked jsonb := '{}'; unlinked bigint; work_n bigint;
         waiting bigint; rid uuid; v text; pat text; col record;
 BEGIN
-  PERFORM _need_user(ARRAY['admin']);
+  PERFORM _need_user();
   SELECT * INTO pr FROM persons WHERE id = p_person_id AND client_id = c FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'person_not_found' USING ERRCODE = 'P0002'; END IF;
+  IF NOT FOUND OR NOT person_visible(pr.id) THEN RAISE EXCEPTION 'person_not_found' USING ERRCODE = 'P0002'; END IF;
   IF (SELECT count(*) FROM events WHERE client_id = c AND name = 'person.erased' AND at > now() - interval '1 hour') >= 10 THEN
     RAISE EXCEPTION 'slow_down' USING ERRCODE = '53400';
   END IF;
@@ -1903,15 +2063,17 @@ CREATE FUNCTION split_person(p_cv_id uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); cv cvs; old persons; np uuid; t record;
 BEGIN
-  PERFORM _need_user(ARRAY['recruiter','admin']);
+  PERFORM _need_user();
   SELECT * INTO cv FROM cvs WHERE id = p_cv_id AND client_id = c;
   IF NOT FOUND OR NOT person_visible(cv.person_id) THEN RAISE EXCEPTION 'cv_not_found' USING ERRCODE = 'P0002'; END IF;
   IF (SELECT count(*) FROM cvs WHERE person_id = cv.person_id) < 2 THEN
     RAISE EXCEPTION 'split_single_cv' USING ERRCODE = '22023';
   END IF;
   SELECT * INTO old FROM persons WHERE id = cv.person_id;
-  INSERT INTO persons (client_id, name, fenced_unit_id, provisional)
-  VALUES (c, old.name, old.fenced_unit_id, true) RETURNING id INTO np;
+  INSERT INTO persons (client_id, name, provisional)
+  VALUES (c, old.name, true) RETURNING id INTO np;
+  INSERT INTO person_scopes (person_id, unit_id, client_id, reason, set_by)
+  SELECT np, ps.unit_id, ps.client_id, ps.reason, ps.set_by FROM person_scopes ps WHERE ps.person_id = old.id;
   UPDATE cvs SET person_id = np WHERE id = cv.id;
   FOR t IN
     SELECT n2.nspname AS s, c2.relname AS r
@@ -1925,20 +2087,79 @@ BEGIN
   RETURN np;
 END $$;
 
--- Sets or clears the fence. A client module only; person and unit of the module's client.
-CREATE FUNCTION fence_person(p_person_id uuid, p_unit_id uuid) RETURNS void
+-- Sets who may see a person: only users with one of p_units. An empty list opens the person to the client again.
+-- Called by a client module (core.restrict_person) or by a user, for a person and units of the caller's client.
+-- A user may name only units of their own, for a person they can see. Writes person.restricted.
+-- Returns the number of units set.
+CREATE FUNCTION restrict_person(p_person_id uuid, p_units uuid[], p_reason text DEFAULT NULL) RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE c uuid := ctx_client();
+DECLARE c uuid := ctx_client(); caller text := current_setting('role'); pr persons; us uuid[] := coalesce(p_units, '{}');
+        n int; who text; who_role text;
 BEGIN
-  IF current_setting('role') <> 'r_module' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM persons WHERE id = p_person_id AND client_id = c) THEN
+  IF caller NOT IN ('r_module', 'r_user') THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO pr FROM persons WHERE id = p_person_id AND client_id = c FOR UPDATE;
+  IF NOT FOUND OR (caller = 'r_user' AND NOT person_visible(pr.id)) THEN
     RAISE EXCEPTION 'person_not_found' USING ERRCODE = 'P0002';
   END IF;
-  IF p_unit_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM units WHERE id = p_unit_id AND client_id = c) THEN
+  IF EXISTS (SELECT 1 FROM unnest(us) x WHERE NOT EXISTS (SELECT 1 FROM units u WHERE u.id = x AND u.client_id = c))
+     OR (caller = 'r_user' AND NOT (us <@ ctx_units())) THEN
     RAISE EXCEPTION 'unit_not_found' USING ERRCODE = 'P0002';
   END IF;
-  UPDATE persons SET fenced_unit_id = p_unit_id WHERE id = p_person_id;
+  who := CASE caller WHEN 'r_module' THEN 'module' ELSE 'user' END;
+  who_role := CASE caller WHEN 'r_module' THEN (SELECT module FROM clients WHERE id = c) ELSE ctx_role() END;
+  DELETE FROM person_scopes WHERE person_id = pr.id;
+  INSERT INTO person_scopes (person_id, unit_id, client_id, reason, set_by)
+  SELECT pr.id, d.x, c, p_reason, who FROM (SELECT DISTINCT x FROM unnest(us) x) d;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  PERFORM _event_write(c, 'person.restricted',
+                       jsonb_strip_nulls(jsonb_build_object('units', n, 'reason', p_reason, 'by', who)),
+                       NULL, NULL, NULL, NULL, pr.event_key, NULL, CASE WHEN n = 1 THEN us[1] END, who, who_role);
+  RETURN n;
 END $$;
+
+-- What the AI calls cost, summed for one run, for one CV, or for both, inside the caller's client. A CV's rows
+-- are the usage row of its read (cv_reads.usage_id) and the rows whose call key is a stored call of that CV.
+-- read_fresh: the CV's read was a new AI call among these rows (false: a stored read was used).
+-- For the events cv.scored and run.finished, which carry tokens and cost.
+CREATE FUNCTION ai_usage_sum(p_run_id uuid, p_cv_id uuid)
+RETURNS TABLE (calls int, reused int, input_tokens bigint, output_tokens bigint, cost_usd numeric, read_fresh boolean)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE read_usage uuid := (SELECT r.usage_id FROM cv_reads r WHERE r.cv_id = p_cv_id);
+BEGIN
+  IF (p_run_id IS NULL AND p_cv_id IS NULL) OR to_regclass('keep.ai_usage') IS NULL THEN
+    RETURN QUERY SELECT 0, 0, 0::bigint, 0::bigint, 0::numeric, false;
+    RETURN;
+  END IF;
+  RETURN QUERY
+  SELECT (count(*) FILTER (WHERE u.status = 'ok'))::int, (count(*) FILTER (WHERE u.status = 'reused'))::int,
+         coalesce(sum(u.input_tokens), 0)::bigint, coalesce(sum(u.output_tokens), 0)::bigint,
+         coalesce(sum(u.cost_usd), 0)::numeric,
+         coalesce(bool_or(u.id = read_usage AND u.status = 'ok'), false)
+  FROM keep.ai_usage u
+  WHERE u.client_id = ctx_client() AND (p_run_id IS NULL OR u.run_id = p_run_id)
+    AND (p_cv_id IS NULL OR u.id = read_usage
+         OR EXISTS (SELECT 1 FROM keep.ai_calls c
+                    WHERE c.call_key = u.call_key AND c.client_id = u.client_id AND c.cv_id = p_cv_id));
+END $$;
+
+-- Run items that can never end by themselves: no outcome, the run still running, a work row for the item's CV in
+-- that run failed for good, and no work row for it is waiting or running. For the sweep in the jobs part, which
+-- ends each one as failed so the run can end.
+CREATE FUNCTION work_stuck(p_limit int DEFAULT 50)
+RETURNS TABLE (client_id uuid, run_id uuid, cv_id uuid, item_no int, fail_code text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT i.client_id, i.run_id, i.cv_id, i.no,
+         (SELECT w.last_error_code FROM work w
+          WHERE w.run_id = i.run_id AND w.state = 'failed' AND w.payload ->> 'cv_id' = i.cv_id::text
+          ORDER BY w.id DESC LIMIT 1)
+  FROM run_items i JOIN runs r ON r.id = i.run_id
+  WHERE r.status = 'running' AND i.outcome IS NULL AND i.stage <> 'done' AND i.cv_id IS NOT NULL
+    AND EXISTS (SELECT 1 FROM work w WHERE w.run_id = i.run_id AND w.state = 'failed'
+                AND w.payload ->> 'cv_id' = i.cv_id::text)
+    AND NOT EXISTS (SELECT 1 FROM work w WHERE w.run_id = i.run_id AND w.state IN ('ready', 'running')
+                    AND w.payload ->> 'cv_id' = i.cv_id::text)
+  ORDER BY i.run_id, i.no LIMIT p_limit
+$$;
 
 -- ---------------------------------------------------------------------------
 -- 11. Who may call what. Nothing is open to PUBLIC.
@@ -1947,7 +2168,7 @@ REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION ctx_client(), ctx_user(), ctx_role(), ctx_units(), ctx_pay(), ctx_link()
   TO r_gate, r_user, r_guest, r_jobs, r_ai, r_module;
-GRANT EXECUTE ON FUNCTION job_visible(uuid), person_visible(uuid), run_visible(uuid) TO r_user;
+GRANT EXECUTE ON FUNCTION job_visible(uuid), person_visible(uuid), run_visible(uuid), sees_all() TO r_user;
 GRANT EXECUTE ON FUNCTION event_add(text, jsonb, uuid, uuid, uuid, int, uuid, text, uuid)
   TO r_gate, r_user, r_guest, r_jobs, r_ai, r_module;
 GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean), session_end(text), session_users(),
@@ -1957,11 +2178,13 @@ GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text), link_ta
 GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text) TO r_guest;
 GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
+GRANT EXECUTE ON FUNCTION work_stuck(int) TO r_jobs;
+GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;
 GRANT EXECUTE ON FUNCTION budget_get() TO r_user, r_ai;
 GRANT EXECUTE ON FUNCTION budget_set_limit(numeric, numeric) TO r_user;
 GRANT EXECUTE ON FUNCTION hidden_match(text, text), erase_person(uuid), split_person(uuid) TO r_user;
-GRANT EXECUTE ON FUNCTION fence_person(uuid, uuid) TO r_module;
+GRANT EXECUTE ON FUNCTION restrict_person(uuid, uuid[], text) TO r_module, r_user;
 
 -- ---------------------------------------------------------------------------
 -- 12. Re-attach keep to the new public, if keep exists (db/keep.sql does the same).

@@ -77,7 +77,7 @@ async def put_file(run_id: str, request: Request, facts: dict = Depends(current)
     rid = uid(run_id)
     name = unquote(request.headers.get("x-file-name", ""))[:255] or "upload"
     declared = int(request.headers.get("content-length") or 0)
-    too_big = ApiError(413, "file_too_large", "This ZIP is over 95 MB. Split it and upload the parts into the same run.")
+    too_big = ApiError(413, "file_too_large", "The file is over the size limit. Split it and upload the parts again.", "file")
     if declared > REQUEST_MAX:
         raise too_big
     config.SPOOL.mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ async def put_file(run_id: str, request: Request, facts: dict = Depends(current)
                 f.write(chunk)
         t_last_byte = time.perf_counter()
         if size == 0:
-            raise ApiError(422, "bad_request", "The file is empty. Pick it again.")
+            raise ApiError(422, "bad_request", "The file is empty. Pick it again.", "file")
 
         def accept():
             with user_tx(facts) as cur:

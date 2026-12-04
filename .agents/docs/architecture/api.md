@@ -39,7 +39,8 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `GET /api/session` | U | `Session`, or 401 | all |
 | `DELETE /api/session` | U | 204 | all |
 | `GET /api/units`, `GET /api/sources`, `GET /api/skill-tags?q=` | U | Lists for the forms | 1, 2 |
-| `GET /api/hr-positions` | R | Budgeted positions from the mock HR system. Silico: an empty list | 1 |
+| `GET /api/job-refs` | R | The ids a job can take in the client's own system, served by the client's module from its outside system (setting `connectors`). A client with no connector: an empty list. `GET /api/hr-positions` is the old name, kept until the screens switch | 1 |
+| `GET /api/units/{id}/review-route` | R | Who checks this unit's shortlists: named people in order, each with a level (`DONE.md` default 67) | 13 |
 | `GET /api/job-templates` | U | Jobs saved as templates: `id`, `title`, `level`, `criteria_count` | 1 |
 | `POST /api/jobs` | R | 201, `Job` in status `draft`. A text is 20,000 characters at most (`text_too_long`) and is cleaned before it is stored (security design, question 3). 30 drafts an hour per client (`slow_down`) | 1 |
 | `PUT /api/jobs/{id}/file` | R | 202. Raw body: a PDF, Word or text file, 10 MB at most (`job_file_too_large`). `jobs` reads it, then the AI drafts | 1 |
@@ -134,10 +135,10 @@ Session = {
 POST /api/jobs  {
   made_from: "template" | "text" | "file",
   template_id?, text?,                           // text for made_from = text
-  unit_id, title?, level?, place?, pay_band?, hr_position_id?
+  unit_id, title? (80 characters at most), level?, place?, pay_band?, external_ref? (old name hr_position_id still accepted)
 }
 Job = {
-  id, title, unit: {id, name}, hr_position_id?, level, place, pay_band?,
+  id, title, unit: {id, name}, external_ref? (also sent as hr_position_id until the screens switch), level, place, pay_band?,
   made_from, status,                             // draft | confirmed | closed
   criteria_state,                                // none | drafting | drafted | failed
   nice_half, confirmed?: {role, name, at},
@@ -297,9 +298,12 @@ Event = {id, at, name, stage?, actor_kind, actor_role,
 
 Each line below is added by backend, round 002. Where `api.md` and `web/src/api/types.ts` differ, these are the shapes the server sends now.
 
-- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name, accent, logo}, primary, can}], total}`. `primary`: the client's demo lead (owner feedback 1). `can`: one plain line of the data the person sees (units, top pay band). Added by backend, round 002.
+- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name, accent, logo}, units: [{kind, kind_label, kind_label_plural, count}], unit_count, primary, can}], total}`. Exactly one user per client: the one the client's setting `sign_in_user` names (`DONE.md` default 60); each is `primary: true`. A client with no such setting is not listed. `can`: one plain line of what the person sees, built from the unit counts and the client's own unit words.
 - `Session.user.title`; `Session.client.accent`, `Session.client.logo` from the client's `brand` settings row; `Session.units[].kind` (branch, head_office, pod). Added by backend, round 002.
-- `GET /api/hr-positions` -> `{items: [{id, title, unit_id, grade, open}]}`: budgeted positions of the mock HR system in the caller's units. A client with no HR system gets an empty list. Added by backend, round 002.
+- `GET /api/job-refs` -> `{items: [{id, title, unit_id, ...}], total}`: the list the client's module serves, kept to the caller's units. The bank's module adds `grade` and `open`. `GET /api/hr-positions` answers the same until the screens switch.
+- `GET /api/units/{id}/review-route` -> `{items: [{step, level, reviewer: {id, label, role, role_label, unit: {id, name}}}], total}`, in step order. A unit that is not the caller's: 404.
+- Session: `client.job_ref` is `{label, required, lookup}` or null (`lookup`: `GET /api/job-refs` has a list to pick from); `client.unit_kinds` is the client's `[{kind, word, plural}]`; each of `units` carries `kind`, `kind_label`, `kind_label_plural` and `parent_id`. `GET /api/units` sends the same four.
+- Errors: `{"error": {"code", "message", "field"?}}`. `field` names the one request field a refusal is about (`external_ref`, `title`, `unit_id`, `text`, `template_id`, `pay_band`, `reason`, `file`, `limit_usd`, ...), so a form puts the text beside it. A job title over 80 characters is refused with `field: "title"`.
 - `GET /api/job-templates` -> `{items: [{id, title, name, level, pay_band, text, criteria: [{must, kind, tag, level, text}], criteria_count}]}`. Added by backend, round 002.
 - `GET /api/tags`, `POST /api/tags {name}` -> `{id, name}`; `PUT /api/{cvs|jobs|applications}/{id}/tags {tag_ids, unit_id?}` -> `{items: [{id, name}]}`. Added by backend, round 002.
 - `GET /api/notes?target_kind=&target_id=` -> `{items: [{id, body, by_role, by_name, at}]}`; `POST /api/notes {target_kind, target_id, body, unit_id?}` -> `{id}`. Added by backend, round 002.

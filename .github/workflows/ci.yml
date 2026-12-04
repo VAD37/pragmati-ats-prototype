@@ -51,7 +51,7 @@ jobs:
           pass=$(grep -c '^PASS' sql.txt || true)
           echo "::notice title=Third-client test::${third} third-client checks fail (expected until the general-core schema pass)"
           echo "SQL: ${pass} pass, ${other} other fails"
-          [ "$pass" -gt 0 ] && [ "$other" -eq 0 ]
+          [ "$pass" -gt 0 ] && [ "$other" -eq 0 ] && [ "$third" -eq 0 ]
 
   image:
     runs-on: ubuntu-24.04

@@ -16,7 +16,7 @@ BEGIN
           set_config('app.unit_ids', '', true), set_config('app.pay_rank', '', true), set_config('app.link_id', '', true);
   IF p_user IS NOT NULL THEN
     SELECT x.client_id, x.id, x.role, x.pay_top_rank,
-           array_to_string(ARRAY(SELECT uu.unit_id FROM public.user_units uu WHERE uu.user_id = x.id), ',') AS units
+           array_to_string(public.user_unit_ids(x.id), ',') AS units   -- as sign-in works them out: the user's units and every unit below
       INTO u FROM public.users x WHERE x.code = p_user;
     IF NOT FOUND THEN RAISE EXCEPTION 'test: no user %', p_user; END IF;
     PERFORM set_config('app.client_id', u.client_id::text, true), set_config('app.user_id', u.id::text, true),
@@ -83,7 +83,7 @@ CREATE FUNCTION pg_temp.id(p text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SEL
 -- Carbon Bank: CB = md5('client:carbon'). Silico: SI = md5('client:silico').
 -- p1: a Thu Duc teller candidate, with every kind of row (the erase target).
 -- p2: an executive-band candidate in the Thu Duc unit.
--- s1: a Silico person fenced to the US core pod. s2: an unfenced Silico person.
+-- s1: a Silico person only the US core pod may see (person_scopes). s2: a Silico person open to every pod.
 
 INSERT INTO jobs (id, client_id, unit_id, title, level, place, pay_band, made_from, status, made_by) VALUES
  (pg_temp.id('t:job_cb_td_teller'), md5('client:carbon')::uuid, md5('unit:carbon:ou_cb_retail_td')::uuid,
@@ -110,12 +110,14 @@ INSERT INTO runs (id, client_id, kind, job_id, unit_id, stage, status, total, ma
  (pg_temp.id('t:run_cb'), md5('client:carbon')::uuid, 'upload', pg_temp.id('t:job_cb_td_teller'), md5('unit:carbon:ou_cb_retail_td')::uuid, 'done', 'done', 2, md5('user:u_cb_recruiter_khanh')::uuid, 'recruiter'),
  (pg_temp.id('t:run_si'), md5('client:silico')::uuid, 'upload', NULL, md5('unit:silico:pod_us_core')::uuid, 'done', 'done', 2, md5('user:u_si_recruiter_us')::uuid, 'recruiter');
 
-INSERT INTO persons (id, client_id, name, email, phone, fenced_unit_id) VALUES
- (pg_temp.id('t:p1'), md5('client:carbon')::uuid, 'Nguyễn Thị Planted', 'planted.p1@example.test', '0901 234 567', NULL),
- (pg_temp.id('t:p2'), md5('client:carbon')::uuid, 'Trần Văn Executive', 'exec.p2@example.test', '0908 765 432', NULL),
- (pg_temp.id('t:p3'), md5('client:carbon')::uuid, 'Lê Văn Merged', 'merged.p3@example.test', '0903 111 222', NULL),
- (pg_temp.id('t:s1'), md5('client:silico')::uuid, 'Fenced Person', 'fenced.s1@example.test', '0912 000 111', md5('unit:silico:pod_us_core')::uuid),
- (pg_temp.id('t:s2'), md5('client:silico')::uuid, 'Open Person', 'open.s2@example.test', '0912 000 222', NULL);
+INSERT INTO persons (id, client_id, name, email, phone) VALUES
+ (pg_temp.id('t:p1'), md5('client:carbon')::uuid, 'Nguyễn Thị Planted', 'planted.p1@example.test', '0901 234 567'),
+ (pg_temp.id('t:p2'), md5('client:carbon')::uuid, 'Trần Văn Executive', 'exec.p2@example.test', '0908 765 432'),
+ (pg_temp.id('t:p3'), md5('client:carbon')::uuid, 'Lê Văn Merged', 'merged.p3@example.test', '0903 111 222'),
+ (pg_temp.id('t:s1'), md5('client:silico')::uuid, 'Fenced Person', 'fenced.s1@example.test', '0912 000 111'),
+ (pg_temp.id('t:s2'), md5('client:silico')::uuid, 'Open Person', 'open.s2@example.test', '0912 000 222');
+INSERT INTO person_scopes (person_id, unit_id, client_id, reason, set_by)
+VALUES (pg_temp.id('t:s1'), md5('unit:silico:pod_us_core')::uuid, md5('client:silico')::uuid, 'client_exclusive', 'module');
 
 INSERT INTO cvs (id, client_id, person_id, file_hash, file_name, file_kind, bytes_size, pages_total, pages_read, source_id, consent_at, run_id, state)
 SELECT pg_temp.id('t:cv:' || k), p.client_id, p.id, 'hash-' || k, k || '_cv.pdf', 'pdf', 12345, 2, 2, NULL, now(), CASE WHEN p.client_id = md5('client:carbon')::uuid THEN pg_temp.id('t:run_cb') ELSE pg_temp.id('t:run_si') END, 'profiled'

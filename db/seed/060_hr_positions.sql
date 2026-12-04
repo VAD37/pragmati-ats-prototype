@@ -1,4 +1,4 @@
--- Carbon Bank's budgeted positions, as the HR system mock serves them (module_data, module carbon_bank).
+-- The bank module's own rows: its budgeted positions, as the HR system mock serves them (module_data, module carbon_bank).
 -- Written by db/tools/make-seed.mjs from fixtures/seed/. Do not edit by hand: change the fixture and run it again.
 -- Safe to run twice.
 

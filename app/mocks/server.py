@@ -48,7 +48,27 @@ def load(name: str, key: str) -> list:
         return []
 
 
-USERS = load("users.json", "users")
+def load_users() -> list:
+    """Every user list in the seed fixtures: users.json first, then any other file with a `users` list (a client
+    added with rows only brings its own file). The same id twice counts once."""
+    out, seen = [], set()
+    names = ["users.json"] + sorted(p.name for p in SEED.glob("*.json") if p.name != "users.json") if SEED.is_dir() else []
+    for name in names:
+        try:
+            doc = json.loads((SEED / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        rows = doc.get("users") if isinstance(doc, dict) else None
+        for u in rows if isinstance(rows, list) else []:
+            if isinstance(u, dict) and u.get("id") and u["id"] not in seen:
+                seen.add(u["id"])
+                out.append(u)
+    if not out:
+        log.warning("no users in fixtures/seed: the sign-in mock answers an empty list")
+    return out
+
+
+USERS = load_users()
 POSITIONS = load("positions.json", "positions")
 
 

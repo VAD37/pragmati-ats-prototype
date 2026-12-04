@@ -4,14 +4,14 @@ from __future__ import annotations
 import time
 import uuid
 
-import httpx
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from app.api.common import blocked, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
-from app.core import config
+from app.core import config, modules, words
+from app.core.module_api import OutsideDown
 from app.core.ops import jobs as ops
 
 router = APIRouter()
@@ -19,7 +19,7 @@ JOB_FILE_MAX = 10 * 1024 * 1024
 BANDS = ("strong", "good", "partial", "low")
 
 JOB_SQL = """
-select j.id, j.title, j.unit_id, un.name as unit_name, j.hr_position_id, j.level, j.place, j.pay_band, j.made_from,
+select j.id, j.title, j.unit_id, un.name as unit_name, j.external_ref, j.level, j.place, j.pay_band, j.made_from,
        j.status, j.nice_half, j.created_at, j.confirmed_at, j.confirmed_role, cu.name as confirmed_name,
        coalesce(t.criteria_state, 'none') as criteria_state
 from jobs j left join job_texts t on t.job_id = j.id left join units un on un.id = j.unit_id
@@ -53,7 +53,9 @@ def job_shape(cur, j: dict, full: bool = True) -> dict:
         criteria = [dict(r) for r in cur.fetchall()]
     return {
         "id": jid, "title": j["title"], "unit": {"id": j["unit_id"], "name": j["unit_name"]},
-        "hr_position_id": j["hr_position_id"], "level": j["level"] or "", "place": j["place"] or "",
+        "external_ref": j["external_ref"],
+        "hr_position_id": j["external_ref"],  # the field's old name, sent until the screens read external_ref
+        "level": j["level"] or "", "place": j["place"] or "",
         "pay_band": j["pay_band"], "made_from": j["made_from"], "status": j["status"],
         "criteria_state": j["criteria_state"], "nice_half": float(j["nice_half"]),
         "confirmed": ({"role": j["confirmed_role"], "name": j["confirmed_name"], "at": j["confirmed_at"]}
@@ -79,9 +81,11 @@ def read_job(cur, job_id: str) -> dict:
 @router.get("/api/units")
 def units(facts: dict = Depends(current)):
     with user_tx(facts) as cur:
-        cur.execute("select id, name, kind from units where id = any(%s::uuid[]) order by name",
+        kinds = words.unit_kinds(cur)
+        cur.execute("select id, name, kind, parent_id from units where id = any(%s::uuid[]) order by name",
                     (list(facts.get("unit_ids") or []),))
-        items = [dict(r) for r in cur.fetchall()]
+        items = [{**r, "kind_label": words.label(kinds, r["kind"]),
+                  "kind_label_plural": words.label(kinds, r["kind"], True)} for r in cur.fetchall()]
     return {"items": items, "total": len(items)}
 
 
@@ -111,25 +115,54 @@ def skill_tags(q: str | None = None, limit: int = 50, facts: dict = Depends(curr
     return {"items": items, "total": len(items)}
 
 
-@router.get("/api/hr-positions")
-def hr_positions(facts: dict = Depends(current)):
-    """Budgeted positions of the mock HR system in the caller's units. A client with no HR system: empty."""
+@router.get("/api/job-refs")
+def job_refs(facts: dict = Depends(current)):
+    """The ids a job can take in the client's own system, in the caller's units: the list the client's module
+    serves from its outside system (setting `connectors`). A client with no module or no connector: empty.
+    Each item: {id, title, unit_id} plus whatever else the module sends."""
     with user_tx(facts) as cur:
         cur.execute("select id, code from units where id = any(%s::uuid[])", (list(facts.get("unit_ids") or []),))
         by_code = {r["code"]: str(r["id"]) for r in cur.fetchall()}
-    try:
-        r = httpx.get(f"{config.MOCKS_URL}/mock/hr/positions", timeout=8)
-    except httpx.HTTPError:
-        raise ApiError(503, "outside_system_down", "The HR system is not answering. Try again in a minute.")
-    if r.status_code >= 400:
-        raise ApiError(503, "outside_system_down", "The HR system is not answering. Try again in a minute.")
+        try:
+            rows = modules.ask(cur, facts, "job_refs")
+        except OutsideDown as e:
+            raise ops.outside_down(cur, e)
     items = []
-    for p in r.json().get("items") or []:
-        unit = by_code.get(p.get("org_unit_id"))
-        if not unit or p.get("status") != "budgeted":
+    for r in rows:
+        unit = by_code.get(r.get("unit_code"))
+        if not unit or not r.get("id"):
             continue
-        items.append({"id": p.get("position_id"), "title": p.get("title"), "unit_id": unit, "grade": p.get("grade"),
-                      "open": max(int(p.get("headcount_budget") or 0) - int(p.get("headcount_filled") or 0), 0)})
+        items.append({**{k: v for k, v in r.items() if k != "unit_code"}, "unit_id": unit})
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/api/hr-positions")
+def job_refs_old_name(facts: dict = Depends(current)):
+    """The old name of GET /api/job-refs. Kept until the screens call the new one."""
+    return job_refs(facts)
+
+
+@router.get("/api/units/{unit_id}/review-route")
+def review_route(unit_id: str, facts: dict = Depends(current)):
+    """Who checks this unit's shortlists: named people in order (the same step means together), each with the
+    level they see. Empty when the unit names nobody. A unit that is not the caller's: 404."""
+    uid_ = uid(unit_id)
+    if uid_ not in [str(u) for u in facts.get("unit_ids") or []]:
+        raise NOT_FOUND
+    with user_tx(facts) as cur:
+        cur.execute("select value from settings where key = 'reviewer_roles'")
+        row = cur.fetchone()
+        roles = {r.get("role"): r.get("word") for r in (row["value"] if row and isinstance(row["value"], list) else [])
+                 if isinstance(r, dict)}
+        cur.execute("""select rr.step, rr.level, rv.id as reviewer_id, rv.label, rv.role, rv.unit_id, un.name as unit_name
+                       from review_routes rr join reviewers rv on rv.id = rr.reviewer_id
+                       left join units un on un.id = rv.unit_id
+                       where rr.unit_id = %s order by rr.step, rv.label""", (uid_,))
+        items = [{"step": r["step"], "level": r["level"],
+                  "reviewer": {"id": r["reviewer_id"], "label": r["label"], "role": r["role"],
+                               "role_label": roles.get(r["role"]) or str(r["role"]).replace("_", " "),
+                               "unit": {"id": r["unit_id"], "name": r["unit_name"]} if r["unit_id"] else None}}
+                 for r in cur.fetchall()]
     return {"items": items, "total": len(items)}
 
 
@@ -159,7 +192,7 @@ def list_jobs(status: str | None = None, tag: str | None = None, q: str | None =
     where, args = ["not j.is_template"], []
     if status:
         if status not in ("draft", "confirmed", "closed"):
-            raise ApiError(422, "bad_request", "Status is not one of draft, confirmed or closed.")
+            raise ApiError(422, "bad_request", "Status is not one of draft, confirmed or closed.", "status")
         where.append("j.status = %s"), args.append(status)
     if pay_band:
         where.append("j.pay_band = %s"), args.append(pay_band)
@@ -167,7 +200,7 @@ def list_jobs(status: str | None = None, tag: str | None = None, q: str | None =
         where.append("exists (select 1 from tag_links l where l.target_kind = 'job' and l.job_id = j.id"
                      " and l.tag_id = %s)"), args.append(uid(tag))
     if q:
-        where.append("(j.title ilike %s or coalesce(j.hr_position_id, '') ilike %s)"), args.extend([f"%{q}%"] * 2)
+        where.append("(j.title ilike %s or coalesce(j.external_ref, '') ilike %s)"), args.extend([f"%{q}%"] * 2)
     w = " where " + " and ".join(where)
     with user_tx(facts) as cur:
         cur.execute(JOB_SQL + w + " order by j.created_at desc limit %s offset %s", (*args, limit, offset))
@@ -231,7 +264,7 @@ async def job_file(job_id: str, request: Request, facts: dict = Depends(current)
                                    "This job file is over 10 MB. Save a smaller copy and try again.")
                 f.write(chunk)
         if not size:
-            raise ApiError(422, "bad_request", "The file is empty. Pick the job file again.")
+            raise ApiError(422, "bad_request", "The file is empty. Pick the job file again.", "file")
         from fastapi.concurrency import run_in_threadpool
 
         def attach():

@@ -67,6 +67,9 @@ def advance(cur, run_id) -> None:
         if ORDER.index("done") > target:
             event(cur, "run.stage_changed", {"done": c["finished"], "total": c["total"]}, job_id=run["job_id"],
                   run_id=run_id, stage="done")
+        cur.execute("select calls, cost_usd from ai_usage_sum(%s, null)", (run_id,))
+        use = cur.fetchone() or {}
         event(cur, "run.finished", {"total": c["total"], "ok": c["ok"], "skipped": c["skipped"], "failed": c["failed"],
-                                    "seconds": round(float(secs or 0), 1)}, job_id=run["job_id"], run_id=run_id,
-              stage="done")
+                                    "seconds": round(float(secs or 0), 1), "ai_calls": int(use.get("calls") or 0),
+                                    "cost_usd": round(float(use.get("cost_usd") or 0), 6)},
+              job_id=run["job_id"], run_id=run_id, stage="done")

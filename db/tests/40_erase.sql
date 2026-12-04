@@ -19,15 +19,17 @@ BEGIN
   END LOOP;
   PERFORM pg_temp.t_check('erase: before, p1 has rows in all 25 tables of the walk', bad = '', bad);
 
-  -- only an admin may erase
-  rid := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT erase_person(%L)::text', p));
-  PERFORM pg_temp.t_check('erase: a recruiter is refused', rid LIKE 'error: 42501%', rid);
+  -- any signed-in user may erase a person they can see (DONE.md default 68); the walls still hold
+  rid := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT erase_person(%L)::text', pg_temp.id('t:p2')));
+  PERFORM pg_temp.t_check('erase: a person above the user''s pay rank is refused as not found', rid LIKE 'error:%person_not_found%', rid);
+  rid := pg_temp.t_val('r_jobs', NULL, 'carbon', format('SELECT erase_person(%L)::text', p));
+  PERFORM pg_temp.t_check('erase: only a signed-in user may erase', rid LIKE 'error: 42501%', rid);
   rid := pg_temp.t_val('r_user', 'u_si_admin_jason', NULL, format('SELECT erase_person(%L)::text', p));
-  PERFORM pg_temp.t_check('erase: another client''s admin is refused', rid LIKE 'error:%person_not_found%', rid);
+  PERFORM pg_temp.t_check('erase: another client''s user is refused', rid LIKE 'error:%person_not_found%', rid);
 
   before := (SELECT count(*) FROM run_items WHERE cv_id = cv);
-  rid := pg_temp.t_val('r_user', 'u_cb_admin_hoang', NULL, format('SELECT erase_person(%L)::text', p));
-  PERFORM pg_temp.t_check('erase: the admin erases and gets a receipt id', rid ~ '^[0-9a-f-]{36}$', rid);
+  rid := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT erase_person(%L)::text', p));
+  PERFORM pg_temp.t_check('erase: a recruiter who sees the person erases and gets a receipt id', rid ~ '^[0-9a-f-]{36}$', rid);
 
   -- (a) 0 rows for the person, per table, in both schemas
   bad := '';

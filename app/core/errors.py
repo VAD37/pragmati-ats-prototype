@@ -1,13 +1,16 @@
-"""The one refusal an operation raises. `api` turns it into {"error": {"code", "message"}} (api.md section 4)."""
+"""The one refusal an operation raises. `api` turns it into {"error": {"code", "message", "field"?}} (api.md
+section 4). `field` names the one request field a refusal is about, so a form can put the text beside it.
+Texts follow .agents/docs/product/messages.md by code."""
 
 
 class Refused(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, field: str | None = None):
         super().__init__(code)
-        self.status, self.code, self.message = status, code, message
+        self.status, self.code, self.message, self.field = status, code, message, field
 
 
-NOT_FOUND = Refused(404, "not_found", "Nothing found.")
+NOT_FOUND_TEXT = "Nothing found. Check the search, or go back to the list."
+NOT_FOUND = Refused(404, "not_found", NOT_FOUND_TEXT)
 
 
 def uid(value) -> str:

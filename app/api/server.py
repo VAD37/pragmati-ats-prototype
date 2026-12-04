@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import jobs, runs, screening, session, skeleton
 from app.api.errors import ApiError, error
+from app.core.errors import NOT_FOUND_TEXT
 from app.core import config, db
 from app.core.metrics import REQUESTS, LATENCY, metrics_app
 
@@ -43,20 +44,21 @@ async def rules(request: Request, call_next):
 
 @app.exception_handler(ApiError)
 async def api_error(_: Request, e: ApiError):
-    return error(e.status, e.code, e.message)
+    return error(e.status, e.code, e.message, getattr(e, "field", None))
 
 
 @app.exception_handler(RequestValidationError)
 async def bad_request(_: Request, e: RequestValidationError):
     first = e.errors()[0] if e.errors() else {}
-    field = ".".join(str(x) for x in first.get("loc", [])[1:]) or "the request"
-    return error(422, "bad_request", f"Check {field}: {first.get('msg', 'wrong shape')}.")
+    field = ".".join(str(x) for x in first.get("loc", [])[1:])
+    return error(422, "bad_request", f"Check {field or 'the request'}: {first.get('msg', 'wrong shape')}.",
+                 field or None)
 
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(_: Request, e: StarletteHTTPException):
     if e.status_code == 404:
-        return error(404, "not_found", "Nothing found.")
+        return error(404, "not_found", NOT_FOUND_TEXT)
     if e.status_code == 405:
         return error(405, "bad_request", "This action is not allowed here.")
     return error(e.status_code, "bad_request", "The request could not be handled.")
@@ -68,7 +70,7 @@ async def crash(_: Request, e: Exception):
 
     # A database function refused: not there or not the caller's (P0002), or the role may not (42501).
     if isinstance(e, psycopg.errors.NoDataFound):
-        return error(404, "not_found", "Nothing found.")
+        return error(404, "not_found", NOT_FOUND_TEXT)
     if isinstance(e, psycopg.errors.InsufficientPrivilege):
         return error(403, "role_not_allowed", "This action is not open to your role. Ask an admin if you need it.")
     log.exception("unhandled error")

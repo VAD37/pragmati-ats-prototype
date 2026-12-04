@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import psycopg
 
-from app.core import modules, queue
+from app.core import modules, queue, words
 from app.core.errors import NOT_FOUND, Refused, uid
 from app.core.runstate import event
 
@@ -16,20 +16,20 @@ DECISIONS = ("pass", "hold", "reject")
 REASON_MIN = 20
 
 
-def _bad(msg: str) -> Refused:
-    return Refused(422, "bad_request", msg)
+def _bad(msg: str, field: str | None = None) -> Refused:
+    return Refused(422, "bad_request", msg, field)
 
 
 def decide(cur, facts: dict, app_id: str, body: dict) -> str:
     field, value, reason = body.get("field"), body.get("value"), str(body.get("reason") or "").strip()
     if field not in ("band", "decision"):
-        raise _bad("Choose a band or a decision.")
+        raise _bad("Choose a band or a decision.", "field")
     if (field == "band" and value not in BANDS) or (field == "decision" and value not in DECISIONS):
-        raise _bad("The value is not one of the choices. Pick one from the list.")
+        raise _bad("The value is not one of the choices. Pick one from the list.", "value")
     if len(reason) < REASON_MIN:
-        raise Refused(422, "reason_too_short", "The reason needs 20 characters or more. Add a few words.")
+        raise Refused(422, "reason_too_short", "The reason needs 20 characters or more. Add a few words.", "reason")
     if len(reason) > 2000:
-        raise _bad("The reason is over 2,000 characters. Shorten it.")
+        raise _bad("The reason is over 2,000 characters. Shorten it.", "reason")
     cur.execute("select a.*, c.event_key from applications a join cvs c on c.id = a.cv_id where a.id = %s"
                 " for update of a", (uid(app_id),))
     a = cur.fetchone()
@@ -72,7 +72,7 @@ def type_name(cur, facts: dict, person_id: str, name: str) -> int:
     """A CV stopped with no_name_found: the recruiter types the name; the mask runs again for the person's CVs."""
     name = " ".join(str(name or "").split())
     if len(name) < 2 or len(name) > 120:
-        raise _bad("Name is missing or too long. Type the person's full name.")
+        raise _bad("Name is missing or too long. Type the person's full name.", "name")
     cur.execute("select id, event_key from persons where id = %s for update", (uid(person_id),))
     p = cur.fetchone()
     if not p:
@@ -107,45 +107,46 @@ def _target(cur, kind: str, target_id: str) -> dict:
     elif kind == "person":
         cur.execute("select id as person_id from persons where id = %s", (tid,))
     else:
-        raise _bad("Target kind is not one of person, cv, job or application.")
+        raise _bad("Target kind is not one of person, cv, job or application.", "target_kind")
     row = cur.fetchone()
     if not row:
         raise NOT_FOUND
     return {k: str(v) for k, v in row.items()}
 
 
-def _unit(facts: dict, kind: str, unit_id: str | None) -> str | None:
+def _unit(cur, facts: dict, kind: str, unit_id: str | None) -> str | None:
     """The unit a note or tag link belongs to. Job and application: the job's (the database sets it). Person or CV:
     the one named, which must be the user's; a user with one unit need not name it (unit_of_row trigger)."""
     if kind in ("job", "application") or not unit_id:
         return None
     if str(unit_id) not in [str(u) for u in facts.get("unit_ids") or []]:
-        raise _bad("Team is not one of yours. Pick one from the list.")
+        raise _bad(f"That {words.any_unit(cur)} is not one of yours. Pick one from the list.", "unit_id")
     return str(unit_id)
 
 
-def _unit_refused(e: Exception) -> Refused:
-    return _bad("Team is missing. Pick the team this belongs to." if "unit_required" in str(e)
-                else "Team is not one of yours. Pick one from the list.")
+def _unit_refused(cur, e: Exception) -> Refused:
+    word = words.any_unit(cur)
+    return _bad(f"Pick the {word} this belongs to." if "unit_required" in str(e)
+                else f"That {word} is not one of yours. Pick one from the list.", "unit_id")
 
 
 def add_note(cur, facts: dict, body: dict) -> str:
     kind, text = body.get("target_kind"), str(body.get("body") or "").strip()
     if not text or len(text) > 4000:
-        raise _bad("The note is empty or over 4,000 characters.")
+        raise _bad("The note is empty or over 4,000 characters.", "body")
     t = _target(cur, kind, body.get("target_id"))
     try:
         cur.execute("savepoint n")
         cur.execute("""insert into notes (client_id, unit_id, target_kind, person_id, cv_id, job_id, application_id,
                                           body, by_user, by_role)
                        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id, unit_id, job_id""",
-                    (facts["client_id"], _unit(facts, kind, body.get("unit_id")), kind, t.get("person_id"),
+                    (facts["client_id"], _unit(cur, facts, kind, body.get("unit_id")), kind, t.get("person_id"),
                      t.get("cv_id"), t.get("job_id"), t.get("application_id"), text, facts["user_id"], facts["role"]))
         n = cur.fetchone()
         cur.execute("release savepoint n")
     except psycopg.errors.CheckViolation as e:
         cur.execute("rollback to savepoint n")
-        raise _unit_refused(e)
+        raise _unit_refused(cur, e)
     event(cur, "note.written", {"target_kind": kind, "chars": len(text)}, job_id=n["job_id"], unit_id=n["unit_id"])
     return str(n["id"])
 
@@ -153,7 +154,7 @@ def add_note(cur, facts: dict, body: dict) -> str:
 def make_tag(cur, facts: dict, name: str) -> str:
     name = " ".join(str(name or "").split())
     if not name or len(name) > 60:
-        raise _bad("Tag name is empty or over 60 characters.")
+        raise _bad("Tag name is empty or over 60 characters.", "name")
     cur.execute("insert into tags (client_id, name) values (%s, %s) on conflict (client_id, name) do update"
                 " set name = excluded.name returning id", (facts["client_id"], name))
     return str(cur.fetchone()["id"])
@@ -162,7 +163,7 @@ def make_tag(cur, facts: dict, name: str) -> str:
 def set_tags(cur, facts: dict, kind: str, target_id: str, tag_ids: list, unit_id: str | None = None) -> None:
     """Sets the tags on one thing, for one unit (api.md: PUT /api/{cvs|jobs|applications}/{id}/tags)."""
     t = _target(cur, kind, target_id)
-    unit = _unit(facts, kind, unit_id)
+    unit = _unit(cur, facts, kind, unit_id)
     want = {uid(x) for x in tag_ids or []}
     col = {"job": "job_id", "application": "application_id", "cv": "cv_id", "person": "person_id"}[kind]
     cur.execute(f"select id, tag_id::text, unit_id, job_id from tag_links where target_kind = %s and {col} = %s",
@@ -183,7 +184,7 @@ def set_tags(cur, facts: dict, kind: str, target_id: str, tag_ids: list, unit_id
             cur.execute("release savepoint t")
         except psycopg.errors.CheckViolation as e:
             cur.execute("rollback to savepoint t")
-            raise _unit_refused(e)
+            raise _unit_refused(cur, e)
         event(cur, "tag.set", {"target_kind": kind, "tag_id": tag_id, "on": True}, job_id=r["job_id"],
               unit_id=r["unit_id"])
     for tag_id in set(have) - want:

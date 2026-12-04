@@ -3,8 +3,8 @@ import { Client, LEAD, md5id, manifest, runOf, templateJob, test } from './lib.m
 
 test('step 3 duplicates and merge', async (check) => {
   const cb = await Client.as(LEAD.carbon);
-  const pos = (await cb.ok('GET', '/api/hr-positions')).items[0];
-  const job = await templateJob(cb, pos.unit_id, { hr_position_id: pos.id });
+  const pos = (await cb.ok('GET', '/api/job-refs')).items[0];
+  const job = await templateJob(cb, pos.unit_id, { external_ref: pos.id });
   const m = manifest();
   const pick = (id) => m.find((f) => f.id === id);
   const files = [pick('cb-012'), pick('cb-048'), pick('cb-005'), pick('cb-047')];

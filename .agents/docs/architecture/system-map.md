@@ -110,14 +110,15 @@ Schemas are Pydantic models in `app/core/contracts.py`. The three AI schemas are
 |---|---|
 | Module code | `app/modules/<name>/`. Which module serves a client: `clients.module` |
 | What a module may do | `on_event(name, event, core)`: runs in the same transaction as the event, inside a savepoint, as `r_module` for its own client. `check(name, payload, core)`: returns plain messages that stop an action. Handlers run in `api` only; an event written by `jobs` or `ai` calls no handler |
-| What `core` is | An object with named calls only: read a setting, read the event, fence a person, read and write the module's own `module_data`, ask the mock HR system. It holds no database session, no connection and no way to run SQL |
+| What `core` is | An object with seven named calls and nothing else, none named for a client: `setting`, `job`, `restrict_person`, `data_get`, `data_put`, `outside`, `levels` (`app/core/module_api.py`). It holds no database session, no connection and no way to run SQL |
+| Outside systems | They belong to the module. The client's setting `connectors` (`{name: {base, path, label}}`) says how to reach one; `core.outside(name, path)` does the GET; only the module knows what to ask and what the answer means. The core has no route or call named for an outside system: `GET /api/job-refs` asks the module (`job_refs(core)`), and a client with no module or no connector gets an empty list |
 | What it may import | `app/core/module_api.py` only. A lint enforces it |
 | Its own data | `module_data` |
 | If it fails | The savepoint rolls back, one `module.failed` event is stored, the core action still commits |
-| Silico | On `review.confirmed`: fences each accepted person to the job's pod (`person.fenced`) |
-| Carbon Bank | `check("job.confirm")`: the job needs an HR position that the mock HR system knows. It takes the pay band from that position |
+| Silico | On `review.confirmed`: keeps each accepted person to the job's unit (`core.restrict_person`, event `person.restricted`) |
+| Carbon Bank | `check("job.make")` and `check("job.confirm")`: the job's `external_ref` must be a position its HR system (connector `job_refs`) knows and still budgets; it takes the pay band from that position's grade. `job_refs()`: the budgeted positions |
 
-Differences that are only a value are rows in `settings`, not module code: link levels, what each level hides, the name of the next stage, the idle time of a session.
+Differences that are only a value are rows in `settings`, not module code: link levels, what each level hides, the name of the next stage, the idle time of a session, the words for its units (`unit_kinds`) and reviewer roles (`reviewer_roles`), the job reference (`job_ref`), its outside systems (`connectors`), the one user on the sign-in page (`sign_in_user`). A third client (`fixtures/seed/third_client.json`) runs steps 1, 2, 5 and 9 with rows and settings only: `tests/api/third-client.mjs`, `db/tests/50_third_client.sql`.
 
 ## 6. Views, and the one source of each
 

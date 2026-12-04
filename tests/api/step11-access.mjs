@@ -8,10 +8,10 @@ async function blockedCount(admin) {
 
 test('step 11 access refused', async (check) => {
   const cb = await Client.as(LEAD.carbon);
-  const pos = (await cb.ok('GET', '/api/hr-positions')).items.find((p) => p.grade && p.grade.startsWith('E'));
+  const pos = (await cb.ok('GET', '/api/job-refs')).items.find((p) => p.grade && p.grade.startsWith('E'));
   check(!!pos, `an executive position is budgeted (${pos?.id})`);
   const title = `Director of Treasury ${Date.now() % 100000}`;
-  const exec = await cb.ok('POST', '/api/jobs', { made_from: 'template', template_id: (await cb.ok('GET', '/api/job-templates')).items[0].id, unit_id: pos.unit_id, hr_position_id: pos.id, title });
+  const exec = await cb.ok('POST', '/api/jobs', { made_from: 'template', template_id: (await cb.ok('GET', '/api/job-templates')).items[0].id, unit_id: pos.unit_id, external_ref: pos.id, title });
   check(/executive/.test(exec.pay_band || ''), `the job is in the executive band (${exec.pay_band})`);
   const b0 = await blockedCount(cb);
   const mgr = await Client.as('u_cb_branchmgr_bao');

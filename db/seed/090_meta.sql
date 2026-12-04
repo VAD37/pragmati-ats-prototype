@@ -4,4 +4,4 @@
 
 SET client_min_messages = warning;
 
-UPDATE meta SET seed_version = '002.1' WHERE id = 1;
+UPDATE meta SET seed_version = '002.2' WHERE id = 1;

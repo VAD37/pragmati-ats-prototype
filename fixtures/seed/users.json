@@ -1,44 +1,44 @@
 {
-  "note": "Demo users for the mock sign-in, one per user type. Names of the first five follow the data-room personas. Emails end in .example. Reviewers have no account and only use a link.",
+  "note": "Users for the mock sign-in. One per client is on the sign-in page (sign_in: true): a recruiter with every unit and the top rank. The others are never listed; the access tests sign in as them by code, to prove the unit wall and the rank ceiling. A user type is a label: no right hangs on it. Reviewers have no account; each unit names its own in pods.json (manager).",
   "user_types": {
     "recruiter": "Makes jobs, uploads CVs, screens, shortlists, sends links",
-    "admin": "Erases a person, sees everything for the client",
-    "presenter": "Opens cost, AI check, operations, numbers, activity log",
-    "hr_director": "Carbon Bank only. Sees every pay band. Owns the budget",
-    "branch_manager": "Carbon Bank only. Hiring manager for a branch. Cannot see the executive band",
-    "delivery_lead": "Silico only. Runs several pods",
-    "pod_recruiter": "Silico only. Sees only the people and jobs of own pod",
-    "reviewer": "No account. Opens a short link with a password",
-    "demo_lead": "One per client. Runs the whole happy path: sees every team and every pay band of the client, may take every action"
+    "hr_director": "Access test: every unit, the top rank",
+    "admin": "Access test: every unit, the top rank",
+    "branch_manager": "Access test: one branch, rank 2",
+    "pod_recruiter": "Access test: some client pods",
+    "delivery_lead": "Access test: some client pods"
   },
   "users": [
     {
-      "id": "u_cb_demo_lead",
+      "id": "u_cb_recruiter",
       "client": "ten_carbon_bank",
-      "type": "demo_lead",
-      "name": "Carbon Bank demo lead",
-      "title": "Demo lead: every team, every pay band, every action",
-      "email": "demo.lead@carbonbank.example",
-      "language": "en",
-      "org_units": "all"
+      "type": "recruiter",
+      "name": "Khanh Bui",
+      "title": "Lead Recruitment Operations Coordinator",
+      "email": "bui.khanh@carbonbank.example",
+      "language": "vi",
+      "org_units": "all",
+      "sign_in": true,
+      "top_rank": true
     },
     {
-      "id": "u_si_demo_lead",
+      "id": "u_si_recruiter",
       "client": "ten_silico_vn",
-      "type": "demo_lead",
-      "name": "Silico demo lead",
-      "title": "Demo lead: every pod, every action",
-      "email": "demo.lead@silico.example",
+      "type": "recruiter",
+      "name": "Huy Tran",
+      "title": "Senior Technical Recruiter",
+      "email": "tran.huy@silico.example",
       "language": "en",
-      "pods": "all"
+      "pods": "all",
+      "sign_in": true
     },
     {
       "id": "u_cb_recruiter_khanh",
       "client": "ten_carbon_bank",
       "type": "recruiter",
-      "name": "Khanh Bui",
-      "title": "Lead Recruitment Operations Coordinator",
-      "email": "khanh.bui@carbonbank.example",
+      "name": "Đỗ Minh Trang",
+      "title": "Recruiter, retail, risk and operations",
+      "email": "trang.do@carbonbank.example",
       "language": "vi",
       "org_units": [
         "ou_cb_retail_q1",
@@ -54,7 +54,7 @@
       "type": "hr_director",
       "name": "Thao Vu",
       "title": "Director of Talent and HR Operations",
-      "email": "thao.vu@carbonbank.example",
+      "email": "vu.thao@carbonbank.example",
       "language": "vi",
       "org_units": "all"
     },
@@ -64,7 +64,7 @@
       "type": "admin",
       "name": "Hoang Le",
       "title": "Chief Technology and Information Security Officer",
-      "email": "hoang.le@carbonbank.example",
+      "email": "le.hoang@carbonbank.example",
       "language": "en",
       "org_units": "all"
     },
@@ -73,7 +73,7 @@
       "client": "ten_carbon_bank",
       "type": "branch_manager",
       "name": "Lê Quốc Bảo",
-      "title": "Branch Manager, Thu Duc Transaction Office",
+      "title": "Branch Manager, Thu Duc Branch",
       "email": "bao.le@carbonbank.example",
       "language": "vi",
       "org_units": [
@@ -81,32 +81,11 @@
       ]
     },
     {
-      "id": "u_cb_presenter",
-      "client": "ten_carbon_bank",
-      "type": "presenter",
-      "name": "Demo Presenter",
-      "title": "Presenter",
-      "email": "presenter@carbonbank.example",
-      "language": "en",
-      "org_units": "all"
-    },
-    {
-      "id": "rv_cb_bankmgr",
-      "client": "ten_carbon_bank",
-      "type": "reviewer",
-      "name": "Phạm Thu Hà",
-      "title": "Bank manager, Retail Banking",
-      "email": "ha.pham@carbonbank.example",
-      "language": "vi",
-      "has_account": false,
-      "link_level": "masked"
-    },
-    {
       "id": "u_si_recruiter_eu",
       "client": "ten_silico_vn",
       "type": "pod_recruiter",
       "name": "Nguyễn Hà My",
-      "title": "Senior Technical Recruiter, EU pods",
+      "title": "Technical Recruiter, EU Fintech",
       "email": "my.nguyen@silico.example",
       "language": "en",
       "pods": [
@@ -117,9 +96,9 @@
       "id": "u_si_recruiter_us",
       "client": "ten_silico_vn",
       "type": "pod_recruiter",
-      "name": "Trần Quang Huy",
-      "title": "Technical Recruiter, US pods",
-      "email": "huy.tran@silico.example",
+      "name": "Phan Đức Long",
+      "title": "Technical Recruiter, US Core Payments and US Health Platform",
+      "email": "long.phan@silico.example",
       "language": "en",
       "pods": [
         "pod_us_core",
@@ -131,7 +110,7 @@
       "client": "ten_silico_vn",
       "type": "pod_recruiter",
       "name": "Lê Thanh Vân",
-      "title": "Technical Recruiter, SG pod",
+      "title": "Technical Recruiter, SG Logistics Platform",
       "email": "van.le@silico.example",
       "language": "en",
       "pods": [
@@ -144,7 +123,7 @@
       "type": "delivery_lead",
       "name": "Mai Truong",
       "title": "Director of Offshore Talent Delivery",
-      "email": "mai.truong@silico.example",
+      "email": "truong.mai@silico.example",
       "language": "en",
       "pods": [
         "pod_eu_fintech",
@@ -158,31 +137,9 @@
       "type": "admin",
       "name": "Jason Dang",
       "title": "Chief Technology Officer",
-      "email": "jason.dang@silico.example",
+      "email": "dang.jason@silico.example",
       "language": "en",
       "pods": "all"
-    },
-    {
-      "id": "u_si_presenter",
-      "client": "ten_silico_vn",
-      "type": "presenter",
-      "name": "Demo Presenter",
-      "title": "Presenter",
-      "email": "presenter@silico.example",
-      "language": "en",
-      "pods": "all"
-    },
-    {
-      "id": "rv_si_clientmgr",
-      "client": "ten_silico_vn",
-      "type": "reviewer",
-      "name": "Hannah Lindgren",
-      "title": "Engineering manager, Nordlicht Payments (end client)",
-      "email": "hannah.lindgren@nordlicht.example",
-      "language": "en",
-      "has_account": false,
-      "link_level": "anonymous",
-      "pod": "pod_eu_fintech"
     }
   ]
 }

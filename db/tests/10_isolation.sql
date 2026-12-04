@@ -64,35 +64,35 @@ WHERE n.nspname IN ('public','keep') AND c.relkind = 'r'
   AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname IN ('email','phone','file_name','bytes','text','comment','request_text') AND NOT a.attisdropped)
   AND NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'person_id' AND NOT a.attisdropped);
 
--- 4. A Silico pod sees none of a fenced person ---------------------------------------
+-- 4. A unit outside a person's scope sees none of that person (Silico: a person kept to one client pod) ---------------------------------------
 DO $$
 DECLARE t text; n bigint; s1 uuid := pg_temp.id('t:s1'); seen bigint;
 BEGIN
   FOREACH t IN ARRAY ARRAY['person_sources','cvs','cv_files','cv_pages','cv_text','applications','verdicts','decisions',
                            'notes','tag_links','shared_views','link_answers','recent_views','cv_reads','cv_roles','facts','overrules'] LOOP
     n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT count(*) FROM %I WHERE person_id = %L', t, s1));
-    IF n <> 0 THEN PERFORM pg_temp.t_check(format('pod: EU recruiter sees 0 rows of the fenced person in %s', t), false, n::text); END IF;
+    IF n <> 0 THEN PERFORM pg_temp.t_check(format('pod: EU recruiter sees 0 rows of the scoped person in %s', t), false, n::text); END IF;
   END LOOP;
   n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT count(*) FROM persons WHERE id = %L', s1));
-  PERFORM pg_temp.t_check('pod: EU recruiter sees 0 rows of a person fenced to US core, in every person table', n = 0, n::text);
+  PERFORM pg_temp.t_check('pod: EU recruiter sees 0 rows of a person scoped to US core, in every person table', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, 'SELECT count(*) FROM persons WHERE name ILIKE ''%fenced%'' OR email ILIKE ''%fenced%''');
-  PERFORM pg_temp.t_check('pod: EU recruiter search by name or email for the fenced person: 0 rows', n = 0, n::text);
-  seen := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'fence');
+  PERFORM pg_temp.t_check('pod: EU recruiter search by name or email for the scoped person: 0 rows', n = 0, n::text);
+  seen := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'person_scope');
   t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, 'SELECT hidden_match(''text'', ''Fenced Person'')');
-  n := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'fence') - seen;
-  PERFORM pg_temp.t_check('pod: hidden_match on that search writes one access.blocked event, reason fence', t = 'ok' AND n = 1, t || ' ' || n);
+  n := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'person_scope') - seen;
+  PERFORM pg_temp.t_check('pod: hidden_match on that search writes one access.blocked event, reason person_scope', t = 'ok' AND n = 1, t || ' ' || n);
   t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format('SELECT hidden_match(''person'', %L)', s1));
-  n := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'fence') - seen;
+  n := (SELECT count(*) FROM events WHERE name = 'access.blocked' AND details ->> 'reason' = 'person_scope') - seen;
   PERFORM pg_temp.t_check('pod: hidden_match on the person id writes the event too (returns nothing)', t = 'ok' AND n = 2, t || ' ' || n);
   n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT count(*) FROM jobs WHERE id = %L', pg_temp.id('t:job_si_us')));
   PERFORM pg_temp.t_check('pod: EU recruiter sees 0 jobs of the US core pod', n = 0, n::text);
   seen := pg_temp.t_count('r_user', 'u_si_recruiter_us', NULL, format('SELECT count(*) FROM cv_text WHERE person_id = %L', s1));
-  PERFORM pg_temp.t_check('pod: US recruiter sees the fenced person (sanity)', seen > 0, seen::text);
+  PERFORM pg_temp.t_check('pod: US recruiter sees the scoped person (sanity)', seen > 0, seen::text);
   seen := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT count(*) FROM persons WHERE id = %L', pg_temp.id('t:s2')));
-  PERFORM pg_temp.t_check('pod: EU recruiter sees an unfenced person (one person record serves all pods)', seen = 1, seen::text);
+  PERFORM pg_temp.t_check('pod: EU recruiter sees a person with no scope (one person record serves all pods)', seen = 1, seen::text);
   t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format('UPDATE persons SET name = ''x'' WHERE id = %L', s1));
   n := (SELECT count(*) FROM persons WHERE id = s1 AND name = 'x');
-  PERFORM pg_temp.t_check('pod: EU recruiter cannot change the fenced person', n = 0, t);
+  PERFORM pg_temp.t_check('pod: EU recruiter cannot change the scoped person', n = 0, t);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('test block ran to the end', false, SQLERRM);
 END $$;
 
@@ -147,8 +147,8 @@ BEGIN
   PERFORM pg_temp.t_check('module: Carbon module sees 0 Silico module rows', n = 0, n::text);
   n := pg_temp.t_count('r_module', NULL, 'carbon', 'SELECT count(*) FROM module_data');
   PERFORM pg_temp.t_check('module: Carbon module sees its own module rows (sanity: 8 positions + 1)', n = 9, n::text);
-  n := pg_temp.t_count('r_module', NULL, 'carbon', 'SELECT count(*) FROM public.persons');
-  PERFORM pg_temp.t_check('module: Carbon module sees only Carbon persons', n = 3, n::text);
+  n := pg_temp.t_count('r_module', NULL, 'carbon', 'SELECT count(id) FROM public.persons');
+  PERFORM pg_temp.t_check('module: a module cannot read persons, not even ids', n = -2, n::text);
   n := pg_temp.t_count('r_module', NULL, 'silico', 'SELECT count(*) FROM jobs WHERE client_id = md5(''client:carbon'')::uuid');
   PERFORM pg_temp.t_check('module: Silico module sees 0 Carbon jobs', n = 0, n::text);
   n := pg_temp.t_count('r_module', NULL, 'carbon', 'SELECT count(*) FROM persons WHERE name IS NOT NULL');
@@ -158,14 +158,29 @@ BEGIN
     IF n <> -2 THEN PERFORM pg_temp.t_check(format('module: refused on %s', t), false, n::text); END IF;
   END LOOP;
   PERFORM pg_temp.t_check('module: refused on CV text, CVs, notes, applications, events', true, NULL);
-  t := pg_temp.t_run('r_module', NULL, 'carbon', format('SELECT fence_person(%L, NULL)', pg_temp.id('t:s1')));
-  PERFORM pg_temp.t_check('module: Carbon module cannot fence a Silico person', t <> 'ok', t);
-  t := pg_temp.t_run('r_module', NULL, 'silico', format('SELECT fence_person(%L, %L)', pg_temp.id('t:s2'), md5('unit:silico:pod_eu_fintech')::uuid));
-  n := (SELECT count(*) FROM persons WHERE id = pg_temp.id('t:s2') AND fenced_unit_id = md5('unit:silico:pod_eu_fintech')::uuid);
-  PERFORM pg_temp.t_check('module: Silico module fences its own person', t = 'ok' AND n = 1, t);
-  UPDATE persons SET fenced_unit_id = NULL WHERE id = pg_temp.id('t:s2');
-  t := pg_temp.t_run('r_user', 'u_si_admin_jason', NULL, format('SELECT fence_person(%L, NULL)', pg_temp.id('t:s1')));
-  PERFORM pg_temp.t_check('module: fence_person as a user (even an admin) is refused', t LIKE '42501%', t);
+  -- restrict_person: who may see a person, set by a module or by a user, inside one client
+  t := pg_temp.t_run('r_module', NULL, 'carbon', format($q$SELECT restrict_person(%L, '{}')$q$, pg_temp.id('t:s1')));
+  PERFORM pg_temp.t_check('scope: one client''s module cannot change the scope of another client''s person', t LIKE 'P0002%person_not_found%', t);
+  t := pg_temp.t_run('r_module', NULL, 'silico', format($q$SELECT restrict_person(%L, ARRAY[%L]::uuid[], 'client_exclusive')$q$, pg_temp.id('t:s2'), md5('unit:silico:pod_eu_fintech')::uuid));
+  n := (SELECT count(*) FROM person_scopes WHERE person_id = pg_temp.id('t:s2') AND unit_id = md5('unit:silico:pod_eu_fintech')::uuid AND set_by = 'module' AND reason = 'client_exclusive');
+  PERFORM pg_temp.t_check('scope: a module restricts its own client''s person to one unit', t = 'ok' AND n = 1, t);
+  n := (SELECT count(*) FROM events WHERE name = 'person.restricted' AND unit_id = md5('unit:silico:pod_eu_fintech')::uuid AND details ->> 'units' = '1' AND details ->> 'by' = 'module');
+  PERFORM pg_temp.t_check('scope: one person.restricted event with counts and codes only', n = 1, n::text);
+  n := pg_temp.t_count('r_user', 'u_si_recruiter_us', NULL, format('SELECT count(*) FROM persons WHERE id = %L', pg_temp.id('t:s2')));
+  PERFORM pg_temp.t_check('scope: a user of another unit no longer sees that person', n = 0, n::text);
+  t := pg_temp.t_run('r_module', NULL, 'silico', format($q$SELECT restrict_person(%L, ARRAY[%L]::uuid[])$q$, pg_temp.id('t:s2'), md5('unit:carbon:ou_cb_risk')::uuid));
+  PERFORM pg_temp.t_check('scope: a unit of another client is refused', t LIKE 'P0002%unit_not_found%', t);
+  t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format($q$SELECT restrict_person(%L, ARRAY[%L, %L]::uuid[])$q$, pg_temp.id('t:s2'), md5('unit:silico:pod_eu_fintech')::uuid, md5('unit:silico:pod_us_core')::uuid));
+  PERFORM pg_temp.t_check('scope: a user cannot name a unit that is not theirs', t LIKE 'P0002%unit_not_found%', t);
+  t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format($q$SELECT restrict_person(%L, '{}')$q$, pg_temp.id('t:s1')));
+  PERFORM pg_temp.t_check('scope: a user cannot change the scope of a person they cannot see', t LIKE 'P0002%person_not_found%', t);
+  t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format($q$SELECT restrict_person(%L, '{}')$q$, pg_temp.id('t:s2')));
+  n := (SELECT count(*) FROM person_scopes WHERE person_id = pg_temp.id('t:s2'));
+  PERFORM pg_temp.t_check('scope: a user who sees the person opens them to the client again (0 scope rows)', t = 'ok' AND n = 0, t || ' ' || n);
+  t := pg_temp.t_run('r_user', 'u_si_recruiter_eu', NULL, format($q$INSERT INTO person_scopes (person_id, unit_id, client_id, set_by) VALUES (%L, %L, md5('client:silico')::uuid, 'user')$q$, pg_temp.id('t:s2'), md5('unit:silico:pod_eu_fintech')::uuid));
+  PERFORM pg_temp.t_check('scope: scope rows are written only through restrict_person', t LIKE '42501%', t);
+  t := pg_temp.t_run('r_jobs', NULL, 'silico', format($q$SELECT restrict_person(%L, '{}')$q$, pg_temp.id('t:s2')));
+  PERFORM pg_temp.t_check('scope: the jobs login cannot call restrict_person', t LIKE '42501%', t);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('test block ran to the end', false, SQLERRM);
 END $$;
 
@@ -296,10 +311,10 @@ BEGIN
   PERFORM pg_temp.t_check('unit: US pod recruiter reads 0 tag links of the EU pod', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_si_recruiter_us', NULL, format('SELECT count(*) FROM events WHERE unit_id = %L', eu));
   PERFORM pg_temp.t_check('unit: US pod recruiter reads 0 events of the EU pod', n = 0, n::text);
-  n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT (SELECT count(*) FROM notes WHERE unit_id = %L) + (SELECT count(*) FROM tag_links WHERE unit_id = %L) + (SELECT count(*) FROM events WHERE unit_id = %L)', eu, eu, eu));
+  n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT (SELECT count(*) FROM notes WHERE unit_id = %L) + (SELECT count(*) FROM tag_links WHERE unit_id = %L) + (SELECT count(*) FROM events WHERE unit_id = %L AND name = ''run.received'')', eu, eu, eu));
   PERFORM pg_temp.t_check('unit: EU pod recruiter reads its own note, tag link and event (sanity, 3)', n = 3, n::text);
   n := pg_temp.t_count('r_user', 'u_si_recruiter_eu', NULL, format('SELECT count(*) FROM mask_spans WHERE person_id = %L', pg_temp.id('t:s1')));
-  PERFORM pg_temp.t_check('unit: EU recruiter reads 0 mask spans of the person fenced to US core', n = 0, n::text);
+  PERFORM pg_temp.t_check('unit: EU recruiter reads 0 mask spans of the person scoped to US core', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_si_recruiter_us', NULL, format('SELECT count(*) FROM mask_spans WHERE person_id = %L', pg_temp.id('t:s1')));
   PERFORM pg_temp.t_check('unit: US recruiter reads them (sanity)', n = 1, n::text);
 
@@ -308,11 +323,13 @@ BEGIN
   n := pg_temp.t_count('r_user', 'u_cb_recruiter_khanh', NULL, 'SELECT count(*) FROM events WHERE name = ''access.blocked''');
   PERFORM pg_temp.t_check('events: a recruiter reads 0 access.blocked events', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_cb_admin_hoang', NULL, 'SELECT count(*) FROM events WHERE name = ''access.blocked''');
-  PERFORM pg_temp.t_check('events: the admin reads them (sanity)', n >= 1, n::text);
+  PERFORM pg_temp.t_check('events: a user with every unit and the top rank reads them (nothing is hidden from that user)', n >= 1, n::text);
+  n := pg_temp.t_count('r_user', 'u_si_recruiter_us', NULL, 'SELECT count(*) FROM events WHERE name = ''access.blocked''');
+  PERFORM pg_temp.t_check('events: a user with some units reads 0 access.blocked events (no pay ranks at this client)', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_cb_recruiter_khanh', NULL, 'SELECT count(*) FROM events WHERE client_id IS NULL');
   PERFORM pg_temp.t_check('events: a recruiter reads 0 events with no client', n = 0, n::text);
   n := pg_temp.t_count('r_user', 'u_si_admin_jason', NULL, 'SELECT count(*) FROM events WHERE client_id IS NULL');
-  PERFORM pg_temp.t_check('events: an admin reads the events with no client (sanity)', n >= 1, n::text);
+  PERFORM pg_temp.t_check('events: no user reads the events with no client', n = 0, n::text);
 
   t := pg_temp.t_run('r_user', 'u_si_recruiter_us', NULL,
         format($q$INSERT INTO notes (client_id, unit_id, target_kind, person_id, body, by_role) VALUES (md5('client:silico')::uuid, %L, 'person', %L, 'x', 'recruiter')$q$, eu, pg_temp.id('t:s2')));

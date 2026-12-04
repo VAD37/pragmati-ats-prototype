@@ -1,5 +1,45 @@
 {
-  "note": "Silico pods, one per end client. Carbon Bank has org units instead of pods.",
+  "note": "Units per client. Carbon Bank: 42 branches under 6 main branches, plus 8 head-office departments (data room: 42 branches; the names are made up). Silico: 18 client pods, one per end client (data room 4.2; the names are made up). Every unit names its manager, the person who checks its shortlists. Kinds and their words are the client's own (unit_kinds).",
+  "unit_kinds": {
+    "ten_carbon_bank": [
+      {
+        "kind": "main_branch",
+        "word": "main branch",
+        "plural": "main branches"
+      },
+      {
+        "kind": "branch",
+        "word": "branch",
+        "plural": "branches"
+      },
+      {
+        "kind": "department",
+        "word": "department",
+        "plural": "departments"
+      }
+    ],
+    "ten_silico_vn": [
+      {
+        "kind": "pod",
+        "word": "client pod",
+        "plural": "client pods"
+      }
+    ]
+  },
+  "reviewer_roles": {
+    "ten_carbon_bank": [
+      {
+        "role": "bank_manager",
+        "word": "manager"
+      }
+    ],
+    "ten_silico_vn": [
+      {
+        "role": "client_manager",
+        "word": "client manager"
+      }
+    ]
+  },
   "pods": [
     {
       "id": "pod_us_core",
@@ -7,7 +47,13 @@
       "name": "US Core Payments",
       "end_client": "Harborline Capital",
       "region": "US",
-      "lead_user": "u_si_recruiter_us"
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Daniel Whitford",
+        "title": "Engineering manager, Harborline Capital (end client)",
+        "email": "whitford.daniel@harborline.example"
+      }
     },
     {
       "id": "pod_us_health",
@@ -15,7 +61,69 @@
       "name": "US Health Platform",
       "end_client": "Larkspur Health",
       "region": "US",
-      "lead_user": "u_si_recruiter_us"
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Priya Raman",
+        "title": "Engineering manager, Larkspur Health (end client)",
+        "email": "raman.priya@larkspur.example"
+      }
+    },
+    {
+      "id": "pod_us_retail",
+      "client": "ten_silico_vn",
+      "name": "US Retail Commerce",
+      "end_client": "Juniper and Vale",
+      "region": "US",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Marcus Oyelaran",
+        "title": "Engineering manager, Juniper and Vale (end client)",
+        "email": "oyelaran.marcus@juniper.example"
+      }
+    },
+    {
+      "id": "pod_us_insure",
+      "client": "ten_silico_vn",
+      "name": "US Insurance Claims",
+      "end_client": "Granite Mutual",
+      "region": "US",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Emily Castellano",
+        "title": "Engineering manager, Granite Mutual (end client)",
+        "email": "castellano.emily@granite.example"
+      }
+    },
+    {
+      "id": "pod_us_ads",
+      "client": "ten_silico_vn",
+      "name": "US Ad Analytics",
+      "end_client": "Brightfold Media",
+      "region": "US",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Jonas Bergstrom",
+        "title": "Engineering manager, Brightfold Media (end client)",
+        "email": "bergstrom.jonas@brightfold.example"
+      }
+    },
+    {
+      "id": "pod_us_edu",
+      "client": "ten_silico_vn",
+      "name": "US Learning Platform",
+      "end_client": "Maplewood Learning",
+      "region": "US",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Sofia Marchetti",
+        "title": "Engineering manager, Maplewood Learning (end client)",
+        "email": "marchetti.sofia@maplewood.example"
+      }
     },
     {
       "id": "pod_eu_fintech",
@@ -23,7 +131,84 @@
       "name": "EU Fintech",
       "end_client": "Nordlicht Payments",
       "region": "EU",
-      "lead_user": "u_si_recruiter_eu"
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "id": "rv_si_clientmgr",
+        "name": "Hannah Lindgren",
+        "title": "Engineering manager, Nordlicht Payments (end client)",
+        "email": "lindgren.hannah@nordlicht.example"
+      }
+    },
+    {
+      "id": "pod_eu_mobility",
+      "client": "ten_silico_vn",
+      "name": "EU Mobility",
+      "end_client": "Velora Mobility",
+      "region": "EU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Pieter van Daal",
+        "title": "Engineering manager, Velora Mobility (end client)",
+        "email": "daal.pieter@velora.example"
+      }
+    },
+    {
+      "id": "pod_eu_energy",
+      "client": "ten_silico_vn",
+      "name": "EU Energy Trading",
+      "end_client": "Fjordkraft Grid",
+      "region": "EU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Claire Fontaine",
+        "title": "Engineering manager, Fjordkraft Grid (end client)",
+        "email": "fontaine.claire@fjordkraft.example"
+      }
+    },
+    {
+      "id": "pod_eu_travel",
+      "client": "ten_silico_vn",
+      "name": "EU Travel Booking",
+      "end_client": "Alpenroute Travel",
+      "region": "EU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Lukas Reinhardt",
+        "title": "Engineering manager, Alpenroute Travel (end client)",
+        "email": "reinhardt.lukas@alpenroute.example"
+      }
+    },
+    {
+      "id": "pod_eu_banking",
+      "client": "ten_silico_vn",
+      "name": "EU Open Banking",
+      "end_client": "Brugge Kredit",
+      "region": "EU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Wei Ling Tan",
+        "title": "Engineering manager, Brugge Kredit (end client)",
+        "email": "tan.wei@brugge.example"
+      }
+    },
+    {
+      "id": "pod_eu_games",
+      "client": "ten_silico_vn",
+      "name": "EU Game Services",
+      "end_client": "Polarfox Studios",
+      "region": "EU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Arjun Mehta",
+        "title": "Engineering manager, Polarfox Studios (end client)",
+        "email": "mehta.arjun@polarfox.example"
+      }
     },
     {
       "id": "pod_sg_platform",
@@ -31,39 +216,758 @@
       "name": "SG Logistics Platform",
       "end_client": "Lion City Freight",
       "region": "SG",
-      "lead_user": "u_si_recruiter_sg"
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Kenji Morita",
+        "title": "Engineering manager, Lion City Freight (end client)",
+        "email": "morita.kenji@lion.example"
+      }
+    },
+    {
+      "id": "pod_sg_wealth",
+      "client": "ten_silico_vn",
+      "name": "SG Wealth Tools",
+      "end_client": "Merlion Wealth",
+      "region": "SG",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Min-jun Seo",
+        "title": "Engineering manager, Merlion Wealth (end client)",
+        "email": "seo.min-jun@merlion.example"
+      }
+    },
+    {
+      "id": "pod_au_mining",
+      "client": "ten_silico_vn",
+      "name": "AU Field Data",
+      "end_client": "Redgum Resources",
+      "region": "AU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Olivia Hartley",
+        "title": "Engineering manager, Redgum Resources (end client)",
+        "email": "hartley.olivia@redgum.example"
+      }
+    },
+    {
+      "id": "pod_au_health",
+      "client": "ten_silico_vn",
+      "name": "AU Telehealth",
+      "end_client": "Coastline Care",
+      "region": "AU",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Thomas Keane",
+        "title": "Engineering manager, Coastline Care (end client)",
+        "email": "keane.thomas@coastline.example"
+      }
+    },
+    {
+      "id": "pod_jp_retail",
+      "client": "ten_silico_vn",
+      "name": "JP Retail Systems",
+      "end_client": "Sakura Mart Systems",
+      "region": "JP",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Rachel Abrams",
+        "title": "Engineering manager, Sakura Mart Systems (end client)",
+        "email": "abrams.rachel@sakura.example"
+      }
+    },
+    {
+      "id": "pod_kr_media",
+      "client": "ten_silico_vn",
+      "name": "KR Streaming",
+      "end_client": "Hanbit Media",
+      "region": "KR",
+      "kind": "pod",
+      "lead_user": "u_si_recruiter",
+      "manager": {
+        "name": "Haruka Endo",
+        "title": "Engineering manager, Hanbit Media (end client)",
+        "email": "endo.haruka@hanbit.example"
+      }
     }
   ],
   "org_units": [
     {
+      "id": "ou_cb_mb_hcm",
+      "client": "ten_carbon_bank",
+      "name": "Ho Chi Minh City Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "id": "rv_cb_bankmgr",
+        "name": "Phạm Thu Hà",
+        "title": "Director, Ho Chi Minh City Main Branch",
+        "email": "ha.pham@carbonbank.example"
+      }
+    },
+    {
       "id": "ou_cb_retail_q1",
       "client": "ten_carbon_bank",
-      "name": "Retail Banking, District 1 Branch"
+      "name": "District 1 Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Phạm Thị Chi",
+        "title": "Branch Manager, District 1 Branch",
+        "email": "chi.pham@carbonbank.example"
+      }
     },
     {
       "id": "ou_cb_retail_td",
       "client": "ten_carbon_bank",
-      "name": "Retail Banking, Thu Duc Transaction Office"
+      "name": "Thu Duc Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Lê Quốc Bảo",
+        "title": "Branch Manager, Thu Duc Branch",
+        "email": "bao.le@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_district_3",
+      "client": "ten_carbon_bank",
+      "name": "District 3 Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Võ Đức Lan",
+        "title": "Branch Manager, District 3 Branch",
+        "email": "lan.vo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_district_7",
+      "client": "ten_carbon_bank",
+      "name": "District 7 Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Ngô Thanh Phúc",
+        "title": "Branch Manager, District 7 Branch",
+        "email": "phuc.ngo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_binh_thanh",
+      "client": "ten_carbon_bank",
+      "name": "Binh Thanh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Lê Gia Uyên",
+        "title": "Branch Manager, Binh Thanh Branch",
+        "email": "uyen.le@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_tan_binh",
+      "client": "ten_carbon_bank",
+      "name": "Tan Binh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Vũ Anh Vy",
+        "title": "Branch Manager, Tan Binh Branch",
+        "email": "vy.vu@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_go_vap",
+      "client": "ten_carbon_bank",
+      "name": "Go Vap Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hcm",
+      "manager": {
+        "name": "Hồ Minh Hiếu",
+        "title": "Branch Manager, Go Vap Branch",
+        "email": "hieu.ho@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_mb_hanoi",
+      "client": "ten_carbon_bank",
+      "name": "Hanoi Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "name": "Trần Ngọc Nam",
+        "title": "Director, Hanoi Main Branch",
+        "email": "nam.tran@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hoan_kiem",
+      "client": "ten_carbon_bank",
+      "name": "Hoan Kiem Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Phan Hữu Tâm",
+        "title": "Branch Manager, Hoan Kiem Branch",
+        "email": "tam.phan@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_ba_dinh",
+      "client": "ten_carbon_bank",
+      "name": "Ba Dinh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Đỗ Hải Kiên",
+        "title": "Branch Manager, Ba Dinh Branch",
+        "email": "kien.do@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_dong_da",
+      "client": "ten_carbon_bank",
+      "name": "Dong Da Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Nguyễn Văn Dũng",
+        "title": "Branch Manager, Dong Da Branch",
+        "email": "dung.nguyen@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_cau_giay",
+      "client": "ten_carbon_bank",
+      "name": "Cau Giay Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Huỳnh Thu Linh",
+        "title": "Branch Manager, Cau Giay Branch",
+        "email": "linh.huynh@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hai_ba_trung",
+      "client": "ten_carbon_bank",
+      "name": "Hai Ba Trung Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Bùi Quang Phương",
+        "title": "Branch Manager, Hai Ba Trung Branch",
+        "email": "phuong.bui@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_long_bien",
+      "client": "ten_carbon_bank",
+      "name": "Long Bien Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Lý Kim Việt",
+        "title": "Branch Manager, Long Bien Branch",
+        "email": "viet.ly@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_ha_dong",
+      "client": "ten_carbon_bank",
+      "name": "Ha Dong Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_hanoi",
+      "manager": {
+        "name": "Hoàng Xuân An",
+        "title": "Branch Manager, Ha Dong Branch",
+        "email": "an.hoang@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_mb_danang",
+      "client": "ten_carbon_bank",
+      "name": "Da Nang Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "name": "Đặng Thị Hương",
+        "title": "Director, Da Nang Main Branch",
+        "email": "huong.dang@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hai_chau",
+      "client": "ten_carbon_bank",
+      "name": "Hai Chau Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Dương Đức Nga",
+        "title": "Branch Manager, Hai Chau Branch",
+        "email": "nga.duong@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_thanh_khe",
+      "client": "ten_carbon_bank",
+      "name": "Thanh Khe Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Phạm Thanh Thảo",
+        "title": "Branch Manager, Thanh Khe Branch",
+        "email": "thao.pham@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_son_tra",
+      "client": "ten_carbon_bank",
+      "name": "Son Tra Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Võ Gia Trang",
+        "title": "Branch Manager, Son Tra Branch",
+        "email": "trang.vo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_lien_chieu",
+      "client": "ten_carbon_bank",
+      "name": "Lien Chieu Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Ngô Anh Giang",
+        "title": "Branch Manager, Lien Chieu Branch",
+        "email": "giang.ngo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hue",
+      "client": "ten_carbon_bank",
+      "name": "Hue Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Lê Minh Long",
+        "title": "Branch Manager, Hue Branch",
+        "email": "long.le@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hoi_an",
+      "client": "ten_carbon_bank",
+      "name": "Hoi An Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Vũ Ngọc Quân",
+        "title": "Branch Manager, Hoi An Branch",
+        "email": "quan.vu@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_quang_ngai",
+      "client": "ten_carbon_bank",
+      "name": "Quang Ngai Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_danang",
+      "manager": {
+        "name": "Hồ Hữu Yến",
+        "title": "Branch Manager, Quang Ngai Branch",
+        "email": "yen.ho@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_mb_cantho",
+      "client": "ten_carbon_bank",
+      "name": "Can Tho Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "name": "Trần Hải Bình",
+        "title": "Director, Can Tho Main Branch",
+        "email": "binh.tran@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_ninh_kieu",
+      "client": "ten_carbon_bank",
+      "name": "Ninh Kieu Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Phan Văn Khoa",
+        "title": "Branch Manager, Ninh Kieu Branch",
+        "email": "khoa.phan@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_cai_rang",
+      "client": "ten_carbon_bank",
+      "name": "Cai Rang Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Đỗ Thu Nhung",
+        "title": "Branch Manager, Cai Rang Branch",
+        "email": "nhung.do@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_long_xuyen",
+      "client": "ten_carbon_bank",
+      "name": "Long Xuyen Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Nguyễn Quang Tuấn",
+        "title": "Branch Manager, Long Xuyen Branch",
+        "email": "tuan.nguyen@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_rach_gia",
+      "client": "ten_carbon_bank",
+      "name": "Rach Gia Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Huỳnh Kim Tùng",
+        "title": "Branch Manager, Rach Gia Branch",
+        "email": "tung.huynh@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_my_tho",
+      "client": "ten_carbon_bank",
+      "name": "My Tho Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Bùi Xuân Hạnh",
+        "title": "Branch Manager, My Tho Branch",
+        "email": "hanh.bui@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_vinh_long",
+      "client": "ten_carbon_bank",
+      "name": "Vinh Long Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Lý Thị Mai",
+        "title": "Branch Manager, Vinh Long Branch",
+        "email": "mai.ly@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_ca_mau",
+      "client": "ten_carbon_bank",
+      "name": "Ca Mau Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_cantho",
+      "manager": {
+        "name": "Hoàng Đức Sơn",
+        "title": "Branch Manager, Ca Mau Branch",
+        "email": "son.hoang@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_mb_haiphong",
+      "client": "ten_carbon_bank",
+      "name": "Hai Phong Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "name": "Đặng Thanh Hòa",
+        "title": "Director, Hai Phong Main Branch",
+        "email": "hoa.dang@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hong_bang",
+      "client": "ten_carbon_bank",
+      "name": "Hong Bang Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Dương Gia Chi",
+        "title": "Branch Manager, Hong Bang Branch",
+        "email": "chi.duong@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_le_chan",
+      "client": "ten_carbon_bank",
+      "name": "Le Chan Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Phạm Anh Lan",
+        "title": "Branch Manager, Le Chan Branch",
+        "email": "lan.pham@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_ha_long",
+      "client": "ten_carbon_bank",
+      "name": "Ha Long Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Võ Minh Phúc",
+        "title": "Branch Manager, Ha Long Branch",
+        "email": "phuc.vo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_hai_duong",
+      "client": "ten_carbon_bank",
+      "name": "Hai Duong Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Ngô Ngọc Uyên",
+        "title": "Branch Manager, Hai Duong Branch",
+        "email": "uyen.ngo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_nam_dinh",
+      "client": "ten_carbon_bank",
+      "name": "Nam Dinh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Lê Hữu Vy",
+        "title": "Branch Manager, Nam Dinh Branch",
+        "email": "vy.le@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_thai_binh",
+      "client": "ten_carbon_bank",
+      "name": "Thai Binh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Vũ Hải Hiếu",
+        "title": "Branch Manager, Thai Binh Branch",
+        "email": "hieu.vu@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_bac_ninh",
+      "client": "ten_carbon_bank",
+      "name": "Bac Ninh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_haiphong",
+      "manager": {
+        "name": "Hồ Văn Nam",
+        "title": "Branch Manager, Bac Ninh Branch",
+        "email": "nam.ho@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_mb_binhduong",
+      "client": "ten_carbon_bank",
+      "name": "Binh Duong Main Branch",
+      "kind": "main_branch",
+      "parent": null,
+      "manager": {
+        "name": "Trần Thu Tâm",
+        "title": "Director, Binh Duong Main Branch",
+        "email": "tam.tran@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_thu_dau_mot",
+      "client": "ten_carbon_bank",
+      "name": "Thu Dau Mot Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Phan Quang Kiên",
+        "title": "Branch Manager, Thu Dau Mot Branch",
+        "email": "kien.phan@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_di_an",
+      "client": "ten_carbon_bank",
+      "name": "Di An Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Đỗ Kim Dũng",
+        "title": "Branch Manager, Di An Branch",
+        "email": "dung.do@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_thuan_an",
+      "client": "ten_carbon_bank",
+      "name": "Thuan An Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Nguyễn Xuân Linh",
+        "title": "Branch Manager, Thuan An Branch",
+        "email": "linh.nguyen@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_bien_hoa",
+      "client": "ten_carbon_bank",
+      "name": "Bien Hoa Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Huỳnh Thị Phương",
+        "title": "Branch Manager, Bien Hoa Branch",
+        "email": "phuong.huynh@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_vung_tau",
+      "client": "ten_carbon_bank",
+      "name": "Vung Tau Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Bùi Đức Việt",
+        "title": "Branch Manager, Vung Tau Branch",
+        "email": "viet.bui@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_tay_ninh",
+      "client": "ten_carbon_bank",
+      "name": "Tay Ninh Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Lý Thanh An",
+        "title": "Branch Manager, Tay Ninh Branch",
+        "email": "an.ly@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_br_tan_an",
+      "client": "ten_carbon_bank",
+      "name": "Tan An Branch",
+      "kind": "branch",
+      "parent": "ou_cb_mb_binhduong",
+      "manager": {
+        "name": "Hoàng Gia Hương",
+        "title": "Branch Manager, Tan An Branch",
+        "email": "huong.hoang@carbonbank.example"
+      }
     },
     {
       "id": "ou_cb_risk",
       "client": "ten_carbon_bank",
-      "name": "Risk Management Division"
+      "name": "Risk Management Division",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Đặng Anh Nga",
+        "title": "Head, Risk Management Division",
+        "email": "nga.dang@carbonbank.example"
+      }
     },
     {
       "id": "ou_cb_ops_pay",
       "client": "ten_carbon_bank",
-      "name": "Payment Operations Centre"
+      "name": "Payment Operations Centre",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Dương Minh Thảo",
+        "title": "Head, Payment Operations Centre",
+        "email": "thao.duong@carbonbank.example"
+      }
     },
     {
       "id": "ou_cb_treasury",
       "client": "ten_carbon_bank",
-      "name": "Treasury Division"
+      "name": "Treasury Division",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Phạm Ngọc Trang",
+        "title": "Head, Treasury Division",
+        "email": "trang.pham@carbonbank.example"
+      }
     },
     {
       "id": "ou_cb_compliance",
       "client": "ten_carbon_bank",
-      "name": "Compliance and AML Department"
+      "name": "Compliance and AML Department",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Võ Hữu Giang",
+        "title": "Head, Compliance and AML Department",
+        "email": "giang.vo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_hr",
+      "client": "ten_carbon_bank",
+      "name": "Human Resources Department",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Ngô Hải Long",
+        "title": "Head, Human Resources Department",
+        "email": "long.ngo@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_it",
+      "client": "ten_carbon_bank",
+      "name": "Information Technology Department",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Lê Văn Quân",
+        "title": "Head, Information Technology Department",
+        "email": "quan.le@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_corporate",
+      "client": "ten_carbon_bank",
+      "name": "Corporate Banking Department",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Vũ Thu Yến",
+        "title": "Head, Corporate Banking Department",
+        "email": "yen.vu@carbonbank.example"
+      }
+    },
+    {
+      "id": "ou_cb_finance",
+      "client": "ten_carbon_bank",
+      "name": "Finance and Accounting Department",
+      "kind": "department",
+      "parent": null,
+      "manager": {
+        "name": "Hồ Quang Bình",
+        "title": "Head, Finance and Accounting Department",
+        "email": "binh.ho@carbonbank.example"
+      }
     }
   ]
 }

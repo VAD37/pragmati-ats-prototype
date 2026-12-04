@@ -145,7 +145,7 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         order = f"{RANK} nulls last, a.missing_musts nulls last, a.order_key desc nulls last, p.name"
         sort = "best_first"
     else:
-        raise ApiError(422, "bad_request", "Sort is not one of best_first or missing_first.")
+        raise ApiError(422, "bad_request", "Sort is not one of best_first or missing_first.", "sort")
     w = " where " + " and ".join(where)
     with user_tx(facts) as cur:
         cur.execute("select id from jobs where id = %s", (jid,))
@@ -482,10 +482,10 @@ def budget(body: dict, facts: dict = Depends(current)):
     try:
         usd = float(body.get("limit_usd"))
     except (TypeError, ValueError):
-        raise ApiError(422, "bad_request", "Limit is missing or not a number.")
+        raise ApiError(422, "bad_request", "Limit is missing or not a number.", "limit_usd")
     cap = float(os.environ.get("AI_BUDGET_USD") or 10)
     if usd > cap:
-        raise ApiError(422, "budget_capped", f"The limit cannot pass ${cap:.2f}, the cap set for this site.")
+        raise ApiError(422, "budget_capped", "That limit is above the AI budget. Enter a lower amount.", "limit_usd")
     with user_tx(facts) as cur:
         try:
             cur.execute("savepoint b")
@@ -495,7 +495,7 @@ def budget(body: dict, facts: dict = Depends(current)):
         except psycopg.errors.ProgramLimitExceeded:
             raise ApiError(429, "slow_down", "The budget was changed a moment ago. Wait a minute and try again.")
         except psycopg.errors.InvalidParameterValue:
-            raise ApiError(422, "budget_capped", f"The limit must be between $0 and ${cap:.2f}.")
+            raise ApiError(422, "budget_capped", "That limit is above the AI budget. Enter a lower amount.", "limit_usd")
         event(cur, "budget.changed", {"old_usd": float(old), "new_usd": usd})
         return _cost(cur)
 

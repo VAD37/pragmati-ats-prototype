@@ -18,7 +18,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | Allowed values in `details` | A number, true or false, or a short code: letters, digits and `_ . : + -`, 64 characters at most. No spaces, no `@`. Times are ISO text. Ids of jobs, runs, links, tags and decisions are allowed |
 | Allowed keys | Only the keys listed below for that name (table `event_keys`). An unknown name or key is refused, and the action fails in tests |
 | Free text lives elsewhere | A decision's reason: `decisions.reason`. A reviewer's comment: `link_answers.comment`. Both are tied to the person and erased with them. The event holds the length only |
-| Who may read | A user reads the events of their own client, of jobs they can see, and of their own units where the event has a unit. `access.blocked`, and an event with no client (`link.refused` for an unknown code), are read by an admin only. The filter is in the database ([tables.md](tables.md), `events`) |
+| Who may read | A user reads the events of their own client, of jobs they can see, and of their own units where the event has a unit. `access.blocked` is read only by a user from whom nothing in the client is hidden (every unit and the top pay rank: `sees_all()`), so a refusal never tells the refused user what exists. An event with no client (`link.refused` for an unknown code) is read by no user |
 | No counter for a refusal of sight | No Prometheus counter is kept for `access.blocked`. Its count is read from `events`, by an admin |
 
 ## 2. Columns on every event
@@ -65,7 +65,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `application.decided` | decision made | 9 | api | `field` (`band`, `decision`), `old`, `new`, `reason_chars`, `decision_id` |
 | `note.written` | note written | 10 | api | `target_kind`, `chars` |
 | `tag.set` | tag set | 10 | api | `target_kind`, `tag_id`, `on` |
-| `access.blocked` | access blocked | 11 | api, through `hidden_match` | `reason` (`unit`, `pay_band`, `fence`), `target_kind`. Read by an admin only |
+| `access.blocked` | access blocked | 11 | api, through `hidden_match` | `reason` (`unit`, `pay_band`, `person_scope`), `target_kind`. Read only by a user with every unit and the top pay rank |
 | `shortlist.changed` | added to shortlist | 12 | api | `on`, `count` |
 | `share.view_made` | identity hidden for sharing | 12 | api | `level`, and a count per kind as in `cv.identity_hidden` |
 | `link.made` | link made | 13 | api | `level`, `ends_at`, `reviewer_role`, `people` |
@@ -77,7 +77,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `link.taken_back` | (step 15, given) | 15 | api | none |
 | `review.confirmed` | (step 16, the recruiter's click) | 16 | api | `accepted`, `held`, `declined` |
 | `application.status_changed` | status changed | 16 | api | `old`, `new`, `via` (`review`, `by_hand`, `system`), `decision_id` |
-| `person.fenced` | person hidden from other pods | 16 | module | `unit_id`, `module` |
+| `person.restricted` | who may see a person changed | 16 | module or api, through `restrict_person` | `units` (how many units may see the person now; 0: everyone again), `reason` (a code), `by` (`user` or `module`). The unit is in the event's `unit_id` when there is one |
 | `person.erased` | person erased | 17 | api | `receipt_id`, `tables`, `rows` |
 | `cv.original_opened` | (`DONE.md` line 49) | none | api | none |
 | `module.failed` | (a module's handler failed) | none | api | `module`, `event` |

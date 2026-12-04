@@ -1,9 +1,16 @@
 """Carbon Bank's module. The bank's hiring runs on budgeted positions in its HR system (DONE.md step 1).
 
-check("job.make") and check("job.confirm"): the job needs an HR position the mock HR system knows, in a unit of the
-job, and still budgeted. The job takes its pay band from the position's grade.
+The outside system is the client's connector "job_refs" (setting `connectors`); this module is the only code that
+knows what it holds: positions with a grade, a unit code, a budget and a status.
+
+check("job.make") and check("job.confirm"): the job's id in the HR system (external_ref) must be a position the HR
+system knows and that is still budgeted. The job takes its pay band from the position's grade.
+job_refs(): the budgeted positions, for the list on the new-job form.
 """
 from app.core.module_api import Core
+
+CONNECTOR = "job_refs"
+
 
 # Grade of a position -> the bank's pay band. Agent-set from fixtures/jobs/jobs.json, where each job names both:
 # G3 staff, G5 specialist, G6 specialist, G8 manager, E2 executive.
@@ -22,19 +29,36 @@ def band_of(grade: str, codes: list[str]) -> str | None:
     return next((c for c in codes if c.endswith(name)), None)
 
 
+def _refuse(msg: str) -> dict:
+    return {"refuse": [msg], "set": {}, "field": "external_ref"}
+
+
 def check(name: str, payload: dict, core: Core):
     if name not in ("job.make", "job.confirm"):
         return []
-    pid = payload.get("hr_position_id")
+    pid = payload.get("external_ref")
     if not pid:
-        return ["Pick the budgeted position this job fills."]
-    pos = core.hr_position(pid)
+        return _refuse("Pick the budgeted position this job fills.")
+    pos = core.outside(CONNECTOR, pid)
     if not pos:
-        return ["The HR system does not know this position. Pick another one."]
+        return _refuse("The HR system does not know this position. Pick another one.")
     if pos.get("status") not in ("budgeted", None):
-        return ["This position is not open in the HR system. Pick another one."]
-    band = band_of(pos.get("grade", ""), core.pay_band_codes())
+        return _refuse("This position is not open in the HR system. Pick another one.")
+    band = band_of(pos.get("grade", ""), core.levels())
     out = {"refuse": [], "set": {}}
     if band:
         out["set"]["pay_band"] = band
+    return out
+
+
+def job_refs(core: Core) -> list[dict]:
+    """The budgeted positions of the HR system. The core keeps the ones in the caller's units."""
+    got = core.outside(CONNECTOR) or {}
+    out = []
+    for p in got.get("items") or []:
+        if p.get("status") != "budgeted":
+            continue
+        out.append({"id": p.get("position_id"), "title": p.get("title"), "unit_code": p.get("org_unit_id"),
+                    "grade": p.get("grade"),
+                    "open": max(int(p.get("headcount_budget") or 0) - int(p.get("headcount_filled") or 0), 0)})
     return out

@@ -20,10 +20,13 @@ Last reviewed: round 002, by the backend owner. Check 2 measured on slice A: slo
 - Speed measured on an empty database.
 - A database role and a route parameter with the same name: `db.tx(db_role, /, **facts)` takes the role first, by position.
 - A fresh login (`app_login`, `jobs_login`) has no rights: read the catalog (`pg_catalog`) for health, never a table.
-- Test as each client's demo lead (`u_cb_demo_lead`, `u_si_demo_lead`): every action, every unit, top pay band. Use the narrow users only to test what is hidden.
+- Test as each client's one recruiter (`u_cb_recruiter`, `u_si_recruiter`, the users the setting `sign_in_user` names): every action, every unit, top pay band. Use the narrow users only to test what is hidden. The third client's user is `u_nw_recruiter` (`tests/api/third-client.mjs`).
 - A 404 that also stores `access.blocked`: the event must be written in its own transaction (`app/core/errors.py: blocked`), or the 404 rolls it back.
 - A write outside `app/core/ops/`: routes and work kinds stay thin (owner rule, 4 Dec).
 - A check on user type in a route or an operation: there is one kind of staff user (DONE default 68). Only data differs, and the database filters it.
+- A word for a unit written in code ("team", "pod", "branch"): take it from the client's setting (`app/core/words.py`). A refusal about one field carries `field`.
+- A call on `core` named for one client, or an outside system reached from core code: outside systems are the module's, through `core.outside` and the setting `connectors`.
+- After `node db/tools/make-seed.mjs`, run `node evals/tags/make-tags.mjs`, or the AI owner's extra tags in `db/seed/040_skill_tags.sql` are lost.
 - A client code or name in `app/api`, `app/jobs` or `app/core`: client behaviour lives in `app/modules/` or a `settings` row.
 - `ai_calls` that counts reused stored replies: only `keep.ai_usage.status = 'ok'` is a call.
 - A mock that only ever succeeds.

@@ -49,7 +49,7 @@ Row filters, by name:
 |---|---|
 | C | `client_id = ctx_client()` |
 | JOB | C, and for `r_user`: the job's `unit_id` is in `ctx_units()` and its `pay_rank <= ctx_pay()`. On other tables: `job_visible(job_id)`, which asks the `jobs` table under the same filter |
-| PERSON | C, and for `r_user`: the person is not fenced, or is fenced to one of `ctx_units()`. A user with role `manager` sees a person only through an application on a job that user can see. On other tables: `person_visible(person_id)` |
+| PERSON | C, and for `r_user`: the person has no `person_scopes` rows, or one of them names a unit in `ctx_units()`; and, for a user below the client's top pay rank, the person is on a job that user can see or on no job yet. The user's role plays no part. On other tables: `person_visible(person_id)` |
 | BOTH | JOB and PERSON |
 | UNIT | For `r_user`: the row's `unit_id` is in `ctx_units()` |
 | NONE | No role has rights. Reached only through a function |
@@ -63,14 +63,15 @@ Access: U user, J jobs, A ai, M module. r read, w write. A blank means no rights
 | Table | Columns | Filter | Access |
 |---|---|---|---|
 | `clients` | `code` (`carbon` \| `silico`), `name`, `module`, `key_salt` | own row | U r, J r, A r (id, code), M r |
-| `units` | `client_id`, `code`, `name`, `kind` (`pod` \| `branch` \| `head_office`) | C | U r, J r, M r |
+| `units` | `client_id`, `code`, `name`, `kind` (a word of the client's setting `unit_kinds`, checked on save), `parent_id` null (the unit this one sits under; no loops) | C | U r, J r, M r |
 | `pay_bands` | `client_id`, `code`, `rank int` | C | U r, M r |
-| `users` | `client_id`, `code`, `name`, `role` (`recruiter` \| `manager` \| `admin`), `pay_top_rank` | C | U r |
-| `user_units` | `user_id`, `unit_id` | C | U r |
+| `users` | `client_id`, `code`, `name`, `role` (a label only: no right hangs on it), `title`, `pay_top_rank` | C | U r |
+| `user_units` | `user_id`, `unit_id`. A user's units at sign-in are these and every unit below them (`user_unit_ids`) | C | U r |
 | `sessions` | `user_id`, `client_id`, `token_hash`, `last_seen_at`, `expires_at` | NONE | sign-in functions |
 | `settings` | `client_id`, `key`, `value jsonb` | C | U r, J r, M r |
 | `sources` | `client_id`, `name`, `kind` (`job_board` \| `referral` \| `other`) | C | U r, J r |
-| `reviewers` | `client_id`, `label`, `role` (`bank_manager` \| `client_manager`), `mock_address` | C | U r |
+| `reviewers` | `client_id`, `unit_id` null (the unit this person signs for), `label`, `role` (a word of the client's setting `reviewer_roles`, checked on save), `mock_address` | C | U r |
+| `review_routes` | `client_id`, `unit_id`, `step int` (the same step means together), `reviewer_id`, `level` (`anonymous` \| `masked`). Who checks a unit's shortlists, in what order, and what each sees (`DONE.md` default 67) | C | U r |
 
 Seeded settings keys: `session_idle_minutes` (bank 15, Silico 30), `link_levels_offered`, `link_default_level`, `link_hours` (72), `link_max_wrong` (5), `level_hides`, `next_stage_label`, `nice_half`, `tag_list_version`, `upload_limits`, `daily_ai_cap_usd`. The keys of `upload_limits` and their values are the limits in the security design, question 6; round 002 added `stored_bytes_max`, `job_text_chars_max`, `drafts_per_hour` and `run_open_minutes`.
 
@@ -80,7 +81,8 @@ Seeded settings keys: `session_idle_minutes` (bank 15, Silico 30), `link_levels_
 
 | Table | Columns | Filter | Access |
 |---|---|---|---|
-| `persons` | `client_id`, `event_key uuid`, `name`, `email`, `phone`, `fenced_unit_id` null, `provisional bool` | PERSON | U rw, J rw, M rw (`fenced_unit_id` only) |
+| `persons` | `client_id`, `event_key uuid`, `name`, `email`, `phone`, `provisional bool` | PERSON | U rw, J rw |
+| `person_scopes` | `person_id`, `unit_id`, `client_id`, `reason` (a code), `set_by` (`user` \| `module`). No rows: every user of the client may see the person (under the rank rule). Rows: only users with one of these units. Written by `restrict_person` only | C and PERSON | U r |
 | `person_keys` | `client_id`, `person_id`, `kind` (`email` \| `phone`), `key_hash`, `no_merge bool` | C | J rw |
 | `person_sources` | `client_id`, `person_id`, `cv_id`, `source_id`, `run_id`, `consent_at` | PERSON | U r, J rw |
 
@@ -106,11 +108,11 @@ The original file is kept as uploaded, with no conversion (`DONE.md` line 51). L
 
 | Table | Columns | Filter | Access |
 |---|---|---|---|
-| `jobs` | `client_id`, `unit_id`, `hr_position_id text` null, `title`, `level`, `place`, `pay_band`, `pay_rank`, `made_from` (`template` \| `text` \| `file`), `template_id` null, `is_template bool`, `status` (`draft` \| `confirmed` \| `closed`), `nice_half`, `confirmed_by`, `confirmed_role`, `confirmed_at`, `made_by` | JOB | U rw, J r, M r |
+| `jobs` | `client_id`, `unit_id`, `external_ref text` null (this job's id in the client's own system; setting `job_ref = {label, required}`), `title` (80 characters at most), `title`, `level`, `place`, `pay_band`, `pay_rank`, `made_from` (`template` \| `text` \| `file`), `template_id` null, `is_template bool`, `status` (`draft` \| `confirmed` \| `closed`), `nice_half`, `confirmed_by`, `confirmed_role`, `confirmed_at`, `made_by` | JOB | U rw, J r, M r |
 | `job_texts` | `job_id` (key), `client_id`, `source_text`, `source_text_hash`, `criteria_state` (`none` \| `drafting` \| `drafted` \| `failed`) | JOB (J, A: C) | U rw, J rw, A r, and w on `criteria_state` |
 | `criteria` | `client_id`, `job_id`, `position`, `must bool`, `kind` (`skill` \| `years` \| `certificate` \| `language` \| `field`), `tag`, `any_of text[]`, `level text`, `text` (90 max), `drafted_by` (`ai` \| `person`), `edited bool`, `ai_draft jsonb` | JOB (A: C) | U rw, J r, A rw |
 
-`unit_id` is the AI contract's `pod_id`: a pod or a branch. Every job has one. `hr_position_id` is an outside reference the core never checks; the bank module requires it. `job_texts` holds the tidied text with pay and contact lines dropped and the client's name replaced (security design, question 3), apart from `jobs`, so the AI role never has rights on a pay band. Every job has one row, and the AI service marks the draft's state there. `ai_draft` keeps the AI's line as drafted, beside the person's edit.
+`unit_id` is the AI contract's `pod_id`: a pod or a branch. Every job has one. `external_ref` is an outside reference: the core checks only that it is there when the client's setting `job_ref.required` is true; what it must be is the client module's check. `job_texts` holds the tidied text with pay and contact lines dropped and the client's name replaced (security design, question 3), apart from `jobs`, so the AI role never has rights on a pay band. Every job has one row, and the AI service marks the draft's state there. `ai_draft` keeps the AI's line as drafted, beside the person's edit.
 
 ### The link between one CV and one job
 
@@ -140,7 +142,7 @@ A status change, a band move, a decision or a shortlist change updates one `appl
 
 | Table | Columns | Filter | Access |
 |---|---|---|---|
-| `links` | `client_id`, `job_id`, `level` (`anonymous` \| `masked` \| `original`), `reviewer_id`, `reviewer_role`, `code_hash` (unique), `pw_hash`, `pw_salt`, `wrong_tries`, `people_key bytea`, `state` (`live` \| `locked` \| `taken_back`), `sent_at`, `ends_at`, `first_opened_at`, `taken_back_at`, `confirmed_at`, `made_by` | JOB | U r (not the hash columns, `pw_salt` or `people_key`); written by link functions |
+| `links` | `client_id`, `job_id`, `level` (`anonymous` \| `masked` \| `original`), `reviewer_id`, `reviewer_role` (the reviewer's role when the link was made), `code_hash` (unique), `pw_hash`, `pw_salt`, `wrong_tries`, `people_key bytea`, `state` (`live` \| `locked` \| `taken_back`), `sent_at`, `ends_at`, `first_opened_at`, `taken_back_at`, `confirmed_at`, `made_by` | JOB | U r (not the hash columns, `pw_salt` or `people_key`); written by link functions |
 | `guest_sessions` | `link_id`, `client_id`, `token_hash`, `last_seen_at`, `expires_at` | NONE | link functions |
 | `shared_views` | `application_id`, `level`, `client_id`, `job_id`, `cv_id`, `person_id`, `label`, `card jsonb`, `body jsonb`, `results jsonb`, `counts jsonb`, `masking_version`. Key: (`application_id`, `level`) | BOTH | U rw; guest functions |
 | `link_answers` | `link_id`, `application_id`, `client_id`, `job_id`, `cv_id`, `person_id`, `value` (`yes` \| `hold` \| `no`), `comment`, `reviewer_role`, `confirmed_at` null, `confirmed_by` null. Unique: (`link_id`, `application_id`). Insert only | BOTH | U r; guest function inserts |
@@ -232,18 +234,23 @@ Owner's rights skip the row filters, so every function applies them itself. The 
 | `session_start(user_code, token_hash)`, `session_get(token_hash, renew bool)`, `session_end(token_hash)` | `r_gate` | Sign-in rows. `session_get` returns the facts for `r_user` and ends an idle session. It moves `last_seen_at` only when `renew` is true |
 | `link_gate(code_hash)` | `r_gate` | Returns the link's id, state, salt and password hash, or nothing |
 | `link_result(link_id, ok, token_hash)` | `r_gate` | Takes a row lock on the link and checks its state again. Not live or ended: refuses, even when `ok` is true. Wrong: adds a try, locks at the limit. Right: makes a guest session, sets `first_opened_at`. Writes the event |
-| `link_make(job_id, reviewer_id, level, code_hash, pw_hash, pw_salt)` | `r_user`, role `recruiter` or `admin` | Makes the link row with `people_key`, `sent_at` now and `ends_at` from `link_hours`. Refuses unless the job is visible to the caller, the reviewer is the client's, and `level` is in the client's `link_levels_offered`. Refuses `original` always. Writes `link.made` |
-| `link_take_back(link_id)` | `r_user`, role `recruiter` or `admin` | Sets `taken_back`, ends the link's guest sessions. The link's job must be visible to the caller. Writes `link.taken_back` |
-| `link_confirm(link_id)` | `r_user`, role `recruiter` or `admin` | Marks the link's answers confirmed and moves each accepted person on: one `applications` row, one `decisions` row and one event each. The link's job must be visible to the caller |
+| `link_make(job_id, reviewer_id, level, code_hash, pw_hash, pw_salt)` | `r_user`, any signed-in user | Makes the link row with `people_key`, `sent_at` now and `ends_at` from `link_hours`. Refuses unless the job is visible to the caller, the reviewer is the client's, and `level` is in the client's `link_levels_offered`. Refuses `original` always. Writes `link.made` |
+| `link_take_back(link_id)` | `r_user`, any signed-in user | Sets `taken_back`, ends the link's guest sessions. The link's job must be visible to the caller. Writes `link.taken_back` |
+| `link_confirm(link_id)` | `r_user`, any signed-in user | Marks the link's answers confirmed and moves each accepted person on: one `applications` row, one `decisions` row and one event each. The link's job must be visible to the caller |
 | `guest_shortlist()`, `guest_person(token)`, `guest_answer(token, value, comment)` | `r_guest` | Read `shared_views` for the link's job and level, joined to `applications.shortlisted`. `guest_shortlist` returns each person's token; the other two find the person by token among the people shortlisted now, and refuse a token that matches nobody. Insert one answer; a second answer on the same person is refused. All three refuse when the link is locked, ended or taken back, when its level is no longer in `link_levels_offered`, and when the level is `original` |
 | `work_add`, `work_claim(kinds, worker)`, `work_done`, `work_fail` | `r_jobs`, `r_ai`, `r_user` (add) | The queue. Claim takes one ready row with a row lock that skips locked rows. Runs take turns: among ready rows it picks the one whose run has the fewest rows in state `running`, then the lowest `id`. `work_add` as `r_user` takes only the kinds `unpack`, `job_file`, `ai_draft`, `mask`, `score` and a run, job or person the caller can see |
-| `run_stop(run_id)` | `r_user`, role `recruiter` or `admin` | The run must be visible to the caller. Sets `status` to `stopped` and `closed_at`, deletes the run's `ready` work rows, marks its unfinished items `failed` with `run_stopped` and its spooled uploads `refused`. Rows already running finish. Writes `run.stopped` |
+| `run_stop(run_id)` | `r_user`, any signed-in user | The run must be visible to the caller. Sets `status` to `stopped` and `closed_at`, deletes the run's `ready` work rows, marks its unfinished items `failed` with `run_stopped` and its spooled uploads `refused`. Rows already running finish. Writes `run.stopped` |
 | `budget_hold(call_key, usd)`, `budget_settle(call_key, usage row)` | `r_ai` | One row update each. Hold refuses when spent + held + this call would pass the limit |
 | `event_add(name, ...)` | every role | Checks each key in `details` against `event_keys`. Refuses a value that is not a number, a true or false, or a short code |
 | `hidden_match(kind, q)` | `r_user` | Says whether a search or an id would match something outside the caller's units or pay rank, inside the same client. It writes the `access.blocked` event itself and returns nothing to the caller, so no route can show its answer |
-| `erase_person(person_id)` | `r_user`, role `admin` | The erase walk (security design, section 3). The person must be of the caller's client |
-| `split_person(cv_id)` | `r_user`, role `recruiter` or `admin` | New person for that CV. Moves every row with that `cv_id`. The CV must be visible to the caller |
-| `fence_person(person_id, unit_id)` | `r_module` only | Sets the fence. The person and the unit must be of the module's client. No user can call it |
+| `erase_person(person_id)` | `r_user`, any signed-in user (`DONE.md` default 68) | The erase walk (security design, section 3). The person must be one the caller can see |
+| `split_person(cv_id)` | `r_user`, any signed-in user | New person for that CV. Moves every row with that `cv_id`. The CV must be visible to the caller |
+| `restrict_person(person_id, unit_ids[], reason)` | `r_module`, `r_user` | Sets who may see a person: only users with one of these units; an empty list opens the person to the client again. The person and the units must be of the caller's client; a user may name only units of their own, for a person they can see. Writes `person.restricted` |
+| `user_unit_ids(user_id)` | inside `session_start`, `session_get`, `session_users` | The units a user is given and every unit below them |
+| `session_users()` | `r_gate` | The sign-in page: for each client whose setting `sign_in_user` names a user, that one user with unit counts in the client's own words. No user type |
+| `sees_all()` | `r_user` | True when nothing in the client is hidden from the caller (every unit, the top rank). Only such a user reads `access.blocked` events |
+| `work_stuck(limit)` | `r_jobs` | Run items with no outcome whose work failed for good and that nothing else will finish. The `jobs` part ends each as failed, so the run ends |
+| `ai_usage_sum(run_id, cv_id)` | `r_user`, `r_jobs`, `r_ai` | Calls, tokens and cost of one run or one CV inside the caller's client, for the events `cv.scored` and `run.finished` |
 
 ## 5. Where each architecture rule is met
 
@@ -253,7 +260,7 @@ Owner's rights skip the row filters, so every function applies them itself. The 
 | The link holds the status, the band, the decision and the shortlist flag | `applications.status`, `band`, `person_band`, `decision`, `shortlisted` |
 | A status change touches the link only, never copies the CV, never runs the duplicate check | Section 3, "The link". The duplicate check is one function called from the upload work only |
 | Personal data hangs off one person record | Rule "Person" in section 1. The list of tables is the erase walk in the security design |
-| Client behaviour is a module, not a branch | `clients.module`, `module_data`, `settings`. `hr_position_id` and `fenced_unit_id` are plain columns the core never reads for a decision |
+| Client behaviour is a module, not a branch | `clients.module`, `module_data`, `settings`. The client's own words (`unit_kinds`, `reviewer_roles`), its job reference (`job_ref`), its outside systems (`connectors`) and its sign-in user (`sign_in_user`) are settings rows; `person_scopes` and `review_routes` are general tables a module or a user fills. No client name or client word is in the schema |
 | Nothing is locked in | One schema file, rebuilt from nothing. No migrations |
 
 ## 6. Person overrules of AI values (check 5)

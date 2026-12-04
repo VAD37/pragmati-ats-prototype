@@ -9,7 +9,7 @@ import re
 
 import psycopg
 
-from app.core import jobtext, modules, queue
+from app.core import jobtext, modules, queue, words
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.module_api import OutsideDown
 from app.core.runstate import event
@@ -17,20 +17,43 @@ from app.core.runstate import event
 KINDS = ("skill", "years", "certificate", "language", "field")
 LEVELS = ("junior", "mid", "senior", "lead", "manager")
 MUSTS_MAX = 8
+TITLE_MAX = 80   # the AI contract stores a title of 80 characters at most (.agents/docs/ai/ai-contract.md)
+REF_MAX = 80
 
 
-def _bad(msg: str) -> Refused:
-    return Refused(422, "bad_request", msg)
+def _bad(msg: str, field: str | None = None) -> Refused:
+    return Refused(422, "bad_request", msg, field)
+
+
+def outside_down(cur, e: OutsideDown) -> Refused:
+    return Refused(503, "outside_system_down",
+                   f"{modules.connector_label(cur, e.system)} is not answering. Try again in a minute.")
 
 
 def _check(cur, facts, name: str, payload: dict, allowed=()) -> dict:
     try:
-        msgs, values = modules.check(cur, facts, name, payload, allowed)
-    except OutsideDown:
-        raise Refused(503, "outside_system_down", "The HR system is not answering. Try again in a minute.")
+        msgs, values, field = modules.check(cur, facts, name, payload, allowed)
+    except OutsideDown as e:
+        raise outside_down(cur, e)
     if msgs:
-        raise Refused(422, "bad_request", msgs[0])
+        raise Refused(422, "bad_request", msgs[0], field)
     return values
+
+
+def _job_ref(cur) -> dict:
+    """The client's setting job_ref ({label, required}); {} when the client keeps no such id."""
+    cur.execute("select value from settings where key = 'job_ref'")
+    row = cur.fetchone()
+    return row["value"] if row and isinstance(row["value"], dict) else {}
+
+
+def _title(value) -> str:
+    t = re.sub(r"\s+", " ", str(value or "")).strip()
+    if not t:
+        raise _bad("Title is missing. Type the job's title.", "title")
+    if len(t) > TITLE_MAX:
+        raise _bad(f"Title is over {TITLE_MAX} characters. Shorten it.", "title")
+    return t
 
 
 def _job(cur, job_id: str, lock: bool = False) -> dict:
@@ -64,50 +87,58 @@ def _limits(cur) -> dict:
 def make_job(cur, facts: dict, body: dict) -> str:
     made_from = body.get("made_from")
     if made_from not in ("template", "text", "file"):
-        raise _bad("Pick how to make the job: from a saved job, pasted text or a file.")
+        raise _bad("Pick how to make the job: from a saved job, pasted text or a file.", "made_from")
     unit_id = body.get("unit_id")
     if not unit_id or str(unit_id) not in [str(u) for u in facts.get("unit_ids") or []]:
-        raise _bad("Team is missing or in the wrong form. Fix it and try again.")
+        raise _bad(f"Pick the {words.any_unit(cur)} this job belongs to.", "unit_id")
     lim = _limits(cur)
     text, tpl = None, None
     if made_from == "text":
         raw = body.get("text") or ""
         if len(raw) > int(lim.get("job_text_chars_max") or jobtext.TEXT_MAX):
-            raise Refused(422, "text_too_long", "The job text is over 20,000 characters. Shorten it and try again.")
+            raise Refused(422, "text_too_long", "The job text is over 20,000 characters. Shorten it and try again.",
+                          "text")
         text, _ = jobtext.clean(raw, _names(cur))
         if len(text.strip()) < 20:
-            raise _bad("The job text is too short. Paste the whole job description.")
+            raise _bad("The job text is too short. Paste the whole job description.", "text")
     if made_from != "template" and _drafts_this_hour(cur) >= int(lim.get("drafts_per_hour") or 30):
         raise Refused(429, "slow_down", "Too many new jobs this hour. Wait a few minutes and try again.")
     if made_from == "template":
         cur.execute("select * from jobs where id = %s and is_template", (uid(body.get("template_id")),))
         tpl = cur.fetchone()
         if not tpl:
-            raise _bad("Saved job is missing. Pick one from the list.")
-    hr = (body.get("hr_position_id") or "").strip() or None
-    values = _check(cur, facts, "job.make", {"hr_position_id": hr, "unit_id": str(unit_id), "made_from": made_from},
-                    allowed=("pay_band", "hr_position_id"))
+            raise _bad("Saved job is missing. Pick one from the list.", "template_id")
+    # The job's id in the client's own system. `hr_position_id` is the field's old name, still accepted.
+    ref = str(body.get("external_ref") or body.get("hr_position_id") or "").strip() or None
+    rule = _job_ref(cur)
+    if ref and len(ref) > REF_MAX:
+        raise _bad(f"{rule.get('label') or 'The reference'} is over {REF_MAX} characters. Shorten it.", "external_ref")
+    if rule.get("required") and not ref:
+        raise _bad(f"{rule.get('label') or 'The reference'} is missing. Pick one from the list.", "external_ref")
+    values = _check(cur, facts, "job.make", {"external_ref": ref, "unit_id": str(unit_id), "made_from": made_from},
+                    allowed=("pay_band", "external_ref"))
     pay_band = values.get("pay_band") or body.get("pay_band") or (tpl or {}).get("pay_band")
-    title = (body.get("title") or (tpl or {}).get("title") or (jobtext.title_of(text) if text else "")
-             or "New job")[:120]
+    # A title the person typed is refused when too long; one taken from the pasted text is cut to fit.
+    title = (_title(body["title"]) if body.get("title")
+             else ((tpl or {}).get("title") or (jobtext.title_of(text) if text else "") or "New job")[:TITLE_MAX])
     level = body.get("level") or (tpl or {}).get("level")
     try:
         cur.execute("savepoint mk")
         cur.execute(
-            """insert into jobs (client_id, unit_id, hr_position_id, title, level, place, pay_band, made_from,
+            """insert into jobs (client_id, unit_id, external_ref, title, level, place, pay_band, made_from,
                                  template_id, status, nice_half, made_by)
                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'draft', coalesce(%s, 0.5), %s) returning id""",
-            (facts["client_id"], unit_id, values.get("hr_position_id") or hr, title, level,
+            (facts["client_id"], unit_id, values.get("external_ref") or ref, title, level,
              body.get("place") or (tpl or {}).get("place"), pay_band, made_from, (tpl or {}).get("id"),
              (tpl or {}).get("nice_half"), facts["user_id"]))
         job_id = str(cur.fetchone()["id"])
         cur.execute("release savepoint mk")
     except psycopg.errors.CheckViolation:
         cur.execute("rollback to savepoint mk")
-        raise _bad("Pay band is missing. Pick the pay band for this job.")
+        raise _bad("Pay band is missing. Pick the pay band for this job.", "pay_band")
     except psycopg.errors.ForeignKeyViolation:
         cur.execute("rollback to savepoint mk")
-        raise _bad("Team is missing or in the wrong form. Fix it and try again.")
+        raise _bad(f"Pick the {words.any_unit(cur)} this job belongs to.", "unit_id")
     state = {"template": "drafted", "text": "drafting", "file": "none"}[made_from]
     if tpl:
         cur.execute("select source_text, source_text_hash from job_texts where job_id = %s", (tpl["id"],))
@@ -151,10 +182,7 @@ def patch_job(cur, facts: dict, job_id: str, body: dict) -> None:
         raise Refused(409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them.")
     sets, args = [], []
     if "title" in body:
-        t = str(body["title"] or "").strip()
-        if not t or len(t) > 120:
-            raise _bad("Title is missing or over 120 characters. Fix it and try again.")
-        sets.append("title = %s"), args.append(t)
+        sets.append("title = %s"), args.append(_title(body["title"]))
     if "level" in body:
         sets.append("level = %s"), args.append(str(body["level"] or "")[:40] or None)
     if "place" in body:
@@ -163,9 +191,9 @@ def patch_job(cur, facts: dict, job_id: str, body: dict) -> None:
         try:
             nh = float(body["nice_half"])
         except (TypeError, ValueError):
-            raise _bad("Nice-to-have share is missing or in the wrong form.")
+            raise _bad("Nice-to-have share is missing or in the wrong form.", "nice_half")
         if not 0 <= nh <= 1:
-            raise _bad("Nice-to-have share must be between 0 and 1.")
+            raise _bad("Nice-to-have share must be between 0 and 1.", "nice_half")
         sets.append("nice_half = %s"), args.append(nh)
     if sets:
         cur.execute(f"update jobs set {', '.join(sets)} where id = %s", (*args, job["id"]))
@@ -227,7 +255,7 @@ def confirm_job(cur, facts: dict, job_id: str) -> None:
         raise _bad("Criteria are missing. Add at least one and try again.")
     if c["musts"] > MUSTS_MAX:
         raise Refused(422, "too_many_musts", "A job can have 8 must-haves at most. Move one to nice-to-have.")
-    values = _check(cur, facts, "job.confirm", {"job_id": str(job["id"]), "hr_position_id": job["hr_position_id"],
+    values = _check(cur, facts, "job.confirm", {"job_id": str(job["id"]), "external_ref": job["external_ref"],
                                                 "unit_id": str(job["unit_id"])}, allowed=("pay_band",))
     cur.execute("""update jobs set status = 'confirmed', confirmed_by = %s, confirmed_role = %s, confirmed_at = now(),
                        pay_band = coalesce(%s, pay_band) where id = %s""",

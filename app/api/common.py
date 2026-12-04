@@ -10,12 +10,12 @@ event = runstate.event
 # The plain words for a run item's code (UI shows `message` when it is set). No file name, no personal data.
 ITEM_MESSAGES = {
     "wrong_type": "This file is not a PDF, Word or text file. Ask for the CV as a PDF.",
-    "file_too_large": "This file is over 10 MB. Ask for a smaller copy.",
+    "file_too_large": "The file is over the size limit. Split it and upload the parts again.",
     "zip_ratio": "This file in the ZIP looks unsafe, so it was not opened.",
     "zip_too_many_files": "This ZIP holds too many files. Split it and upload the parts.",
     "zip_too_large_unpacked": "This ZIP is too large once opened. Split it and upload the parts.",
     "bad_zip": "This ZIP could not be opened. Make it again and upload it.",
-    "storage_full": "Storage for CV files is full. Tell an admin.",
+    "storage_full": "Storage is full for now. Try again in a few minutes, or tell an admin.",
     "run_stopped": "The run was stopped before this file was finished.",
     "no_name_found": "No name found, so identity could not be hidden. Type the name to go on.",
     "identity_scan_failed": "A personal detail was still in the text after hiding, so the AI did not read it.",
@@ -33,6 +33,8 @@ ITEM_MESSAGES = {
     "criteria_already_set": "Criteria were already set by a person, so the AI draft was not used.",
     "job_not_found": "The job was not found. It may have been removed.",
     "criteria_not_confirmed": "Screening starts after the criteria are confirmed. Confirm them first.",
+    "work_failed": "This file could not be finished. It can be uploaded again.",
+    "crash": "This file could not be finished. It can be uploaded again.",
 }
 
 

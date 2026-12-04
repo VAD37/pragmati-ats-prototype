@@ -46,6 +46,17 @@ def connect() -> psycopg.Connection:
             return psycopg.connect(dsn, autocommit=True)
         except psycopg.OperationalError as e:
             last = e
+            if "password authentication failed" in str(e):
+                # A database volume keeps the owner password it was first made with. Say what to run; no secret shown.
+                raise SystemExit("\n".join([
+                    "init: the database refused the owner password. Its volume was made with another"
+                    " POSTGRES_PASSWORD than the one set now.",
+                    "  To keep the data: start again with the password the volume was made with"
+                    " (set POSTGRES_PASSWORD to it in the shell or in .env).",
+                    "  To start fresh on this machine (local data is lost):",
+                    "    docker compose -p <project> down -v",
+                    "    docker compose -p <project> up --build -d",
+                    "  (<project> is pragmati-dev for the local stack.)"]))
             time.sleep(1)
     raise SystemExit(f"init: the database did not answer in 60 s ({type(last).__name__})")
 

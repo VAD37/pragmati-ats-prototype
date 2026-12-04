@@ -218,9 +218,16 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                         " and cv_id = %s and (outcome is null or outcome = 'already_held') returning no", (rid, cv_id))
             row = cur.fetchone()
             item_no = row["no"] if row else None
+        # tokens and cost of this CV's AI calls in this run; reused: a stored reply or a stored read was used
+        cur.execute("select * from ai_usage_sum(%s, %s)", (rid, cv_id))
+        use = cur.fetchone() or {}
         event(cur, "cv.scored", {"band": res["band"],
                                  "model": re.sub(r"[^A-Za-z0-9_.:+-]", "", model or "")[:64] or None,
-                                 "reused": bool(p.get("rescreen")),
+                                 "input_tokens": int(use.get("input_tokens") or 0),
+                                 "output_tokens": int(use.get("output_tokens") or 0),
+                                 "cost_usd": round(float(use.get("cost_usd") or 0), 6),
+                                 "reused": (bool(p.get("rescreen")) or bool(use.get("reused"))
+                                            or not use.get("read_fresh")),
                                  "judge_calls": 1 if judged and not p.get("rescreen") else 0,
                                  "rule_version": res["rule_version"]},
               job_id=job_id, run_id=rid, item_no=item_no, subject_key=str(cv["event_key"]), stage="screened")

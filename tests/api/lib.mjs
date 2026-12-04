@@ -5,20 +5,28 @@ import { createHash } from 'node:crypto';
 
 export const BASE = (process.argv[2] || process.env.API_BASE || 'http://localhost:8080').replace(/\/$/, '');
 const root = new URL('../../', import.meta.url);
+/** @param {string} p */
 export const read = (p) => readFileSync(new URL(p, root));
+/** @param {string} p @returns {any} */
 export const json = (p) => JSON.parse(read(p).toString('utf8'));
+/** @param {number} ms */
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** @param {string} s */
 export const md5id = (s) => {
   const h = createHash('md5').update(s).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 };
-export const LEAD = { carbon: 'u_cb_demo_lead', silico: 'u_si_demo_lead' };
+// The one user per client on the sign-in page: a recruiter with every unit and the top rank (DONE.md default 60).
+export const LEAD = { carbon: 'u_cb_recruiter', silico: 'u_si_recruiter' };
+/** @returns {any[]} */
 export const manifest = () => json('fixtures/cvs/manifest.json').files;
+/** @param {string} id @returns {any} */
 export const jobFixture = (id) => json('fixtures/jobs/jobs.json').jobs.find((j) => j.id === id);
 
 export class Client {
   constructor() { this.jar = new Map(); }
 
+  /** @param {string} method @param {string} path @param {any} [body] @param {{name: string, bytes: any}} [raw] @returns {Promise<{status: number, body: any}>} */
   async call(method, path, body, raw) {
     const headers = { 'X-Requested-With': 'app' };
     if (this.jar.size) headers.Cookie = [...this.jar].map(([k, v]) => `${k}=${v}`).join('; ');
@@ -43,6 +51,7 @@ export class Client {
     return { status: res.status, body: out };
   }
 
+  /** @param {string} method @param {string} path @param {any} [body] @param {{name: string, bytes: any}} [raw] @returns {Promise<any>} */
   async ok(method, path, body, raw) {
     const r = await this.call(method, path, body, raw);
     if (r.status >= 400) {
@@ -52,6 +61,7 @@ export class Client {
     return r.body;
   }
 
+  /** @param {string} userCode */
   static async as(userCode) {
     const c = new Client();
     await c.ok('POST', '/api/session', { user_code: userCode });
@@ -60,6 +70,7 @@ export class Client {
 }
 
 // A confirmed job from a saved job (0 AI calls), in the given unit.
+/** @param {Client} c @param {string} unitId @param {Record<string, any>} [extra] @returns {Promise<any>} */
 export async function templateJob(c, unitId, extra = {}) {
   const tpl = (await c.ok('GET', '/api/job-templates')).items[0];
   if (!tpl) throw new Error('no saved job for this client');
@@ -72,6 +83,7 @@ export async function templateJob(c, unitId, extra = {}) {
 }
 
 // One run of the given manifest entries; waits until it ends.
+/** @param {Client} c @param {string} jobId @param {any[]} files @param {{client?: string, source?: string, wait?: number}} [opts] @returns {Promise<{run: any, accepts: number[]}>} */
 export async function runOf(c, jobId, files, { client, source = 'board_a', wait = 300 } = {}) {
   let run = await c.ok('POST', '/api/runs', { job_id: jobId, source_id: md5id(`source:${client}:${source}`), consent_at: '2026-11-20T09:00:00+07:00', kind: 'upload' });
   const accepts = [];
@@ -89,6 +101,7 @@ export async function runOf(c, jobId, files, { client, source = 'board_a', wait 
 }
 
 // Runs a test body: prints its lines, then PASS or FAIL. Exit 0 on PASS.
+/** @param {string} name @param {(check: (ok: any, what: string) => void) => Promise<void>} body */
 export async function test(name, body) {
   const fails = [];
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };

@@ -13,14 +13,14 @@ import httpx
 import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 
-from app.api.errors import NOT_SIGNED_IN, ApiError
-from app.core import config, db
+from app.api.errors import NOT_FOUND, NOT_SIGNED_IN, ApiError
+from app.core import config, db, words
 
 router = APIRouter()
 COOKIE = "sid"
 BOX = "box"
 BOX_RE = re.compile(r"^[0-9a-f]{32}$")
-SIGNIN_DOWN = ApiError(503, "outside_system_down", "Sign-in is not answering. Try again.")
+SIGNIN_DOWN = ApiError(503, "outside_system_down", "Sign-in is not answering. Try again in a minute.")
 NOT_READY = ApiError(503, "not_ready", "The database is not ready yet. Try again in a minute.")
 
 
@@ -70,7 +70,7 @@ def user_tx(facts: dict):
 
 
 def session_body(facts: dict) -> dict:
-    """The Session shape of api.md, read as the user."""
+    """The Session shape of api.md, read as the user. Every word for a unit comes from the client's settings."""
     with user_tx(facts) as cur:
         cur.execute("select code, name, role, coalesce(title, '') as title from users where id = %s",
                     (facts["user_id"],))
@@ -79,18 +79,31 @@ def session_body(facts: dict) -> dict:
         client = cur.fetchone() or {}
         cur.execute("select key, value from settings where client_id = %s", (facts["client_id"],))
         settings = {r["key"]: r["value"] for r in cur.fetchall()}
-        cur.execute("select id, name, kind from units where id = any(%s::uuid[]) order by name",
+        cur.execute("select id, name, kind, parent_id from units where id = any(%s::uuid[]) order by name",
                     (list(facts.get("unit_ids") or []),))
-        units = cur.fetchall()
+        raw_kinds = settings.get("unit_kinds")
+        kinds: list[dict] = [k for k in raw_kinds if isinstance(k, dict)] if isinstance(raw_kinds, list) else []
+        order = {k.get("kind"): i for i, k in enumerate(kinds)}
+        units = sorted(({**u, "kind_label": words.label(kinds, u["kind"]),
+                         "kind_label_plural": words.label(kinds, u["kind"], True)} for u in cur.fetchall()),
+                       key=lambda u: (order.get(u["kind"], 999), u["name"]))
         cur.execute("select code from pay_bands where rank <= %s order by rank desc limit 1", (facts.get("pay_rank") or 0,))
         pay = cur.fetchone()
+    raw_ref, raw_conn = settings.get("job_ref"), settings.get("connectors")
+    ref: dict | None = raw_ref if isinstance(raw_ref, dict) else None
+    connectors: dict = raw_conn if isinstance(raw_conn, dict) else {}
     return {
         "user": user,
         "client": {**client, "next_stage_label": settings.get("next_stage_label"),
                    "link_levels": settings.get("link_levels_offered") or [],
-                   # added by backend, round 002: data from the client's settings row `brand`
+                   # data from the client's settings row `brand`
                    "accent": (settings.get("brand") or {}).get("accent"),
-                   "logo": (settings.get("brand") or {}).get("logo")},
+                   "logo": (settings.get("brand") or {}).get("logo"),
+                   # the job's id in the client's own system: its label, whether a job needs one, and whether
+                   # GET /api/job-refs has a list to pick from. None: the client keeps no such id
+                   "job_ref": ({"label": ref.get("label"), "required": bool(ref.get("required")),
+                                "lookup": "job_refs" in connectors} if ref else None),
+                   "unit_kinds": kinds},
         "units": units,
         "pay_top": pay["code"] if pay else None,
         "idle_minutes": settings.get("session_idle_minutes"),
@@ -98,17 +111,21 @@ def session_body(facts: dict) -> dict:
 
 
 def can_line(u: dict) -> str:
-    """One plain line of what data a user sees, worked out from the rows the database filters by. Every user may
-    take every action (DONE default 68); only the data differs."""
+    """One plain line of what data a user sees, built from the user's rows and the client's own unit words.
+    Every user may take every action (DONE default 68); only the data differs."""
+    kinds = u.get("units") or []
     if u["unit_count"] and u["unit_count"] >= u["client_unit_count"]:
-        sees = "Sees every team"
+        sees = "Sees " + words.join([f"all {k['count']} {k['kind_label_plural'] if k['count'] != 1 else k['kind_label']}"
+                                     for k in kinds])
     elif u["unit_names"]:
-        sees = "Sees only " + (", ".join(u["unit_names"][:-1]) + " and " + u["unit_names"][-1]
-                               if len(u["unit_names"]) > 1 else u["unit_names"][0])
+        sees = "Sees only " + words.join(list(u["unit_names"]))
+    elif kinds:
+        sees = "Sees " + words.join([f"{k['count']} {k['kind_label_plural'] if k['count'] != 1 else k['kind_label']}"
+                                     for k in kinds])
     else:
-        sees = "Sees no team"
+        sees = "Sees no unit yet"
     if u["pay_max"]:
-        sees += (" and every pay band." if u["pay_top"] == u["pay_max"]
+        sees += (", at every pay band." if u["pay_top"] == u["pay_max"]
                  else f". Cannot see pay above {u['pay_top'] or 'any band'}.")
     else:
         sees += "."
@@ -117,8 +134,8 @@ def can_line(u: dict) -> str:
 
 @router.get("/api/session/users")
 def users():
-    """Who can sign in (the sign-in mock), with what each one sees (the database). Added by backend, round 002:
-    title, primary (the client's demo lead) and can."""
+    """The sign-in page: one user per client (the one the client's setting `sign_in_user` names), with what that
+    user sees. Each is `primary`. Only users the sign-in mock knows are listed."""
     r = _mock("GET", "/mock/idp/users")
     known = {u.get("code") for u in (r.json().get("items") or [])}
     try:
@@ -130,7 +147,8 @@ def users():
     items = [{"code": u["code"], "name": u["name"], "role": u["role"], "title": u["title"],
               "client": {"code": u["client_code"], "name": u["client_name"],
                          "accent": (u["brand"] or {}).get("accent"), "logo": (u["brand"] or {}).get("logo")},
-              "primary": u["user_type"] == "demo_lead", "can": can_line(u)}
+              "units": u["units"] or [], "unit_count": u["unit_count"],
+              "primary": True, "can": can_line(u)}
              for u in rows if u["code"] in known]
     return {"items": items, "total": len(items)}
 
@@ -139,10 +157,10 @@ def users():
 def sign_in(body: dict, request: Request, response: Response):
     code = body.get("user_code")
     if not isinstance(code, str) or not code:
-        raise ApiError(422, "bad_request", "Pick a user to sign in as.")
+        raise ApiError(422, "bad_request", "Pick a user to sign in as.", "user_code")
     r = _mock("POST", "/mock/idp/assert", json={"user_code": code})
     if r.status_code == 404:
-        raise ApiError(404, "not_found", "Nothing found.")
+        raise NOT_FOUND
     token = secrets.token_urlsafe(32)
     try:
         with db.tx("r_gate") as cur:
@@ -151,9 +169,9 @@ def sign_in(body: dict, request: Request, response: Response):
     except (psycopg.errors.UndefinedFunction, psycopg.errors.InvalidParameterValue, psycopg.OperationalError):
         raise NOT_READY
     except psycopg.errors.RaiseException:
-        raise ApiError(404, "not_found", "Nothing found.")
+        raise NOT_FOUND
     if not row or not row.get("user_id"):
-        raise ApiError(404, "not_found", "Nothing found.")
+        raise NOT_FOUND
     facts = row
     response.set_cookie(COOKIE, token, httponly=True, secure=_secure(request), samesite="strict", path="/")
     if not BOX_RE.match(request.cookies.get(BOX, "")):

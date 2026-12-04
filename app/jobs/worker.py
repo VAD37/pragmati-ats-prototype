@@ -2,6 +2,9 @@
 
 A kind is a function `handle(work: dict) -> None` registered in KINDS. Raise WorkFailed(code) for a plain,
 final failure of that one item; any other exception counts as a try (3 tries, then failed: the schema's work_fail).
+
+When the queue is empty a worker also sweeps: a run item whose work failed for good (in any part, the AI part
+included) and that nothing else will finish is ended as failed, so its run can end (schema: work_stuck).
 """
 from __future__ import annotations
 
@@ -14,7 +17,7 @@ import time
 import psycopg
 from prometheus_client import start_http_server
 
-from app.core import queue
+from app.core import db, queue, runstate
 from app.core.metrics import WORK, WORK_SECONDS, sample_memory
 
 log = logging.getLogger("jobs")
@@ -32,6 +35,7 @@ def noop(work: dict) -> None:
 
 
 KINDS: dict = {"noop": noop}
+SWEEP_SECONDS = 5
 
 try:  # the thin slice: unpack and read (app/jobs/intake.py)
     from app.jobs import intake
@@ -48,8 +52,34 @@ except ImportError:
     log.exception("app/jobs/screen.py did not load")
 
 
+def sweep() -> int:
+    """End the run items that can never end by themselves. -> how many were ended."""
+    with db.tx("r_jobs") as cur:
+        cur.execute("select client_id, run_id, cv_id, item_no, fail_code from work_stuck(50)")
+        stuck = cur.fetchall()
+    ended = 0
+    for s in stuck:
+        code = s["fail_code"] or "work_failed"
+        with db.tx("r_jobs", client_id=s["client_id"]) as cur:
+            cur.execute("update run_items set outcome = 'failed', fail_code = %s where run_id = %s and no = %s"
+                        " and outcome is null returning stage", (code, s["run_id"], s["item_no"]))
+            row = cur.fetchone()
+            if not row:
+                continue
+            cur.execute("select r.job_id, c.event_key from runs r left join cvs c on c.id = %s where r.id = %s",
+                        (s["cv_id"], s["run_id"]))
+            more = cur.fetchone() or {}
+            runstate.event(cur, "cv.failed", {"fail_code": code}, job_id=more.get("job_id"), run_id=s["run_id"],
+                           item_no=s["item_no"], stage=row["stage"],
+                           subject_key=str(more["event_key"]) if more.get("event_key") else None)
+            runstate.advance(cur, s["run_id"])
+        ended += 1
+    return ended
+
+
 def loop(worker: str, stop: threading.Event) -> None:
     idle = 0.5
+    swept = 0.0
     while not stop.is_set():
         try:
             work = queue.claim(list(KINDS), worker)
@@ -62,6 +92,14 @@ def loop(worker: str, stop: threading.Event) -> None:
             stop.wait(5)
             continue
         if not work:
+            if time.monotonic() - swept > SWEEP_SECONDS:
+                swept = time.monotonic()
+                try:
+                    n = sweep()
+                    if n:
+                        log.info("sweep: %d run items ended as failed", n)
+                except psycopg.Error as e:
+                    log.warning("sweep failed: %s", type(e).__name__)
             stop.wait(idle)
             idle = min(idle * 2, 5)
             continue

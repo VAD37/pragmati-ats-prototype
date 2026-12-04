@@ -33,13 +33,13 @@ def make_run(cur, facts: dict, body: dict) -> str:
                       "Screening starts after the criteria are confirmed. Confirm them first.")
     cur.execute("select id from sources where id = %s", (uid(source_id),))
     if not cur.fetchone():
-        raise Refused(422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.")
+        raise Refused(422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.", "source_id")
     cur.execute("select value from settings where key = 'upload_limits'")
     lim = (cur.fetchone() or {}).get("value") or {}
     cur.execute("select count(*) as n from runs where kind = 'upload' and status = 'running' and closed_at is null")
     if cur.fetchone()["n"] >= int(lim.get("open_runs") or OPEN_RUNS_MAX):
         raise Refused(429, "too_many_runs",
-                      "Two batches are already open. Stop or close one on the runs page, then upload.")
+                      "Two batches are already running. Wait for one to finish, then upload.")
     try:
         cur.execute("savepoint mr")
         cur.execute(
@@ -51,7 +51,7 @@ def make_run(cur, facts: dict, body: dict) -> str:
     except (psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow,
             psycopg.errors.InvalidTextRepresentation):
         cur.execute("rollback to savepoint mr")
-        raise Refused(422, "bad_request", "Consent time is missing or in the wrong form. Fix it and try again.")
+        raise Refused(422, "bad_request", "Consent time is missing or in the wrong form. Fix it and try again.", "consent_at")
     return rid
 
 

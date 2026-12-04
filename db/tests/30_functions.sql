@@ -117,7 +117,7 @@ BEGIN
   t := pg_temp.t_val('r_user', 'u_si_recruiter_eu', NULL, format($q$SELECT work_add('job_file', 'job_file:t0', '{"job_id":"%s"}')::text$q$, pg_temp.id('t:job_si_us')));
   PERFORM pg_temp.t_check('work: a user cannot add work for a job of another pod', t LIKE 'error:%job_not_found%', t);
   t := pg_temp.t_val('r_user', 'u_si_recruiter_eu', NULL, format($q$SELECT work_add('mask', 'mask:t0', '{"person_id":"%s"}')::text$q$, pg_temp.id('t:s1')));
-  PERFORM pg_temp.t_check('work: a user cannot add work for a fenced person', t LIKE 'error:%person_not_found%', t);
+  PERFORM pg_temp.t_check('work: a user cannot add work for a person outside their scope', t LIKE 'error:%person_not_found%', t);
   t := pg_temp.t_val('r_user', 'u_si_recruiter_eu', NULL, $q$SELECT work_add('score', 'score:t0', '{}')::text$q$);
   PERFORM pg_temp.t_check('work: a user''s work must name a run, job or person', t LIKE 'error:%work_names_nothing%', t);
   PERFORM pg_temp.t_as('r_user', 'u_si_recruiter_eu', NULL);
@@ -176,8 +176,10 @@ BEGIN
   PERFORM pg_temp.t_check('split: the first CV stays with the old person', n = 1, n::text);
   np := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT split_person(%L)::text', pg_temp.id('t:cv:p1')));
   PERFORM pg_temp.t_check('split: a person with one CV is not split', np LIKE 'error:%split_single_cv%', np);
-  np := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT split_person(%L)::text', pg_temp.id('t:cv:p3')));
-  PERFORM pg_temp.t_check('split: a manager cannot split', np LIKE 'error: 42501%', np);
+  np := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT split_person(%L)::text', pg_temp.id('t:cv:p2')));
+  PERFORM pg_temp.t_check('split: a CV of a person above the user''s pay rank is refused as not found', np LIKE 'error:%cv_not_found%', np);
+  np := pg_temp.t_val('r_jobs', NULL, 'carbon', format('SELECT split_person(%L)::text', pg_temp.id('t:cv:p3')));
+  PERFORM pg_temp.t_check('split: only a signed-in user may split', np LIKE 'error: 42501%', np);
   np := pg_temp.t_val('r_user', 'u_si_admin_jason', NULL, format('SELECT split_person(%L)::text', pg_temp.id('t:cv:p3')));
   PERFORM pg_temp.t_check('split: a CV of another client is refused', np LIKE 'error:%cv_not_found%', np);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('split block ran to the end', false, SQLERRM);
@@ -201,11 +203,14 @@ BEGIN
   PERFORM pg_temp.t_check('link: a job above the user''s pay rank is refused', t LIKE 'error:%job_not_found%', t);
   t := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format($q$SELECT link_make(%L, %L, 'masked', 'c5', 'p', 's')::text$q$, j, md5('reviewer:rv_si_clientmgr')::uuid));
   PERFORM pg_temp.t_check('link: a reviewer of another client is refused', t LIKE 'error:%reviewer_not_found%', t);
-  t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format($q$SELECT link_make(%L, %L, 'masked', 'c6', 'p', 's')::text$q$, j, rv));
-  PERFORM pg_temp.t_check('link: a manager cannot make a link', t LIKE 'error: 42501%', t);
-  t := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format($q$SELECT link_make(%L, %L, 'masked', 'c-new', 'p', 's')::text$q$, j, rv));
+  t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format($q$SELECT link_make(%L, %L, 'masked', 'c6', 'p', 's')::text$q$, pg_temp.id('t:job_cb_td_exec'), rv));
+  PERFORM pg_temp.t_check('link: a user below the job''s pay rank cannot make a link for it', t LIKE 'error:%job_not_found%', t);
+  t := pg_temp.t_val('r_jobs', NULL, 'carbon', format($q$SELECT link_make(%L, %L, 'masked', 'c7', 'p', 's')::text$q$, j, rv));
+  PERFORM pg_temp.t_check('link: only a signed-in user may make a link', t LIKE 'error: 42501%', t);
+  -- no staff-role gate: the branch manager (role label "manager") makes the link for a job he can see
+  t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format($q$SELECT link_make(%L, %L, 'masked', 'c-new', 'p', 's')::text$q$, j, rv));
   l := t::uuid;
-  PERFORM pg_temp.t_check('link: a recruiter makes a masked link: people_key set, ends in 72 hours, link.made written',
+  PERFORM pg_temp.t_check('link: any user who sees the job makes a masked link (here the branch manager): people_key set, ends in 72 hours, link.made written',
     (SELECT length(people_key) = 16 AND ends_at BETWEEN now() + interval '71 hours' AND now() + interval '73 hours' AND sent_at IS NOT NULL FROM links WHERE id = l)
     AND EXISTS (SELECT 1 FROM events WHERE name = 'link.made' AND link_id = l AND details ->> 'level' = 'masked'), t);
 
@@ -237,9 +242,9 @@ BEGIN
   PERFORM set_config('app.link_id', '', true);
 
   -- confirm: each yes moves the person on, with one decision and one event
+  t := pg_temp.t_val('r_user', 'u_si_admin_jason', NULL, format('SELECT link_confirm(%L)::text', l));
+  PERFORM pg_temp.t_check('link: another client cannot confirm', t LIKE 'error:%link_not_found%', t);
   t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT link_confirm(%L)::text', l));
-  PERFORM pg_temp.t_check('link: a manager cannot confirm', t LIKE 'error: 42501%', t);
-  t := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT link_confirm(%L)::text', l));
   PERFORM pg_temp.t_check('link: confirm moves the yes on: status, one decision, one event',
     t::jsonb ->> 'accepted' = '1'
     AND (SELECT status FROM applications WHERE id = pg_temp.id('t:a1')) = 'moved_on'
@@ -270,12 +275,12 @@ BEGIN
   INSERT INTO run_items (run_id, client_id, no, stage) VALUES (r, md5('client:carbon')::uuid, 1, 'received'), (r, md5('client:carbon')::uuid, 2, 'receiving');
   INSERT INTO work (client_id, kind, key, payload, run_id) VALUES
     (md5('client:carbon')::uuid, 'unpack', 'unpack:t-stop1', '{}', r), (md5('client:carbon')::uuid, 'read_cv', 'read_cv:t-stop2', '{}', r);
-  t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT run_stop(%L)::text', r));
-  PERFORM pg_temp.t_check('run: a manager cannot stop a run', t LIKE 'error: 42501%', t);
+  t := pg_temp.t_val('r_jobs', NULL, 'carbon', format('SELECT run_stop(%L)::text', r));
+  PERFORM pg_temp.t_check('run: only a signed-in user may stop a run', t LIKE 'error: 42501%', t);
   t := pg_temp.t_val('r_user', 'u_si_admin_jason', NULL, format('SELECT run_stop(%L)::text', r));
   PERFORM pg_temp.t_check('run: another client cannot stop it', t LIKE 'error:%run_not_found%', t);
-  t := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT run_stop(%L)::text', r));
-  PERFORM pg_temp.t_check('run: stop drops waiting work, fails open items, refuses spooled uploads, empties file names, writes run.stopped',
+  t := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT run_stop(%L)::text', r));
+  PERFORM pg_temp.t_check('run: any user who sees the run stops it (here the branch manager): stop drops waiting work, fails open items, refuses spooled uploads, empties file names, writes run.stopped',
     t = '2' AND (SELECT status FROM runs WHERE id = r) = 'stopped'
     AND NOT EXISTS (SELECT 1 FROM work WHERE run_id = r)
     AND (SELECT count(*) FROM run_items WHERE run_id = r AND outcome = 'failed' AND fail_code = 'run_stopped') = 2
@@ -283,4 +288,73 @@ BEGIN
     AND NOT EXISTS (SELECT 1 FROM run_uploads WHERE run_id = r AND file_name IS NOT NULL)
     AND EXISTS (SELECT 1 FROM events WHERE run_id = r AND name = 'run.stopped' AND (details ->> 'dropped')::int = 2), t);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('run stop block ran to the end', false, SQLERRM);
+END $$;
+
+-- The general core: words from settings, units inside units, the sign-in list, a run that cannot end
+DO $$
+DECLARE t text; n bigint; r uuid := pg_temp.id('t:run_stuck'); cv1 uuid := pg_temp.id('t:cv:p2'); cv2 uuid := pg_temp.id('t:cv:p3');
+BEGIN
+  -- the sign-in page: one user per client, named by the client's setting, never by a user type
+  n := (SELECT count(*) FROM session_users());
+  PERFORM pg_temp.t_check('sign-in: the list holds exactly one user per pilot client (2)', n = 2, n::text);
+  n := (SELECT count(*) FROM session_users() s JOIN settings st ON st.key = 'sign_in_user' AND st.value #>> '{}' = s.code
+        WHERE s.unit_count = s.client_unit_count AND s.pay_top IS NOT DISTINCT FROM s.pay_max);
+  PERFORM pg_temp.t_check('sign-in: each listed user has every unit and the top rank', n = 2, n::text);
+  t := (SELECT string_agg(e ->> 'kind_label_plural' || '=' || (e ->> 'count'), ', ' ORDER BY e ->> 'kind')
+        FROM session_users() s, jsonb_array_elements(s.units) e WHERE s.code = 'u_cb_recruiter');
+  PERFORM pg_temp.t_check('sign-in: unit counts carry the client''s own words', t = 'branches=42, departments=8, main branches=6', t);
+  n := (SELECT count(*) FROM session_users() WHERE name ~* 'demo|team' OR title ~* 'demo|team');
+  PERFORM pg_temp.t_check('sign-in: no "demo" and no "team" in a name or title', n = 0, n::text);
+  n := (SELECT count(*) FROM units WHERE name ~* 'demo|team') + (SELECT count(*) FROM users WHERE name ~* 'demo|team' OR title ~* 'demo|team')
+     + (SELECT count(*) FROM reviewers WHERE label ~* 'demo|team');
+  PERFORM pg_temp.t_check('seed: no "demo" and no "team" in any unit, user or reviewer', n = 0, n::text);
+
+  -- units inside units
+  n := (SELECT count(*) FROM user_units WHERE user_id = md5('user:u_cb_recruiter')::uuid);
+  PERFORM pg_temp.t_check('tree: the bank''s recruiter is given 14 units (6 main branches, 8 departments)', n = 14, n::text);
+  SELECT cardinality(user_unit_ids(md5('user:u_cb_recruiter')::uuid)) INTO n;
+  PERFORM pg_temp.t_check('tree: at sign-in that user has all 56 units (the 42 branches come through their main branches)', n = 56, n::text);
+  n := pg_temp.t_count('r_user', 'u_cb_recruiter', NULL, 'SELECT count(*) FROM jobs WHERE unit_id = md5(''unit:carbon:ou_cb_retail_td'')::uuid');
+  PERFORM pg_temp.t_check('tree: that user sees jobs of a branch under a main branch', n >= 2, n::text);
+  n := (SELECT count(*) FROM units u WHERE u.client_id = md5('client:carbon')::uuid AND u.kind = 'branch'
+        AND EXISTS (SELECT 1 FROM units p WHERE p.id = u.parent_id AND p.kind = 'main_branch'));
+  PERFORM pg_temp.t_check('seed: 42 branches, each under a main branch', n = 42, n::text);
+  n := (SELECT count(*) FROM units WHERE client_id = md5('client:silico')::uuid AND kind = 'pod');
+  PERFORM pg_temp.t_check('seed: 18 client pods', n = 18, n::text);
+  n := (SELECT count(*) FROM units u WHERE u.client_id IN (md5('client:carbon')::uuid, md5('client:silico')::uuid)
+        AND (NOT EXISTS (SELECT 1 FROM reviewers rv WHERE rv.unit_id = u.id) OR NOT EXISTS (SELECT 1 FROM review_routes rr WHERE rr.unit_id = u.id AND rr.step = 1)));
+  PERFORM pg_temp.t_check('seed: every unit names its manager and has a review route', n = 0, n::text);
+
+  -- words from settings
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$INSERT INTO units (client_id, code, name, kind) VALUES (md5('client:silico')::uuid, 'x1', 'X', 'branch')$q$);
+  PERFORM pg_temp.t_check('words: a unit kind the client does not list is refused', t LIKE '23514%unit_kind_unknown%', t);
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$UPDATE reviewers SET role = 'client_manager' WHERE id = md5('reviewer:rv_cb_bankmgr')::uuid$q$);
+  PERFORM pg_temp.t_check('words: a reviewer role the client does not list is refused', t LIKE '23514%reviewer_role_unknown%', t);
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$UPDATE settings SET value = '["pod"]' WHERE client_id = md5('client:silico')::uuid AND key = 'unit_kinds'$q$);
+  PERFORM pg_temp.t_check('words: a unit_kinds setting in the wrong shape is refused', t LIKE '23514%setting_bad_shape%', t);
+  t := pg_temp.t_run(NULL, NULL, NULL, $q$UPDATE settings SET value = '{"label":"x"}' WHERE client_id = md5('client:carbon')::uuid AND key = 'job_ref'$q$);
+  PERFORM pg_temp.t_check('words: a job_ref setting in the wrong shape is refused', t LIKE '23514%setting_bad_shape%', t);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, format($q$INSERT INTO jobs (client_id, unit_id, title, pay_band, made_from) VALUES (md5('client:carbon')::uuid, md5('unit:carbon:ou_cb_risk')::uuid, %L, 'cb_band_staff', 'text')$q$, repeat('x', 81)));
+  PERFORM pg_temp.t_check('job: a title over 80 characters is refused', t LIKE '23514%', t);
+
+  -- a run that cannot end: an item whose work failed for good is found by work_stuck
+  INSERT INTO runs (id, client_id, kind, job_id, unit_id, stage, status, total, made_by, by_role)
+  VALUES (r, md5('client:carbon')::uuid, 'upload', pg_temp.id('t:job_cb_td_teller'), md5('unit:carbon:ou_cb_retail_td')::uuid, 'identity_hidden', 'running', 2, md5('user:u_cb_recruiter')::uuid, 'recruiter');
+  INSERT INTO run_items (run_id, client_id, no, cv_id, stage) VALUES (r, md5('client:carbon')::uuid, 1, cv1, 'identity_hidden'), (r, md5('client:carbon')::uuid, 2, cv2, 'identity_hidden');
+  INSERT INTO work (client_id, kind, key, payload, run_id, state, attempts, last_error_code) VALUES
+    (md5('client:carbon')::uuid, 'read_cv', 'read_cv:t-stuck1', jsonb_build_object('cv_id', cv1), r, 'failed', 3, 'ai_reply_malformed'),
+    (md5('client:carbon')::uuid, 'read_cv', 'read_cv:t-stuck2', jsonb_build_object('cv_id', cv2), r, 'failed', 1, 'ai_unavailable'),
+    (md5('client:carbon')::uuid, 'read_cv', 'read_cv:t-stuck2b', jsonb_build_object('cv_id', cv2), r, 'ready', 0, NULL);
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  SELECT count(*), max(s.fail_code) INTO n, t FROM work_stuck(50) s WHERE s.run_id = r;
+  RESET ROLE;
+  PERFORM pg_temp.t_check('stuck: the item whose work failed for good is listed with its code; the one still waiting is not', n = 1 AND t = 'ai_reply_malformed', n || ' ' || coalesce(t, 'null'));
+  -- tokens and cost for the events: summed inside the caller's client only
+  t := pg_temp.t_val('r_user', 'u_cb_recruiter', NULL, format($q$SELECT calls || ' ' || input_tokens || ' ' || output_tokens || ' ' || cost_usd FROM ai_usage_sum(NULL, %L)$q$, pg_temp.id('t:cv:p1')));
+  PERFORM pg_temp.t_check('usage: the calls, tokens and cost of one CV are summed for its client (1 call, 100 in, 50 out, $0.001)', t = '1 100 50 0.001000', t);
+  t := pg_temp.t_val('r_user', 'u_si_recruiter', NULL, format($q$SELECT calls || ' ' || cost_usd FROM ai_usage_sum(NULL, %L)$q$, pg_temp.id('t:cv:p1')));
+  PERFORM pg_temp.t_check('usage: another client gets 0 for that CV', t = '0 0', t);
+  t := pg_temp.t_run('r_user', 'u_cb_recruiter', NULL, 'SELECT count(*) FROM work_stuck(50)');
+  PERFORM pg_temp.t_check('stuck: a user cannot call work_stuck', t LIKE '42501%', t);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('general core block ran to the end', false, SQLERRM);
 END $$;

@@ -142,14 +142,16 @@ DROP POLICY IF EXISTS a ON keep.ai_calls;
 CREATE POLICY a ON keep.ai_calls TO r_ai
   USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid);
 DROP POLICY IF EXISTS u ON keep.ai_calls;
+-- Any user of the client, for a person that user can see (the unit and rank rules of public.person_visible).
 CREATE POLICY u ON keep.ai_calls TO r_user
   USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid
-         AND current_setting('app.role', true) = 'admin');
+         AND (person_id IS NULL OR public.person_visible(person_id)));
 
 DROP POLICY IF EXISTS u ON keep.ai_usage;
+-- A row with no client is spend of the site itself (the evaluation ledger): counts and cost only, read by any user,
+-- since the one budget is shared.
 CREATE POLICY u ON keep.ai_usage TO r_user
-  USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid
-         OR (client_id IS NULL AND current_setting('app.role', true) = 'admin'));
+  USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid OR client_id IS NULL);
 DROP POLICY IF EXISTS a ON keep.ai_usage;
 CREATE POLICY a ON keep.ai_usage FOR INSERT TO r_ai
   WITH CHECK (client_id = nullif(current_setting('app.client_id', true), '')::uuid);
