@@ -1,3 +1,4 @@
+import { jobRef } from '../ui/brand';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
@@ -90,7 +91,7 @@ export function Jobs() {
                           </Link>
                           <span className="hint clip" style={{ display: 'block' }}>
                             {j.unit.name}
-                            {j.hr_position_id ? `, position ${j.hr_position_id}` : ''}
+                            {jobRef(j) ? `, position ${jobRef(j)}` : ''}
                           </span>
                         </td>
                         <td>

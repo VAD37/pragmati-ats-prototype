@@ -1,3 +1,4 @@
+import { jobRef } from '../../ui/brand';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
@@ -95,7 +96,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           <h1>{job.title}</h1>
           <p className="muted">
             {job.unit.name}
-            {job.hr_position_id ? `, position ${job.hr_position_id}` : ''}
+            {jobRef(job) ? `, position ${jobRef(job)}` : ''}
             {job.level ? `, ${job.level}` : ''}
             {job.place ? `, ${job.place}` : ''}
           </p>

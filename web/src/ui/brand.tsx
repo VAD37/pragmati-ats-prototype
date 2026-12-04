@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import type { Brand, Unit } from '../api/types';
+import type { Brand, Job, Unit } from '../api/types';
 
 // The client's look comes from data (session.client.accent and .logo), never from a client code.
 
@@ -60,3 +60,6 @@ export function unitLabel(units: Unit[]) {
   return cap(byKind(units).map(({ u }) => unitWord(u)).join(' or '));
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The job's outside reference (a budgeted position): `external_ref`, or its old name until the rename lands. */
+export const jobRef = (j: Job) => j.external_ref || j.hr_position_id || null;

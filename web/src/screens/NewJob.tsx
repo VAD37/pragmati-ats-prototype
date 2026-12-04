@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
+import { calls, FieldError } from '../api/calls';
 import type { Template } from '../api/types';
 import { useMe } from '../session';
 import { plural, toast, useLoad } from '../ui/kit';
@@ -20,8 +21,15 @@ const MIN_TEXT = 40;
 // How many must-haves a template card shows (agent-set, decisions.md).
 const CARD_MUSTS = 3;
 
-/** Which field a refusal from the server is about, from its words. */
-function fieldOf(msg: string): Field | null {
+// The stored cap on a job title (AI contract), so the form stops there too.
+export const TITLE_MAX = 80;
+
+// The request field the server names (error.field), as a field of this form.
+const FIELD_OF: Record<string, Field> = { external_ref: 'position', unit_id: 'unit', title: 'title', template_id: 'template', text: 'text', file: 'file' };
+
+/** Which field a refusal from the server is about: its `field` when sent, else from its words (the fallback). */
+function fieldOf(msg: string, field?: string): Field | null {
+  if (field) return FIELD_OF[field] || null;
   if (/position/i.test(msg)) return 'position';
   if (/title/i.test(msg)) return 'title';
   if (/template|saved job/i.test(msg)) return 'template';
@@ -35,8 +43,11 @@ export function NewJob() {
   const me = useMe();
   const nav = useNavigate();
   const templates = useLoad(() => api.templates(), []);
-  const hrOn = me.client.hr_system !== false;
-  const positions = useLoad(() => (hrOn ? api.hrPositions() : Promise.resolve({ items: [], total: 0 })), [hrOn]);
+  // client.job_ref is the new name of client.hr_system; read both until the rename lands.
+  const ref = me.client.job_ref;
+  const hrOn = ref !== undefined ? !!ref : me.client.hr_system !== false;
+  const refRequired = ref !== undefined ? !!ref?.required : me.client.hr_system === true;
+  const positions = useLoad(() => (hrOn ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [hrOn]);
   const [from, setFrom] = useState<From>('template');
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
@@ -54,14 +65,14 @@ export function NewJob() {
   const tplList = templates.data?.items || [];
   const posList = positions.data?.items || [];
   // The client has an HR system: the session says so, or (until it does) the HR system lists positions.
-  const hasHr = me.client.hr_system === true || (hrOn && posList.length > 0);
+  const hasHr = refRequired || (hrOn && posList.length > 0);
   const position = hasHr ? posList.find((p) => p.id === pos) : undefined;
   const unitId = position ? position.unit_id : unit;
   const chosen = tplList.find((t) => t.id === tpl);
   // What the job is made from, as the API names it.
   const made: 'template' | 'text' | 'file' = from === 'hr' ? posFrom : from;
   // The title starts from the position or the template; once the user types, it is theirs.
-  const shownTitle = titleEdited ? title : position?.title || (made === 'template' ? chosen?.title : '') || '';
+  const shownTitle = (titleEdited ? title : position?.title || (made === 'template' ? chosen?.title : '') || '').slice(0, TITLE_MAX);
 
   const missing = useMemo(() => {
     const m: Field[] = [];
@@ -80,12 +91,13 @@ export function NewJob() {
     if (missing.length) return;
     setBusy(true);
     try {
-      const job = await api.makeJob({
+      const job = await calls.makeJob({
         made_from: made,
         template_id: made === 'template' ? tpl : undefined,
         text: made === 'text' ? text : undefined,
         unit_id: unitId,
-        hr_position_id: position?.id,
+        external_ref: position?.id,
+        hr_position_id: position?.id, // old name, until the rename lands
         title: shownTitle.trim() || undefined,
       });
       if (made === 'file' && file) await api.jobFile(job.id, file);
@@ -95,7 +107,8 @@ export function NewJob() {
     } catch (e) {
       // Keep everything the user entered; show the message beside the field it is about.
       const msg = e instanceof HttpError ? e.message : 'The job was not saved. Try again.';
-      setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(msg) : null, msg });
+      const named = e instanceof FieldError ? e.field : undefined;
+      setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(msg, named) : null, msg });
       setBusy(false);
     }
   };
@@ -107,7 +120,7 @@ export function NewJob() {
 
   const positionSelect = (
     <label className="field" style={{ maxWidth: 620 }}>
-      <span>Which budgeted position does this job fill?</span>
+      <span>{ref?.label ? `${ref.label}: which one does this job fill?` : 'Which budgeted position does this job fill?'}</span>
       <select className={`input${bad('position') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
         <option value="">Pick a position</option>
         {posList.map((p) => (
@@ -279,11 +292,11 @@ export function NewJob() {
           <input
             className={`input${bad('title') ? ' bad' : ''}`}
             value={shownTitle}
-            maxLength={120}
+            maxLength={TITLE_MAX}
             placeholder={made === 'template' ? 'Pick a template, or type a title' : 'Taken from the job text, or type one'}
             onChange={(e) => (setTitle(e.target.value), setTitleEdited(true), setError(null))}
           />
-          {errFor('title', '')}
+          {errFor('title', '') || (shownTitle.length > TITLE_MAX - 10 && <div className="hint">{shownTitle.length} of {TITLE_MAX} characters</div>)}
         </label>
 
         {error && !error.field && (

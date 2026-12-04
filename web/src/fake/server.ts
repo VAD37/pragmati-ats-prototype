@@ -32,9 +32,10 @@ for (const rows of Object.values(D.applications) as any[]) {
 }
 // Round 002, owner feedback: what the back end now sends and data.json does not hold yet.
 // The brand is the client's `brand` settings row (db/seed/030_settings.sql); the unit kinds are tables.md's.
-const BRAND: Record<string, { accent: string; logo: string; hr_system: boolean }> = {
-  ten_carbon_bank: { accent: '#1F6F5C', logo: 'carbon_bank', hr_system: true },
-  ten_silico_vn: { accent: '#3B5BDB', logo: 'silico', hr_system: false },
+// job_ref is the new name of hr_system (core agent, round 002); both are sent until the rename lands.
+const BRAND: Record<string, { accent: string; logo: string; hr_system: boolean; job_ref: { label: string; required: boolean } | null }> = {
+  ten_carbon_bank: { accent: '#1F6F5C', logo: 'carbon_bank', hr_system: true, job_ref: { label: 'Budgeted position', required: true } },
+  ten_silico_vn: { accent: '#3B5BDB', logo: 'silico', hr_system: false, job_ref: null },
 };
 // The client's own word for each unit kind, as the back end is asked to send it (unit.kind_label, kind_label_plural).
 const KIND_LABEL: Record<string, [string, string]> = { branch: ['branch', 'branches'], head_office: ['department', 'departments'], pod: ['client pod', 'client pods'] };
@@ -46,30 +47,24 @@ for (const x of D.users) {
     [un.kind_label, un.kind_label_plural] = KIND_LABEL[un.kind];
   }
 }
-// One demo lead per client (users.json, type demo_lead): every unit, every pay band, every action.
+// One recruiter per client (DONE 60, fixtures/seed/users.json "sign_in": true): every unit, every pay band, every action.
+// The sign-in list sends only these two; the other sample users stay for scoped views by code.
+const RECRUITER: Record<string, { name: string; title: string }> = {
+  ten_carbon_bank: { name: 'Khanh Bui', title: 'Lead Recruitment Operations Coordinator' },
+  ten_silico_vn: { name: 'Huy Tran', title: 'Senior Technical Recruiter' },
+};
 for (const ck of Object.keys(BRAND)) {
   const base = D.users.filter((x: any) => x.client_key === ck && x.role === 'admin').sort((a: any, b: any) => b.unit_keys.length - a.unit_keys.length)[0];
   if (!base) continue;
-  const name = `${base.session.client.name} demo lead`;
   const lead = structuredClone(base);
-  Object.assign(lead, { code: `${ck}-demo-lead`, name, title: 'Demo lead: sees everything, may do everything', primary: true });
-  lead.session.user = { ...lead.session.user, code: lead.code, name, title: lead.title };
+  Object.assign(lead, { code: `${ck}-recruiter`, role: 'recruiter', ...RECRUITER[ck], primary: true });
+  lead.session.user = { ...lead.session.user, code: lead.code, name: lead.name, title: lead.title, role: 'recruiter' };
   D.users.unshift(lead);
-}
-function canLine(x: any): string {
-  const all = D.users.filter((y: any) => y.client_key === x.client_key).reduce((m: number, y: any) => Math.max(m, y.unit_keys.length), 0);
-  const us = x.session.units;
-  const kinds = [...new Set(us.map((un: any) => un.kind_label))] as string[];
-  // DONE 68: the line says what data the person sees, not which buttons they get.
-  const sees = us.length >= all ? `Sees every ${kinds.join(' and ')}` : `Sees only ${us.map((un: any) => un.name).join(', ')}`;
-  const maxBand = D.users.filter((y: any) => y.client_key === x.client_key && y.pay_bands).reduce((m: number, y: any) => Math.max(m, y.pay_bands.length), 0);
-  if (!x.pay_bands) return `${sees}.`;
-  return x.pay_bands.length >= maxBand ? `${sees}, and people in every pay band.` : `${sees}; cannot see people above the ${x.session.pay_top} pay band.`;
 }
 type Reply = { status: number; body: unknown };
 
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
-const err = (status: number, code: string, message: string): Reply => ({ status, body: { error: { code, message } } });
+const err = (status: number, code: string, message: string, field?: string): Reply => ({ status, body: { error: { code, message, ...(field ? { field } : {}) } } });
 const notFound = () => err(404, 'not_found', 'Nothing found.');
 const strip = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('_'))) as T;
 const page = <T,>(all: T[], q: URLSearchParams) => {
@@ -118,14 +113,13 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
 
   if (p === '/health') return ok({ ok: true, commit: 'fake' });
   if (p === '/session/users' && method === 'GET') {
-    const items = D.users.map((x: any) => ({
+    const items = D.users.filter((x: any) => x.primary).map((x: any) => ({
       code: x.code,
       name: x.name,
       role: x.role,
       title: x.title,
       client: { code: x.session.client.code, name: x.session.client.name, accent: x.session.client.accent, logo: x.session.client.logo },
-      primary: !!x.primary,
-      can: canLine(x),
+      primary: true,
     }));
     return ok({ items, total: items.length });
   }
@@ -147,7 +141,7 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
   if (p === '/units') return ok({ items: user.session.units, total: user.session.units.length });
   if (p === '/sources') return ok({ items: D.sources[ck].map(strip), total: D.sources[ck].length });
   if (p === '/tags') return ok({ items: D.tags[ck], total: D.tags[ck].length });
-  if (p === '/hr-positions') {
+  if (p === '/hr-positions' || p === '/job-refs') {
     const items = ck === 'ten_carbon_bank' ? D.hr_positions.filter((h: any) => user.session.units.some((x: any) => x.id === h.unit_id)) : [];
     return ok({ items, total: items.length });
   }
@@ -169,9 +163,11 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
   }
   if (p === '/jobs' && method === 'POST') {
     // The client's module (app/modules): a client with an HR system fills a budgeted position with every job.
-    if (user.session.client.hr_system && !body.hr_position_id) return err(422, 'bad_request', 'Pick the budgeted position this job fills.');
+    const ref = body.external_ref || body.hr_position_id;
+    if (user.session.client.hr_system && !ref) return err(422, 'bad_request', 'Pick the budgeted position this job fills.', 'external_ref');
+    if (body.title && String(body.title).length > 80) return err(422, 'bad_request', 'Title is over 80 characters. Shorten it.', 'title');
     const unit = user.session.units.find((x: any) => x.id === body.unit_id);
-    if (!unit) return err(422, 'bad_request', 'The unit is missing or in the wrong form. Fix it and try again.');
+    if (!unit) return err(422, 'bad_request', 'The unit is missing or in the wrong form. Fix it and try again.', 'unit_id');
     const unitKey = user.unit_keys[user.session.units.indexOf(unit)];
     const tplCrit = body.template_id ? D.template_criteria[body.template_id] : null;
     const tpl = body.template_id ? D.templates.find((t: any) => t.id === body.template_id) : null;
@@ -179,7 +175,8 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
       id: uid(),
       title: body.title || tpl?.title || guessTitle(body.text) || 'New job',
       unit: { id: unit.id, name: unit.name },
-      hr_position_id: body.hr_position_id || null,
+      hr_position_id: ref || null,
+      external_ref: ref || null,
       level: body.level || tpl?.level || '',
       place: body.place || '',
       pay_band: body.pay_band || null,

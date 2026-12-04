@@ -24,7 +24,8 @@ export interface Brand {
 }
 export interface Session {
   user: SessionUser;
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; hr_system?: boolean } & Brand; // gap: hr_system
+  // job_ref is the new name of hr_system (core agent rename, round 002); the UI reads both until it lands.
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; hr_system?: boolean; job_ref?: { label: string; required: boolean } | null } & Brand;
   units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
@@ -44,8 +45,8 @@ export interface PickUser {
   role: Role;
   title: string;
   client: { code: string; name: string } & Brand; // gap: accent and logo on the sign-in list
-  primary?: boolean; // the client's demo lead: one click on the sign-in page
-  can?: string; // one plain line: what this person sees and may do
+  primary?: boolean; // the client's one recruiter: one click on the sign-in page (DONE 60)
+  can?: string; // old field, no longer shown
 }
 
 export interface Named {
@@ -87,7 +88,11 @@ export interface Job {
   id: string;
   title: string;
   unit: Named;
-  hr_position_id: string | null;
+  hr_position_id: string | null; // old name of external_ref
+  external_ref?: string | null;
+  description?: string | null; // gap: the full job text, editable (DONE 79)
+  text?: string | null; // the same, under the template list's name
+  created_at?: string;
   level: string;
   place: string;
   pay_band: string | null;
@@ -115,7 +120,12 @@ export interface NewJob {
   level?: string;
   place?: string;
   pay_band?: string;
-  hr_position_id?: string;
+  hr_position_id?: string; // old name of external_ref, sent with it until the rename lands
+  external_ref?: string;
+}
+/** GET /api/cvs/{id}/text: the read text by page and line. */
+export interface CvText {
+  pages: { page: number; status: 'text' | 'image' | 'unreadable_font' | string; lines: { id: string; text: string }[] }[];
 }
 
 export type Stage = 'receiving' | 'received' | 'read' | 'identity_hidden' | 'screened' | 'done';

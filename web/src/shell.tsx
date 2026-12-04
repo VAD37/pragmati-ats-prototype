@@ -50,7 +50,7 @@ export function Shell() {
               nav('/sign-in');
             }}
           >
-            Switch client or role
+            Switch client
           </button>
         </div>
       </aside>

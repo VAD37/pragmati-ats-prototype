@@ -2,7 +2,7 @@
 
 One file per page. Route in brackets.
 
-- `SignIn.tsx` (`/sign-in`): one large card per client (opens as its demo lead, `primary`); a fold with the other people and what data each sees (`can`).
+- `SignIn.tsx` (`/sign-in`): one large card per client; one click opens as the client's one recruiter (`primary`). Nothing else about people (`DONE.md` 60).
 - `Home.tsx` (`/`): five numbers, "Needs you", running now, CVs per day, fit across jobs.
 - `Jobs.tsx` (`/jobs`): jobs list.
 - `NewJob.tsx` (`/jobs/new`): make a job from a template (cards), pasted text or a file, or an HR position (when the client has one). Lands on the job page.

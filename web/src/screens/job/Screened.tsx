@@ -1,3 +1,4 @@
+import { jobRef } from '../../ui/brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
@@ -83,7 +84,7 @@ export function Screened({ job }: { job: Job }) {
           <h1 className="clip">{job.title}</h1>
           <p className="muted clip">
             {job.unit.name}
-            {job.hr_position_id ? `, position ${job.hr_position_id}` : ''}
+            {jobRef(job) ? `, position ${jobRef(job)}` : ''}
             {job.counts.by_source.length > 0 && <>. From {job.counts.by_source.map((s) => `${s.name} ${s.count}`).join(', ')}</>}
           </p>
         </div>
