@@ -147,7 +147,7 @@ def load_ledger(conn: psycopg.Connection) -> None:
         log.info("keep.ai_usage is not built yet: the ledger waits")
         return
     purposes = {"read": "read_cv", "draft": "draft_criteria", "judge": "judge"}
-    rows, added_usd = 0, 0.0
+    rows = 0
     try:
         with conn.transaction():
             for line in LEDGER.read_text(encoding="utf-8").splitlines():
@@ -168,9 +168,11 @@ def load_ledger(conn: psycopg.Connection) -> None:
                 )
                 if cur.rowcount:
                     rows += 1
-                    added_usd += float(j.get("cost_usd") or 0)
-            if added_usd and conn.execute("select to_regclass('keep.budget')").fetchone()[0]:
-                conn.execute("update keep.budget set spent_usd = spent_usd + %s", (added_usd,))
+            # Spent is never below what keep.ai_usage says was paid (ledger included). Safe to run at every start.
+            if conn.execute("select to_regclass('keep.budget')").fetchone()[0]:
+                conn.execute(
+                    """update keep.budget set spent_usd = greatest(spent_usd,
+                         (select coalesce(sum(cost_usd), 0) from keep.ai_usage where status in ('ok', 'failed')))""")
         total = conn.execute(
             "select coalesce(sum(cost_usd), 0) from keep.ai_usage where origin = 'evals_ledger'"
         ).fetchone()[0]
