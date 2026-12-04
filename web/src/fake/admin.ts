@@ -4,7 +4,7 @@
 // Data for both clients comes from `data.json` (users, units, templates, sources, tags, runs). Every change is kept for the tab
 // and writes an event with the user, like the real routes.
 
-export type Reply = { status: number; body: unknown };
+export type Reply = { status: number; body: unknown; retryAfter?: number };
 export interface Ctx {
   D: any;
   user: any;
@@ -71,7 +71,7 @@ const OUTSIDE: Record<string, [string, string, string][]> = {
   ten_carbon_bank: [['Pham Gia Han', 'branch_manager', 'han.pham@mock.carbon.test'], ['Dang Thu Huong', 'department_head', 'huong.dang@mock.carbon.test']],
   ten_silico_vn: [['Priya Nair, Harborline Capital', 'client_manager', 'priya.nair@mock.harborline.test'], ['Sam Ortiz, Northwind Health', 'client_manager', 'sam.ortiz@mock.northwind.test']],
 };
-const LEVELS_ALL = ['masked', 'anonymous', 'full'];
+const LEVELS_ALL = ['masked', 'anonymous'];
 
 function stateOf(D: any, ck: string): State {
   if (STATE[ck]) return STATE[ck];
@@ -84,7 +84,7 @@ function stateOf(D: any, ck: string): State {
     reviewer_roles: roles,
     link_levels_offered: cl.link_levels,
     link_default_level: cl.link_levels[0],
-    level_hides: { masked: ['id_number', 'phone', 'pay'], anonymous: ['name', 'contact'], full: [] },
+    level_hides: { masked: ['id_number', 'phone', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay', 'employer'] },
     link_hours: 72,
     link_max_wrong: 5,
     next_stage_label: cl.next_stage_label,
@@ -203,16 +203,27 @@ export function adminRoute(c: Ctx): Reply | null {
         if (!user.session.client.link_levels.includes(value)) return bad('The default must be one of the levels offered.');
         break;
       case 'link_hours':
-        if (!(value >= 1 && value <= 720)) return bad('Hours: 1 to 720.');
+        if (!Number.isInteger(value) || value < 1 || value > 1440) return bad('This is a whole number from 1 to 1440.');
         break;
       case 'link_max_wrong':
-        if (!(value >= 1 && value <= 20)) return bad('Wrong tries: 1 to 20.');
+        if (!Number.isInteger(value) || value < 3 || value > 10) return bad('This is a whole number from 3 to 10.');
         break;
       case 'nice_half':
         if (!(value >= 0 && value <= 1)) return bad('A share from 0 to 1.');
         break;
       case 'session_idle_minutes':
-        if (!(value >= 1 && value <= 480)) return bad('Minutes: 1 to 480.');
+        if (!Number.isInteger(value) || value < 5 || value > 240) return bad('This is a whole number from 5 to 240.');
+        break;
+      case 'level_hides': {
+        // The platform's floor: the same two lists the server keeps.
+        const FLOOR: Record<string, string[]> = { masked: ['id_number', 'phone', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay'] };
+        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.values(value).some((v) => !Array.isArray(v))) return bad('This is a list of what each level hides.');
+        for (const [level, hid] of Object.entries<string[]>(value)) {
+          const missing = (FLOOR[level] || []).filter((k) => !hid.includes(k));
+          if (missing.length) return { status: 422, body: { error: { code: 'level_below_floor', message: `The ${level} level must hide at least what the platform keeps hidden. Add to it: ${missing.join(', ')}.`, field: 'value', level, missing } } };
+        }
+        break;
+      }
         break;
       case 'cv_max_age_months':
         if (!(value === null || (value >= 0 && value <= 600))) return bad('Months: 0 to 600.');

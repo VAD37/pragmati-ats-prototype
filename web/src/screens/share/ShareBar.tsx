@@ -9,6 +9,7 @@ import { useChanged } from '../../ui/motion';
 import { levelHint, levelName, kindsList, msg, stateName } from './words';
 import { SendDialog } from './SendDialog';
 import { BeforeAfter } from './BeforeAfter';
+import { HeldList } from './Held';
 
 /** The shortlist on the job page: the count, "Hide identity" in one click, the before and after, and "Send for review". */
 export default function ShareBar({ job }: { job: Job }) {
@@ -90,6 +91,7 @@ export default function ShareBar({ job }: { job: Job }) {
           </span>
         </div>
       )}
+      {hidden && <HeldList people={hidden.held_people} />}
       {n > 0 && <Who job={job} n={n} refresh={sentN} />}
       {send && (
         <SendDialog

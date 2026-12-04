@@ -897,3 +897,5 @@ table.links .block { display: block; }
 table.t .jstate { white-space: normal; display: inline-block; max-width: 170px; }
 table.t td.actions { white-space: nowrap; }
 /* ui-m end */
+
+.held-list { margin: var(--sp-2) 0 0; padding-left: 20px; }

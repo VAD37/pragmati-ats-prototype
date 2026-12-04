@@ -7,6 +7,7 @@ import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LAB
 import { summary } from './Screened';
 import { CvReader } from './CvReader';
 import { ref } from '../../ui/sameName';
+import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
@@ -181,7 +182,7 @@ function Details({ q, jobId, onRead }: { q: QuickLook; jobId: string; onRead: ()
         <dd>
           {q.person.sources.map((s, i) => (
             <span key={i} style={{ display: 'block' }}>
-              {t('ql.agreed', { name: s.name, day: day(s.consent_at) })}
+              {t('ql.agreed', { name: s.name, consent: consentText(s.consent_at, s.consent_basis) })}
             </span>
           ))}
           {q.person.sources.length > 1 && <span className="hint">{t('ql.onePerson', { n: q.person.sources.length })}</span>}

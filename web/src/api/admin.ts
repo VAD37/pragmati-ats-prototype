@@ -25,7 +25,7 @@ export interface SettingsValues {
   link_levels_offered: string[];
   link_default_level: string;
   /** What each level hides: its keys are every level the product can make. */
-  level_hides: Record<string, unknown>;
+  level_hides: Record<string, string[]>;
   link_hours: number;
   link_max_wrong: number;
   next_stage_label: string;

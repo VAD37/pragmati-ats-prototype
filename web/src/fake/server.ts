@@ -76,7 +76,7 @@ function cvText(c: any) {
   }
   return { pages };
 }
-type Reply = { status: number; body: unknown };
+type Reply = { status: number; body: unknown; retryAfter?: number };
 
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
 const err = (status: number, code: string, message: string, field?: string): Reply => ({ status, body: { error: { code, message, ...(field ? { field } : {}) } } });
@@ -101,6 +101,11 @@ const runVisible = (u: any, r: any) => r._client === u.client_key && (!r._unit |
 
 // Runs started in this tab move through the stages as time passes.
 const live: Record<string, { started: number; files: number }> = {};
+// The client's upload sizes in megabytes, the way the real session sends them. One place in the fake.
+const LIMITS = { file_mb: 10, request_mb: 95, zip_mb: 95 };
+const withLimits = (s: Session): Session => ({ ...s, client: { ...s.client, upload_limits: LIMITS } });
+// Test hook: sessionStorage `fakeBusy` set makes uploads and closes answer 503 busy, like the real server after two lost deadlocks.
+const busy = () => (sessionStorage.getItem('fakeBusy') ? err(503, 'busy', 'The server is busy with other files of this batch. Try again in a moment.') : null);
 function tick(r: any) {
   const l = live[r.id];
   if (!l || r.status !== 'running') return;
@@ -151,13 +156,13 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     const x = D.users.find((y: any) => y.code === body?.user_code);
     if (!x) return err(422, 'bad_request', 'Pick a user from the list.');
     sessionStorage.setItem('fakeUser', x.code);
-    return ok(x.session as Session);
+    return ok(withLimits(x.session));
   }
   const guestReply = guestRoute(D, method, p, body); // steps 14 and 15: no sign-in
   if (guestReply) return guestReply;
   const user = me();
   if (!user) return err(401, 'not_signed_in', 'Your session ended. Sign in again to continue.');
-  if (p === '/session' && method === 'GET') return ok(user.session);
+  if (p === '/session' && method === 'GET') return ok(withLimits(user.session));
   if (p === '/session' && method === 'DELETE') {
     sessionStorage.removeItem('fakeUser');
     return ok(undefined, 204);
@@ -304,7 +309,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     const open = D.runs.filter((r: any) => r._client === ck && r.status === 'running' && r.kind === 'upload' && !r.closed).length;
     if (open >= 2) return err(429, 'too_many_runs', 'Two batches are already running. Wait for one to finish, then upload.');
     const src = body.source_id ? D.sources[ck].find((s: any) => s.id === body.source_id) : (D.sources[ck].find((s: any) => s.name === 'Uploaded by hand') || (D.sources[ck].push({ id: uid(), name: 'Uploaded by hand', kind: 'other' }), D.sources[ck][D.sources[ck].length - 1])); // ui-c: no source picked is "Uploaded by hand"
-    const r: any = { id: uid(), kind: 'upload', job: { id: j.id, title: j.title }, source: src ? { id: src.id, name: src.name } : null, by: { role: user.role, name: user.name }, started_at: new Date().toISOString(), ended_at: null, stage: 'receiving', status: 'running', total: 0, stages: { received: 0, read: 0, identity_hidden: 0, screened: 0, done: 0 }, skipped: 0, failed: 0, ai_calls: 0, cost_usd: 0, _client: ck, _unit: j._unit };
+    const r: any = { id: uid(), kind: 'upload', job: { id: j.id, title: j.title }, source: src ? { id: src.id, name: src.name } : null, by: { role: user.role, name: user.name }, started_at: new Date().toISOString(), ended_at: null, stage: 'receiving', status: 'running', total: 0, consent_at: body.consent_at || null, consent_basis: body.consent_at ? 'stated' : 'not_stated', stages: { received: 0, read: 0, identity_hidden: 0, screened: 0, done: 0 }, skipped: 0, failed: 0, ai_calls: 0, cost_usd: 0, _client: ck, _unit: j._unit };
     D.runs.unshift(r);
     D.run_items[r.id] = [];
     return ok(strip(r), 201);
@@ -316,7 +321,9 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     if (r.closed) return err(409, 'run_closed', 'This batch is closed. Start a new batch to add more files.');
     const name = decodeURIComponent(rawBody?.headers['X-File-Name'] || 'file');
     const size = rawBody?.data.size || 0;
-    if (size > 95 * 1024 * 1024) return err(413, 'file_too_large', 'This ZIP is over 95 MB. Split it and upload the parts into the same run.');
+    const bz = busy();
+    if (bz) return bz;
+    if (size > LIMITS.request_mb * 1024 * 1024) return err(413, 'file_too_large', `A file is over ${LIMITS.file_mb} MB. Save a smaller copy and upload it again.`, 'file');
     const isZip = /\.zip$/i.test(name);
     const count = isZip ? 24 : 1;
     for (let i = 0; i < count; i++) {
@@ -356,6 +363,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
   if (mm && method === 'POST') {
     const r = D.runs.find((x: any) => x.id === mm![1] && runVisible(user, x));
     if (!r) return notFound();
+    const bz = busy();
+    if (bz) return bz;
     r.closed = true;
     tick(r);
     return ok(strip(r));
@@ -500,7 +509,8 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
   if (mm) {
     const c = D.quick[mm[1]];
     if (!c || !cvVisible(user, c)) return notFound();
-    return ok(strip(c));
+    // As live: each source says where its consent time came from.
+    return ok(strip({ ...c, person: { ...c.person, sources: c.person.sources.map((s: any, i: number) => ({ ...s, consent_basis: s.consent_at ? (i ? 'source_default' : 'stated') : 'not_stated' })) } }));
   }
 
   // ---------- numbers ----------

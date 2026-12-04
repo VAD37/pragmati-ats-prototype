@@ -11,6 +11,7 @@ import { useQuickLook } from './job/QuickLook';
 import { CvReader } from './job/CvReader';
 import { TagFilter } from '../ui/TagPicker';
 import { ref, tellApart } from '../ui/sameName';
+import { consentText } from '../ui/consent';
 import { t, tn } from '../i18n';
 
 /** How long ago a CV arrived, in the screen's words: days under two months, months after that, years after 24. */
@@ -221,7 +222,7 @@ function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => vo
               <dd>
                 {ql.data.person.sources.map((s, i) => (
                   <span key={i} style={{ display: 'block' }}>
-                    {t('ql.agreed', { name: s.name, day: day(s.consent_at) })}
+                    {t('ql.agreed', { name: s.name, consent: consentText(s.consent_at, s.consent_basis) })}
                   </span>
                 ))}
               </dd>

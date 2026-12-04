@@ -7,14 +7,17 @@ import type { CvText, Job, JobRefItem, List, Named, NewJob } from './types';
 /** An HttpError that also says which request field the message is about, when the server names one. */
 export class FieldError extends HttpError {
   field?: string;
-  constructor(status: number, code: string, message: string, field?: string) {
-    super(status, code, message);
+  /** `level_below_floor` names the level and the kinds it leaves out. */
+  level?: string;
+  missing?: string[];
+  constructor(status: number, code: string, message: string, field?: string, retryAfter?: number) {
+    super(status, code, message, retryAfter);
     this.field = field;
   }
 }
 
 /** The error body's code, message and field, read without trusting its shape. */
-export function errorOf(body: unknown): { code?: string; message?: string; field?: string } {
+export function errorOf(body: unknown): { code?: string; message?: string; field?: string; level?: string; missing?: string[] } {
   const e = body && typeof body === 'object' && 'error' in body ? body.error : null;
   if (!e || typeof e !== 'object') return {};
   const m = new Map<string, unknown>(Object.entries(e));
@@ -22,7 +25,8 @@ export function errorOf(body: unknown): { code?: string; message?: string; field
     const v = m.get(k);
     return typeof v === 'string' ? v : undefined;
   };
-  return { code: str('code'), message: str('message'), field: str('field') };
+  const miss = m.get('missing');
+  return { code: str('code'), message: str('message'), field: str('field'), level: str('level'), missing: Array.isArray(miss) ? miss.filter((x): x is string => typeof x === 'string') : undefined };
 }
 
 export async function send(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
@@ -55,7 +59,10 @@ export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE
   if (r.status >= 400) {
     reportStatus(r.status, path);
     const e = errorOf(r.body);
-    throw new FieldError(r.status, e.code || 'server_error', e.message || 'Something went wrong on the server. Try again shortly.', e.field);
+    const fe = new FieldError(r.status, e.code || 'server_error', e.message || 'Something went wrong on the server. Try again shortly.', e.field);
+    fe.level = e.level;
+    fe.missing = e.missing;
+    throw fe;
   }
   return r.body as T;
 }

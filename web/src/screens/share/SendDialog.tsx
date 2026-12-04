@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Job } from '../../api/types';
-import { share, type MadeLink, type Reviewer, type RouteStep } from '../../api/share';
+import { share, type HeldPerson, type MadeLink, type Reviewer, type RouteStep } from '../../api/share';
 import { useMe } from '../../session';
 import { t, tn } from '../../i18n';
 import { Dialog, toast, when } from '../../ui/kit';
 import { copyText, levelHint, levelName, msg } from './words';
 import { EndPicker } from './EndPicker';
+import { HeldList } from './Held';
 
 type Pick = { reviewer: Reviewer; level: string; step?: number; sent?: string };
 type Result = { pick: Pick; link?: MadeLink; error?: string };
@@ -25,6 +26,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Result[] | null>(null);
   const [days, setDays] = useState(3);
+  const [held, setHeld] = useState<HeldPerson[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -35,6 +37,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
         setLevels(offered);
         setAll(reviewers);
         setFromRoute(rec.items.length);
+        setHeld(rec.held_people);
         // Steps go in order: the lowest step with no live link goes first; the later steps wait for it.
         const free = rec.items.filter((s) => s.link?.state !== 'live');
         const open = free.length ? free : rec.items; // all sent already: send again, the old links stay until taken back
@@ -112,6 +115,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
             ) : (
               <p className="hint">{t('send.fromRoute', { unit })}</p>
             )}
+            <HeldList people={held} />
             {sentAlready && <p className="hint">{t('send.again')}</p>}
             {later.length > 0 && <p className="hint">{t('send.later', { names: laterNames })}</p>}
             <ul className="picks">
@@ -215,6 +219,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
               <Secret label={t('sent.link')} name={r.pick.reviewer.label} text={r.link.url} />
               <Secret label={t('sent.password')} name={r.pick.reviewer.label} text={r.link.password} mono />
               {r.link.ends_at && <p className="hint">{t('sent.ends', { at: when(r.link.ends_at) })}</p>}
+              <HeldList people={r.link.held_people} level={r.link.level} />
             </div>
           ) : (
             <div key={r.pick.reviewer.id} className="notice bad" role="alert">

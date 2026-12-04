@@ -7,6 +7,8 @@ const word = (prefix: string, code: string): string => {
 };
 export const levelName = (l: string) => word('lvl', l);
 export const levelHint = (l: string) => word('lvlHint', l);
+/** The kinds of detail a level may hide: the platform's own list (the mask), not a client's. */
+export const KINDS = ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay', 'employer'];
 export const kindName = (k: string) => word('kind', k);
 export const stateName = (s: string) => word('lkState', s);
 export const stateHint = (s: string) => word('lkHint', s);

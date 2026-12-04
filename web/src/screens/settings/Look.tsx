@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Failed, Loading } from '../../ui/kit';
 import { useSettings } from './ctx';
 import { contrast, onAccent } from '../../ui/brand';
-import { t } from '../../i18n';
+import { t, tn } from '../../i18n';
+import { FieldError } from '../../api/calls';
+import { KINDS, kindName } from '../share/words';
 import { InlineText, SaveNote, Section, useSave } from './parts';
 
 // The client's words for its units and its next stage, the levels a link may offer, and the brand colour.
@@ -50,11 +52,27 @@ export function Words() {
   );
 }
 
+const hidesOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
 export function LinkLevels() {
   const { load, put } = useSettings();
   const save = useSave();
+  const [floor, setFloor] = useState<{ level: string; missing: string[] } | null>(null);
   const s = load.data?.values;
   const all = s ? Object.keys(s.level_hides) : [];
+  // What a level hides. The platform keeps a floor; the server says which kinds a level may not leave out (`level_below_floor`).
+  const setHides = async (l: string, kind: string, on: boolean) => {
+    if (!s) return;
+    const now = hidesOf(s.level_hides[l]);
+    const next = on ? [...now, kind] : now.filter((k) => k !== kind);
+    setFloor(null);
+    try {
+      await put('level_hides', { ...s.level_hides, [l]: next });
+    } catch (e) {
+      if (e instanceof FieldError && e.code === 'level_below_floor') setFloor({ level: e.level || l, missing: e.missing || [] });
+      else void save.run(() => Promise.reject(e));
+    }
+  };
   return (
     <Section title={t('lvls.title')} lede={t('lvls.lede')}>
       {load.error ? <Failed error={load.error} retry={load.reload} /> : !s ? <Loading rows={3} /> : (
@@ -64,7 +82,8 @@ export function LinkLevels() {
             const on = s.link_levels_offered.includes(l);
             const last = on && s.link_levels_offered.length === 1;
             return (
-              <label key={l} className="lvl">
+            <div key={l} className="lvl-block">
+              <label className="lvl">
                 <input
                   type="checkbox"
                   checked={on}
@@ -77,6 +96,23 @@ export function LinkLevels() {
                   {last && <span className="hint">{t('lvls.lastOne')}</span>}
                 </span>
               </label>
+              <details className="hides">
+                <summary>{tn('lvls.hides', hidesOf(s.level_hides[l]).length)}</summary>
+                <div className="hides-list">
+                  {KINDS.map((k) => (
+                    <label key={k} className="lvl">
+                      <input type="checkbox" checked={hidesOf(s.level_hides[l]).includes(k)} onChange={(e) => void setHides(l, k, e.target.checked)} />
+                      <span>{kindName(k)}</span>
+                    </label>
+                  ))}
+                </div>
+              </details>
+              {floor?.level === l && (
+                <p className="field-msg bad" role="alert">
+                  {t('lvls.floor', { level: levelName(l), kinds: floor.missing.map(kindName).join(', ') })}
+                </p>
+              )}
+            </div>
             );
           })}
           <div className="rowline">

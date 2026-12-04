@@ -25,11 +25,13 @@ export interface Brand {
 export interface Session {
   user: SessionUser;
   // job_ref: the client's outside reference for a job (its own `label`); null: no field. unit_kinds: the client's words, in its order.
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[]; ui?: ClientUi } & Brand;
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; job_ref?: JobRefSetting | null; unit_kinds?: UnitKind[]; ui?: ClientUi; upload_limits?: UploadLimits } & Brand;
   units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
 }
+/** The client's upload sizes in whole megabytes: one CV, one request (also one ZIP), one ZIP. The one place the screen reads them. */
+export type UploadLimits = { file_mb: number; request_mb: number; zip_mb: number };
 /** How the client's screens are drawn (the light-screen module sets it): motion off and compact spacing for weak machines. Missing: full and normal. */
 export type ClientUi = { motion?: 'off' | 'full'; density?: 'compact' | 'normal' };
 export type JobRefSetting = { label: string; required: boolean; lookup?: boolean };
@@ -151,6 +153,8 @@ export interface Run {
   failed: number;
   ai_calls: number;
   cost_usd: number;
+  consent_at?: string | null; // null: nobody stated one and the source has no default
+  consent_basis?: 'stated' | 'source_default' | 'not_stated';
 }
 export interface RunItem {
   no: number;
@@ -215,7 +219,7 @@ export interface AppQuery {
 
 export interface QuickLook {
   card: Card;
-  person: { id: string; name: string; sources: { name: string; consent_at: string }[]; cv_count: number };
+  person: { id: string; name: string; sources: { name: string; consent_at: string | null; consent_basis?: 'stated' | 'source_default' | 'not_stated' }[]; cv_count: number };
   pages_total: number;
   pages: { page: number; status: 'text' | 'image' | 'unreadable_font' }[];
   roles: { title: string; employer_kind: string; start: string; end: string; tags: string[] }[];

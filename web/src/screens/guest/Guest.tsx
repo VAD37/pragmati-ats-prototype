@@ -9,13 +9,14 @@ import { levelHint, levelName, answerName, msg } from '../share/words';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
 // the colour and the name come from what the guest routes send. It shows only what the link's level shows.
-type Why = 'wrong' | 'locked' | 'ended' | 'taken_back' | 'session' | 'offline' | 'other';
+type Why = 'wrong' | 'locked' | 'ended' | 'taken_back' | 'session' | 'offline' | 'slow' | 'other';
 const NEUTRAL = { accent: '#3a4a5c' };
 
 /** Which plain message a refusal gets. The server names a `reason` when it can; else its own words say which. */
 function whyOf(e: unknown): Why {
   if (!(e instanceof GuestError)) return 'other';
   if (e.status === 0) return 'offline';
+  if (e.code === 'slow_down' || e.status === 429) return 'slow';
   const r = `${e.reason || ''} ${e.message}`.toLowerCase();
   if (/page has ended|open the link again/.test(r)) return 'session';
   if (/taken[ _]back|took this link back|taken this link back|withdrawn/.test(r)) return 'taken_back';
@@ -77,6 +78,7 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<Why | 'empty' | null>(note);
+  const [wait, setWait] = useState(0);
   useEffect(() => setWhy(note), [note]);
   const closed = why === 'locked' || why === 'ended' || why === 'taken_back';
 
@@ -85,11 +87,13 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
     if (!pw.trim()) return setWhy('empty');
     setBusy(true);
     setWhy(null);
+    setWait(0);
     try {
       await guest.open(code, pw.trim());
       if (!(await onOpen())) setWhy('other');
     } catch (err) {
       setWhy(whyOf(err));
+      if (err instanceof GuestError && err.retryAfter) setWait(err.retryAfter);
     }
     setBusy(false);
   };
@@ -129,7 +133,7 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
           </div>
           {why && (
             <p id="g-pw-msg" className={`g-msg${why === 'session' ? '' : ' bad'}`} role="alert">
-              {why === 'empty' ? t('g.pw.empty') : t(`g.refused.${why}` as 'g.refused.wrong')}
+              {why === 'empty' ? t('g.pw.empty') : why === 'slow' && wait ? t('g.refused.slowN', { n: wait }) : t(`g.refused.${why}` as 'g.refused.wrong')}
             </p>
           )}
           <button className="btn primary g-big" disabled={busy || closed}>

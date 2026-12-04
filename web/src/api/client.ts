@@ -12,10 +12,13 @@ export const FAKE = import.meta.env.VITE_FAKE_API === '1';
 export class HttpError extends Error implements ApiError {
   code: string;
   status: number;
-  constructor(status: number, code: string, message: string) {
+  /** Seconds from the Retry-After header (429 and 503), when the server sent one. */
+  retryAfter?: number;
+  constructor(status: number, code: string, message: string, retryAfter?: number) {
     super(message);
     this.code = code;
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -45,7 +48,7 @@ async function request<T>(method: Method, path: string, body?: unknown, raw?: { 
     if (r.status >= 400) {
       reportStatus(r.status, path);
       const e = (r.body as { error: { code: string; message: string } }).error;
-      throw new HttpError(r.status, e.code, e.message);
+      throw new HttpError(r.status, e.code, e.message, r.retryAfter);
     }
     return r.body as T;
   }
@@ -77,7 +80,8 @@ async function request<T>(method: Method, path: string, body?: unknown, raw?: { 
   if (!res.ok) {
     reportStatus(res.status, path);
     const e = (json as { error?: { code: string; message: string } } | null)?.error;
-    throw new HttpError(res.status, e?.code || 'server_error', e?.message || 'Something went wrong on the server. Try again in a minute.');
+    const ra = Number(res.headers.get('Retry-After'));
+    throw new HttpError(res.status, e?.code || 'server_error', e?.message || 'Something went wrong on the server. Try again in a minute.', Number.isFinite(ra) && ra > 0 ? ra : undefined);
   }
   return json as T;
 }

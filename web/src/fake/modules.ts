@@ -1,7 +1,7 @@
 // Fake mode only: the clients' modules (DONE 83), the light-screen setting (DONE 85), the HCM question on a new job (DONE 86)
 // and the third client, a plain one with no module (DONE 84). Client names appear here and nowhere else in the screens.
 
-type Reply = { status: number; body: unknown };
+type Reply = { status: number; body: unknown; retryAfter?: number };
 const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 
 // What each client's modules are and what each last did. In the real product these come from GET /api/modules.

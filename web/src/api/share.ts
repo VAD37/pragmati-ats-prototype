@@ -17,6 +17,15 @@ export interface Reviewer {
   role_label?: string | null;
   unit?: Named | null;
 }
+/** A shortlisted person a reviewer cannot be shown yet, and why: `identity_step_missing` (identity was not hidden for the CV) or `identity_left` (something of a hidden kind remains: `kinds`). */
+export interface HeldPerson {
+  application_id: string;
+  name: string;
+  levels: Level[];
+  reason: string;
+  reason_text: string | null;
+  kinds: string[];
+}
 /** `GET /api/jobs/{id}/recipients`: who checks this job's shortlist (the unit's review route), in order, each with a level and the link already sent. */
 export interface RouteStep {
   step: number;
@@ -28,6 +37,7 @@ export interface Recipients {
   levels: Level[];
   default_level: Level | null;
   items: RouteStep[];
+  held_people: HeldPerson[];
 }
 /** `POST /api/jobs/{id}/shortlist/hide-identity`: the views made. `held`: people with no view yet, who a reviewer will not see. */
 export interface Hidden {
@@ -35,6 +45,7 @@ export interface Hidden {
   people: number;
   made: number;
   held: number;
+  held_people: HeldPerson[];
   counts: Record<string, number>;
 }
 /** One person at a level, the way a reviewer sees them. */
@@ -56,6 +67,7 @@ export interface MadeLink {
   password: string;
   level: Level;
   ends_at: string;
+  held_people: HeldPerson[];
 }
 export type LinkState = 'waiting' | 'answered' | 'ended' | 'taken_back' | 'locked';
 export interface LinkRow {
@@ -173,6 +185,19 @@ const items = (v: unknown): unknown[] => arr(bag(v).items);
 const strs = (v: unknown): string[] => arr(v).map((x) => (typeof x === 'string' ? x : str(bag(x).text) || '')).filter(Boolean);
 const counts = (v: unknown): Record<string, number> => Object.fromEntries(Object.entries(bag(v)).map(([k, n]) => [k, num(n)]).filter(([, n]) => typeof n === 'number' && n > 0));
 
+const heldPeople = (v: unknown): HeldPerson[] =>
+  arr(v).map((h) => {
+    const b = bag(h);
+    const lv = arr(b.levels).map((x) => str(x) || '').filter(Boolean);
+    return {
+      application_id: str(b.application_id) || '',
+      name: str(b.name_label) || str(b.name) || '',
+      levels: lv.length ? lv : [str(b.level) || ''].filter(Boolean),
+      reason: str(b.reason) || '',
+      reason_text: str(b.reason_text),
+      kinds: arr(b.kinds).map((x) => str(x) || '').filter(Boolean),
+    };
+  });
 const reviewer = (v: unknown): Reviewer => {
   const b = bag(v);
   const unit = bag(b.unit);
@@ -364,7 +389,8 @@ async function send(method: string, path: string, body: unknown, guest: boolean)
   } catch {
     /* not JSON */
   }
-  return { status: res.status, body: json };
+  const ra = Number(res.headers.get('Retry-After'));
+  return { status: res.status, body: json, retryAfter: Number.isFinite(ra) && ra > 0 ? ra : undefined };
 }
 async function call(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, guest = false): Promise<unknown> {
   const r = await send(method, path, body, guest);
@@ -372,15 +398,15 @@ async function call(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown
     // A guest has no staff session: a 401 on a guest route is the guest page's own business, never a sign-out.
     if (!guest) reportStatus(r.status, path);
     const e = bag(bag(r.body).error);
-    throw new GuestError(r.status, str(e.code) || 'server_error', str(e.message) || 'Something went wrong on the server. Try again shortly.', str(e.field) || undefined, str(e.reason) || undefined);
+    throw new GuestError(r.status, str(e.code) || 'server_error', str(e.message) || 'Something went wrong on the server. Try again shortly.', str(e.field) || undefined, str(e.reason) || undefined, r.retryAfter);
   }
   return r.body;
 }
 /** An error that keeps the server's `field`, and its `reason` when it names why a link was refused (locked, ended, taken_back, wrong_password). */
 export class GuestError extends FieldError {
   reason?: string;
-  constructor(status: number, code: string, message: string, field?: string, reason?: string) {
-    super(status, code, message, field);
+  constructor(status: number, code: string, message: string, field?: string, reason?: string, retryAfter?: number) {
+    super(status, code, message, field, retryAfter);
     this.reason = reason;
   }
 }
@@ -399,6 +425,7 @@ export const share = {
       people: num(b.people),
       made: num(b.made),
       held: num(b.held),
+      held_people: heldPeople(b.held_people),
       counts: counts(level ? mine.counts : b.counts),
     };
   },
@@ -409,12 +436,12 @@ export const share = {
   // step 13
   recipients: async (jobId: string): Promise<Recipients> => {
     const b = bag(await call('GET', `/api/jobs/${jobId}/recipients`));
-    return { levels: arr(b.levels).map((l) => str(l) || '').filter(Boolean), default_level: str(b.default_level), items: items(b).map(routeStep) };
+    return { levels: arr(b.levels).map((l) => str(l) || '').filter(Boolean), default_level: str(b.default_level), items: items(b).map(routeStep), held_people: heldPeople(b.held_people) };
   },
   reviewers: async (unitId?: string): Promise<Reviewer[]> => items(await call('GET', `/api/reviewers${unitId ? `?unit_id=${enc(unitId)}` : ''}`)).map(reviewer),
   makeLink: async (jobId: string, reviewerId: string, level: Level, expiresInDays?: number): Promise<MadeLink> => {
     const b = bag(await call('POST', `/api/jobs/${jobId}/links`, { reviewer_id: reviewerId, level, ...(expiresInDays ? { expires_in_days: expiresInDays } : {}) }));
-    return { id: str(b.id) || '', url: str(b.url) || '', password: str(b.password) || '', level: str(b.level) || level, ends_at: str(b.ends_at) || '' };
+    return { id: str(b.id) || '', url: str(b.url) || '', password: str(b.password) || '', level: str(b.level) || level, ends_at: str(b.ends_at) || '', held_people: heldPeople(b.held_people) };
   },
   links: async (f: { job_id?: string } = {}): Promise<List<LinkRow>> => {
     const b = await call('GET', `/api/links${f.job_id ? `?job_id=${enc(f.job_id)}` : ''}`);

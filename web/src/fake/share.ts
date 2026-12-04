@@ -1,12 +1,17 @@
 // Fake routes for steps 12 to 16 (sharing a shortlist). Fake mode only. `server.ts` calls into this file at three places:
 // `guestRoute` (no sign-in), `shareRoute` (signed in) and `shareHome` (two numbers on the home page).
 // Same shapes and the same refusals as `.agents/docs/architecture/api.md`, slice B, with data for both clients.
-type Reply = { status: number; body: unknown };
+type Reply = { status: number; body: unknown; retryAfter?: number };
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
 const err = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): Reply => ({ status, body: { error: { code, message, ...extra } } });
 const notFound = () => err(404, 'not_found', 'Nothing found.');
 const uid = () => crypto.randomUUID();
 const HOUR = 3600_000;
+// Test hook: sessionStorage `fakeHeld` set holds back the first shortlisted person, like the real server for a CV with no identity step yet.
+const heldNow = (rows: any[], levels: string[]) =>
+  sessionStorage.getItem('fakeHeld') && rows[0]
+    ? [{ application_id: rows[0].id, name_label: rows[0].card?.name || 'Name not found', level: levels[0], levels, reason: 'identity_step_missing', reason_text: 'Identity has not been hidden for this CV yet.', kinds: [] }]
+    : [];
 const iso = (ms: number) => new Date(ms).toISOString();
 
 type Answer = { value: 'yes' | 'hold' | 'no'; comment: string; at: string };
@@ -28,7 +33,7 @@ type Link = {
   people: string[]; // application ids on the link
   answers: Record<string, Answer>;
 };
-const S: { links: Link[]; mail: any[]; seeded: boolean; guest: string | null; hidden: Record<string, string[]> } = { links: [], mail: [], seeded: false, guest: null, hidden: {} };
+const S: { links: Link[]; mail: any[]; seeded: boolean; guest: string | null; hidden: Record<string, string[]>; wrongCodes: number[] } = { links: [], mail: [], seeded: false, guest: null, hidden: {}, wrongCodes: [] };
 
 // ---------- who checks what: a reviewer per unit, from the unit's name (the client's own routes are Settings rows) ----------
 const FIRST = ['Lan', 'Minh', 'Hanh', 'Duc', 'Thu', 'Quang', 'Mai', 'Phong', 'Linh', 'Tuan', 'Priya', 'Daniel', 'Aiko', 'Marta', 'Owen', 'Sara'];
@@ -186,7 +191,14 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
   seed(D);
   if (p === '/guest/open' && method === 'POST') {
     const l = S.links.find((x) => x.code === String(body?.code || '').trim());
-    if (!l) return refused('wrong');
+    if (typeof body?.code !== 'string' || typeof body?.password !== 'string') return err(422, 'bad_request', 'The link code and the password are text.');
+    // The real server counts unknown codes per address: 20 in 10 minutes, then 429 with Retry-After.
+    S.wrongCodes = S.wrongCodes.filter((t) => Date.now() - t < 600_000);
+    if (S.wrongCodes.length >= 20) return { ...err(429, 'slow_down', 'Too many wrong links from this address. Wait 10 minutes and try again.'), retryAfter: 600 };
+    if (!l) {
+      S.wrongCodes.push(Date.now());
+      return refused('wrong');
+    }
     const st = stateOf(l);
     if (st === 'taken_back') return refused('taken_back');
     if (st === 'locked') return refused('locked');
@@ -280,8 +292,9 @@ export function shareRoute(D: any, user: any, method: string, p: string, q: URLS
     const total: Record<string, number> = {};
     for (const r of rows) for (const [k, n] of Object.entries(perPerson(r.id, level))) total[k] = (total[k] || 0) + n;
     D.events.unshift({ id: uid(), at: iso(Date.now()), name: 'share.view_made', actor_kind: 'user', actor_role: user.role, job_id: j.id, details: { level, people: rows.length }, _client: ck, _unit: j._unit });
-    const levels = [{ level, made: rows.length, held: 0, counts: total }];
-    return ok({ job_id: j.id, default_level: level, levels, people: rows.length, made: rows.length, held: 0, counts: total, ai_calls: 0 });
+    const held = heldNow(rows, [level]);
+    const levels = [{ level, made: rows.length - held.length, held: held.length, counts: total }];
+    return ok({ job_id: j.id, default_level: level, levels, people: rows.length, made: rows.length - held.length, held: held.length, held_people: held, counts: total, ai_calls: 0 });
   }
   if ((m = p.match(/^\/jobs\/([^/]+)\/shortlist$/)) && method === 'GET') {
     const j = jobOf(D, user, m[1]);
@@ -304,7 +317,7 @@ export function shareRoute(D: any, user: any, method: string, p: string, q: URLS
       const r = l && row(D, l);
       return { ...s, link: r ? { id: r.id, state: r.state, status: r.status, sent_at: r.sent_at, ends_at: r.ends_at } : null };
     });
-    return ok({ job: { id: j.id, title: j.title }, unit: j.unit, shortlisted: shortlisted(D, j.id).length, items, total: items.length, levels: user.session.client.link_levels || [], default_level: (user.session.client.link_levels || [])[0] || null });
+    return ok({ job: { id: j.id, title: j.title }, unit: j.unit, shortlisted: shortlisted(D, j.id).length, items, total: items.length, levels: user.session.client.link_levels || [], default_level: (user.session.client.link_levels || [])[0] || null, held_people: heldNow(shortlisted(D, j.id), [(user.session.client.link_levels || [])[0]].filter(Boolean)) });
   }
   if (p === '/reviewers' && method === 'GET') {
     const word = ROLE_WORD[ck] || 'Manager';
@@ -332,7 +345,7 @@ export function shareRoute(D: any, user: any, method: string, p: string, q: URLS
     S.mail.unshift({ id: uid(), kind: 'password', to: l.reviewer.label, body: `Password for the shortlist "${j.title}": ${pw}`, at: iso(Date.now()) });
     S.mail.unshift({ id: uid(), kind: 'link', to: l.reviewer.label, body: `A shortlist is ready for your review: ${url}`, at: iso(Date.now()) });
     event(D, user, l, 'link.made', { level: l.level, people: l.people.length });
-    return ok({ id: l.id, url, password: pw, level: l.level, ends_at: l.ends_at, sent_at: l.sent_at, people: l.people.length, reviewer: { id: l.reviewer.id, label: l.reviewer.label } }, 201);
+    return ok({ id: l.id, url, password: pw, level: l.level, ends_at: l.ends_at, sent_at: l.sent_at, people: l.people.length, held: heldNow(rows, [l.level]).length, held_people: heldNow(rows, [l.level]), reviewer: { id: l.reviewer.id, label: l.reviewer.label } }, 201);
   }
   if (p === '/links' && method === 'GET') {
     let ls = visibleLinks(D, user);
