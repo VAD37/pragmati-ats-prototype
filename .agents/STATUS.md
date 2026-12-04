@@ -1,51 +1,61 @@
 # Status
 
-Updated: 4 Dec 2026, by setup. Round: 0.
+Updated: 4 Dec 2026, by the orchestrator. Round: 002, wave 1 running.
 
 ## Now
 
-Workspace is set up. No product work has started. Nothing is waiting on the owner: `DONE.md` stands in for the plan.
+Speed mode (owner, 4 Dec): the role loop is plan then build, stage 1 got one round, and the build started beside its open lines. See the last rows of `decisions.md`.
 
-Stage: 1, Contract. Exit lines true: 0. No clock deadlines (owner, 4 Dec).
+Stage: 1 and 2 overlap. Stage 1 exit lines true: 3 of 9 (lines 2, 3, 7). Stage 2 exit lines true: 0 of 3.
 
-Round 000, flow triage, is done. `DONE.md` is in its fourth version, from the owner's feedback of 4 Dec: picks CB-F4 + SI-F4, CB-F3 + CB-F5, SI-F5 + SI-F7; 23 must steps, renumbered; the old system is not shown; notes and tags, a home page and a golden set are in. Stage 1 now starts with the security design: the architecture owner writes it and the security owner attacks it on paper, both on Fable. Every role brings its checks up to date at its next plan step. Round 001 can start.
+Round 001 is done. On file and pushed: the 23 criteria, the selection sheet and 3 flow sheets (`docs/product/`); the system map, tables, security design, routes, events, mocks and decision notes 001 to 008 (`docs/architecture/`, `docs/decisions/`); the AI contract with a measured spike (`docs/ai/`, `evals/`); the check command (`node tests/checks/run.mjs`). Check output: `runs/001-contract/checks.md`.
 
-Readiness review, 4 Dec. The owner set what success is (`DONE.md` section 1): workflows run end to end, screens read like a person wrote them, and 10 to 40% wrong on mock data is acceptable. Stage 3 is now three slices, each tagged when it passes. Stage 1 gets two rounds, then the build starts. The site is public with no passcode. Checks that differed from `DONE.md` were brought in line, and the user tester's budgets follow the new step numbers. The list is at the bottom of `decisions.md`.
+Round 002, wave 1, is running (`runs/002-skeleton-and-slice-a/plan.md`): platform (compose, image, `app/` core, deploy), data (`db/`), UI (`web/`), security (attack on paper), product (criteria fixes, messages). Test data from round 001 is still writing `fixtures/`.
 
-Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Findings no check caught: 0. Inbox items open: 0. Must steps parked: 0. Usage: about 13%, pause at 30%.
+Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Findings no check caught: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 1. AI spend: $0.0074 of $10. Usage: 17%, pause at 30%.
+
+Push and deploy work: a pushed commit is live in about a minute (`node scripts/deploy-check.mjs`). The live site still shows the placeholder page until the platform agent's first push.
 
 ## Scoreboard
 
-Filled from check output only. "Parked" means the stuck rule was used.
+From `node tests/checks/run.mjs`, 4 Dec, after round 001. A check with no script counts as a fail, so most fails mean "no script yet".
 
 | Group | Role | Checks | Pass | Fail | Parked | Change since last round |
 |---|---|---|---|---|---|---|
-| Build | Product | 4 | 0 | 0 | 0 | not run |
-| Build | Architecture | 7 | 0 | 0 | 0 | not run |
-| Build | Data | 5 | 0 | 0 | 0 | not run |
-| Build | Backend | 6 | 0 | 0 | 0 | not run |
-| Build | UI | 10 | 0 | 0 | 0 | not run |
-| Build | AI evaluation | 10 | 0 | 0 | 0 | not run |
-| Build | Test data | 9 | 0 | 0 | 0 | not run |
-| Measure and ship | Telemetry | 6 | 0 | 0 | 0 | not run |
-| Measure and ship | Infra | 6 | 0 | 0 | 0 | not run |
-| Check cold | Test | 7 | 0 | 0 | 0 | not run |
-| Check cold | Security | 10 | 0 | 0 | 0 | not run |
-| Check cold | Reviewer | 11 | 0 | 0 | 0 | not run |
-| Check cold | User tester | 10 | 0 | 0 | 0 | not run |
-| Story | Demo and validation | 5 | 0 | 0 | 0 | not run |
+| Run | Orchestrator | 10 | 0 | 10 | 0 | no earlier run |
+| Build | Product | 4 | 0 | 4 | 0 | no earlier run |
+| Build | Architecture | 14 | 0 | 14 | 0 | no earlier run |
+| Build | Data | 5 | 0 | 5 | 0 | no earlier run |
+| Build | Backend | 6 | 0 | 6 | 0 | no earlier run |
+| Build | UI | 10 | 0 | 10 | 0 | no earlier run |
+| Build | AI evaluation | 16 | 0 | 16 | 0 | no earlier run |
+| Build | Test data | 15 | 0 | 14 | 1 | no earlier run |
+| Measure and ship | Telemetry | 6 | 0 | 6 | 0 | no earlier run |
+| Measure and ship | Infra | 6 | 0 | 6 | 0 | no earlier run |
+| Check cold | Test | 8 | 3 | 5 | 0 | no earlier run |
+| Check cold | Security | 10 | 0 | 10 | 0 | no earlier run |
+| Check cold | Reviewer | 11 | 0 | 11 | 0 | no earlier run |
+| Check cold | User tester | 10 | 0 | 10 | 0 | no earlier run |
+| Story | Demo and validation | 5 | 0 | 5 | 0 | no earlier run |
+
+Totals: 136 checks, 3 pass, 132 fail, 1 parked.
 
 ## Next
 
-1. Commit and push the workspace as it stands: about 30 files are not in git yet. Then start round 001 on the nine stage 1 exit lines in `STAGES.md`. Stage 1 gets two rounds. Inputs from round 000: `runs/000-flow-triage/review-report.md` (scores, number checks) and `cv-sources.md` (the mix of the 100 generated CVs).
-2. Product owner writes the selection sheet, the 3 flow sheets and one testable criterion per must step in `DONE.md`.
-3. Test data designer writes the scenario list and expected results from those criteria.
-4. Architecture owner picks the stack. Test owner builds the check command.
+A new orchestrator picks up here.
+
+1. If wave 1 reports are missing from `runs/002-skeleton-and-slice-a/` (`platform-report.md`, `data-report.md`, `ui-report.md`, `security-report.md`, `product-report.md`), start that role again from its brief in the same folder. `runs/001-contract/test-data-report.md` missing: start test data again from its brief.
+2. Commit and push each finished role's folders by path. Check the deploy with `node scripts/deploy-check.mjs --path /api/health`.
+3. Join the pieces: `init` loads `db/`, the proxy serves `web/dist`, the site answers on the node. Fix what breaks before new work.
+4. Wave 2, from `runs/002-skeleton-and-slice-a/plan.md`: backend (slice A routes and work kinds: steps 1 to 9 and 11), AI (`app/ai/`, then the 10-pair golden-set pilot), test (story scripts for slice A; point stage script 1-1 at `fixtures/scenarios.md`; add architecture checks 8 to 14 to the guards list), architecture (close the holes in `security-report.md`), user tester (cold walk of slice A).
+5. When steps 2 and 5 pass on the live site with a real AI call, stage 2 is passed. When slice A passes with a cold walk and the screen gate, tag `slice-ok-A-1`.
+
+Open stage 1 lines and who closes them: 1 (scenarios: test data), 4 (contract script: test), 5 (AI contract script: test), 6 (attack on file: security, then architecture), 8 (cold read of `DONE.md` and the flow sheets: reviewer), 9 (number-check script: test).
 
 ## Conflicts
 
-Open: 0. See `conflicts.md`.
+Open: 0. Settled: 1 (free text in events). See `conflicts.md`.
 
 ## Parked
 
-Nothing.
+Nothing by the orchestrator. Test data check 1 shows parked in the check output; its role explains it in its report.
