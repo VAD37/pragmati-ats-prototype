@@ -27,10 +27,14 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `written` (`written-report.md`, done 00:52, last commit 281424a): `.agents/docs/telemetry/trace.md`, `validation/plan.md`, `clinic-hands-on.md`, `clinic-questions.md`, `change-log.md`, `demo/demo-sheet.md`, each an agent draft. 4 Impact Statements, 14 numbers: 12 projected, 2 measured with a limit. Cost per evaluation $0.000788 from the real run. Five of six clinic tasks walked to the end on live (5 to 8 clicks); Silico's upload task was blocked by an AI limit of $0 left by a story step (set back to $10 at 00:55, not walked again). Not gated. Signals: no `ui_trigger` field and no collision event; AI calls 116 against 673 on operations; 0.0 days shown for a 4-second run.
 
+`server-fix-3` (`server-fix-3-report.md`, done 01:35, live on 499b626 and seeded): the employer left in Silico's anonymous view (31); the plain client makes a job with no pay band (35); the rows left after Silico's erase were the plain client's copies of the same fixture people, fixed in the seed (36); the api's memory: malloc arenas and 40 threads, now about 205 MiB under a local load, not proved on the node (33, 38); the fence seed (30); screening time and the two cost figures (34, 37); the scoring setting; AI call counts agree. 396 SQL tests. Left: the AI check round (28). One full API run after its last fixes was not made. Not gated.
+
 Running now:
-- `server-fix-3` (from 00:32, 90 minutes): rows 31, 36, 35 first, then the api's memory, 28, 30, 34, 37 and the scoring setting.
-- Gate 4 runner (Sonnet): the story from a clean reset on the current build, on its own stack.
-- `delivery` (Opus, from 01:20, brief `delivery-brief.md`): owns the Week 3 delivery: the ledger and the one page for Artifacts 10 to 12 under `.agents/docs/delivery/`. Takes its proof from gate 4. Not published (inbox item 5).
+- Gate 4 runner (Sonnet, from 00:27): story run done on its stack, capturing examples.
+- `delivery` (Opus, from 01:20, brief `delivery-brief.md`): owns the Week 3 delivery: the ledger (49 rows) and the one page for Artifacts 10 to 12 under `.agents/docs/delivery/`. Takes its proof from gate 4. Not published (inbox item 5).
+- `server-fix-4` (from 01:38, 60 minutes): the AI check round through the product's own path, per client, in the seed (row 28, must step 8).
+- `stories-2` (from 01:38, 90 minutes): the story's test-side faults (steps 11, 17, P2, the plain client's module steps), then one clean count on the current build.
+- `wire-3` (from 01:38, 60 minutes): duration units on Numbers, the same two cost lines on both pages, the plain client's job form, tags and a note on a job (rows 29, 39), split on a real server (27).
 - A session job checks every 20 minutes for agents with no sign of life.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
