@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Ctx, Json } from './lib.ts';
 import { fail, ok, eq, storyJob, waitText, sleep, OUT } from './lib.ts';
 import { fold } from './data.ts';
-import { knownPeople, levelOf } from './s12.ts';
+import { knownPeople, linkLevelOf } from './s12.ts';
 import { evCount } from './s13.ts';
 import type { Sent } from './s13.ts';
 
@@ -16,7 +16,7 @@ export async function step14(c: Ctx): Promise<string> {
   const sent = (c.state.sent) ?? fail('no link from step 13 in this run: run steps 12 and 13 first');
   const s = sent[0];
   const j = await storyJob(c);
-  const level = levelOf(c);
+  const level = linkLevelOf(c);
   const known = knownPeople(c);
   const apps = (await c.api('GET', `/api/jobs/${j.id}/applications?shortlisted=true&limit=20`)).items;
   const names = apps.map((a: Json) => a.card.name);

@@ -33,8 +33,15 @@ export async function step7(c: Ctx): Promise<string> {
   await page.getByRole('button', { name: 'Best fit first' }).click();
   await sleep(1200);
   const shownMs = Date.now() - t0;
-  ok('the list changed with the band filter at once', JSON.stringify(strong) !== JSON.stringify(names0) && strong.length > 0, [strong.length, names0.length]);
-  ok('the band filter shows only that band', JSON.stringify(good) !== JSON.stringify(strong));
+  if (c.client.code === 'northwind') {
+    // the plain client's 49 CVs sit in one band: a band filter with no CV in it lists nobody, and the same list is shown again once it is cleared
+    const bandsNow = (await c.api('GET', `/api/jobs/${j.id}/applications?limit=1`)).bands;
+    eq('rows with the strong fit filter on', strong.length, bandsNow.strong);
+    eq('rows with the good fit filter on', good.length, bandsNow.good);
+  } else {
+    ok('the list changed with the band filter at once', JSON.stringify(strong) !== JSON.stringify(names0) && strong.length > 0, [strong.length, names0.length]);
+    ok('the band filter shows only that band', JSON.stringify(good) !== JSON.stringify(strong));
+  }
   ok('the order changed the list', JSON.stringify(missingFirst) !== JSON.stringify(names0));
   const added = num(await page.locator('.aicost .n').innerText());
   eq('AI cost added after the filters (dollars)', added, 0);

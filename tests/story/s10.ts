@@ -49,11 +49,12 @@ export async function step10(c: Ctx): Promise<string> {
   await page.keyboard.press('Escape');
   const problems: string[] = [];
   if (!noteOn) problems.push('"Write a note" in the CV menu is greyed out ("Later"), so no note can be written on a CV');
-  // a tag and a note on the job itself
-  await page.getByRole('link', { name: /Jobs/ }).first().click();
-  await page.locator('ul.cvlist').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
-  const onJobPage = await page.getByRole('button', { name: /^(Tags|Add a tag|Note|Write a note)/ }).count();
-  if (!onJobPage) problems.push('the job page has no control for a tag or a note on the job');
+  // a tag and a note on the job itself: on the story job's own page, with the CV list
+  await openJobList(c);
+  const tagCtl = await page.getByRole('button', { name: /^(Tags of this job|Add a tag)/ }).count();
+  const noteCtl = await page.getByRole('button', { name: /^(Notes on this job|Write a note)/ }).count();
+  if (!tagCtl) problems.push('the job page has no control for a tag on the job');
+  if (!noteCtl) problems.push('the job page has no control for a note on the job');
   if (problems.length) fail(`${problems.join('; ')}. (A tag on a CV and the filter by tag work: ${tagged} CV carries "${tag}".)`);
   return `tag on a CV, filter shows ${tagged}, note and job tag present ${note}`;
 }

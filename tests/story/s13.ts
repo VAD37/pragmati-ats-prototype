@@ -3,7 +3,7 @@ import type { Ctx, Json } from './lib.ts';
 import { fail, ok, eq, storyJob, waitText, sleep } from './lib.ts';
 import { menu } from './ui.ts';
 import { openJobList } from './s05.ts';
-import { levelOf } from './s12.ts';
+import { linkLevelOf } from './s12.ts';
 
 export type Sent = { label: string; level: string; url: string; password: string; code: string };
 const LEVEL_WORD: Record<string, string> = { masked: 'Masked', anonymous: 'Anonymous', original: 'Original' };
@@ -16,7 +16,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
   const dlg = page.getByRole('dialog');
   await dlg.getByText('Who checks it').waitFor();
   // the reviewers come filled in from the unit's review route; set what each one sees
-  const want = LEVEL_WORD[levelOf(c)] ?? 'Masked';
+  const want = LEVEL_WORD[linkLevelOf(c)] ?? 'Masked';
   const selects = dlg.locator('select').filter({ has: page.locator('option', { hasText: want }) });
   for (let i = 0; i < (await selects.count()); i++) {
     const s = selects.nth(i);
@@ -44,7 +44,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
 export async function step13(c: Ctx): Promise<string> {
   const { page } = c;
   const j = await storyJob(c);
-  const level = levelOf(c);
+  const level = linkLevelOf(c);
   const boxBefore = await messageCount(c);
   const linksBefore = ((await c.api('GET', `/api/links?job_id=${j.id}`)).items).length;
   c.state.openedBefore = await evCount(c, 'link.opened', j.id);

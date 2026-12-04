@@ -43,6 +43,8 @@ export async function stepP3(c: Ctx): Promise<string> {
   await menu(page, 'Operations').click();
   await page.getByRole('link', { name: 'Numbers', exact: true }).click();
   await waitText(page, /Quoted: /, 20000, 'numbers panel');
+  const items0 = ((await c.api('GET', '/api/numbers'))).items;
+  if (items0.length) await page.locator('tbody tr').first().waitFor({ timeout: 20000 });
   const items = ((await c.api('GET', '/api/numbers'))).items;
   if (c.client.code === 'northwind') { eq('lines for a client with no module', items.filter((i: Json) => i.pick !== 'anchor').length, 0); }
   if (c.client.code !== 'northwind') ok('the panel has lines', items.length >= 1, items.length);
@@ -75,8 +77,14 @@ export async function stepP3(c: Ctx): Promise<string> {
     }
     measured++;
     ok(`${it.id}: the measured number is labelled Measured`, /Measured/.test(run), run);
+    // a duration is shown in the unit that fits its size (seconds, minutes, hours, days): read the unit off the page and convert
     const shownNum = num(run);
-    eq(`${it.id}: measured number shown against the panel's value`, shownNum, Math.round(it.measured.value * 1000) / 1000);
+    const firstLine = run.split(/\n/)[0] ?? '';
+    const word = /\b(day|hour|minute|second)s?\b/i.exec(firstLine)?.[1]?.toLowerCase();
+    const perShown = word ? (UNIT_SECONDS[word + 's'] ?? 1) : null;
+    const perApi = UNIT_SECONDS[it.unit];
+    if (perShown !== null && perApi !== undefined) ok(`${it.id}: measured number shown against the panel's value (in ${word}s)`, Math.abs(shownNum * perShown - it.measured.value * perApi) <= 0.005 * perShown + 1e-9, [firstLine, it.measured.value, it.unit]);
+    else eq(`${it.id}: measured number shown against the panel's value`, shownNum, Math.round(it.measured.value * 1000) / 1000);
     // recomputed from the stored events
     const again = recompute(c, it);
     const unit = UNIT_SECONDS[it.unit] ?? 1;
@@ -84,6 +92,6 @@ export async function stepP3(c: Ctx): Promise<string> {
     if (again === null || Number.isNaN(again) || Math.abs(again - it.measured.value) > Math.max(tol, it.measured.value * 0.001)) bad.push(`${it.id}: shown ${it.measured.value}, recomputed ${again}`);
   }
   eq('measured numbers that differ from a recount of the stored events', bad.join('; '), '');
-  ok('something was measured in this story', measured >= 4, { measured, notMeasured });
+  ok('something was measured in this story', c.client.code === 'northwind' ? items.length === 0 : measured >= 4, { measured, notMeasured });
   return `${items.length} lines (${measured} measured, ${notMeasured} not measured yet, ${projections} with a projection under its own label); today is Quoted and target is Target in every line; each measured number equals a recount from stored events and rows`;
 }

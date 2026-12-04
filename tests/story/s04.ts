@@ -10,7 +10,7 @@ export async function step4(c: Ctx): Promise<string> {
   const { page } = c;
   const j = await storyJob(c);
   const runs = ((await c.api('GET', `/api/runs?job_id=${j.id}&kind=upload&limit=100`)).items);
-  ok('runs of step 2 exist', runs.length === 7, runs.length);
+  ok('runs of step 2 exist', runs.length === (c.client.code === 'northwind' ? 1 : 7), runs.length);
 
   // one event per CV read, with counts by kind; the AI sees the masked text only
   let cvs = 0; let scanned = 0; const left: string[] = []; const kinds = new Set<string>();

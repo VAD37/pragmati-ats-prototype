@@ -6,6 +6,8 @@ import type { ManifestRow } from './data.ts';
 import { openJobList } from './s05.ts';
 
 export const levelOf = (c: Ctx): 'masked' | 'anonymous' => (c.client.fixture === 'bank' ? 'masked' : 'anonymous');
+/** The level the client sends a shortlist at: Silico's module sets the anonymous level; the bank and a client with no module send it masked. */
+export const linkLevelOf = (c: Ctx): 'masked' | 'anonymous' => (c.client.code === 'silico' ? 'anonymous' : 'masked');
 const word = (l: string): string => (l === 'masked' ? 'Masked' : 'Anonymous');
 
 /** CVs of this client's tracked set by folded name, so a shortlisted person can be scanned for the details planted in their CV. */
