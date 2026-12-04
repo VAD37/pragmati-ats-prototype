@@ -616,6 +616,7 @@ CREATE TABLE links (
   taken_back_at    timestamptz,
   confirmed_at     timestamptz,
   made_by          uuid REFERENCES users(id) ON DELETE SET NULL,
+  sender_box       text,                                      -- the sender's mock message box: where notices go (not readable by a user)
   created_at       timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, client_id),
   FOREIGN KEY (job_id, client_id)      REFERENCES jobs(id, client_id)      ON DELETE CASCADE,
@@ -674,6 +675,38 @@ CREATE TABLE link_answers (
   FOREIGN KEY (person_id, client_id)      REFERENCES persons(id, client_id)      ON DELETE CASCADE
 );
 CREATE INDEX link_answers_person ON link_answers (person_id);
+
+-- The feed (DONE default 73): what happened lately, made from stored events by the outbox listener `feed`.
+-- It holds ids, a kind and the event's own details (no personal data, events.md). Read by a user through the
+-- same row filters as events.
+CREATE TABLE notifications (
+  id          bigserial PRIMARY KEY,
+  client_id   uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  unit_id     uuid,
+  job_id      uuid,
+  run_id      uuid,
+  link_id     uuid,
+  event_id    bigint NOT NULL UNIQUE,
+  kind        text NOT NULL CHECK (kind ~ '^[a-z_]{1,40}$'),
+  at          timestamptz NOT NULL,
+  details     jsonb NOT NULL DEFAULT '{}',
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX notifications_client ON notifications (client_id, id DESC);
+
+-- How far a user has looked at the feed (the bell's count).
+CREATE TABLE notification_seen (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  client_id  uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  seen_upto  bigint NOT NULL DEFAULT 0
+);
+
+-- The outbox: one cursor per listener over the events table (app/core/outbox.py). Functions only.
+CREATE TABLE outbox_cursors (
+  listener       text PRIMARY KEY,
+  last_event_id  bigint NOT NULL DEFAULT 0,
+  updated_at     timestamptz NOT NULL DEFAULT now()
+);
 
 -- Runs and work
 CREATE TABLE run_items (
@@ -1262,6 +1295,9 @@ CREATE POLICY u ON tag_links TO r_user USING (client_id = ctx_client() AND unit_
 CREATE POLICY u ON links        TO r_user USING (client_id = ctx_client() AND job_visible(job_id));
 CREATE POLICY u ON shared_views TO r_user USING (client_id = ctx_client() AND job_visible(job_id) AND person_visible(person_id));
 CREATE POLICY u ON link_answers TO r_user USING (client_id = ctx_client() AND job_visible(job_id) AND person_visible(person_id));
+CREATE POLICY u ON notifications TO r_user USING (client_id = ctx_client()
+  AND (job_id IS NULL OR job_visible(job_id)) AND (unit_id IS NULL OR unit_id = ANY (ctx_units())));
+CREATE POLICY u ON notification_seen TO r_user USING (client_id = ctx_client() AND user_id = ctx_user());
 
 -- Runs
 CREATE POLICY u ON runs TO r_user USING (client_id = ctx_client()
@@ -1316,6 +1352,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON notes, tags, tag_links, shared_views, re
 GRANT SELECT (id, client_id, job_id, level, reviewer_id, reviewer_role, wrong_tries, state, sent_at, ends_at,
               first_opened_at, taken_back_at, confirmed_at, made_by, created_at) ON links TO r_user;
 GRANT SELECT ON link_answers TO r_user;       -- links and answers are written by link functions
+GRANT SELECT ON notifications TO r_user;      -- written by feed_put only
+GRANT SELECT, INSERT, UPDATE ON notification_seen TO r_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON runs TO r_user;
 GRANT SELECT, INSERT ON run_uploads TO r_user;
 GRANT SELECT ON run_items TO r_user;
@@ -1583,7 +1621,8 @@ BEGIN
 END $$;
 
 -- Makes a link. Returns its id. Writes link.made. The API writes the two message.sent events.
-CREATE FUNCTION link_make(p_job_id uuid, p_reviewer_id uuid, p_level text, p_code_hash text, p_pw_hash text, p_pw_salt text)
+CREATE FUNCTION link_make(p_job_id uuid, p_reviewer_id uuid, p_level text, p_code_hash text, p_pw_hash text, p_pw_salt text,
+                          p_box text DEFAULT NULL, p_hours int DEFAULT NULL)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE c uuid := ctx_client(); r reviewers; hours int; lid uuid; ends timestamptz; people int;
 BEGIN
@@ -1592,12 +1631,14 @@ BEGIN
   SELECT * INTO r FROM reviewers WHERE id = p_reviewer_id AND client_id = c;
   IF NOT FOUND THEN RAISE EXCEPTION 'reviewer_not_found' USING ERRCODE = 'P0002'; END IF;
   IF NOT _level_offered(c, p_level) THEN RAISE EXCEPTION 'level_not_offered' USING ERRCODE = '42501'; END IF;
-  hours := coalesce((SELECT (value #>> '{}')::int FROM settings WHERE client_id = c AND key = 'link_hours'), 72);
+  -- The sender may set when the link ends (1 hour to 60 days); else the client's own setting, 72 hours.
+  IF p_hours IS NOT NULL AND (p_hours < 1 OR p_hours > 1440) THEN RAISE EXCEPTION 'link_hours_bad' USING ERRCODE = '22023'; END IF;
+  hours := coalesce(p_hours, (SELECT (value #>> '{}')::int FROM settings WHERE client_id = c AND key = 'link_hours'), 72);
   ends := now() + make_interval(hours => hours);
   INSERT INTO links (client_id, job_id, level, reviewer_id, reviewer_role, code_hash, pw_hash, pw_salt,
-                     people_key, sent_at, ends_at, made_by)
+                     people_key, sent_at, ends_at, made_by, sender_box)
   VALUES (c, p_job_id, p_level, r.id, r.role, p_code_hash, p_pw_hash, p_pw_salt,
-          uuid_send(gen_random_uuid()), now(), ends, ctx_user())
+          uuid_send(gen_random_uuid()), now(), ends, ctx_user(), nullif(left(coalesce(p_box, ''), 64), ''))
   RETURNING id INTO lid;
   SELECT count(*) INTO people FROM applications a
     JOIN shared_views sv ON sv.application_id = a.id AND sv.level = p_level
@@ -1740,6 +1781,92 @@ BEGIN
                        jsonb_build_object('value', p_value, 'comment_chars', coalesce(length(p_comment), 0)),
                        l.job_id, NULL, l.id, NULL, NULL, NULL, NULL, 'guest', l.reviewer_role);
   RETURN 'ok';
+END $$;
+
+-- What the reviewer's page shows around the people: the job title, the level, when it ends, the client's name and
+-- brand, and who the link was made for.
+CREATE FUNCTION guest_info()
+RETURNS TABLE (job_title text, level text, ends_at timestamptz, client_name text, brand jsonb, reviewer_label text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE l links := _guest_link();
+BEGIN
+  RETURN QUERY
+    SELECT j.title, l.level, l.ends_at, c.name,
+           (SELECT s.value FROM settings s WHERE s.client_id = l.client_id AND s.key = 'brand'), rv.label
+    FROM jobs j JOIN clients c ON c.id = l.client_id LEFT JOIN reviewers rv ON rv.id = l.reviewer_id
+    WHERE j.id = l.job_id;
+END $$;
+
+-- Outbox ----------------------------------------------------------------
+-- The next events after a listener's cursor, those with a name it subscribed to; the cursor moves past everything
+-- looked at. The cursor row is locked, so two workers never take the same event. An event stored less than 3 seconds
+-- ago may belong to a transaction that has not committed: it waits (events are short transactions). p_replay false:
+-- a listener new to the table starts at the newest event.
+CREATE FUNCTION outbox_take(p_listener text, p_names text[], p_limit int DEFAULT 100, p_replay boolean DEFAULT true)
+RETURNS TABLE (id bigint, at timestamptz, client_id uuid, unit_id uuid, job_id uuid, run_id uuid, link_id uuid,
+               name text, details jsonb)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE last_id bigint; upto bigint;
+BEGIN
+  IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  INSERT INTO outbox_cursors (listener, last_event_id)
+  VALUES (p_listener, CASE WHEN p_replay THEN 0 ELSE coalesce((SELECT max(e.id) FROM events e), 0) END)
+  ON CONFLICT (listener) DO NOTHING;
+  SELECT c.last_event_id INTO last_id FROM outbox_cursors c WHERE c.listener = p_listener FOR UPDATE;
+  SELECT max(x.id) INTO upto FROM (SELECT e.id FROM events e
+    WHERE e.id > last_id AND e.at < now() - interval '3 seconds' ORDER BY e.id LIMIT greatest(p_limit, 1)) x;
+  IF upto IS NULL THEN RETURN; END IF;
+  UPDATE outbox_cursors c SET last_event_id = upto, updated_at = now() WHERE c.listener = p_listener;
+  RETURN QUERY
+    SELECT e.id, e.at, e.client_id, e.unit_id, e.job_id, e.run_id, e.link_id, e.name, e.details
+    FROM events e WHERE e.id > last_id AND e.id <= upto AND e.name = ANY (p_names) ORDER BY e.id;
+END $$;
+
+-- Does this client have the module that owns a listener? (DONE default 83: the mock email and notification listener
+-- is a module of both clients.) Reads the module list when it is built (server-m's client_modules); with no such
+-- table, or a table that cannot be read this way, every client has it.
+CREATE FUNCTION outbox_module_on(p_client uuid, p_module text) RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE yes boolean;
+BEGIN
+  IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  IF to_regclass('public.client_modules') IS NULL THEN RETURN true; END IF;
+  EXECUTE 'SELECT EXISTS (SELECT 1 FROM client_modules WHERE client_id = $1 AND module = $2)' INTO yes USING p_client, p_module;
+  RETURN yes;
+EXCEPTION WHEN OTHERS THEN
+  RETURN true;
+END $$;
+
+-- One feed row for one event. The same event twice is one row.
+CREATE FUNCTION feed_put(p_event bigint, p_kind text, p_client uuid, p_unit uuid, p_job uuid, p_run uuid, p_link uuid,
+                         p_at timestamptz, p_details jsonb) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  INSERT INTO notifications (client_id, unit_id, job_id, run_id, link_id, event_id, kind, at, details)
+  VALUES (p_client, p_unit, p_job, p_run, p_link, p_event, p_kind, p_at, coalesce(p_details, '{}'))
+  ON CONFLICT (event_id) DO NOTHING;
+END $$;
+
+-- What the mail listener needs about one link: the sender's box, the job's title, who it went to, and how far the
+-- answers are.
+CREATE FUNCTION outbox_link_info(p_link uuid)
+RETURNS TABLE (sender_box text, job_title text, reviewer_label text, people int, answered int,
+               notified_opened boolean, notified_answered boolean)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+BEGIN
+  IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  RETURN QUERY
+    SELECT l.sender_box, j.title, rv.label,
+           (SELECT count(*)::int FROM applications a WHERE a.job_id = l.job_id AND a.shortlisted),
+           (SELECT count(*)::int FROM link_answers la WHERE la.link_id = l.id),
+           EXISTS (SELECT 1 FROM events e WHERE e.link_id = l.id AND e.name = 'message.sent' AND e.details ->> 'kind' = 'notice_opened'),
+           EXISTS (SELECT 1 FROM events e WHERE e.link_id = l.id AND e.name = 'message.sent' AND e.details ->> 'kind' = 'notice_answered')
+    FROM links l JOIN jobs j ON j.id = l.job_id LEFT JOIN reviewers rv ON rv.id = l.reviewer_id
+    WHERE l.id = p_link AND l.client_id = ctx_client();
 END $$;
 
 -- Queue -----------------------------------------------------------------
@@ -2239,9 +2366,11 @@ GRANT EXECUTE ON FUNCTION event_add(text, jsonb, uuid, uuid, uuid, int, uuid, te
   TO r_gate, r_user, r_guest, r_jobs, r_ai, r_module;
 GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean), session_end(text), session_users(),
                           link_gate(text), link_result(uuid, boolean, text), guest_session_get(text) TO r_gate;
-GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text), link_take_back(uuid), link_confirm(uuid),
+GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text, text, int), link_take_back(uuid), link_confirm(uuid),
                           run_stop(uuid) TO r_user;
-GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text) TO r_guest;
+GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text), guest_info() TO r_guest;
+GRANT EXECUTE ON FUNCTION outbox_take(text, text[], int, boolean), feed_put(bigint, text, uuid, uuid, uuid, uuid, uuid, timestamptz, jsonb),
+                          outbox_link_info(uuid), outbox_module_on(uuid, text) TO r_jobs;
 GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
@@ -2278,6 +2407,119 @@ BEGIN
       FOREIGN KEY (person_id) REFERENCES public.persons(id) ON DELETE CASCADE;
   END IF;
 END $$;
+
+-- round 003 server-c begin
+-- Settings that edit (DONE.md default 63), reuse of held CVs (default 76), operations numbers (P2).
+-- Every function checks its caller like the others in section 10: a signed-in user of the client, rows the filters show.
+
+INSERT INTO event_keys (name, key, type) VALUES
+ ('settings.changed','area','code'),('settings.changed','change','code'),('settings.changed','key','code'),('settings.changed','count','num'),
+ ('import.started','module','code'),('import.started','source_id','code'),('import.started','files','num'),('import.started','repeats','num'),
+ ('held.applied','cvs','num'),('held.applied','open_criteria','num'),('held.applied','ai_calls','num');
+
+-- The lists a client's own words and routes live in are edited in the product, live. Rows only: no function needed.
+GRANT INSERT, UPDATE, DELETE ON settings, sources, reviewers, review_routes TO r_user;
+
+-- A new unit. Under a unit the caller has, it is theirs through the tree; at the top, the creator is given it, so the
+-- creator can see what they made. Never above someone else's unit: the unit wall stays.
+CREATE FUNCTION unit_make(p_name text, p_kind text, p_parent uuid DEFAULT NULL) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); nid uuid; nm text := btrim(coalesce(p_name, ''));
+BEGIN
+  PERFORM _need_user();
+  IF nm = '' OR length(nm) > 80 THEN RAISE EXCEPTION 'unit_name_bad' USING ERRCODE = '22023'; END IF;
+  IF p_parent IS NOT NULL AND NOT (p_parent = ANY (ctx_units())) THEN
+    RAISE EXCEPTION 'unit_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  INSERT INTO units (client_id, code, name, kind, parent_id)
+  VALUES (c, 'u_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 14), nm, p_kind, p_parent)
+  RETURNING id INTO nid;
+  IF p_parent IS NULL THEN
+    INSERT INTO user_units (user_id, unit_id, client_id) VALUES (ctx_user(), nid, c);
+  END IF;
+  RETURN nid;
+END $$;
+
+-- Rename, change the kind, or move a unit the caller sees. After a move the caller must still see it.
+CREATE FUNCTION unit_edit(p_id uuid, p_name text, p_kind text, p_parent uuid, p_set_parent boolean) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); u units; nm text := btrim(coalesce(p_name, ''));
+BEGIN
+  PERFORM _need_user();
+  SELECT * INTO u FROM units WHERE id = p_id AND client_id = c FOR UPDATE;
+  IF NOT FOUND OR NOT (u.id = ANY (ctx_units())) THEN RAISE EXCEPTION 'unit_not_found' USING ERRCODE = 'P0002'; END IF;
+  IF p_name IS NOT NULL AND (nm = '' OR length(nm) > 80) THEN RAISE EXCEPTION 'unit_name_bad' USING ERRCODE = '22023'; END IF;
+  IF p_set_parent AND p_parent IS NOT NULL AND NOT (p_parent = ANY (ctx_units())) THEN
+    RAISE EXCEPTION 'unit_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  UPDATE units SET name = CASE WHEN p_name IS NULL THEN name ELSE nm END, kind = coalesce(p_kind, kind),
+                   parent_id = CASE WHEN p_set_parent THEN p_parent ELSE parent_id END
+  WHERE id = u.id;
+  IF NOT (u.id = ANY (user_unit_ids(ctx_user()))) THEN RAISE EXCEPTION 'unit_not_yours' USING ERRCODE = '23514'; END IF;
+END $$;
+
+-- Remove a unit that holds nothing: no jobs, notes, tags, runs or units below it.
+CREATE FUNCTION unit_drop(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client();
+BEGIN
+  PERFORM _need_user();
+  IF NOT EXISTS (SELECT 1 FROM units WHERE id = p_id AND client_id = c) OR NOT (p_id = ANY (ctx_units())) THEN
+    RAISE EXCEPTION 'unit_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  IF EXISTS (SELECT 1 FROM units WHERE parent_id = p_id) OR EXISTS (SELECT 1 FROM jobs WHERE unit_id = p_id)
+     OR EXISTS (SELECT 1 FROM notes WHERE unit_id = p_id) OR EXISTS (SELECT 1 FROM tag_links WHERE unit_id = p_id)
+     OR EXISTS (SELECT 1 FROM runs WHERE unit_id = p_id) THEN
+    RAISE EXCEPTION 'unit_in_use' USING ERRCODE = '23503';
+  END IF;
+  DELETE FROM units WHERE id = p_id;
+END $$;
+
+-- A reapply run's items: the held CVs the caller may see, one item each, in stage identity_hidden (as a rescreen's).
+CREATE FUNCTION run_add_items(p_run uuid, p_cv_ids uuid[]) RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE n int; base int;
+BEGIN
+  PERFORM _need_user();
+  IF NOT run_visible(p_run) OR NOT EXISTS (SELECT 1 FROM runs WHERE id = p_run AND kind = 'reapply') THEN
+    RAISE EXCEPTION 'run_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT coalesce(max(no), 0) INTO base FROM run_items WHERE run_id = p_run;
+  INSERT INTO run_items (run_id, client_id, no, cv_id, stage)
+  SELECT p_run, ctx_client(), base + row_number() OVER (ORDER BY c.created_at, c.id), c.id, 'identity_hidden'
+  FROM cvs c WHERE c.id = ANY (p_cv_ids) AND c.client_id = ctx_client() AND person_visible(c.person_id);
+  GET DIAGNOSTICS n = ROW_COUNT;
+  UPDATE runs SET total = (SELECT count(*) FROM run_items WHERE run_id = p_run) WHERE id = p_run;
+  RETURN n;
+END $$;
+
+-- The queue as the operations page shows it: this client's waiting and running work, and what failed in the last day.
+CREATE FUNCTION ops_work_counts() RETURNS TABLE (kind text, state text, n bigint)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  PERFORM _need_user();
+  RETURN QUERY SELECT w.kind, w.state, count(*) FROM work w
+    WHERE w.client_id = ctx_client() AND (w.state IN ('ready', 'running') OR w.created_at > now() - interval '1 day')
+    GROUP BY w.kind, w.state;
+END $$;
+
+-- What a source has to bring that this client does not hold: the hash of every file the client holds, whatever unit
+-- it is in. Hashes only; the caller learns a count of what is left, never who or where.
+CREATE FUNCTION client_file_hashes() RETURNS SETOF text
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  PERFORM _need_user();
+  RETURN QUERY SELECT c.file_hash FROM cvs c WHERE c.client_id = ctx_client();
+END $$;
+
+-- When the people of a source agreed to be held, as the source's own default (empty: the time of the upload).
+ALTER TABLE sources ADD COLUMN consent_default timestamptz;
+
+REVOKE EXECUTE ON FUNCTION unit_make(text, text, uuid), unit_edit(uuid, text, text, uuid, boolean), unit_drop(uuid),
+                           run_add_items(uuid, uuid[]), ops_work_counts(), client_file_hashes() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION unit_make(text, text, uuid), unit_edit(uuid, text, text, uuid, boolean), unit_drop(uuid),
+                          run_add_items(uuid, uuid[]), ops_work_counts(), client_file_hashes() TO r_user;
+-- round 003 server-c end
 
 -- round 003 server-m begin
 -- Several modules per client (DONE.md default 83). `clients.module` stays: it is the module that names the client in
