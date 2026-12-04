@@ -64,7 +64,7 @@ def seed_files() -> list[Path]:
 
 def ensure_logins(conn: psycopg.Connection) -> None:
     """The two service logins exist and carry the passwords from the environment. Never printed."""
-    pairs = [(config.APP_LOGIN, os.environ.get("DB_PASS_APP", "")), (config.AI_LOGIN, os.environ.get("DB_PASS_AI", ""))]
+    pairs = [(login, os.environ.get(name, "")) for login, name in config.PASSWORD_ENV.items()]
     for login, password in pairs:
         exists = conn.execute("select 1 from pg_roles where rolname = %s", (login,)).fetchone()
         if not exists:
@@ -214,7 +214,23 @@ def reset(conn: psycopg.Connection, everything: bool) -> int:
     return 0
 
 
+def real_mode_unsafe() -> str | None:
+    """With AI_MODE=real (a paid key in play), refuse equal or local-only passwords (architecture report, backend 1)."""
+    if os.environ.get("AI_MODE", "mock") != "real":
+        return None
+    values = [os.environ.get(n, "") for n in ("POSTGRES_PASSWORD", *config.PASSWORD_ENV.values())]
+    if any(not v or v.startswith("local-only") for v in values):
+        return "a database password is empty or a local-only default"
+    if len(set(values)) < len(values):
+        return "two database passwords are the same"
+    return None
+
+
 def run(args: list[str]) -> int:
+    unsafe = real_mode_unsafe()
+    if unsafe:
+        log.error("AI_MODE=real refused: %s. Set DB_PASS_APP, DB_PASS_JOBS and DB_PASS_AI apart in .env.", unsafe)
+        return 1
     conn = connect()
     ensure_logins(conn)
     if args and args[0] == "reset":

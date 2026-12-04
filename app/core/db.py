@@ -5,7 +5,7 @@ Every transaction takes one role and sets its facts (docs/architecture/tables.md
     with tx("r_user", client_id=..., user_id=..., role="recruiter", unit_ids="a,b", pay_rank=6) as cur:
         cur.execute("select ...")
 
-`api` and `jobs` log in as app_login (DB_PASS_APP); `ai` as ai_login (DB_PASS_AI). The owner login is init's only.
+`api` logs in as app_login (DB_PASS_APP), `jobs` as jobs_login (DB_PASS_JOBS), `ai` as ai_login (DB_PASS_AI). The owner login is init's only.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def pool() -> ConnectionPool:
     global _pool
     if _pool is None:
         login = os.environ.get("DB_LOGIN", config.APP_LOGIN)
-        password = os.environ.get("DB_PASS_AI" if login == config.AI_LOGIN else "DB_PASS_APP", "")
+        password = os.environ.get(config.PASSWORD_ENV.get(login, "DB_PASS_APP"), "")
         part = os.environ.get("APP_PART", "app")
         _pool = ConnectionPool(
             config.dsn(login, password, part),

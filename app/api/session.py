@@ -6,6 +6,7 @@ The sign-in mock says who a user is. The database functions session_start / sess
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 
 import httpx
@@ -17,6 +18,8 @@ from app.core import config, db
 
 router = APIRouter()
 COOKIE = "sid"
+BOX = "box"
+BOX_RE = re.compile(r"^[0-9a-f]{32}$")
 SIGNIN_DOWN = ApiError(503, "outside_system_down", "Sign-in is not answering. Try again.")
 NOT_READY = ApiError(503, "not_ready", "The database is not ready yet. Try again in a minute.")
 
@@ -116,7 +119,17 @@ def sign_in(body: dict, request: Request, response: Response):
         raise ApiError(404, "not_found", "Nothing found.")
     facts = row
     response.set_cookie(COOKIE, token, httponly=True, secure=_secure(request), samesite="strict", path="/")
+    if not BOX_RE.match(request.cookies.get(BOX, "")):
+        # This browser's mock message box (conflict 2). No end date; kept through sign-out.
+        response.set_cookie(BOX, secrets.token_hex(16), httponly=True, secure=_secure(request), samesite="strict",
+                            path="/", max_age=10 * 365 * 24 * 3600)
     return session_body(facts)
+
+
+def box_of(request: Request) -> str | None:
+    """The caller's message box id, for POST {MOCKS_URL}/mock/messages {box, to, kind, body}."""
+    box = request.cookies.get(BOX, "")
+    return box if BOX_RE.match(box) else None
 
 
 @router.get("/api/session")

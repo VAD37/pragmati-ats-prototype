@@ -10,8 +10,10 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 import uuid
+from collections import OrderedDict
 from datetime import datetime, timezone
 
 import uvicorn
@@ -35,7 +37,7 @@ SLOW_SECONDS = {"signin": 5, "hr": 5, "messages": 5, "ai": 30}
 
 CALLS = Counter("mock_calls_total", "Calls to a mock", ["part", "stage", "outcome"])
 
-state: dict = {"switch": dict(START), "messages": []}
+state: dict = {"switch": dict(START), "messages": OrderedDict()}
 
 
 def load(name: str, key: str) -> list:
@@ -109,22 +111,37 @@ async def hr_position(pid: str):
     raise HTTPException(404, "No such position.")
 
 
+BOX_RE = re.compile(r"^[0-9a-f]{32}$")
+BOX_MAX, BOXES_MAX = 200, 500
+
+
 @app.post("/mock/messages")
 async def message_send(body: dict):
+    """One box per browser session (conflict 2): the api passes the caller's `box` cookie value."""
     await gate("messages")
+    box = str(body.get("box", ""))
+    if not BOX_RE.match(box):
+        raise HTTPException(422, "A message needs the sender's `box`: 32 hex characters.")
     if body.get("kind") not in ("link", "password") or not body.get("to"):
         raise HTTPException(422, "A message needs `to` and a `kind` of link or password.")
     msg = {"id": str(uuid.uuid4()), "at": datetime.now(timezone.utc).isoformat(), "to": str(body["to"])[:200],
            "kind": body["kind"], "body": str(body.get("body", ""))[:2000]}
-    state["messages"].insert(0, msg)
-    del state["messages"][500:]
+    boxes: OrderedDict = state["messages"]
+    items = boxes.pop(box, [])
+    items.insert(0, msg)
+    del items[BOX_MAX:]
+    boxes[box] = items  # newest box last; the oldest box goes first when there are too many
+    while len(boxes) > BOXES_MAX:
+        boxes.popitem(last=False)
     return {"id": msg["id"]}
 
 
 @app.get("/mock/messages")
-async def message_box():
-    # Public through the proxy (GET only). The fail switch applies to sending, not to reading the box.
-    return {"items": state["messages"][:100], "total": len(state["messages"])}
+async def message_box(request: Request):
+    """Public through the proxy (GET only): the box named by the `box` cookie, and nothing else."""
+    box = request.cookies.get("box", "")
+    items = state["messages"].get(box, []) if BOX_RE.match(box) else []
+    return {"items": items, "total": len(items)}
 
 
 @app.get("/mock/switch")
@@ -145,7 +162,7 @@ def switch(body: dict):
 @app.post("/mock/reset")
 def reset():
     state["switch"] = dict(START)
-    state["messages"] = []
+    state["messages"] = OrderedDict()
     return {"ok": True, "at": time.time()}
 
 

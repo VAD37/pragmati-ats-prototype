@@ -22,6 +22,8 @@ DB_NAME = env("POSTGRES_DB", "ats")
 OWNER_USER = env("POSTGRES_USER", "ats")  # init only
 APP_LOGIN = "app_login"
 AI_LOGIN = "ai_login"
+JOBS_LOGIN = "jobs_login"
+PASSWORD_ENV = {APP_LOGIN: "DB_PASS_APP", AI_LOGIN: "DB_PASS_AI", JOBS_LOGIN: "DB_PASS_JOBS"}
 
 SPOOL = Path(env("SPOOL_DIR", "/spool"))
 MOCKS_URL = env("MOCKS_URL", "http://mocks:8001")

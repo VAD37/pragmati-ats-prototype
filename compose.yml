@@ -73,6 +73,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-db-pass}
       DB_PASS_APP: ${DB_PASS_APP:-${APP_SECRET_KEY:-local-only-app-pass}}
       DB_PASS_AI: ${DB_PASS_AI:-${REDIS_PASSWORD:-local-only-ai-pass}}
+      DB_PASS_JOBS: ${DB_PASS_JOBS:-${APP_SECRET_KEY:-local-only-jobs-pass}}
+      AI_MODE: ${AI_MODE:-mock}
       MOCKS_URL: http://mocks:8001
     volumes:
       - spool:/spool
@@ -116,8 +118,8 @@ services:
     environment:
       <<: *db-env
       APP_PART: jobs
-      DB_LOGIN: app_login
-      DB_PASS_APP: ${DB_PASS_APP:-${APP_SECRET_KEY:-local-only-app-pass}}
+      DB_LOGIN: jobs_login
+      DB_PASS_JOBS: ${DB_PASS_JOBS:-${APP_SECRET_KEY:-local-only-jobs-pass}}
       MOCKS_URL: http://mocks:8001
       JOBS_THREADS: "2"
     volumes:
