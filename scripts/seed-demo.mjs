@@ -33,13 +33,14 @@ const CLIENTS = [
   // fence: one person of the 20 CVs is kept to a pod the job is not in (scenario S11-N-SI: the EU recruiter finds 0 rows).
   { code: 'silico', fixture: 'silico', lead: 'u_si_recruiter', name: 'Silico', jobs: ['si_frontend_react', 'si_devops'],
     fence: { cv: 'si-002', unit: 'pod_us_core' } },
-  // The plain client (no module): its own units, its own rank, its own source; the same job texts and CV files as Silico.
-  { code: 'northwind', fixture: 'silico', lead: 'u_nw_recruiter', name: 'Northwind', jobs: ['si_frontend_react', 'si_devops'],
+  // The plain client (no module): its own units, its own rank, its own source, its own two job texts (fixtures/jobs/northwind.json),
+  // and CV files of Silico's that no pilot run holds, so its first job fits some of them and the bands spread.
+  { code: 'northwind', fixture: 'silico', lead: 'u_nw_recruiter', name: 'Northwind', jobs: ['nw_platform_engineer', 'nw_test_automation'],
     units: ['nw_store_harbour', 'nw_store_mill'], pay_band: 'nw_rank_store', source: 'careers_page', apart_from: 'silico' },
 ];
 
 const jobsFx = json('fixtures/jobs/jobs.json');
-const jobList = Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs;
+const jobList = [...(Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs), ...json('fixtures/jobs/northwind.json').jobs];
 const manifest = json('fixtures/cvs/manifest.json');
 const cvList = Array.isArray(manifest) ? manifest : Object.values(manifest).find(Array.isArray);
 
@@ -217,23 +218,29 @@ async function goldenSet(c, job, list) {
   if (c.apart_from) { line(c.name, 'ai check', 'no golden set: this client has no pairs of its own in the fixtures'); return; }
   const byName = new Map(list.items.map((/** @type {any} */ r) => [r.card.name, r.card.cv_id]));
   const pairs = [];
+  let hiddenIn = 0;   // CVs of the set that carry a hidden instruction (the fixtures mark them): kept in the set at their expected fit
   for (const x of pairsFx.filter((/** @type {any} */ p) => p.client === c.fixture && p.job_id === c.jobs[0])) {
     const cv = (cvList || []).find((/** @type {any} */ m) => m.id === x.cv_id);
     const planted = cv && cv.planted.find((/** @type {any} */ q) => q.kind === 'name');
     const cv_id = planted && byName.get(planted.value);
-    if (cv_id) pairs.push({ cv_id, job_id: job.id, band: x.expected_band });
+    if (cv_id) { pairs.push({ cv_id, job_id: job.id, band: x.expected_band }); if (cv.hidden_instruction) hiddenIn++; }
   }
   if (!pairs.length) throw new Error(`no golden pair of ${c.name} matches a screened CV`);
+  if (!hiddenIn) throw new Error(`no golden pair of ${c.name} is a CV with a hidden instruction (step 8 counts them)`);
   const have = await call('GET', '/api/ai-check');
   await call('PUT', '/api/ai-check/golden', { pairs });
-  if (have.rounds.length) { line(c.name, 'ai check', `${pairs.length} golden pairs set; ${have.rounds.length} rounds already stored`); return; }
+  // The golden pairs and the rounds outlive a reset: a round counts as current when it has the pairs of now and has seen the
+  // hidden-instruction CVs of the set (a round stored before the pairs held one has hidden_total 0).
+  const lastRound = have.rounds[have.rounds.length - 1];
+  const seen = lastRound && lastRound.pairs === pairs.length && lastRound.hidden_total >= hiddenIn;
+  if (seen) { line(c.name, 'ai check', `${pairs.length} golden pairs set; ${have.rounds.length} rounds already stored`); return; }
   await call('POST', '/api/ai-check/rounds');
   const t = Date.now();
   let now = have;
-  while (!now.rounds.length && Date.now() - t < 60000) { await sleep(1000); now = await call('GET', '/api/ai-check'); }
-  if (!now.rounds.length) throw new Error('the AI check round was not stored in 60 s');
+  while (now.rounds.length <= have.rounds.length && Date.now() - t < 60000) { await sleep(1000); now = await call('GET', '/api/ai-check'); }
+  if (now.rounds.length <= have.rounds.length) throw new Error('the AI check round was not stored in 60 s');
   const r = now.rounds[now.rounds.length - 1];
-  line(c.name, 'ai check', `${pairs.length} golden pairs, round ${r.round} (${r.mode}): same fit ${r.same_band_pct}%, within one ${r.within_one_pct}%`);
+  line(c.name, 'ai check', `${pairs.length} golden pairs (${hiddenIn} with a hidden instruction), round ${r.round} (${r.mode}): same fit ${r.same_band_pct}%, within one ${r.within_one_pct}%, hidden kept ${r.hidden_kept} of ${r.hidden_total}`);
 }
 
 /** The name written in the fixture CV that is kept to one pod. @param {any} c */

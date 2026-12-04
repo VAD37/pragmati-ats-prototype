@@ -1,0 +1,7 @@
+{
+  "note": "Northwind's own job texts (hand written, not made by generate.mjs, not in jobs.json: nothing of the evals reads them). scripts/seed-demo.mjs makes these two jobs for Northwind. The first fits the people of its upload run (the devops role of the Silico CV files) so the bands spread.",
+  "jobs": [
+    { "id": "nw_platform_engineer", "file": "nw_platform_engineer.txt", "title": "Platform Engineer, Online Store Systems", "role_family": "devops" },
+    { "id": "nw_test_automation", "file": "nw_test_automation.txt", "title": "Test Automation Engineer, Store Apps", "role_family": "qa" }
+  ]
+}

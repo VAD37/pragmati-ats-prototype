@@ -156,5 +156,20 @@ INSERT INTO skill_tags (client_id, list_version, tag_id, kind, names, implies) V
   (md5('client:northwind')::uuid, 1, 'outsourcing', 'field', ARRAY['IT outsourcing','software outsourcing','gia công phần mềm']::text[], '{}'::text[]),
   (md5('client:northwind')::uuid, 1, 'saas', 'field', ARRAY['SaaS','B2B software']::text[], '{}'::text[]),
   (md5('client:northwind')::uuid, 1, 'logistics', 'field', ARRAY['Logistics','supply chain','chuỗi cung ứng']::text[], '{}'::text[]),
-  (md5('client:northwind')::uuid, 1, 'healthcare', 'field', ARRAY['Healthcare','y tế','health tech']::text[], '{}'::text[])
+  (md5('client:northwind')::uuid, 1, 'healthcare', 'field', ARRAY['Healthcare','y tế','health tech']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'backend', 'skill', ARRAY['Backend development']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'frontend', 'skill', ARRAY['Frontend development']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'css', 'skill', ARRAY['Modern CSS']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'testing-js', 'skill', ARRAY['UI testing']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'nextjs', 'skill', ARRAY['Next.js']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'accessibility', 'skill', ARRAY['Accessibility']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'graphql', 'skill', ARRAY['GraphQL']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'devops', 'skill', ARRAY['DevOps']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'prometheus', 'skill', ARRAY['Monitoring']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'ansible', 'skill', ARRAY['Ansible']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'data', 'skill', ARRAY['Data engineering']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'airflow', 'skill', ARRAY['Airflow']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'spark', 'skill', ARRAY['Spark']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'dbt', 'skill', ARRAY['Dbt']::text[], '{}'::text[]),
+  (md5('client:northwind')::uuid, 1, 'warehouse', 'skill', ARRAY['Cloud data warehouse']::text[], '{}'::text[])
 ON CONFLICT (client_id, list_version, tag_id) DO UPDATE SET kind = EXCLUDED.kind, names = EXCLUDED.names, implies = EXCLUDED.implies;

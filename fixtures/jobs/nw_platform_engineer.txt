@@ -1,0 +1,26 @@
+HIRING: Platform Engineer, Online Store Systems
+Company: Northwind Retail Group (head office, North Region)
+Location: Hanoi, hybrid
+Level: mid
+
+ABOUT THE ROLE
+- Keep the online store and the till systems running on our cloud servers
+- Look after the release pipeline so stores get fixes the same week
+- Watch the dashboards and help the store teams when a till goes down
+- Write short notes after each incident
+
+MUST HAVE
+- Linux
+- Docker
+- CI/CD
+- AWS
+- English, working level
+
+NICE TO HAVE
+- Terraform
+- Kubernetes
+- Python
+- Ansible
+
+BENEFITS: health cover, staff discount in every store, learning budget.
+Send your CV to the careers address and name the role you apply for.

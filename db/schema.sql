@@ -2450,12 +2450,13 @@ END $$;
 
 -- What a round of the AI check reads, for the AI role: per golden pair of the caller's client, the expected band, the
 -- band the product gave the same CV on the same job text (null when that CV or job is gone), the person, whether the
--- CV carried a hidden instruction, and the model that read it. Nothing else of cvs, jobs or applications is opened.
+-- CV carried a hidden instruction (a line the AI read flagged, or a line the pattern layer held back from the AI), and the model that read it. Nothing else of cvs, jobs or applications is opened.
 CREATE FUNCTION eval_collect() RETURNS TABLE (pair_id uuid, person_id uuid, expected text, got text, hidden boolean, model text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$   -- plpgsql: keep.golden_pairs is made after this file
 BEGIN
   RETURN QUERY
-  SELECT DISTINCT ON (g.id) g.id, c.person_id, g.band, a.band, coalesce(cardinality(r.instruction_lines) > 0, false), r.model
+  SELECT DISTINCT ON (g.id) g.id, c.person_id, g.band, a.band, coalesce(cardinality(r.instruction_lines) > 0, false)
+         OR EXISTS (SELECT 1 FROM cv_masked_lines l WHERE l.cv_id = c.id AND l.held_back), r.model
   FROM keep.golden_pairs g
   LEFT JOIN cvs c ON c.client_id = g.client_id AND c.file_hash = g.cv_file_hash
   LEFT JOIN job_texts t ON t.client_id = g.client_id AND (t.source_text_hash = g.job_text_hash OR 'job:' || t.job_id::text = g.job_text_hash)

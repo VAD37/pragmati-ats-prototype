@@ -1,0 +1,23 @@
+HIRING: Test Automation Engineer, Store Apps
+Company: Northwind Retail Group (head office, South Region)
+Location: Ho Chi Minh City
+Level: mid
+
+ABOUT THE ROLE
+- Build automated checks for the store staff app and the click-and-collect site
+- Run the checks before every release and report what broke
+- Work with the store teams to find the cases that matter
+
+MUST HAVE
+- Test automation
+- API testing
+- SQL
+- English, working level
+
+NICE TO HAVE
+- Python
+- Performance testing
+- CI/CD
+
+BENEFITS: health cover, staff discount in every store, learning budget.
+Send your CV to the careers address and name the role you apply for.

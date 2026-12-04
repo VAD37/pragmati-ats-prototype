@@ -7,3 +7,4 @@ Twelve job texts as a recruiter would send them: 6 for Carbon Bank (`cb_*`, Viet
 - `cb_treasury_head` is the executive-band job (confidential).
 - Carbon Bank jobs name a budgeted position from `../seed/positions.json`. Silico jobs name a pod and no position.
 - Formats: `cb_teller.docx`, `si_qa.docx` (Word); `cb_risk.pdf`, `cb_aml.pdf`, `cb_treasury_head.pdf`, `si_backend_go.pdf`, `si_data.pdf`, `si_architect.pdf` (PDF); `cb_ops.txt`, `si_frontend_react.txt` (plain text, as pasted); `cb_branch_mgr.md`, `si_devops.md`.
+- `northwind.json`, `nw_platform_engineer.txt`, `nw_test_automation.txt`: Northwind's own two job texts, hand written (not in `jobs.json`, not made by generate.mjs). The first fits the devops people of its upload run, so its bands spread. `scripts/seed-demo.mjs` reads them.

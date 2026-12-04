@@ -35,8 +35,7 @@ test('plain client', async (check) => {
   check(mods.total === 0 && mods.items.length === 0, `GET /api/modules is empty for it (${mods.total})`);
   check(s.client.ui.motion === 'full' && s.client.ui.density === 'normal', `client.ui is the plain look (${JSON.stringify(s.client.ui)})`);
   // What scripts/seed-demo.mjs left for it: 2 jobs with confirmed criteria and a run of 20 CVs.
-  const jobsFx = json('fixtures/jobs/jobs.json');
-  const seededTitles = ['si_frontend_react', 'si_devops'].map((k) => (Array.isArray(jobsFx) ? jobsFx : Object.values(jobsFx).find(Array.isArray)).find((/** @type {any} */ j) => j.id === k).title);
+  const seededTitles = json('fixtures/jobs/northwind.json').jobs.map((/** @type {any} */ j) => j.title);
   const seeded = (await c.ok('GET', '/api/jobs?limit=200')).items.filter((/** @type {any} */ j) => seededTitles.includes(j.title));
   check(seeded.length === 2 && seeded.every((/** @type {any} */ j) => j.status === 'confirmed'), `seeded: 2 jobs with confirmed criteria (${seeded.length}: ${seeded.map((/** @type {any} */ j) => j.status).join(', ')}); run scripts/seed-demo.mjs first when it is not so`);
   const seededRuns = (await c.ok('GET', '/api/runs?limit=200')).items.filter((/** @type {any} */ r) => r.total === 20);
