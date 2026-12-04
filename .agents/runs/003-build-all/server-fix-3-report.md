@@ -27,7 +27,7 @@ Builder `server-fix-3`. Own stack `sfix3` (port 8096). Commits: 93f34fb, 7c87750
 
 - Row 28 (AI check page): nothing in the product writes `keep.golden_pairs` or a client's round (no route, only `evals/run.py --store` with no client, and `keep.eval_runs` has no `client_id`). Needs: a work kind in the AI part that stores the pairs and a round in mock mode, a route to start it, a `client_id` and row filter on `keep.eval_runs`. Not started.
 - Operations "Read" shows `last_run.ok` (run items that ended ok). I did not reproduce the 0 seen live; the story compares it with the `cv.read` events.
-- From the orchestrator: `/api/ai/calls` totals 116 against `/api/ops` 673: not looked at. Numbers "0.0 days for a 4-second run": the screen picks the unit (stored value stays). Not done.
+- `/api/ai/calls` totals 116 against `/api/ops` 673: cause found and fixed. The list shows only runs of units the caller is in; Operations counted every call of the client. Operations call counts now use the same visibility (`budget.spend`); money stays the client's whole spend (the limit is held against it). `step65-ai-telemetry.mjs` line `ops calls ... are the ... calls made in the list` failed before, passes now. Numbers "0.0 days for a 4-second run": the screen picks the unit (stored value stays). Not done.
 
 ## Story lines that compare the wrong thing (not edited)
 
@@ -46,4 +46,4 @@ Builder `server-fix-3`. Own stack `sfix3` (port 8096). Commits: 93f34fb, 7c87750
 - `sh db/tests/run.sh sfix3-dbtest`: `== 396 pass, 0 fail`.
 - `uv run pytest -p no:warnings`: all pass (13 files plus `test_memory_reading.py`).
 - `node tests/checks/health.ts`: no FAIL row on the tree at 23e8b86.
-- `node tests/api/run-all.mjs http://localhost:8096` after a clean reset and seed: see the final message.
+- `node tests/api/run-all.mjs http://localhost:8096` after clean reset and seed: 34 of 37 passed; the 3 that failed (plain-client, step04-identity, step65) were fixed after that run (seed keeps the `data` role free, test names mask.v3, ops call counts by visibility) and each passes alone on the same stack: `PASS plain client`, `PASS step 4 identity hidden`, `PASS step 65 AI telemetry`. A second full run is not done.
