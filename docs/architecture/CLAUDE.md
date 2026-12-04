@@ -10,3 +10,4 @@ Written by the architecture owner. The contracts every builder codes against. De
 - [api.md](api.md): one row per route for all 23 must steps; shapes for slice A.
 - [events.md](events.md): every stored event, its fields, and the must step that writes it.
 - [mocks.md](mocks.md): each mock, its contract and its fail switch.
+- [vision.md](vision.md): the owner's three Week 2 pictures (in `vision/`), a box-by-box comparison with this build, the 80% rule, and what changes because of it.
