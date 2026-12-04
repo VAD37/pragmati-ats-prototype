@@ -268,7 +268,7 @@ export interface Event {
   actor_role_label?: string; // the client's word for the role, when the server sends it
   actor_name?: string | null; // the user who acted, when it was a person
   actor_user_id?: string | null;
-  subject_key?: string | null;
+  subject_key?: string | null; // on the list; a single entry holds it in `raw`
   unit_id?: string | null;
   run_id?: string | null;
   job_id?: string | null;

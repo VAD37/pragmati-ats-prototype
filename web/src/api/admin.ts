@@ -32,6 +32,8 @@ export interface SettingsValues {
   nice_half: number;
   session_idle_minutes: number;
   cv_max_age_months: number | null;
+  /** Whether a CV file may be downloaded. Read only: the screens never offer a download. */
+  cv_download?: boolean;
   job_ref?: unknown;
 }
 export interface Manager {

@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { Band, Event } from '../api/types';
 import { BAND_LABEL, DECISION_LABEL, Empty, Pager, Show, usdSmall, useLoad, when } from '../ui/kit';
 import { EntryDialog } from '../ui/Entry';
+import { eventWord, fieldWord } from '../ui/words';
 import { isKey, t, type Key } from '../i18n';
 
 const STAGE_KEYS = ['', 'received', 'read', 'identity_hidden', 'screened'] as const;
@@ -81,7 +82,7 @@ export function say(e: Event): string {
     case 'eval.run_stored':
       return t('act.s.evalRound', { round: n('round'), same: n('same_band') });
     default:
-      return e.name.replace(/[._]/g, ' ');
+      return eventWord(e.name);
   }
 }
 
@@ -95,7 +96,7 @@ function fieldsOf(e: Event, title: string | undefined): { k: string; v: string }
   if (e.stage) out.push({ k: 'stage', v: stageWord(e.stage) });
   for (const [k, v] of Object.entries(e.details || {})) {
     if (v === null || v === undefined || typeof v === 'object') continue;
-    out.push({ k: k.replace(/_/g, ' '), v: String(v) });
+    out.push({ k: fieldWord(k), v: String(v) });
   }
   return out;
 }

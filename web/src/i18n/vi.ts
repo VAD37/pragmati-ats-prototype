@@ -5,6 +5,7 @@ import type { Dict } from './index';
 import { shareVi } from './share.vi';
 import { adminVi } from './admin.vi';
 import { pagesVi } from './pages.vi';
+import { namesVi } from './names.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -413,4 +414,5 @@ export const vi: Dict = {
   ...pagesVi,
   ...shareVi,
   ...modulesVi,
+  ...namesVi,
 };

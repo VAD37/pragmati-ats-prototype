@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { admin } from '../api/admin';
 import { Dialog, when } from './kit';
 import { t } from '../i18n';
+import { fieldWord } from './words';
 import './entry.css';
 
 // A click on a line of the log, the runs list or the jobs list opens the whole entry: every field, plainly, and the raw JSON one click
@@ -10,10 +11,7 @@ import './entry.css';
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
-const label = (k: string) => {
-  const s = k.replace(/_/g, ' ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
-};
+const label = fieldWord; // the reader's words; the raw field name is in the raw JSON, one click further
 
 function Value({ v }: { v: unknown }): ReactNode {
   if (v === null || v === undefined || v === '') return <span className="hint">{t('entry.empty')}</span>;

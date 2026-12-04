@@ -4,6 +4,7 @@ import { modulesEn } from './modules.en';
 import { adminEn } from './admin.en';
 import { pagesEn } from './pages.en';
 import { shareEn } from './share.en';
+import { namesEn } from './names.en';
 
 export const en = {
   'common.loading': 'Loading',
@@ -412,6 +413,7 @@ export const en = {
   ...pagesEn,
   ...shareEn,
   ...modulesEn,
+  ...namesEn,
 } as const;
 
 export type Key = keyof typeof en;
