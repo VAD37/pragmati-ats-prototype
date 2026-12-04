@@ -8,18 +8,26 @@ Mode (owner, 4 Dec): build everything left today, all builders at once on Sonnet
 
 Round 002 is closed on the build side: slice A (steps 1 to 9, 11) reproduced live; the general core reproduced; the gate 3 fix-now items of the server (4) and of the screens (3) are fixed by their own reports (`server-fix-report.md`, `ui4-report.md`) and **not yet re-gated**.
 
-Round 003, eight builders (all were stopped once by the owner and started again with the same briefs; see "Restart" in the plan):
-- `server-m`: **done** (`server-m-report.md`, dd46ce0, c4ebdee): several modules per client (`client_modules`), `GET /api/modules`, the HCM module asks (409 `confirm_needed`, `confirmed: true` goes through with an event), `light_screen` sets `client.ui`, three Silico modules, the plain client Northwind Retail Group with no module. Its own numbers: 335 SQL tests pass, `modules.mjs` and `plain-client.mjs` pass. Not gated.
-- `tooling`: the hook judges only the commit (8b969b5); the sample CV pool is made inside the image build (81f9dab); report `tooling-report.md`. Still running.
-- `server-b` (steps 12 to 16, outbox), `server-c` (steps 10, 17, 18, P1 to P3, P5, Settings that edit, held CVs, import modules), `ui-b`, `ui-c`, `ui-m`, `data-volume`: running, each has pushed pieces.
+Round 003 build wave: **all eight builders handed back** (about 18:40). Their reports are in `runs/003-build-all/` (`server-b`, `server-c`, `server-m`, `ui-b`, `ui-c`, `ui-m`, `data-volume`, `tooling`). By their own tests, none gated yet:
+- Server: steps 10, 12 to 18, P1 to P3, P5; several modules per client and `GET /api/modules`; the HCM module asks (409 `confirm_needed`); `client.ui` for the low-hardware look; Settings that edit; import modules (LinkedIn, sample CVs); CV file route off unless `cv_download`; the plain client Northwind runs the core alone. Numbers reported: 365 SQL tests, 28 of 28 API tests on a clean tree.
+- Screens: all of the above have screens; sharing screens (steps 12 to 16) were checked **in fake mode only**; the settings and admin screens on a local real stack; none on the live site.
+- Data: volumes (Carbon Bank 210, Silico 130, a 1,000-CV set, pool of 650 made on demand, no generated PDF in git); 1,000 at once on the local stack: accepted in 42 s, finished in 531 s, slowest page 584 ms.
+- Tooling: the hook judges only the commit; the pool is made inside the image build (56 s on the Pi).
 
-**Main is red and the site has not moved since c3a0507** (checked 18:15 on 682e4fd): `sql` 301 pass, 3 fail (`unit_make` does not exist: a test pushed without its schema block); `api`: `seed-demo` fails on `POST /api/runs` 500; `health` row 5 (pyright app 32 > 29). With the unsaved files in the tree six health rows are over their ceilings (2, 4, 5, 6, 7, 23). `server-c` and `server-b` have the fix as their first job; every builder was told to test its commit on a clean checkout before a push.
+CI is green on `main` from a43faec on; `live` moved (d786240 at 18:40) and the Pi is rebuilding; the site still served 2bb2985 at 18:45. After it lands: `node scripts/seed-demo.mjs https://pragmati-demo.vad37.com` (live data is wiped by the schema change).
 
-After the wave: run `node scripts/seed-demo.mjs https://pragmati-demo.vad37.com` once `live` moves (the schema and seed changed, live data is wiped); gates on the whole wave and on the two un-gated fix passes; story scripts so must steps count; tag `slice-ok-A-1`; the real 10-pair AI pilot after the mock path passes.
+Running now (started 18:40):
+- Gate 1 on the whole wave (Sonnet) -> `runs/003-build-all/gate1.md`.
+- Gate 3 on the server and gate 3 on the screens (Opus) -> `gate3-server.md`, `gate3-web.md`. They also re-test the 7 fix-now items of round 002.
+- `wire` (Sonnet): every new screen against the real server for the three clients, walk scripts, small leftovers -> `wire-report.md`.
+- `stories` (Sonnet): the scripted demo story through the screens, wired into the check command so must steps are counted -> `stories-report.md`, fails to `issues.md`.
+- Gate 2 (reproduce the reports on the live site) starts when the site is deployed and seeded.
+
+Then: fix agents for the gate fails; tag `slice-ok-A-1` and on; the real 10-pair AI pilot after the mock path passes.
 
 Owner feedback (`owner-feedback.md`): 37 rows; rows 26 to 37 (4 Dec evening: visible modules, the core alone, low-hardware look, HCM asks, whole log entries, upload by hand, fewer clicks, CV preview with no download, shortlists pending, 4 GB) are in the build now. `DONE.md` defaults 83 to 92 hold them.
 
-Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 0. AI spend: $0.0074 of $10 (mock only). Usage: 48% at 18:00.
+Must steps passing for both clients: 0 of 23 (no story script yet). Slices tagged: 0 of 3. Inbox items open: 3. AI spend: $0.0074 of $10 (mock only). Usage: 48% at 18:00.
 
 A push reaches the site about 10 minutes after CI is green (`node scripts/deploy-check.ts --path /api/health`, from PowerShell); docs-only commits do not rebuild.
 

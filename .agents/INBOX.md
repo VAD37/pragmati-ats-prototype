@@ -4,7 +4,12 @@ What needs you. Write under "Your answer". If you skip an item, the default stay
 
 ## Open
 
-Nothing.
+1. **The 1,000-CV run on the live site (4 Dec evening).** The run passed on the local stack (1,000 accepted in 42 s, finished in 531 s, slowest page 584 ms). On the live site the permission layer refused the builder's upload, so it was not run there. Default: it stays a local result, and the demo says so. To run it yourself: `node scripts/seed-volume.ts https://pragmati-demo.vad37.com --set quarter --client silico --count 300 --wait-min 40`.
+   Your answer:
+2. **A stray file, `D:	sc.out`.** A builder wrote it outside the repo by mistake and its delete was blocked. Default: it stays. Delete it when you like.
+   Your answer:
+3. **The story recording.** Stage 3 wants the recording in `docs/demo/`, and `docs/` is yours. Default: the test run saves it under `.agents/local/stories/` and you move it.
+   Your answer:
 
 ## Answered
 
