@@ -297,7 +297,7 @@ Event = {id, at, name, stage?, actor_kind, actor_role,
 
 Each line below is added by backend, round 002. Where `api.md` and `web/src/api/types.ts` differ, these are the shapes the server sends now.
 
-- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name}, primary, can}], total}`. `primary`: the client's demo lead (owner feedback 1). `can`: one plain line of the data the person sees (units, top pay band). Added by backend, round 002.
+- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name, accent, logo}, primary, can}], total}`. `primary`: the client's demo lead (owner feedback 1). `can`: one plain line of the data the person sees (units, top pay band). Added by backend, round 002.
 - `Session.user.title`; `Session.client.accent`, `Session.client.logo` from the client's `brand` settings row; `Session.units[].kind` (branch, head_office, pod). Added by backend, round 002.
 - `GET /api/hr-positions` -> `{items: [{id, title, unit_id, grade, open}]}`: budgeted positions of the mock HR system in the caller's units. A client with no HR system gets an empty list. Added by backend, round 002.
 - `GET /api/job-templates` -> `{items: [{id, title, name, level, pay_band, text, criteria: [{must, kind, tag, level, text}], criteria_count}]}`. Added by backend, round 002.

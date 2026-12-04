@@ -128,7 +128,8 @@ def users():
     except (psycopg.errors.UndefinedFunction, psycopg.OperationalError):
         raise NOT_READY
     items = [{"code": u["code"], "name": u["name"], "role": u["role"], "title": u["title"],
-              "client": {"code": u["client_code"], "name": u["client_name"]},
+              "client": {"code": u["client_code"], "name": u["client_name"],
+                         "accent": (u["brand"] or {}).get("accent"), "logo": (u["brand"] or {}).get("logo")},
               "primary": u["user_type"] == "demo_lead", "can": can_line(u)}
              for u in rows if u["code"] in known]
     return {"items": items, "total": len(items)}

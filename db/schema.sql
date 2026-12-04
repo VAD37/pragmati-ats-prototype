@@ -1327,7 +1327,7 @@ $$;
 -- no email, no id. Added by backend, round 002.
 CREATE FUNCTION session_users()
 RETURNS TABLE (code text, client_code text, client_name text, name text, title text, role text, user_type text,
-               unit_names text[], unit_count int, client_unit_count int, pay_top text, pay_max text)
+               unit_names text[], unit_count int, client_unit_count int, pay_top text, pay_max text, brand jsonb)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT u.code, c.code, c.name, u.name, coalesce(u.title, ''), u.role, u.user_type,
          coalesce((SELECT array_agg(n.name ORDER BY n.name) FROM user_units uu JOIN units n ON n.id = uu.unit_id
@@ -1336,7 +1336,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
          (SELECT count(*)::int FROM units n WHERE n.client_id = u.client_id),
          (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id AND b.rank <= coalesce(u.pay_top_rank, 0)
           ORDER BY b.rank DESC LIMIT 1),
-         (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id ORDER BY b.rank DESC LIMIT 1)
+         (SELECT b.name FROM pay_bands b WHERE b.client_id = u.client_id ORDER BY b.rank DESC LIMIT 1),
+         (SELECT st.value FROM settings st WHERE st.client_id = u.client_id AND st.key = 'brand')
   FROM users u JOIN clients c ON c.id = u.client_id
   ORDER BY c.name, u.user_type <> 'demo_lead', u.name
 $$;
