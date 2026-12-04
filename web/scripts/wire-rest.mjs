@@ -387,8 +387,8 @@ async function flow(card, theme, lang) {
         await shot('job-tag');
       });
       await goto(`/jobs/${jobForUpload}`);
-      await p.waitForTimeout(1500);
-      if ((await p.locator('.cv-more').count()) === 0) expect(true, 'this job has no screened list yet: the CV menu note is not tried here');
+      const listed = await p.locator('.cv-more').first().waitFor({ timeout: 10000 }).then(() => true, () => false);
+      if (!listed) expect(true, 'this job has no screened list yet: the CV menu note is not tried here');
       else await need('a note from the CV menu', async () => {
         await p.locator('.cv-more').first().click();
         await p.getByRole('menuitem', { name: re('Write a note', 'Ghi chú') }).click();
