@@ -15,7 +15,7 @@ Checks: `cd web && node node_modules/typescript/bin/tsc --noEmit -p .` clean; `v
 
 ## Commits
 
-- `da6745c` all of the above. It carries ui-m's unsaved files that shared files import (`ui/QuickDate.tsx`, `ui/lowhw.ts`, `api/modules.ts`, `fake/modules.ts`, `i18n/modules.*`, `screens/modules/**`) and ui-m's lines in `main.tsx`, `shell.tsx`, `session.tsx`, `fake/server.ts`, `i18n/en.ts`, `vi.ts`, `api/types.ts`. Cast and suppression counts in those files were cut to zero net so the hook passes.
+- `da6745c` all of the above. `434e84d` guest page reads "took this link back". `79ae859` three casts out. It carries ui-m's unsaved files that shared files import (`ui/QuickDate.tsx`, `ui/lowhw.ts`, `api/modules.ts`, `fake/modules.ts`, `i18n/modules.*`, `screens/modules/**`) and ui-m's lines in `main.tsx`, `shell.tsx`, `session.tsx`, `fake/server.ts`, `i18n/en.ts`, `vi.ts`, `api/types.ts`. Cast and suppression counts in those files were cut to zero net so the hook passes.
 
 ## Real mode: shapes read from `app/api/share.py` (server-b, not yet pushed)
 
@@ -31,3 +31,9 @@ Read and matched: recipients, links, make link (`expires_in_days`), take back, c
 
 - Walk steps 12 to 16 on the live site for both clients once server-b is live (curl `/api/links`: 501 now).
 - Silico dark vi walk timed out once, passed on retry (slow first load).
+
+## Status at hand-back
+
+- server-b had not pushed `app/api/share.py`, `app/core/ops/share.py`, `guest.py` (still untracked); local stack (8080) and live both answer 501 on `/api/links`. Real mode not walked. Shapes were read from the untracked server files.
+- CI `health` row 6 red since before my push (ts.as-casts 57 > 54 at base); my commits add 0 casts and 0 suppressions net. Others' unsaved: `ui/Entry.tsx`, `api/admin.ts`, `i18n/pages.en.ts`, `Activity.tsx` add casts.
+- To finish: when `/api/links` is 401 locally, run `.agents/local/ui-b/walk.mjs` with `BASE` at the real site (it is written for fake mode: needs the sign-in step and real ids), then live.
