@@ -2,7 +2,7 @@
 
 Read this, then `case-brief.md` in this folder (what the case, the assignment and the sources say matters, with a source line for each), `platform-core.md` and `lessons.md` in this folder, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
 
-Every role's work passes two gates before it is committed: the source drift check and the validator check (`checks/gates.md`, `STAGES.md` section 2b). Build only what traces to a source line. Where the sources are silent, leave the feature out.
+Every role's work passes three gates before it is committed: the source drift check, the validator check and the production review (`checks/gates.md`, `STAGES.md` section 2b). Write code as if someone else maintains it for years: typed, linted, tested, locked, with no pilot's rule in the core. Build only what traces to a source line. Where the sources are silent, leave the feature out.
 
 **What the work is for (owner, 4 Dec).** Workflows that run end to end, and screens a person can read and act on at once. Results on mock data need not be perfect. See `DONE.md`, section 1.
 

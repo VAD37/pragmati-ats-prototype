@@ -37,10 +37,37 @@ Does the work do what its report says?
 
 **Output:** one line per claim: the claim, what the validator got, and pass or fail.
 
+## Gate 3: production review
+
+Owner, 4 Dec (session). Would a careful engineer keep, extend and deploy this for years? A cold reviewer on the strongest model (Fable), who sees the diff, the repo and the tool output. Never the builder's brief or reasons.
+
+Part A is run by a command, not by opinion. The tooling pass sets the command up (`runs/002-skeleton-and-slice-a/stack-review.md` gives the exact lines); until it exists, the reviewer runs the tools by hand and pastes the numbers.
+
+| # | Check | Pass line |
+|---|---|---|
+| 1 | Types: TypeScript in strict mode over `web/` and over every script (no plain JavaScript left unchecked); a Python type checker over `app/` and `evals/` | Errors: 0. New `any`, `as` casts or `type: ignore`: 0 without a one-line reason beside it |
+| 2 | Lint and format: ESLint with the strict TypeScript rules; `ruff check` and `ruff format --check` | Errors: 0. Warnings: not above the stored baseline; the baseline only goes down |
+| 3 | Tests exist for what changed, run from one command on a clean clone, and assert something | Changed operations and routes with no test: 0. Tests that cannot fail: 0 |
+| 4 | Dependencies: one lock file per language (`package-lock.json`, `uv.lock`), images and packages pinned, the image installs from the lock | Unpinned or unlocked: 0 |
+| 5 | One source for every shape: API types in the front end are generated from the back end's schema, not typed twice; table names and settings keys are not repeated as loose strings | Hand-copied shapes added: 0 |
+
+Part B is the reviewer's reading of the diff.
+
+| # | Check | Pass line |
+|---|---|---|
+| 6 | General core (`DONE.md` defaults 59 and 70): the core's tables, roles, filters and code name no pilot and carry no pilot's rule. A made-up third client is added with rows and settings only | Pilot names or rules in the core: 0. Third-client test passes once it exists |
+| 7 | Boundaries hold: writes go through core operations, modules import only the module interface, nothing leaves except as an event | Breaks: 0 |
+| 8 | Errors are handled where they happen: no empty `except`, no swallowed promise, no SQL built by joining strings, every outside input checked at the edge | Each found: 0 |
+| 9 | Deploy and run: a failed build or failed `init` keeps the old version; one-command rollback; health checks; memory limits; no secret in git or logs; no weak password fallback when the AI is real; the change says how it reaches a database that already holds data | Each missing: 0 for what the diff touches |
+| 10 | Maintainability: no copy of logic that already exists, no dead code, no file past about 400 lines without a reason, names say what things are, the folder's `CLAUDE.md` still tells the truth | Findings rated "fix now": 0 |
+| 11 | Growth: the reviewer names the one thing in this diff most likely to hurt at 10 times the code or the data, and whether a check would catch it | Written, with a check proposed or an existing one named |
+
+**Sees:** the diff, the repo, tool output. **Output:** one line per check with the number or the finding, file and line, and "fix now", "fix soon" or "note". "Fix now" items block the commit like a gate fail; "fix soon" items go on `issues.md` with the builder's role as owner; "note" items go to `lessons.md`.
+
 ## When they run
 
-| When | Gate 1 | Gate 2 |
-|---|---|---|
-| A role reports, before the orchestrator commits its work | Yes | Yes |
-| A stage exit | Yes, on everything built in the stage | Yes, on the stage's exit lines |
-| A change to `DONE.md`, a flow sheet or a brief | Yes | No |
+| When | Gate 1 | Gate 2 | Gate 3 |
+|---|---|---|---|
+| A role reports, before the orchestrator commits its work | Yes | Yes | Part A always. Part B when code, schema or deploy files changed |
+| A stage exit | Yes, on everything built in the stage | Yes, on the stage's exit lines | Yes, whole repo, with the third-client test |
+| A change to `DONE.md`, a flow sheet or a brief | Yes | No | No |
