@@ -47,9 +47,10 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 CI green on 6572cf6; the live site is on it, wiped by the schema change, reseeded by the gate run below.
 
+**Gate 1, second run** (`gate1-r2.md`, 887795c; two Sonnet attempts were stopped for writing nothing, the claims step was done by an Opus checker in 6 minutes): the four fails of the first run are closed (HCM asks, LinkedIn has no cap, no module words in the web core, the limits are logged); core rule: client names in the core 0, shared share 95.9% (411 of 10,139 lines in modules). 12 claims of the delivery page against their sources: 11 same, 1 stale (the page says 95.8%, right at efead90). Open, minor: a core message says "Sample CVs". Step 3 (what is new and visible) not run.
+
 Running now:
 - **Gate 4, second run** (Sonnet, from 03:37, 90 minutes) -> `gate4-r2.md`: on the live site from a clean reset: the full story for three clients, the checks that failed or were not run (8, 9, 13), one example each for the rest; leaves live reset, seeded and with AI limits above 0 for the clinic.
-- Gate 1, second run, restarted narrow at 03:30 (Sonnet, 30 minutes) -> `gate1-r2.md`: the first attempt was stopped after 59 minutes with nothing written.
 - A session job checks every 20 minutes for agents with no sign of life.
 
 Next: the delivery owner fills the re-proved rows from `gate4-r2.md`; open small items: `evals/prompts/read-cv.v*.md` still say employers arrive hidden; the bell on the notifications route; the web prints "$0.00" for a site round.
