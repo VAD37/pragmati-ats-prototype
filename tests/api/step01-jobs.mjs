@@ -20,7 +20,10 @@ test('step 1 jobs and criteria', async (check) => {
   const tpl = (await cb.ok('GET', '/api/job-templates')).items[0];
   check(tpl && tpl.text && tpl.criteria.length > 0, 'bank: saved jobs come with their text and criteria');
   const noPos = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id });
-  check(noPos.status === 422 && noPos.body.error.field === 'external_ref', `bank: a job with no budgeted position is refused, and the refusal names the field (${noPos.status} ${noPos.body?.error?.field})`);
+  check(noPos.status === 409 && noPos.body.error.code === 'confirm_needed' && noPos.body.error.reason === 'position_none' && noPos.body.error.field === 'external_ref', `bank: a job with no position is a question from HCM, not a refusal (${noPos.status} ${noPos.body?.error?.code} ${noPos.body?.error?.reason})`);
+  const goOn = await cb.ok('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, confirmed: true });
+  const goOnLog = (await cb.ok('GET', `/api/events?name=module.confirmed&job_id=${goOn.id}&limit=5`)).items;
+  check(goOn.external_ref === null && goOnLog.length === 1 && goOnLog[0].details.reason === 'position_none' && goOnLog[0].actor_kind === 'user', `bank: "continue anyway" makes the job and the log names the user (${goOnLog.length} module.confirmed)`);
   const unknown = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, external_ref: 'POS-NOT-THERE' });
   check(unknown.status === 409 && unknown.body.error.code === 'confirm_needed' && unknown.body.error.field === 'external_ref', `bank: a position the HR system does not know is asked about by the module, not refused (${unknown.status} ${unknown.body?.error?.code}; tests/api/modules.mjs walks "continue anyway")`);
   const long = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, external_ref: pos.id, title: 'T'.repeat(81) });
@@ -28,7 +31,7 @@ test('step 1 jobs and criteria', async (check) => {
   const noUnit = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, external_ref: pos.id });
   check(noUnit.status === 422 && noUnit.body.error.field === 'unit_id' && /branch/.test(noUnit.body.error.message) && !/team/i.test(noUnit.body.error.message), `no unit: the refusal uses the client's own unit words (${noUnit.body?.error?.message})`);
   const oldName = await cb.call('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, hr_position_id: pos.id });
-  check(oldName.status === 422 && oldName.body.error.field === 'external_ref', `the old field name hr_position_id is no longer read: the job has no position (${oldName.status} ${oldName.body?.error?.field})`);
+  check(oldName.status === 409 && oldName.body.error.field === 'external_ref' && oldName.body.error.reason === 'position_none', `the old field name hr_position_id is no longer read: the job has no position, HCM asks (${oldName.status} ${oldName.body?.error?.field})`);
   let job = await cb.ok('POST', '/api/jobs', { made_from: 'template', template_id: tpl.id, unit_id: pos.unit_id, external_ref: pos.id });
   check(job.external_ref === pos.id && !('hr_position_id' in job), `bank: the job row holds the position as external_ref only (${job.external_ref})`);
   // The job description: the full text the job was made from. Kept, returned, editable until the job is confirmed.

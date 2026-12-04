@@ -9,7 +9,7 @@
 # required). This file adds only the tunnel and the deployer.
 #
 # RAM budget: whole stack <= 2-3 GB (mem_limit = memswap_limit, so no swap use). App alone aims at 1-2 GB.
-#   tunnel 64 + deployer 384 (128 stalled a build on 4 Dec) + the app stack 1,920 (compose.yml) = 2,368 MB of limits.
+#   tunnel 64 + deployer 384 (128 stalled a build on 4 Dec) + the app stack 2,112 (compose.yml) = 2,560 MB of limits.
 # Image builds run in the capped builder container pragmati-builder (768 MB, see deployer.sh), not in dockerd.
 #
 # Networks: edge = internet-facing (cloudflared, proxy). internal = no internet (proxy, app, db).

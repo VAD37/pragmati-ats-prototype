@@ -27,7 +27,7 @@ Tested on a clean clone (own compose project `sfix2`, port 8123, fresh volumes) 
 
 | Item | Done | Test | Before / after |
 |---|---|---|---|
-| B4 HCM asks | yes | `step01-jobs.mjs` | 422 refusal first / 409 `confirm_needed` `position_none`, `confirmed: true` goes on and logs the user |
+| B4 HCM asks | yes, redone after gate 2 (the first change was never committed; the report said done by mistake) | `step01-jobs.mjs` | 422 refusal first / 409 `confirm_needed` `position_none`, `confirmed: true` goes on and `module.confirmed` names the user; with no module asking, a required reference is still 422 |
 | B5 LinkedIn no cap | yes | `step19-sources.mjs` | 25 a click / all that wait (150 each pilot) in one click |
 | B6 one upload size | yes | `step02-limit-message.mjs` | message and worker disagreed / one `upload_limits` setting read by all |
 | B7 Recent for plain client | yes | `plain-client.mjs`, `step16-plain-core-alone.mjs` (expectation turned round) | empty feed / feed lists job and run events; only `mail` stays with the module |
@@ -104,6 +104,16 @@ Also: `keep.ai_usage.fail_code` (a code for a failed call: `timeout`, `down`, `m
 - Activity log: new event name `run.started` (field `kind`: upload, rescreen, reapply). Add words in `names.en.ts` and `names.vi.ts`.
 - `GET /api/ai-check` rounds: new `mode`, `model`, `prompt_version`; a round with `mode: real` is a real-model round. Label it.
 - A bad `run_id` or `job_id` is 404 like every route.
+
+## After gate 2 (orchestrator message)
+
+| Item | Result |
+|---|---|
+| 1 B4 not in the code | Right: `app/core/ops/jobs.py` was never changed for it (not lost in a merge; I compared every file of my commits `87fdd32`, `a4d6800`, `ed37ba1`, `bb2b9e2` with `origin/main` and grepped each claim of groups A to C: all present). Done now: the modules are asked first, then a required reference with no answer is refused. `step01-jobs.mjs` asserts 409 and the "continue anyway" run with its `module.confirmed` event naming the user |
+| 2 live only: take-back "Something went wrong", import 503 | Cause found in the node's kernel log: `Memory cgroup out of memory: Killed process (python)` 17 times, all in the api container (limit 320 MiB: two workers of 150 to 180 MiB each and the parent), and once Prometheus (128 MiB). A worker killed in a request gives the proxy a 502 or 503 and the screen "Something went wrong"; the same steps pass locally where nothing is limited this tightly. The old container's log was gone when I looked (the deploy had recreated it). Fix: `compose.yml` api 448 MiB, metrics 192 MiB (whole stack 2,112 MB of limits; the node has 4 GB, about 2 GB free). If it still happens after the deploy, the next step is one worker (`API_WORKERS=1`) |
+| 3 traceback on a plain 404 | A handler for `Exception` is run by the server-error layer, which logs the exception again after answering. The database refusals (`NoDataFound` 404, `InsufficientPrivilege` 403) now have their own handlers: same answers, no traceback. `tests/unit/test_db_refusal_is_quiet.py` |
+| 4 run events name no user | Group D, `run.started` (done, pushed `e309611`) |
+| Noise seen on the node | `permission denied for table jobs` for `select nice_half from jobs` in the db log: `app/ai/scoring.py` asks as `r_ai`, which cannot read jobs; the code catches it and uses 0.5. Not a failure; the AI role may grant the column or pass the number |
 
 ## What is left
 

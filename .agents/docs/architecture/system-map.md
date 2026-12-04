@@ -41,14 +41,14 @@ deployer -> GitHub, Docker
 | tunnel | Cloudflare tunnel. Exists | Cloudflare, proxy | no | 64 | edge | no |
 | proxy | Caddy. Serves the built front end and `/deploy-version`. Passes `/api/*` to `api` and `GET /mock/messages` to `mocks`, with the caller's cookies. Logs the path without the query, and no header. Passes `CF-Connecting-IP` on only from the tunnel. Exists | api, mocks | no | 64 | edge, internal | no |
 | deployer | Pulls `main` and redeploys. Exists | GitHub, Docker | no | 128 | deploy | no |
-| api | FastAPI, 2 processes. Sessions, every screen's data, upload intake to the spool, guest pages, the two mock messages of a new link, client modules. Never opens a file. Never calls the AI. Logs the path without the query | db, mocks (sign-in, HR, messages), metrics, spool | no | 320 | internal | no |
+| api | FastAPI, 2 processes. Sessions, every screen's data, upload intake to the spool, guest pages, the two mock messages of a new link, client modules. Never opens a file. Never calls the AI. Logs the path without the query | db, mocks (sign-in, HR, messages), metrics, spool | no | 448 | internal | no |
 | jobs | Background work, 1 parent and 2 child processes. Unpacks, reads files, finds duplicates, hides identity, scores in code, closes idle runs. Its own login, `jobs_login`, which can become `r_jobs` only. A file is opened only in a child: bytes in and lines out through pipes, no database password and no secret in the child's environment, 256 MB at most, 20 seconds | db, spool | no | 512 | internal | no |
 | ai | The only part that calls the AI. Up to 8 calls at once. Builds each request from masked text. Holds the budget guard and the spend file | db, AI provider or mocks | no | 160 | internal, egress | yes |
 | db | PostgreSQL 15. Every table, the queue, the files. Started with `log_error_verbosity=terse`, `log_min_error_statement=panic`, `log_statement=none`, `log_min_duration_statement=-1`, so its log never holds a row or a statement | none | no | 448 | internal | no |
-| metrics | Prometheus, 48 hours kept | api, jobs, ai, mocks | no | 128 | internal | no |
+| metrics | Prometheus, 48 hours kept | api, jobs, ai, mocks | no | 192 | internal | no |
 | mocks | Sign-in, HR positions, message boxes (one per browser session), AI mock. Each with a fail switch ([mocks.md](mocks.md)) | none | yes | 96 | internal | no |
 | init | Runs once at each start, then exits. Builds the tables if the schema file changed, loads the seed, loads the evaluation ledger as spent. Also runs the reset | db, mocks | no | 128, only while it runs | internal | no |
-| **Running parts** | | | | **1,920** | | |
+| **Running parts** | | | | **2,112** | | |
 | Open slot | A small local embedding model inside `jobs`. Not planned: the AI contract starts with tags alone. Spare if never used | | | 384 | | |
 | **Running, at most** | | | | **2,304** | | |
 | Build container | Only while a deploy builds. Extra to the running stack (orchestrator, 4 Dec) | | | 768 | | |
