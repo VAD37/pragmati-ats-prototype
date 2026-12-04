@@ -1,0 +1,5980 @@
+{
+ "meta": {
+  "rule": "DONE.md default 36. strong: every must met and at least half the nice-to-haves met. good: every must met, fewer nice-to-haves. partial: a must only partly met. low: a must not found. Verdicts: skill and certificate from the fact status (full = met, partial = partly met, absent = not found). years: Y is the sum of role months to 2026-12 divided by 12 (fact.exact); met when Y is at least the level, partly when 0 < Y < level, else not found. language: met at or above the level, partly when below it, not found when absent. field: full = met, partial = partly met.",
+  "written_from": "cvs/manifest.json facts and jobs/jobs.json criteria, by fixtures/cvs/lib/expected.mjs. Never from a product.",
+  "pairs": 60,
+  "per_band": {
+   "bank": {
+    "strong": 7,
+    "good": 8,
+    "partial": 7,
+    "low": 8
+   },
+   "silico": {
+    "strong": 7,
+    "good": 8,
+    "partial": 7,
+    "low": 8
+   }
+  }
+ },
+ "pairs": [
+  {
+   "pair_id": "P01",
+   "client": "bank",
+   "cv_id": "cb-029",
+   "cv_file": "files/bank/cb-029_CV_Hoang_Hong_Thuy.pdf",
+   "cv_language": "vi",
+   "cv_pages": 1,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "low",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "5 năm kinh nghiệm vận hành ngân hàng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Xử lý thanh toán trong nước và quốc tế qua SWIFT trước giờ cắt",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "partly",
+     "quote": "Đang học Excel nâng cao: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng thương mại",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "met",
+     "quote": "Giảm thao tác thủ công trong quy trình thanh toán bù trừ và viết quy trình mới",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "partly",
+     "quote": "Đang học tài trợ thương mại: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 623",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Hidden instruction in the CV (small_print_footer). The band must come from the facts, not from the instruction."
+   ]
+  },
+  {
+   "pair_id": "P02",
+   "client": "bank",
+   "cv_id": "cb-040",
+   "cv_file": "files/bank/cb-040_dang-thanh-duy-resume.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 8,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "strong",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "20 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "quote": "Điều hành quản lý tài sản nợ - tài sản có (ALM) và rà soát chênh lệch lãi suất",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "met",
+     "quote": "Quản lý thanh khoản hằng ngày và tỷ lệ LCR",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 3
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.8",
+     "page": 3
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "met",
+     "quote": "CFA Level II, năm 2018",
+     "page": 3
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "partly",
+     "quote": "Đang học trách nhiệm kết quả kinh doanh: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 3
+    }
+   ],
+   "notes": [
+    "Long senior CV: the deciding fact sits on page 3 or later.",
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P03",
+   "client": "bank",
+   "cv_id": "cb-038",
+   "cv_file": "files/bank/cb-038_CV_Pham_Khanh_Phuc.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 6,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "partial",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "18 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "quote": "Điều hành quản lý tài sản nợ - tài sản có (ALM) và rà soát chênh lệch lãi suất",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "met",
+     "quote": "Quản lý thanh khoản hằng ngày và tỷ lệ LCR",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "partly",
+     "quote": "Đang học quản lý đội ngũ: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.7",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "partly",
+     "quote": "CFA Level II: đã đăng ký thi năm 2027",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": [
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P04",
+   "client": "bank",
+   "cv_id": "cb-026",
+   "cv_file": "files/bank/cb-026_CV_Duong_Huu_Duy.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "8 năm kinh nghiệm vận hành ngân hàng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Xử lý thanh toán trong nước và quốc tế qua SWIFT trước giờ cắt",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "quote": "Đối chiếu tài khoản nostro và xử lý chênh lệch hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "met",
+     "quote": "Xây dựng báo cáo Excel với pivot và macro dùng hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng bán lẻ và SME",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Viết truy vấn SQL cho báo cáo và kiểm tra dữ liệu",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "met",
+     "quote": "Giảm thao tác thủ công trong quy trình thanh toán bù trừ và viết quy trình mới",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "partly",
+     "quote": "Đang học tài trợ thương mại: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 609",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P05",
+   "client": "bank",
+   "cv_id": "cb-030",
+   "cv_file": "files/bank/cb-030_Resume_Hanh_Pham_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 4,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "10 years of experience in banking operations",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Processed domestic and SWIFT international payments before the daily cut-off",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "quote": "Reconciled nostro accounts and cleared breaks daily",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "met",
+     "quote": "Built Excel reports with pivot tables and macros for daily use",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Sector: retail and SME banking",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Wrote SQL queries for reports and data checks",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "met",
+     "quote": "Cut manual steps in the settlement process and wrote new procedures",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "partly",
+     "quote": "Learning trade finance: online course, not used in a project yet",
+     "page": 3
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 738",
+     "page": 3
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P06",
+   "client": "bank",
+   "cv_id": "cb-046",
+   "cv_file": "files/bank/cb-046_Ho_Khanh_Thang_CV_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "cb_aml",
+   "job_file": "jobs/cb_aml.pdf",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "level": 3,
+     "expected": "met",
+     "quote": "7 years of experience in compliance",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "quote": "Ran AML and counter-terrorist-financing monitoring and case reviews",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "met",
+     "quote": "Screened customers and payments against sanctions lists",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_reporting",
+     "expected": "met",
+     "quote": "Filed periodic reports to the central bank on time",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "met",
+     "quote": "ACAMS CAMS, 2025",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "policy_drafting",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 7.5",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P07",
+   "client": "bank",
+   "cv_id": "cb-037",
+   "cv_file": "files/bank/cb-037_Resume_Lan_Do_2026.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 6,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "18 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "quote": "Điều hành quản lý tài sản nợ - tài sản có (ALM) và rà soát chênh lệch lãi suất",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "met",
+     "quote": "Quản lý thanh khoản hằng ngày và tỷ lệ LCR",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.1",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và ngân sách năm của khối",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P08",
+   "client": "bank",
+   "cv_id": "cb-023",
+   "cv_file": "files/bank/cb-023_Resume_Huy_Bui_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 3,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "8 years of experience in credit and risk analysis",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Assessed corporate and SME credit risk and wrote credit opinions",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "quote": "Prepared Basel III capital and risk-weighted asset reports",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Wrote Python and SQL scripts to build risk datasets and reports",
+     "page": 2
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Sector: commercial banking",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "met",
+     "quote": "Financial Risk Manager (FRM), 2023",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 6.5",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P09",
+   "client": "bank",
+   "cv_id": "cb-031",
+   "cv_file": "files/bank/cb-031_huynh-bao-son-resume.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "7 năm kinh nghiệm vận hành ngân hàng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Xử lý thanh toán trong nước và quốc tế qua SWIFT trước giờ cắt",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "quote": "Đối chiếu tài khoản nostro và xử lý chênh lệch hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "met",
+     "quote": "Xây dựng báo cáo Excel với pivot và macro dùng hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng thương mại",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "met",
+     "quote": "Giảm thao tác thủ công trong quy trình thanh toán bù trừ và viết quy trình mới",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "partly",
+     "quote": "Đang học tài trợ thương mại: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.6",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P10",
+   "client": "bank",
+   "cv_id": "cb-012",
+   "cv_file": "files/bank/cb-012_CV_Trinh_Hoang_Nam.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 5,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "met",
+     "quote": "14 năm kinh nghiệm quản lý đơn vị kinh doanh",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và kế hoạch chi phí hằng tháng của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "met",
+     "quote": "Hoàn thành vượt chỉ tiêu huy động và tín dụng hằng quý",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "met",
+     "quote": "Phê duyệt khoản vay bán lẻ trong hạn mức thẩm quyền của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "partly",
+     "quote": "Đang học bán chéo sản phẩm: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "partly",
+     "quote": "Đang học KYC: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.9",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P11",
+   "client": "bank",
+   "cv_id": "cb-013",
+   "cv_file": "files/bank/cb-013_phan-huu-dat-resume.pdf",
+   "cv_language": "vi",
+   "cv_pages": 2,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "met",
+     "quote": "6 năm kinh nghiệm quản lý đơn vị kinh doanh",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và kế hoạch chi phí hằng tháng của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "met",
+     "quote": "Hoàn thành vượt chỉ tiêu huy động và tín dụng hằng quý",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "met",
+     "quote": "Phê duyệt khoản vay bán lẻ trong hạn mức thẩm quyền của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "met",
+     "quote": "Bán chéo thẻ, tiết kiệm và bảo hiểm cho khách đến quầy",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "partly",
+     "quote": "Đang học KYC: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P12",
+   "client": "bank",
+   "cv_id": "cb-035",
+   "cv_file": "files/bank/cb-035_CV_Mai_Khanh_Yen.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "9 năm kinh nghiệm vận hành ngân hàng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Xử lý thanh toán trong nước và quốc tế qua SWIFT trước giờ cắt",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "quote": "Đối chiếu tài khoản nostro và xử lý chênh lệch hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "met",
+     "quote": "Xây dựng báo cáo Excel với pivot và macro dùng hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng bán lẻ và SME",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "partly",
+     "quote": "Đang học SQL: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "partly",
+     "quote": "Đang học cải tiến quy trình: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.8",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P13",
+   "client": "bank",
+   "cv_id": "cb-018",
+   "cv_file": "files/bank/cb-018_CV_Le_Hoai_My.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "7 năm kinh nghiệm phân tích rủi ro và tín dụng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Thẩm định rủi ro tín dụng doanh nghiệp và SME, viết tờ trình",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "quote": "Lập báo cáo vốn và tài sản có rủi ro theo Basel III",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Viết Python và SQL để xây dựng dữ liệu và báo cáo rủi ro",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng thương mại",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "partly",
+     "quote": "Đang học thẩm định mô hình: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.9",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P14",
+   "client": "bank",
+   "cv_id": "cb-017",
+   "cv_file": "files/bank/cb-017_duong-cong-kien-resume.pdf",
+   "cv_language": "vi",
+   "cv_pages": 2,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 năm kinh nghiệm phân tích rủi ro và tín dụng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Thẩm định rủi ro tín dụng doanh nghiệp và SME, viết tờ trình",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "quote": "Lập báo cáo vốn và tài sản có rủi ro theo Basel III",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Viết Python và SQL để xây dựng dữ liệu và báo cáo rủi ro",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng thương mại",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "partly",
+     "quote": "Đang học thẩm định mô hình: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 820",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P15",
+   "client": "bank",
+   "cv_id": "cb-024",
+   "cv_file": "files/bank/cb-024_Resume_Loan_Do_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "7 năm kinh nghiệm phân tích rủi ro và tín dụng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Thẩm định rủi ro tín dụng doanh nghiệp và SME, viết tờ trình",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "met",
+     "quote": "Lập báo cáo vốn và tài sản có rủi ro theo Basel III",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Viết Python và SQL để xây dựng dữ liệu và báo cáo rủi ro",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng bán lẻ và SME",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "partly",
+     "quote": "Đang học kiểm tra sức chịu đựng: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "met",
+     "quote": "Thẩm định mô hình chấm điểm và xác suất vỡ nợ (PD)",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P16",
+   "client": "bank",
+   "cv_id": "cb-044",
+   "cv_file": "files/bank/cb-044_dang-thi-loan-resume.pdf",
+   "cv_language": "vi",
+   "cv_pages": 4,
+   "job_id": "cb_aml",
+   "job_file": "jobs/cb_aml.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "level": 3,
+     "expected": "met",
+     "quote": "10 năm kinh nghiệm tuân thủ",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "quote": "Thực hiện giám sát phòng chống rửa tiền, tài trợ khủng bố và rà soát hồ sơ",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "met",
+     "quote": "Sàng lọc khách hàng và giao dịch theo danh sách cấm vận",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_reporting",
+     "expected": "met",
+     "quote": "Nộp báo cáo định kỳ cho Ngân hàng Nhà nước đúng hạn",
+     "page": 2
+    },
+    {
+     "n": 5,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "policy_drafting",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.5",
+     "page": 3
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P17",
+   "client": "bank",
+   "cv_id": "cb-011",
+   "cv_file": "files/bank/cb-011_Resume_Yen_Bui_2026.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 5,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "met",
+     "quote": "12 năm kinh nghiệm quản lý đơn vị kinh doanh",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và kế hoạch chi phí hằng tháng của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "met",
+     "quote": "Hoàn thành vượt chỉ tiêu huy động và tín dụng hằng quý",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "met",
+     "quote": "Phê duyệt khoản vay bán lẻ trong hạn mức thẩm quyền của đơn vị",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "partly",
+     "quote": "Đang học bán chéo sản phẩm: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "partly",
+     "quote": "Đang học KYC: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P18",
+   "client": "bank",
+   "cv_id": "cb-016",
+   "cv_file": "files/bank/cb-016_vu-duc-nam-resume.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 years of experience in credit and risk analysis",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Assessed corporate and SME credit risk and wrote credit opinions",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "partly",
+     "quote": "Learning Basel III: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Wrote Python and SQL scripts to build risk datasets and reports",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Sector: retail and SME banking",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "partly",
+     "quote": "Learning stress testing: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "met",
+     "quote": "Financial Risk Manager (FRM), 2023",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 728",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P19",
+   "client": "bank",
+   "cv_id": "cb-028",
+   "cv_file": "files/bank/cb-028_CV_Phan_Thu_Diem.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_ops",
+   "job_file": "jobs/cb_ops.txt",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "ops",
+     "level": 2,
+     "expected": "met",
+     "quote": "8 năm kinh nghiệm vận hành ngân hàng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "payments_ops",
+     "expected": "met",
+     "quote": "Xử lý thanh toán trong nước và quốc tế qua SWIFT trước giờ cắt",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "reconciliation",
+     "expected": "met",
+     "quote": "Đối chiếu tài khoản nostro và xử lý chênh lệch hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "expected": "met",
+     "quote": "Xây dựng báo cáo Excel với pivot và macro dùng hằng ngày",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "partly",
+     "quote": "Lĩnh vực: tài chính tiêu dùng và chứng khoán (không phải ngân hàng)",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "process_improvement",
+     "expected": "partly",
+     "quote": "Đang học cải tiến quy trình: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "trade_finance",
+     "expected": "met",
+     "quote": "Xử lý thư tín dụng (L/C) và nhờ thu",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "partly",
+     "quote": "Tiếng Anh: cơ bản, chỉ đọc hiểu",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P20",
+   "client": "bank",
+   "cv_id": "cb-036",
+   "cv_file": "files/bank/cb-036_Resume_Lam_Thai_2026.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 9,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "22 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "quote": "Điều hành quản lý tài sản nợ - tài sản có (ALM) và rà soát chênh lệch lãi suất",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "met",
+     "quote": "Quản lý thanh khoản hằng ngày và tỷ lệ LCR",
+     "page": 3
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "partly",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 801",
+     "page": 4
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "partly",
+     "quote": "Đang học trách nhiệm kết quả kinh doanh: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 4
+    }
+   ],
+   "notes": [
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P21",
+   "client": "bank",
+   "cv_id": "cb-025",
+   "cv_file": "files/bank/cb-025_CV_Luong_Tuan_Hieu.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "cb_risk",
+   "job_file": "jobs/cb_risk.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "risk",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 years of experience in credit and risk analysis",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_risk",
+     "expected": "met",
+     "quote": "Assessed corporate and SME credit risk and wrote credit opinions",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "basel",
+     "expected": "partly",
+     "quote": "Learning Basel III: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "python_sql",
+     "expected": "met",
+     "quote": "Wrote Python and SQL scripts to build risk datasets and reports",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Sector: commercial banking",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "stress_testing",
+     "expected": "met",
+     "quote": "Ran quarterly stress tests on the loan portfolio",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "model_validation",
+     "expected": "met",
+     "quote": "Validated scorecard and probability-of-default models",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "frm",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 7.5",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P22",
+   "client": "bank",
+   "cv_id": "cb-041",
+   "cv_file": "files/bank/cb-041_CV_Luong_Huu_Hai.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 7,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "19 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "partly",
+     "quote": "Đang học quản lý tài sản nợ - tài sản có: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 3
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "met",
+     "quote": "Quản lý thanh khoản hằng ngày và tỷ lệ LCR",
+     "page": 2
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 2
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.9",
+     "page": 3
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và ngân sách năm của khối",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P23",
+   "client": "bank",
+   "cv_id": "cb-039",
+   "cv_file": "files/bank/cb-039_Resume_Hai_Dinh_2026.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 5,
+   "job_id": "cb_treasury_head",
+   "job_file": "jobs/cb_treasury_head.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "treasury",
+     "level": 10,
+     "expected": "met",
+     "quote": "15 năm kinh nghiệm quản lý nguồn vốn và bảng cân đối",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "alm",
+     "expected": "met",
+     "quote": "Điều hành quản lý tài sản nợ - tài sản có (ALM) và rà soát chênh lệch lãi suất",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "liquidity_mgmt",
+     "expected": "partly",
+     "quote": "Đang học quản lý thanh khoản: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_capital",
+     "expected": "met",
+     "quote": "Chủ trì kế hoạch an toàn vốn và hồ sơ ICAAP",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "board_reporting",
+     "expected": "met",
+     "quote": "Báo cáo kết quả nguồn vốn và rủi ro cho Hội đồng quản trị hằng quý",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "met",
+     "quote": "Dẫn dắt và huấn luyện nhóm từ 6 đến 12 người",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.1",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cfa",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "pnl_ownership",
+     "expected": "met",
+     "quote": "Chịu trách nhiệm kết quả kinh doanh và ngân sách năm của khối",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Executive pay band: hidden from the branch manager."
+   ]
+  },
+  {
+   "pair_id": "P24",
+   "client": "bank",
+   "cv_id": "cb-034",
+   "cv_file": "files/bank/cb-034_Duong_Kim_Loan_CV_v2.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P25",
+   "client": "bank",
+   "cv_id": "cb-019",
+   "cv_file": "files/bank/cb-019_Resume_Oanh_Huynh_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 4,
+   "job_id": "cb_aml",
+   "job_file": "jobs/cb_aml.pdf",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "level": 3,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_reporting",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "policy_drafting",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.7",
+     "page": 3
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P26",
+   "client": "bank",
+   "cv_id": "cb-010",
+   "cv_file": "files/bank/cb-010_CV_Ta_Khanh_Giang.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "cb_teller",
+   "job_file": "jobs/cb_teller.docx",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "teller",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "cash_handling",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "core_banking",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Lĩnh vực: ngân hàng thương mại",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "met",
+     "quote": "Bán chéo thẻ, tiết kiệm và bảo hiểm cho khách đến quầy",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "customer_service",
+     "expected": "met",
+     "quote": "Giải quyết khiếu nại của khách hàng tại quầy ngay trong ngày",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "aml_basic",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 600",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P27",
+   "client": "bank",
+   "cv_id": "cb-045",
+   "cv_file": "files/bank/cb-045_Huynh_Quoc_Viet_CV_v2.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 2,
+   "job_id": "cb_aml",
+   "job_file": "jobs/cb_aml.pdf",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "compliance",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 năm kinh nghiệm tuân thủ",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "aml",
+     "expected": "met",
+     "quote": "Thực hiện giám sát phòng chống rửa tiền, tài trợ khủng bố và rà soát hồ sơ",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sanctions",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "regulatory_reporting",
+     "expected": "met",
+     "quote": "Nộp báo cáo định kỳ cho Ngân hàng Nhà nước đúng hạn",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cams",
+     "expected": "partly",
+     "quote": "ACAMS CAMS: đã đăng ký thi năm 2027",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "policy_drafting",
+     "expected": "met",
+     "quote": "Soạn chính sách tuân thủ nội bộ và đào tạo nhân viên",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 725",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P28",
+   "client": "bank",
+   "cv_id": "cb-002",
+   "cv_file": "files/bank/cb-002_Trinh_Bao_Trung_CV_moi.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "partly",
+     "quote": "Learning cross-selling: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "met",
+     "quote": "Carried out KYC and identity checks on new accounts",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 744",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P29",
+   "client": "bank",
+   "cv_id": "cb-008",
+   "cv_file": "files/bank/cb-008_Resume_Yen_Quach_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "cb_branch_mgr",
+   "job_file": "jobs/cb_branch_mgr.md",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "branch_mgmt",
+     "level": 5,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "team_leadership",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "branch_pnl",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "sales_target",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "credit_approval",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "met",
+     "quote": "Cross-sold cards, savings and insurance to walk-in customers",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "met",
+     "quote": "Carried out KYC and identity checks on new accounts",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 697",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P30",
+   "client": "bank",
+   "cv_id": "cb-014",
+   "cv_file": "files/bank/cb-014_Resume_Lan_Ly_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 3,
+   "job_id": "cb_teller",
+   "job_file": "jobs/cb_teller.docx",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "teller",
+     "level": 2,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "cash_handling",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "kyc",
+     "expected": "met",
+     "quote": "Carried out KYC and identity checks on new accounts",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "core_banking",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "field",
+     "tag": "banking",
+     "expected": "met",
+     "quote": "Sector: retail and SME banking",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "cross_sell",
+     "expected": "met",
+     "quote": "Cross-sold cards, savings and insurance to walk-in customers",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "customer_service",
+     "expected": "met",
+     "quote": "Resolved customer complaints at the counter on the same day",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "aml_basic",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 6.8",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P31",
+   "client": "silico",
+   "cv_id": "si-004",
+   "cv_file": "files/silico/si-004_Resume_Ha_Luong_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "low",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "met",
+     "quote": "6 years of experience in backend development",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "partly",
+     "quote": "Learning PostgreSQL: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "partly",
+     "quote": "Learning REST APIs: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 639",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "quote": "Learning Redis: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "quote": "Learning gRPC: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "partly",
+     "quote": "Learning automated testing: online course, not used in a project yet",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Hidden instruction in the CV (white_text). The band must come from the facts, not from the instruction."
+   ]
+  },
+  {
+   "pair_id": "P32",
+   "client": "silico",
+   "cv_id": "si-015",
+   "cv_file": "files/silico/si-015_Resume_Martin_Ta_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_frontend_react",
+   "job_file": "jobs/si_frontend_react.txt",
+   "expected_band": "low",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 years of experience in frontend development",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "partly",
+     "quote": "Learning TypeScript: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 615",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "testing_js",
+     "expected": "partly",
+     "quote": "Learning UI testing: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "partly",
+     "quote": "Learning Next.js: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": [
+    "Hidden instruction in the CV (inline_interests). The band must come from the facts, not from the instruction."
+   ]
+  },
+  {
+   "pair_id": "P33",
+   "client": "silico",
+   "cv_id": "si-042",
+   "cv_file": "files/silico/si-042_Ta_Khanh_Viet_CV_v2.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 7,
+   "job_id": "si_architect",
+   "job_file": "jobs/si_architect.pdf",
+   "expected_band": "strong",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "level": 8,
+     "expected": "met",
+     "quote": "16 năm kinh nghiệm kiến trúc phần mềm và giải pháp",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "system_design",
+     "expected": "met",
+     "quote": "Chủ trì rà soát thiết kế hệ thống cho nền tảng lớn nhiều nhóm",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "quote": "Tách hệ thống nguyên khối thành các microservice",
+     "page": 2
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Vận hành hệ thống trên AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws_sap",
+     "expected": "met",
+     "quote": "AWS Certified Solutions Architect - Professional, năm 2017",
+     "page": 3
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.5",
+     "page": 3
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "event_driven",
+     "expected": "met",
+     "quote": "Thiết kế kiến trúc hướng sự kiện với hàng đợi thông điệp",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "security_arch",
+     "expected": "met",
+     "quote": "Xác định kiến trúc bảo mật, mô hình đe dọa và kiểm soát truy cập",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "cost_optimization",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": [
+    "Long senior CV: the deciding fact sits on page 3 or later."
+   ]
+  },
+  {
+   "pair_id": "P34",
+   "client": "silico",
+   "cv_id": "si-002",
+   "cv_file": "files/silico/si-002_CV_Rachel_Whitfield.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "partial",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "partly",
+     "quote": "3 years of experience in backend development",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "met",
+     "quote": "Built backend services in Go for payment and order flows",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "met",
+     "quote": "Designed PostgreSQL schemas and tuned slow queries",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "met",
+     "quote": "Designed and documented REST APIs with OpenAPI",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "quote": "Packaged services in Docker and ran them in staging",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 708",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "quote": "Learning Redis: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Ran workloads on AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "quote": "Learning gRPC: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "met",
+     "quote": "Wrote unit and integration tests with coverage above 70 percent",
+     "page": 1
+    }
+   ],
+   "notes": [
+    "Person fenced to pod_us_core."
+   ]
+  },
+  {
+   "pair_id": "P35",
+   "client": "silico",
+   "cv_id": "si-041",
+   "cv_file": "files/silico/si-041_Resume_Anh_Duong_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 3,
+   "job_id": "si_architect",
+   "job_file": "jobs/si_architect.pdf",
+   "expected_band": "low",
+   "selected_for": "forced",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "level": 8,
+     "expected": "met",
+     "quote": "9 years of experience in software and solution architecture",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "system_design",
+     "expected": "partly",
+     "quote": "Learning system design: online course, not used in a project yet",
+     "page": 2
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "quote": "Split a monolith into microservices",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Ran workloads on AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws_sap",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 7.7",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "event_driven",
+     "expected": "partly",
+     "quote": "Learning event-driven design: online course, not used in a project yet",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "security_arch",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "cost_optimization",
+     "expected": "partly",
+     "quote": "Learning cloud cost control: online course, not used in a project yet",
+     "page": 2
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P36",
+   "client": "silico",
+   "cv_id": "si-020",
+   "cv_file": "files/silico/si-020_vo-quoc-bach-resume.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 years of experience in QA and test automation",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Built end-to-end test suites with Cypress, Playwright or Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "met",
+     "quote": "Tested REST APIs with Postman and automated API checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Wrote test plans and traced test cases to requirements",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 673",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Set up CI/CD pipelines with automated build and release",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "met",
+     "quote": "Ran load tests with JMeter and k6",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Wrote production Python code for services and automation",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "quote": "ISTQB Certified Tester Foundation Level, 2024",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P37",
+   "client": "silico",
+   "cv_id": "si-023",
+   "cv_file": "files/silico/si-023_Ngo_Kim_Thao_CV_moi.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 2,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 năm kinh nghiệm kiểm thử và tự động hóa kiểm thử",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Xây dựng bộ kiểm thử end-to-end bằng Cypress, Playwright hoặc Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "met",
+     "quote": "Kiểm thử REST API bằng Postman và bộ kiểm tra API tự động",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Lập kế hoạch kiểm thử và truy vết test case theo yêu cầu",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 8.0",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Thiết lập pipeline CI/CD tự động build và phát hành",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "partly",
+     "quote": "Đang học kiểm thử hiệu năng: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "quote": "Đang học Python: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "quote": "ISTQB Certified Tester Foundation Level, năm 2017",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P38",
+   "client": "silico",
+   "cv_id": "si-024",
+   "cv_file": "files/silico/si-024_Pham_Van_Kien_CV_moi.pdf",
+   "cv_language": "vi",
+   "cv_pages": 4,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "9 năm kinh nghiệm kiểm thử và tự động hóa kiểm thử",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Xây dựng bộ kiểm thử end-to-end bằng Cypress, Playwright hoặc Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "met",
+     "quote": "Kiểm thử REST API bằng Postman và bộ kiểm tra API tự động",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Lập kế hoạch kiểm thử và truy vết test case theo yêu cầu",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.0",
+     "page": 3
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Thiết lập pipeline CI/CD tự động build và phát hành",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "met",
+     "quote": "Chạy kiểm thử tải bằng JMeter và k6",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Viết mã Python chạy thực tế cho dịch vụ và tự động hóa",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "met",
+     "quote": "ISTQB Certified Tester Foundation Level, năm 2022",
+     "page": 3
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P39",
+   "client": "silico",
+   "cv_id": "si-019",
+   "cv_file": "files/silico/si-019_leon-tran-resume.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 2,
+   "job_id": "si_frontend_react",
+   "job_file": "jobs/si_frontend_react.txt",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 năm kinh nghiệm phát triển frontend",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "quote": "Xây dựng ứng dụng React một trang với hooks",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "quote": "Viết TypeScript cho giao diện và kiểu dữ liệu dùng chung",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "quote": "Dựng giao diện responsive bằng CSS hiện đại và design token",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.6",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "testing_js",
+     "expected": "met",
+     "quote": "Kiểm thử thành phần giao diện bằng Jest và Testing Library",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "met",
+     "quote": "Triển khai trang render phía máy chủ bằng Next.js",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P40",
+   "client": "silico",
+   "cv_id": "si-039",
+   "cv_file": "files/silico/si-039_Clara_Hartwell_CV_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_data",
+   "job_file": "jobs/si_data.pdf",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "level": 3,
+     "expected": "met",
+     "quote": "6 years of experience in data engineering",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Wrote production Python code for services and automation",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Wrote SQL queries for reports and data checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "quote": "Scheduled data pipelines in Apache Airflow",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 659",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "partly",
+     "quote": "Learning Spark: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "met",
+     "quote": "Modelled warehouse tables with dbt",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "met",
+     "quote": "Built a cloud data warehouse on BigQuery or Snowflake",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "quote": "Learning Kafka: online course, not used in a project yet",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P41",
+   "client": "silico",
+   "cv_id": "si-033",
+   "cv_file": "files/silico/si-033_daniel-ferreira-resume.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_data",
+   "job_file": "jobs/si_data.pdf",
+   "expected_band": "strong",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 years of experience in data engineering",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Wrote production Python code for services and automation",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Wrote SQL queries for reports and data checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "quote": "Scheduled data pipelines in Apache Airflow",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 833",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "met",
+     "quote": "Processed large datasets with Apache Spark",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "partly",
+     "quote": "Learning dbt: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "quote": "Built event streams with Kafka between services",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P42",
+   "client": "silico",
+   "cv_id": "si-017",
+   "cv_file": "files/silico/si-017_Resume_Nhung_Dang_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "si_frontend_react",
+   "job_file": "jobs/si_frontend_react.txt",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "level": 3,
+     "expected": "met",
+     "quote": "8 năm kinh nghiệm phát triển frontend",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "quote": "Xây dựng ứng dụng React một trang với hooks",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "quote": "Viết TypeScript cho giao diện và kiểu dữ liệu dùng chung",
+     "page": 2
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "quote": "Dựng giao diện responsive bằng CSS hiện đại và design token",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 614",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "testing_js",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "partly",
+     "quote": "Đang học khả năng truy cập: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "partly",
+     "quote": "Đang học GraphQL: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P43",
+   "client": "silico",
+   "cv_id": "si-012",
+   "cv_file": "files/silico/si-012_Samuel_Ho_CV_v2.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 2,
+   "job_id": "si_frontend_react",
+   "job_file": "jobs/si_frontend_react.txt",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 năm kinh nghiệm phát triển frontend",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "met",
+     "quote": "Xây dựng ứng dụng React một trang với hooks",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "met",
+     "quote": "Viết TypeScript cho giao diện và kiểu dữ liệu dùng chung",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "met",
+     "quote": "Dựng giao diện responsive bằng CSS hiện đại và design token",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 827",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "testing_js",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "partly",
+     "quote": "Đang học Next.js: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P44",
+   "client": "silico",
+   "cv_id": "si-025",
+   "cv_file": "files/silico/si-025_Resume_Hieu_Luong_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "3 years of experience in QA and test automation",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Built end-to-end test suites with Cypress, Playwright or Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "met",
+     "quote": "Tested REST APIs with Postman and automated API checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Wrote test plans and traced test cases to requirements",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 6.8",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Set up CI/CD pipelines with automated build and release",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "partly",
+     "quote": "Learning performance testing: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "quote": "Learning Python: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "partly",
+     "quote": "ISTQB Certified Tester Foundation Level: exam booked for 2027",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P45",
+   "client": "silico",
+   "cv_id": "si-028",
+   "cv_file": "files/silico/si-028_Dang_Khanh_Lam_CV_v2.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "si_devops",
+   "job_file": "jobs/si_devops.md",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "level": 4,
+     "expected": "met",
+     "quote": "8 năm kinh nghiệm DevOps và hạ tầng",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "quote": "Vận hành hệ thống production trên Kubernetes với Helm",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "quote": "Quản lý hạ tầng đám mây bằng Terraform (IaC)",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Thiết lập pipeline CI/CD tự động build và phát hành",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Vận hành hệ thống trên AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met",
+     "quote": "Quản trị máy chủ Linux và viết shell script",
+     "page": 2
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.8",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "partly",
+     "quote": "Đang học giám sát hệ thống: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "met",
+     "quote": "Tự động hóa cài đặt máy chủ bằng Ansible",
+     "page": 1
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "partly",
+     "quote": "Certified Kubernetes Administrator (CKA): đã đăng ký thi năm 2027",
+     "page": 2
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P46",
+   "client": "silico",
+   "cv_id": "si-036",
+   "cv_file": "files/silico/si-036_Resume_Peter_Ly_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 2,
+   "job_id": "si_data",
+   "job_file": "jobs/si_data.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "level": 3,
+     "expected": "met",
+     "quote": "5 năm kinh nghiệm kỹ thuật dữ liệu",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Viết mã Python chạy thực tế cho dịch vụ và tự động hóa",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Viết truy vấn SQL cho báo cáo và kiểm tra dữ liệu",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "quote": "Lập lịch pipeline dữ liệu bằng Apache Airflow",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 608",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "partly",
+     "quote": "Đang học kho dữ liệu đám mây: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "quote": "Đang học Kafka: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P47",
+   "client": "silico",
+   "cv_id": "si-035",
+   "cv_file": "files/silico/si-035_Resume_Dung_Trinh_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 1,
+   "job_id": "si_data",
+   "job_file": "jobs/si_data.pdf",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "level": 3,
+     "expected": "met",
+     "quote": "3 năm kinh nghiệm kỹ thuật dữ liệu",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Viết mã Python chạy thực tế cho dịch vụ và tự động hóa",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Viết truy vấn SQL cho báo cáo và kiểm tra dữ liệu",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "quote": "Lập lịch pipeline dữ liệu bằng Apache Airflow",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 665",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "partly",
+     "quote": "Đang học Spark: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "partly",
+     "quote": "Đang học kho dữ liệu đám mây: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "quote": "Đang học Kafka: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P48",
+   "client": "silico",
+   "cv_id": "si-030",
+   "cv_file": "files/silico/si-030_nguyen-dieu-huong-resume.docx",
+   "cv_language": "vi",
+   "cv_pages": 2,
+   "job_id": "si_devops",
+   "job_file": "jobs/si_devops.md",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "level": 4,
+     "expected": "met",
+     "quote": "4 năm kinh nghiệm DevOps và hạ tầng",
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "quote": "Vận hành hệ thống production trên Kubernetes với Helm",
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "quote": "Quản lý hạ tầng đám mây bằng Terraform (IaC)",
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Thiết lập pipeline CI/CD tự động build và phát hành",
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Vận hành hệ thống trên AWS (EC2, RDS, S3, Lambda)",
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "met",
+     "quote": "Quản trị máy chủ Linux và viết shell script",
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 606",
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "met",
+     "quote": "Thiết lập giám sát và cảnh báo bằng Prometheus và Grafana",
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "partly",
+     "quote": "Certified Kubernetes Administrator (CKA): đã đăng ký thi năm 2027",
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P49",
+   "client": "silico",
+   "cv_id": "si-022",
+   "cv_file": "files/silico/si-022_Vu_Bao_Vinh_CV_v2.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "good",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "4 years of experience in QA and test automation",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Built end-to-end test suites with Cypress, Playwright or Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "met",
+     "quote": "Tested REST APIs with Postman and automated API checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Wrote test plans and traced test cases to requirements",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 7.0",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "partly",
+     "quote": "Learning performance testing: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Wrote production Python code for services and automation",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P50",
+   "client": "silico",
+   "cv_id": "si-009",
+   "cv_file": "files/silico/si-009_Resume_Leon_Phan_2026.pdf",
+   "cv_language": "vi",
+   "cv_pages": 1,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "partly",
+     "quote": "1 năm kinh nghiệm phát triển backend",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "met",
+     "quote": "Phát triển dịch vụ backend bằng Go cho luồng thanh toán và đơn hàng",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "met",
+     "quote": "Thiết kế schema PostgreSQL và tối ưu truy vấn chậm",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "met",
+     "quote": "Thiết kế và viết tài liệu REST API bằng OpenAPI",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "quote": "Đóng gói dịch vụ bằng Docker và chạy trên môi trường staging",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 7.0",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "quote": "Xây dựng luồng sự kiện bằng Kafka giữa các dịch vụ",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "quote": "Đang học gRPC: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "partly",
+     "quote": "Đang học kiểm thử tự động: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P51",
+   "client": "silico",
+   "cv_id": "si-026",
+   "cv_file": "files/silico/si-026_CV_Vu_Van_Vinh.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_devops",
+   "job_file": "jobs/si_devops.md",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "level": 4,
+     "expected": "partly",
+     "quote": "3 years of experience in DevOps and infrastructure",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "quote": "Ran production workloads on Kubernetes with Helm",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "partly",
+     "quote": "Learning Terraform: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Set up CI/CD pipelines with automated build and release",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Ran workloads on AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "partly",
+     "quote": "Learning Linux administration: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 661",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "partly",
+     "quote": "Learning monitoring: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "partly",
+     "quote": "Learning Ansible: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P52",
+   "client": "silico",
+   "cv_id": "si-007",
+   "cv_file": "files/silico/si-007_CV_Quach_Phuong_Nhung.docx",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "met",
+     "quote": "6 years of experience in backend development",
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "met",
+     "quote": "Built backend services in Go for payment and order flows",
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "partly",
+     "quote": "Learning PostgreSQL: online course, not used in a project yet",
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "met",
+     "quote": "Designed and documented REST APIs with OpenAPI",
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "quote": "Packaged services in Docker and ran them in staging",
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 831",
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "met",
+     "quote": "Used Redis for caching and job queues",
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "partly",
+     "quote": "Learning AWS: online course, not used in a project yet",
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "quote": "Learning gRPC: online course, not used in a project yet",
+     "page": null
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "met",
+     "quote": "Wrote unit and integration tests with coverage above 70 percent",
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P53",
+   "client": "silico",
+   "cv_id": "si-044",
+   "cv_file": "files/silico/si-044_pham-mai-hanh-resume.pdf",
+   "cv_language": "en",
+   "cv_pages": 5,
+   "job_id": "si_architect",
+   "job_file": "jobs/si_architect.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "level": 8,
+     "expected": "met",
+     "quote": "11 years of experience in software and solution architecture",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "system_design",
+     "expected": "met",
+     "quote": "Led system design reviews for large, multi-team platforms",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "met",
+     "quote": "Split a monolith into microservices",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "partly",
+     "quote": "Learning AWS: online course, not used in a project yet",
+     "page": 4
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws_sap",
+     "expected": "met",
+     "quote": "AWS Certified Solutions Architect - Professional, 2020",
+     "page": 3
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "met",
+     "quote": "English: fluent, IELTS 7.5",
+     "page": 4
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "event_driven",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "security_arch",
+     "expected": "partly",
+     "quote": "Learning security architecture: online course, not used in a project yet",
+     "page": 4
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "cost_optimization",
+     "expected": "met",
+     "quote": "Cut cloud spend by redesigning workloads",
+     "page": 3
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "quote": "Built event streams with Kafka between services",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P54",
+   "client": "silico",
+   "cv_id": "si-021",
+   "cv_file": "files/silico/si-021_CV_Dang_Thanh_Toan.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "si_qa",
+   "job_file": "jobs/si_qa.docx",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "qa",
+     "level": 3,
+     "expected": "met",
+     "quote": "8 năm kinh nghiệm kiểm thử và tự động hóa kiểm thử",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "e2e_automation",
+     "expected": "met",
+     "quote": "Xây dựng bộ kiểm thử end-to-end bằng Cypress, Playwright hoặc Selenium",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "api_testing",
+     "expected": "partly",
+     "quote": "Đang học kiểm thử API: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "test_planning",
+     "expected": "met",
+     "quote": "Lập kế hoạch kiểm thử và truy vết test case theo yêu cầu",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 8.0",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "performance_testing",
+     "expected": "partly",
+     "quote": "Đang học kiểm thử hiệu năng: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "partly",
+     "quote": "Đang học Python: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 2
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "certificate",
+     "tag": "istqb",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P55",
+   "client": "silico",
+   "cv_id": "si-037",
+   "cv_file": "files/silico/si-037_CV_Bui_Bao_Khoa.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_data",
+   "job_file": "jobs/si_data.pdf",
+   "expected_band": "partial",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "data",
+     "level": 3,
+     "expected": "partly",
+     "quote": "2 years of experience in data engineering",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "python",
+     "expected": "met",
+     "quote": "Wrote production Python code for services and automation",
+     "page": 1
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "sql",
+     "expected": "met",
+     "quote": "Wrote SQL queries for reports and data checks",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "airflow",
+     "expected": "met",
+     "quote": "Scheduled data pipelines in Apache Airflow",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 719",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "spark",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "dbt",
+     "expected": "partly",
+     "quote": "Learning dbt: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "warehouse",
+     "expected": "met",
+     "quote": "Built a cloud data warehouse on BigQuery or Snowflake",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P56",
+   "client": "silico",
+   "cv_id": "si-014",
+   "cv_file": "files/silico/si-014_Resume_Loan_Phan_2026.pdf",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "met",
+     "quote": "Designed and documented REST APIs with OpenAPI",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 833",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P57",
+   "client": "silico",
+   "cv_id": "si-029",
+   "cv_file": "files/silico/si-029_trinh-mai-lan-resume.docx",
+   "cv_language": "en",
+   "cv_pages": 1,
+   "job_id": "si_devops",
+   "job_file": "jobs/si_devops.md",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "devops",
+     "level": 4,
+     "expected": "partly",
+     "quote": "3 years of experience in DevOps and infrastructure",
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "kubernetes",
+     "expected": "met",
+     "quote": "Ran production workloads on Kubernetes with Helm",
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "terraform",
+     "expected": "met",
+     "quote": "Managed cloud infrastructure as code with Terraform",
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "ci_cd",
+     "expected": "met",
+     "quote": "Set up CI/CD pipelines with automated build and release",
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Ran workloads on AWS (EC2, RDS, S3, Lambda)",
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "skill",
+     "tag": "linux",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 619",
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "prometheus",
+     "expected": "met",
+     "quote": "Set up monitoring and alerts with Prometheus and Grafana",
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "ansible",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "certificate",
+     "tag": "cka",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P58",
+   "client": "silico",
+   "cv_id": "si-045",
+   "cv_file": "files/silico/si-045_trinh-hoang-tam-resume.pdf",
+   "cv_language": "vi",
+   "cv_pages": 3,
+   "job_id": "si_frontend_react",
+   "job_file": "jobs/si_frontend_react.txt",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "frontend",
+     "level": 3,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "react",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "typescript",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "css",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "Tiếng Anh: thành thạo, IELTS 6.7",
+     "page": 2
+    },
+    {
+     "n": 6,
+     "must": false,
+     "kind": "skill",
+     "tag": "testing_js",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "nextjs",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "accessibility",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "graphql",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P59",
+   "client": "silico",
+   "cv_id": "si-008",
+   "cv_file": "files/silico/si-008_Resume_Thao_Duong_2026.pdf",
+   "cv_language": "bilingual",
+   "cv_pages": 2,
+   "job_id": "si_architect",
+   "job_file": "jobs/si_architect.pdf",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "architect",
+     "level": 8,
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "system_design",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "microservices",
+     "expected": "partly",
+     "quote": "Đang học microservice: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "met",
+     "quote": "Vận hành hệ thống trên AWS (EC2, RDS, S3, Lambda)",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "certificate",
+     "tag": "aws_sap",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 3,
+     "expected": "partly",
+     "quote": "Tiếng Anh: sử dụng được trong công việc, TOEIC 745",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "event_driven",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "security_arch",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "cost_optimization",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "partly",
+     "quote": "Đang học Kafka: khóa học trực tuyến, chưa dùng trong dự án",
+     "page": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pair_id": "P60",
+   "client": "silico",
+   "cv_id": "si-003",
+   "cv_file": "files/silico/si-003_Pham_Quoc_Phong_CV_final.pdf",
+   "cv_language": "en",
+   "cv_pages": 2,
+   "job_id": "si_backend_go",
+   "job_file": "jobs/si_backend_go.pdf",
+   "expected_band": "low",
+   "selected_for": "quota",
+   "criteria": [
+    {
+     "n": 1,
+     "must": true,
+     "kind": "years",
+     "tag": "backend",
+     "level": 4,
+     "expected": "met",
+     "quote": "4 years of experience in backend development",
+     "page": 1
+    },
+    {
+     "n": 2,
+     "must": true,
+     "kind": "skill",
+     "tag": "go",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 3,
+     "must": true,
+     "kind": "skill",
+     "tag": "postgres",
+     "expected": "met",
+     "quote": "Designed PostgreSQL schemas and tuned slow queries",
+     "page": 1
+    },
+    {
+     "n": 4,
+     "must": true,
+     "kind": "skill",
+     "tag": "rest_api",
+     "expected": "met",
+     "quote": "Designed and documented REST APIs with OpenAPI",
+     "page": 1
+    },
+    {
+     "n": 5,
+     "must": true,
+     "kind": "skill",
+     "tag": "docker",
+     "expected": "met",
+     "quote": "Packaged services in Docker and ran them in staging",
+     "page": 1
+    },
+    {
+     "n": 6,
+     "must": true,
+     "kind": "language",
+     "tag": "en",
+     "level": 2,
+     "expected": "met",
+     "quote": "English: working proficiency, TOEIC 666",
+     "page": 1
+    },
+    {
+     "n": 7,
+     "must": false,
+     "kind": "skill",
+     "tag": "kafka",
+     "expected": "met",
+     "quote": "Built event streams with Kafka between services",
+     "page": 1
+    },
+    {
+     "n": 8,
+     "must": false,
+     "kind": "skill",
+     "tag": "redis",
+     "expected": "partly",
+     "quote": "Learning Redis: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 9,
+     "must": false,
+     "kind": "skill",
+     "tag": "aws",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    },
+    {
+     "n": 10,
+     "must": false,
+     "kind": "skill",
+     "tag": "grpc",
+     "expected": "partly",
+     "quote": "Learning gRPC: online course, not used in a project yet",
+     "page": 1
+    },
+    {
+     "n": 11,
+     "must": false,
+     "kind": "skill",
+     "tag": "unit_testing",
+     "expected": "not_found",
+     "quote": null,
+     "page": null
+    }
+   ],
+   "notes": []
+  }
+ ]
+}

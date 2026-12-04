@@ -1,0 +1,65 @@
+{
+  "note": "Tag list per client. Tags go on CVs, jobs and CV-to-job links. Never sent to the AI, never shown on a link.",
+  "tags": [
+    {
+      "id": "tag_cb_1",
+      "client": "ten_carbon_bank",
+      "label": "Ưu tiên phỏng vấn"
+    },
+    {
+      "id": "tag_cb_2",
+      "client": "ten_carbon_bank",
+      "label": "Cần xác minh bằng cấp"
+    },
+    {
+      "id": "tag_cb_3",
+      "client": "ten_carbon_bank",
+      "label": "Giới thiệu nội bộ"
+    },
+    {
+      "id": "tag_cb_4",
+      "client": "ten_carbon_bank",
+      "label": "Đã gọi điện"
+    },
+    {
+      "id": "tag_cb_5",
+      "client": "ten_carbon_bank",
+      "label": "Hẹn lại sau 6 tháng"
+    },
+    {
+      "id": "tag_cb_6",
+      "client": "ten_carbon_bank",
+      "label": "Ứng viên cũ của chi nhánh"
+    },
+    {
+      "id": "tag_si_1",
+      "client": "ten_silico_vn",
+      "label": "Strong referral"
+    },
+    {
+      "id": "tag_si_2",
+      "client": "ten_silico_vn",
+      "label": "Check availability"
+    },
+    {
+      "id": "tag_si_3",
+      "client": "ten_silico_vn",
+      "label": "Needs English interview"
+    },
+    {
+      "id": "tag_si_4",
+      "client": "ten_silico_vn",
+      "label": "Rehire candidate"
+    },
+    {
+      "id": "tag_si_5",
+      "client": "ten_silico_vn",
+      "label": "Fits US hours"
+    },
+    {
+      "id": "tag_si_6",
+      "client": "ten_silico_vn",
+      "label": "Contract only"
+    }
+  ]
+}

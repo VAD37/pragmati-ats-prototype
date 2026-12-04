@@ -1,0 +1,595 @@
+{
+  "note": "Templates seeded per client. A saved job can be copied as a template. Criteria are one line each: kind, tag, level.",
+  "templates": [
+    {
+      "id": "tpl_cb_teller",
+      "client": "bank",
+      "title": "Giao dịch viên - Chi nhánh Quận 1",
+      "level": "junior to mid",
+      "pay_band": "cb_band_staff",
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "teller",
+          "level": 2,
+          "must": true,
+          "text": "2 or more years as a teller"
+        },
+        {
+          "kind": "skill",
+          "tag": "cash_handling",
+          "level": null,
+          "must": true,
+          "text": "Cash handling"
+        },
+        {
+          "kind": "skill",
+          "tag": "kyc",
+          "level": null,
+          "must": true,
+          "text": "KYC"
+        },
+        {
+          "kind": "skill",
+          "tag": "core_banking",
+          "level": null,
+          "must": true,
+          "text": "Core banking system use"
+        },
+        {
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "must": true,
+          "text": "Banking sector experience"
+        },
+        {
+          "kind": "skill",
+          "tag": "cross_sell",
+          "level": null,
+          "must": false,
+          "text": "Cross-selling"
+        },
+        {
+          "kind": "skill",
+          "tag": "customer_service",
+          "level": null,
+          "must": false,
+          "text": "Customer service"
+        },
+        {
+          "kind": "skill",
+          "tag": "aml_basic",
+          "level": null,
+          "must": false,
+          "text": "AML screening"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": false,
+          "text": "English, working level"
+        }
+      ]
+    },
+    {
+      "id": "tpl_cb_risk",
+      "client": "bank",
+      "title": "Chuyên viên Quản trị Rủi ro Tín dụng",
+      "level": "mid",
+      "pay_band": "cb_band_specialist",
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "risk",
+          "level": 3,
+          "must": true,
+          "text": "3 or more years in credit or risk analysis"
+        },
+        {
+          "kind": "skill",
+          "tag": "credit_risk",
+          "level": null,
+          "must": true,
+          "text": "Credit risk analysis"
+        },
+        {
+          "kind": "skill",
+          "tag": "basel",
+          "level": null,
+          "must": true,
+          "text": "Basel III"
+        },
+        {
+          "kind": "skill",
+          "tag": "python_sql",
+          "level": null,
+          "must": true,
+          "text": "Python and SQL for risk data"
+        },
+        {
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "must": true,
+          "text": "Banking sector experience"
+        },
+        {
+          "kind": "skill",
+          "tag": "stress_testing",
+          "level": null,
+          "must": false,
+          "text": "Stress testing"
+        },
+        {
+          "kind": "skill",
+          "tag": "model_validation",
+          "level": null,
+          "must": false,
+          "text": "Model validation"
+        },
+        {
+          "kind": "certificate",
+          "tag": "frm",
+          "level": null,
+          "must": false,
+          "text": "FRM"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": false,
+          "text": "English, working level"
+        }
+      ]
+    },
+    {
+      "id": "tpl_cb_ops",
+      "client": "bank",
+      "title": "Payment Operations Specialist",
+      "level": "mid",
+      "pay_band": "cb_band_specialist",
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "ops",
+          "level": 2,
+          "must": true,
+          "text": "2 or more years in banking operations"
+        },
+        {
+          "kind": "skill",
+          "tag": "payments_ops",
+          "level": null,
+          "must": true,
+          "text": "Payment operations (SWIFT)"
+        },
+        {
+          "kind": "skill",
+          "tag": "reconciliation",
+          "level": null,
+          "must": true,
+          "text": "Reconciliation"
+        },
+        {
+          "kind": "skill",
+          "tag": "excel_advanced",
+          "level": null,
+          "must": true,
+          "text": "Advanced Excel"
+        },
+        {
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "must": true,
+          "text": "Banking sector experience"
+        },
+        {
+          "kind": "skill",
+          "tag": "sql",
+          "level": null,
+          "must": false,
+          "text": "SQL"
+        },
+        {
+          "kind": "skill",
+          "tag": "process_improvement",
+          "level": null,
+          "must": false,
+          "text": "Process improvement"
+        },
+        {
+          "kind": "skill",
+          "tag": "trade_finance",
+          "level": null,
+          "must": false,
+          "text": "Trade finance"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": false,
+          "text": "English, working level"
+        }
+      ]
+    },
+    {
+      "id": "tpl_cb_branch_mgr",
+      "client": "bank",
+      "title": "Giám đốc Phòng giao dịch Thủ Đức",
+      "level": "senior",
+      "pay_band": "cb_band_manager",
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "branch_mgmt",
+          "level": 5,
+          "must": true,
+          "text": "5 or more years managing a branch"
+        },
+        {
+          "kind": "skill",
+          "tag": "team_leadership",
+          "level": null,
+          "must": true,
+          "text": "Team leadership"
+        },
+        {
+          "kind": "skill",
+          "tag": "branch_pnl",
+          "level": null,
+          "must": true,
+          "text": "Branch P&L"
+        },
+        {
+          "kind": "skill",
+          "tag": "sales_target",
+          "level": null,
+          "must": true,
+          "text": "Sales targets"
+        },
+        {
+          "kind": "skill",
+          "tag": "credit_approval",
+          "level": null,
+          "must": true,
+          "text": "Credit approval"
+        },
+        {
+          "kind": "skill",
+          "tag": "cross_sell",
+          "level": null,
+          "must": false,
+          "text": "Cross-selling"
+        },
+        {
+          "kind": "skill",
+          "tag": "kyc",
+          "level": null,
+          "must": false,
+          "text": "KYC oversight"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": false,
+          "text": "English, working level"
+        }
+      ]
+    },
+    {
+      "id": "tpl_si_backend_go",
+      "client": "silico",
+      "title": "Backend Engineer (Go, PostgreSQL)",
+      "level": "mid to senior",
+      "pay_band": null,
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "backend",
+          "level": 4,
+          "must": true,
+          "text": "4 or more years in backend development"
+        },
+        {
+          "kind": "skill",
+          "tag": "go",
+          "level": null,
+          "must": true,
+          "text": "Go"
+        },
+        {
+          "kind": "skill",
+          "tag": "postgres",
+          "level": null,
+          "must": true,
+          "text": "PostgreSQL"
+        },
+        {
+          "kind": "skill",
+          "tag": "rest_api",
+          "level": null,
+          "must": true,
+          "text": "REST APIs"
+        },
+        {
+          "kind": "skill",
+          "tag": "docker",
+          "level": null,
+          "must": true,
+          "text": "Docker"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": true,
+          "text": "English, working level"
+        },
+        {
+          "kind": "skill",
+          "tag": "kafka",
+          "level": null,
+          "must": false,
+          "text": "Kafka"
+        },
+        {
+          "kind": "skill",
+          "tag": "redis",
+          "level": null,
+          "must": false,
+          "text": "Redis"
+        },
+        {
+          "kind": "skill",
+          "tag": "aws",
+          "level": null,
+          "must": false,
+          "text": "AWS"
+        },
+        {
+          "kind": "skill",
+          "tag": "grpc",
+          "level": null,
+          "must": false,
+          "text": "gRPC"
+        },
+        {
+          "kind": "skill",
+          "tag": "unit_testing",
+          "level": null,
+          "must": false,
+          "text": "Automated testing"
+        }
+      ]
+    },
+    {
+      "id": "tpl_si_frontend_react",
+      "client": "silico",
+      "title": "Senior Frontend Engineer (React)",
+      "level": "senior",
+      "pay_band": null,
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "frontend",
+          "level": 3,
+          "must": true,
+          "text": "3 or more years in frontend development"
+        },
+        {
+          "kind": "skill",
+          "tag": "react",
+          "level": null,
+          "must": true,
+          "text": "React"
+        },
+        {
+          "kind": "skill",
+          "tag": "typescript",
+          "level": null,
+          "must": true,
+          "text": "TypeScript"
+        },
+        {
+          "kind": "skill",
+          "tag": "css",
+          "level": null,
+          "must": true,
+          "text": "Modern CSS"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": true,
+          "text": "English, working level"
+        },
+        {
+          "kind": "skill",
+          "tag": "testing_js",
+          "level": null,
+          "must": false,
+          "text": "UI testing"
+        },
+        {
+          "kind": "skill",
+          "tag": "nextjs",
+          "level": null,
+          "must": false,
+          "text": "Next.js"
+        },
+        {
+          "kind": "skill",
+          "tag": "accessibility",
+          "level": null,
+          "must": false,
+          "text": "Accessibility"
+        },
+        {
+          "kind": "skill",
+          "tag": "graphql",
+          "level": null,
+          "must": false,
+          "text": "GraphQL"
+        }
+      ]
+    },
+    {
+      "id": "tpl_si_devops",
+      "client": "silico",
+      "title": "DevOps Engineer, Platform Team",
+      "level": "senior",
+      "pay_band": null,
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "devops",
+          "level": 4,
+          "must": true,
+          "text": "4 or more years in DevOps"
+        },
+        {
+          "kind": "skill",
+          "tag": "kubernetes",
+          "level": null,
+          "must": true,
+          "text": "Kubernetes"
+        },
+        {
+          "kind": "skill",
+          "tag": "terraform",
+          "level": null,
+          "must": true,
+          "text": "Terraform"
+        },
+        {
+          "kind": "skill",
+          "tag": "ci_cd",
+          "level": null,
+          "must": true,
+          "text": "CI/CD"
+        },
+        {
+          "kind": "skill",
+          "tag": "aws",
+          "level": null,
+          "must": true,
+          "text": "AWS"
+        },
+        {
+          "kind": "skill",
+          "tag": "linux",
+          "level": null,
+          "must": true,
+          "text": "Linux administration"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": true,
+          "text": "English, working level"
+        },
+        {
+          "kind": "skill",
+          "tag": "prometheus",
+          "level": null,
+          "must": false,
+          "text": "Monitoring"
+        },
+        {
+          "kind": "skill",
+          "tag": "ansible",
+          "level": null,
+          "must": false,
+          "text": "Ansible"
+        },
+        {
+          "kind": "certificate",
+          "tag": "cka",
+          "level": null,
+          "must": false,
+          "text": "CKA"
+        }
+      ]
+    },
+    {
+      "id": "tpl_si_data",
+      "client": "silico",
+      "title": "Data Engineer",
+      "level": "mid",
+      "pay_band": null,
+      "criteria": [
+        {
+          "kind": "years",
+          "tag": "data",
+          "level": 3,
+          "must": true,
+          "text": "3 or more years in data engineering"
+        },
+        {
+          "kind": "skill",
+          "tag": "python",
+          "level": null,
+          "must": true,
+          "text": "Python"
+        },
+        {
+          "kind": "skill",
+          "tag": "sql",
+          "level": null,
+          "must": true,
+          "text": "SQL"
+        },
+        {
+          "kind": "skill",
+          "tag": "airflow",
+          "level": null,
+          "must": true,
+          "text": "Airflow"
+        },
+        {
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "must": true,
+          "text": "English, working level"
+        },
+        {
+          "kind": "skill",
+          "tag": "spark",
+          "level": null,
+          "must": false,
+          "text": "Spark"
+        },
+        {
+          "kind": "skill",
+          "tag": "dbt",
+          "level": null,
+          "must": false,
+          "text": "dbt"
+        },
+        {
+          "kind": "skill",
+          "tag": "warehouse",
+          "level": null,
+          "must": false,
+          "text": "Cloud data warehouse"
+        },
+        {
+          "kind": "skill",
+          "tag": "kafka",
+          "level": null,
+          "must": false,
+          "text": "Kafka"
+        }
+      ]
+    }
+  ]
+}

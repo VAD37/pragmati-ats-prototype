@@ -1,0 +1,71 @@
+{
+  "note": "Source labels per client. A batch carries one label. The first three are used by the three test batches.",
+  "sources": [
+    {
+      "id": "board_a",
+      "label": "Job board A",
+      "kind": "job_board",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "board_b",
+      "label": "Job board B",
+      "kind": "job_board",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "referral",
+      "label": "Referral",
+      "kind": "referral",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "careers_page",
+      "label": "Careers page",
+      "kind": "own_site",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "agency",
+      "label": "Recruitment agency",
+      "kind": "agency",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "branch_walkin",
+      "label": "Branch walk-in",
+      "kind": "walk_in",
+      "client": "ten_carbon_bank"
+    },
+    {
+      "id": "board_a",
+      "label": "Job board A",
+      "kind": "job_board",
+      "client": "ten_silico_vn"
+    },
+    {
+      "id": "board_b",
+      "label": "Job board B",
+      "kind": "job_board",
+      "client": "ten_silico_vn"
+    },
+    {
+      "id": "referral",
+      "label": "Referral",
+      "kind": "referral",
+      "client": "ten_silico_vn"
+    },
+    {
+      "id": "careers_page",
+      "label": "Careers page",
+      "kind": "own_site",
+      "client": "ten_silico_vn"
+    },
+    {
+      "id": "agency",
+      "label": "Recruitment agency",
+      "kind": "agency",
+      "client": "ten_silico_vn"
+    }
+  ]
+}

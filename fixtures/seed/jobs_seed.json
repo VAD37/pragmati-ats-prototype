@@ -1,0 +1,69 @@
+{
+  "note": "Jobs already in the system when the demo starts. Half-finished on purpose. None of the 12 demo jobs in fixtures/jobs is created yet, so step 1 can make them.",
+  "jobs": [
+    {
+      "id": "seed_cb_job_01",
+      "client": "ten_carbon_bank",
+      "title": "Giao dịch viên, Chi nhánh Quận 3",
+      "state": "closed",
+      "position_id": "POS-CB-1042",
+      "pod_id": null,
+      "created_on": "2026-03-18",
+      "note": "Position filled in April. Kept for history and as a template source.",
+      "closed_on": "2026-04-28",
+      "cvs": 0
+    },
+    {
+      "id": "seed_cb_job_02",
+      "client": "ten_carbon_bank",
+      "title": "Chuyên viên Mô hình hóa Rủi ro",
+      "state": "draft",
+      "position_id": "POS-CB-2211",
+      "pod_id": null,
+      "created_on": "2026-10-06",
+      "note": "Draft. Criteria not drafted yet: position frozen, waiting for the budget committee."
+    },
+    {
+      "id": "seed_cb_job_03",
+      "client": "ten_carbon_bank",
+      "title": "Nhân viên Kiểm soát Nội bộ",
+      "state": "criteria_unconfirmed",
+      "position_id": null,
+      "pod_id": null,
+      "created_on": "2026-11-19",
+      "note": "Text pasted, criteria drafted, nobody has confirmed them. Nothing is screened."
+    },
+    {
+      "id": "seed_si_job_01",
+      "client": "ten_silico_vn",
+      "title": "Backend Engineer (Java), US Health",
+      "state": "closed",
+      "position_id": null,
+      "pod_id": "pod_us_health",
+      "created_on": "2026-02-09",
+      "note": "Closed in June, two engineers placed.",
+      "closed_on": "2026-06-17",
+      "cvs": 0
+    },
+    {
+      "id": "seed_si_job_02",
+      "client": "ten_silico_vn",
+      "title": "Mobile Engineer (Flutter)",
+      "state": "draft",
+      "position_id": null,
+      "pod_id": "pod_eu_fintech",
+      "created_on": "2026-11-12",
+      "note": "Draft. Client has not sent the stack list."
+    },
+    {
+      "id": "seed_si_job_03",
+      "client": "ten_silico_vn",
+      "title": "SRE, SG Logistics",
+      "state": "criteria_unconfirmed",
+      "position_id": null,
+      "pod_id": "pod_sg_platform",
+      "created_on": "2026-11-23",
+      "note": "Criteria drafted from a PDF. Recruiter has not confirmed."
+    }
+  ]
+}

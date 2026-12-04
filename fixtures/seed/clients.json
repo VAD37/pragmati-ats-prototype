@@ -1,0 +1,39 @@
+{
+  "note": "Two tenants, ids as in the data-room sandbox. Not tied to table names.",
+  "clients": [
+    {
+      "id": "ten_carbon_bank",
+      "name": "Carbon Bank Vietnam",
+      "mode": "hr_system_coupled",
+      "employees": 3400,
+      "branches": 42,
+      "language": "vi",
+      "link_default_level": "masked",
+      "link_lifetime_hours": 72,
+      "wrong_password_limit": 5,
+      "regulations": [
+        "Decree 13 (personal data)",
+        "State Bank circular 09"
+      ],
+      "pay_band_filter": true,
+      "pod_filter": false
+    },
+    {
+      "id": "ten_silico_vn",
+      "name": "Silico Offshore Engineering Hub",
+      "mode": "standalone",
+      "employees": 1900,
+      "branches": 0,
+      "language": "en",
+      "link_default_level": "anonymous",
+      "link_lifetime_hours": 72,
+      "wrong_password_limit": 5,
+      "regulations": [
+        "Client pod ring-fencing",
+        "GDPR chapter V"
+      ],
+      "pay_band_filter": false,
+      "pod_filter": true
+    }
+  ]
+}

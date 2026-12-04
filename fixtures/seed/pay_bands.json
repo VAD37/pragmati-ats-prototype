@@ -1,0 +1,66 @@
+{
+  "note": "Carbon Bank bands in million VND per month. A user sees a CV only if the CV pay band is in the user list. Silico has no pay band filter.",
+  "bands": [
+    {
+      "id": "cb_band_staff",
+      "client": "ten_carbon_bank",
+      "name": "Staff",
+      "min": 10,
+      "max": 20,
+      "unit": "million VND per month"
+    },
+    {
+      "id": "cb_band_specialist",
+      "client": "ten_carbon_bank",
+      "name": "Specialist",
+      "min": 20,
+      "max": 45,
+      "unit": "million VND per month"
+    },
+    {
+      "id": "cb_band_manager",
+      "client": "ten_carbon_bank",
+      "name": "Manager",
+      "min": 45,
+      "max": 95,
+      "unit": "million VND per month"
+    },
+    {
+      "id": "cb_band_executive",
+      "client": "ten_carbon_bank",
+      "name": "Executive",
+      "min": 140,
+      "max": 400,
+      "unit": "million VND per month",
+      "confidential": true
+    }
+  ],
+  "who_sees": {
+    "recruiter": [
+      "cb_band_staff",
+      "cb_band_specialist",
+      "cb_band_manager"
+    ],
+    "hr_director": [
+      "cb_band_staff",
+      "cb_band_specialist",
+      "cb_band_manager",
+      "cb_band_executive"
+    ],
+    "branch_manager": [
+      "cb_band_staff",
+      "cb_band_specialist"
+    ],
+    "admin": [
+      "cb_band_staff",
+      "cb_band_specialist",
+      "cb_band_manager",
+      "cb_band_executive"
+    ],
+    "presenter": [
+      "cb_band_staff",
+      "cb_band_specialist",
+      "cb_band_manager"
+    ]
+  }
+}

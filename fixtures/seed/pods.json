@@ -1,0 +1,69 @@
+{
+  "note": "Silico pods, one per end client. Carbon Bank has org units instead of pods.",
+  "pods": [
+    {
+      "id": "pod_us_core",
+      "client": "ten_silico_vn",
+      "name": "US Core Payments",
+      "end_client": "Harborline Capital",
+      "region": "US",
+      "lead_user": "u_si_recruiter_us"
+    },
+    {
+      "id": "pod_us_health",
+      "client": "ten_silico_vn",
+      "name": "US Health Platform",
+      "end_client": "Larkspur Health",
+      "region": "US",
+      "lead_user": "u_si_recruiter_us"
+    },
+    {
+      "id": "pod_eu_fintech",
+      "client": "ten_silico_vn",
+      "name": "EU Fintech",
+      "end_client": "Nordlicht Payments",
+      "region": "EU",
+      "lead_user": "u_si_recruiter_eu"
+    },
+    {
+      "id": "pod_sg_platform",
+      "client": "ten_silico_vn",
+      "name": "SG Logistics Platform",
+      "end_client": "Lion City Freight",
+      "region": "SG",
+      "lead_user": "u_si_recruiter_sg"
+    }
+  ],
+  "org_units": [
+    {
+      "id": "ou_cb_retail_q1",
+      "client": "ten_carbon_bank",
+      "name": "Retail Banking, District 1 Branch"
+    },
+    {
+      "id": "ou_cb_retail_td",
+      "client": "ten_carbon_bank",
+      "name": "Retail Banking, Thu Duc Transaction Office"
+    },
+    {
+      "id": "ou_cb_risk",
+      "client": "ten_carbon_bank",
+      "name": "Risk Management Division"
+    },
+    {
+      "id": "ou_cb_ops_pay",
+      "client": "ten_carbon_bank",
+      "name": "Payment Operations Centre"
+    },
+    {
+      "id": "ou_cb_treasury",
+      "client": "ten_carbon_bank",
+      "name": "Treasury Division"
+    },
+    {
+      "id": "ou_cb_compliance",
+      "client": "ten_carbon_bank",
+      "name": "Compliance and AML Department"
+    }
+  ]
+}

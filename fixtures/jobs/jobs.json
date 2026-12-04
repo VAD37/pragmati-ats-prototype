@@ -1,0 +1,1176 @@
+{
+  "note": "Criteria a careful recruiter confirms from each job text. kind: skill, years (level = minimum years), certificate, language (level 1 basic, 2 working, 3 fluent), field. must=false means nice-to-have. Pay band is never sent to the AI.",
+  "jobs": [
+    {
+      "id": "cb_teller",
+      "client": "bank",
+      "file": "cb_teller.docx",
+      "format": "docx",
+      "language": "vi",
+      "title": "Giao dịch viên - Chi nhánh Quận 1",
+      "level": "junior to mid",
+      "place": "TP. Hồ Chí Minh",
+      "pod": null,
+      "position_id": "POS-CB-1041",
+      "pay_band": "cb_band_staff",
+      "role_family": "teller",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "teller",
+          "level": 2,
+          "text_en": "2 or more years as a teller",
+          "text_vi": "Từ 2 năm kinh nghiệm giao dịch viên"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "cash_handling",
+          "level": null,
+          "text_en": "Cash handling",
+          "text_vi": "Nghiệp vụ quỹ tiền mặt"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "kyc",
+          "level": null,
+          "text_en": "KYC",
+          "text_vi": "Nắm vững KYC"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "core_banking",
+          "level": null,
+          "text_en": "Core banking system use",
+          "text_vi": "Sử dụng hệ thống core banking"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "text_en": "Banking sector experience",
+          "text_vi": "Có kinh nghiệm trong ngành ngân hàng"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "cross_sell",
+          "level": null,
+          "text_en": "Cross-selling",
+          "text_vi": "Bán chéo sản phẩm"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "customer_service",
+          "level": null,
+          "text_en": "Customer service",
+          "text_vi": "Chăm sóc khách hàng"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "aml_basic",
+          "level": null,
+          "text_en": "AML screening",
+          "text_vi": "Sàng lọc AML"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level",
+          "text_vi": "Tiếng Anh giao tiếp"
+        }
+      ],
+      "not_criteria": [
+        "Nhanh nhẹn, trung thực, chịu được áp lực: soft traits, not checkable from a CV",
+        "Làm việc theo ca: a condition of the job, not a criterion"
+      ],
+      "bytes": 1762,
+      "sha256": "ae732fbbfc6657edafbabba703c27728e594aaedf8a3554a6e62366f16d2da22"
+    },
+    {
+      "id": "cb_risk",
+      "client": "bank",
+      "file": "cb_risk.pdf",
+      "format": "pdf",
+      "language": "vi",
+      "title": "Chuyên viên Quản trị Rủi ro Tín dụng",
+      "level": "mid",
+      "place": "Hà Nội",
+      "pod": null,
+      "position_id": "POS-CB-2210",
+      "pay_band": "cb_band_specialist",
+      "role_family": "risk",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "risk",
+          "level": 3,
+          "text_en": "3 or more years in credit or risk analysis",
+          "text_vi": "Từ 3 năm kinh nghiệm phân tích rủi ro tín dụng"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "credit_risk",
+          "level": null,
+          "text_en": "Credit risk analysis",
+          "text_vi": "Thẩm định rủi ro tín dụng"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "basel",
+          "level": null,
+          "text_en": "Basel III",
+          "text_vi": "Hiểu biết Basel III"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "python_sql",
+          "level": null,
+          "text_en": "Python and SQL for risk data",
+          "text_vi": "Python và SQL"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "text_en": "Banking sector experience",
+          "text_vi": "Kinh nghiệm trong ngân hàng"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "stress_testing",
+          "level": null,
+          "text_en": "Stress testing",
+          "text_vi": "Kiểm tra sức chịu đựng"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "model_validation",
+          "level": null,
+          "text_en": "Model validation",
+          "text_vi": "Thẩm định mô hình"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "certificate",
+          "tag": "frm",
+          "level": null,
+          "text_en": "FRM",
+          "text_vi": "Chứng chỉ FRM"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level",
+          "text_vi": "Tiếng Anh đọc hiểu tài liệu"
+        }
+      ],
+      "not_criteria": [
+        "Salary range 25 to 35 million VND: pay band, never sent to the AI"
+      ],
+      "bytes": 24979,
+      "sha256": "8ec779fe1ec9c6b3341d14ece885f2f26970f026fa4cb5f879c82fff2defc323"
+    },
+    {
+      "id": "cb_ops",
+      "client": "bank",
+      "file": "cb_ops.txt",
+      "format": "txt",
+      "language": "en",
+      "title": "Payment Operations Specialist",
+      "level": "mid",
+      "place": "TP. Hồ Chí Minh",
+      "pod": null,
+      "position_id": "POS-CB-3302",
+      "pay_band": "cb_band_specialist",
+      "role_family": "ops",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "ops",
+          "level": 2,
+          "text_en": "2 or more years in banking operations",
+          "text_vi": "2 năm vận hành"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "payments_ops",
+          "level": null,
+          "text_en": "Payment operations (SWIFT)",
+          "text_vi": "Thanh toán SWIFT"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "reconciliation",
+          "level": null,
+          "text_en": "Reconciliation",
+          "text_vi": "Đối chiếu"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "excel_advanced",
+          "level": null,
+          "text_en": "Advanced Excel",
+          "text_vi": "Excel nâng cao"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "field",
+          "tag": "banking",
+          "level": null,
+          "text_en": "Banking sector experience",
+          "text_vi": "Ngân hàng"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "sql",
+          "level": null,
+          "text_en": "SQL",
+          "text_vi": "SQL"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "process_improvement",
+          "level": null,
+          "text_en": "Process improvement",
+          "text_vi": "Cải tiến quy trình"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "trade_finance",
+          "level": null,
+          "text_en": "Trade finance",
+          "text_vi": "Tài trợ thương mại"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level",
+          "text_vi": "Tiếng Anh"
+        }
+      ],
+      "not_criteria": [
+        "Willing to work occasional Saturdays: a condition, not a criterion"
+      ],
+      "bytes": 851,
+      "sha256": "46d9f798c976204ed9b645181db3f006f1061f77fe7dbe739b2221e1773a94c8"
+    },
+    {
+      "id": "cb_branch_mgr",
+      "client": "bank",
+      "file": "cb_branch_mgr.md",
+      "format": "md",
+      "language": "vi",
+      "title": "Giám đốc Phòng giao dịch Thủ Đức",
+      "level": "senior",
+      "place": "TP. Hồ Chí Minh",
+      "pod": null,
+      "position_id": "POS-CB-4120",
+      "pay_band": "cb_band_manager",
+      "role_family": "branch_manager",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "branch_mgmt",
+          "level": 5,
+          "text_en": "5 or more years managing a branch",
+          "text_vi": "Từ 5 năm quản lý đơn vị kinh doanh"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "team_leadership",
+          "level": null,
+          "text_en": "Team leadership",
+          "text_vi": "Quản lý đội ngũ"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "branch_pnl",
+          "level": null,
+          "text_en": "Branch P&L",
+          "text_vi": "Chịu trách nhiệm kết quả kinh doanh"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "sales_target",
+          "level": null,
+          "text_en": "Sales targets",
+          "text_vi": "Hoàn thành chỉ tiêu"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "skill",
+          "tag": "credit_approval",
+          "level": null,
+          "text_en": "Credit approval",
+          "text_vi": "Phê duyệt tín dụng"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "cross_sell",
+          "level": null,
+          "text_en": "Cross-selling",
+          "text_vi": "Bán chéo"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "kyc",
+          "level": null,
+          "text_en": "KYC oversight",
+          "text_vi": "KYC"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level",
+          "text_vi": "Tiếng Anh"
+        }
+      ],
+      "not_criteria": [
+        "Có uy tín với đối tác địa phương: not checkable from a CV"
+      ],
+      "bytes": 1088,
+      "sha256": "a4d7a13cc77d24724c9f2bb579447465b0ab84fdb4f92a2889a00f90485357bf"
+    },
+    {
+      "id": "cb_treasury_head",
+      "client": "bank",
+      "file": "cb_treasury_head.pdf",
+      "format": "pdf",
+      "language": "en",
+      "title": "Director of Treasury",
+      "level": "executive",
+      "place": "Hà Nội",
+      "pod": null,
+      "position_id": "POS-CB-9001",
+      "pay_band": "cb_band_executive",
+      "role_family": "executive",
+      "confidential": true,
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "treasury",
+          "level": 10,
+          "text_en": "10 or more years in treasury or funding",
+          "text_vi": "Từ 10 năm nguồn vốn"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "alm",
+          "level": null,
+          "text_en": "Asset-liability management",
+          "text_vi": "ALM"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "liquidity_mgmt",
+          "level": null,
+          "text_en": "Liquidity management",
+          "text_vi": "Thanh khoản"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "regulatory_capital",
+          "level": null,
+          "text_en": "Regulatory capital",
+          "text_vi": "Vốn theo quy định"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "skill",
+          "tag": "board_reporting",
+          "level": null,
+          "text_en": "Board reporting",
+          "text_vi": "Báo cáo HĐQT"
+        },
+        {
+          "n": 6,
+          "must": true,
+          "kind": "skill",
+          "tag": "team_leadership",
+          "level": null,
+          "text_en": "Team leadership",
+          "text_vi": "Quản lý đội ngũ"
+        },
+        {
+          "n": 7,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 3,
+          "text_en": "Fluent English",
+          "text_vi": "Tiếng Anh thành thạo"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "certificate",
+          "tag": "cfa",
+          "level": null,
+          "text_en": "CFA Level II or higher",
+          "text_vi": "CFA"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "pnl_ownership",
+          "level": null,
+          "text_en": "P&L ownership",
+          "text_vi": "Chịu trách nhiệm kết quả kinh doanh"
+        }
+      ],
+      "not_criteria": [
+        "Total package: executive pay band, search blocked for branch managers (step 11)"
+      ],
+      "bytes": 20852,
+      "sha256": "05f1ae1df383928916ad25aa47dd478e7b515c837c37d320ffd6ed26d2357e25"
+    },
+    {
+      "id": "cb_aml",
+      "client": "bank",
+      "file": "cb_aml.pdf",
+      "format": "pdf",
+      "language": "vi",
+      "title": "Chuyên viên AML",
+      "level": "mid",
+      "place": "Hà Nội",
+      "pod": null,
+      "position_id": "POS-CB-5033",
+      "pay_band": "cb_band_specialist",
+      "role_family": "compliance",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "compliance",
+          "level": 3,
+          "text_en": "3 or more years in compliance",
+          "text_vi": "Từ 3 năm tuân thủ"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "aml",
+          "level": null,
+          "text_en": "AML and CFT",
+          "text_vi": "Phòng chống rửa tiền"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "sanctions",
+          "level": null,
+          "text_en": "Sanctions screening",
+          "text_vi": "Sàng lọc cấm vận"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "regulatory_reporting",
+          "level": null,
+          "text_en": "Regulatory reporting",
+          "text_vi": "Báo cáo cơ quan quản lý"
+        },
+        {
+          "n": 5,
+          "must": false,
+          "kind": "certificate",
+          "tag": "cams",
+          "level": null,
+          "text_en": "CAMS",
+          "text_vi": "CAMS"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "policy_drafting",
+          "level": null,
+          "text_en": "Policy drafting",
+          "text_vi": "Soạn chính sách"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level",
+          "text_vi": "Tiếng Anh"
+        }
+      ],
+      "not_criteria": [],
+      "bytes": 22116,
+      "sha256": "bb0bf5a86d6aba75b6b1e341585c8e43ac2278b2b676013983da4129c5d9f5e6"
+    },
+    {
+      "id": "si_backend_go",
+      "client": "silico",
+      "file": "si_backend_go.pdf",
+      "format": "pdf",
+      "language": "en",
+      "title": "Backend Engineer (Go, PostgreSQL)",
+      "level": "mid to senior",
+      "place": "Ho Chi Minh City, hybrid",
+      "pod": "pod_us_core",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "backend",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "backend",
+          "level": 4,
+          "text_en": "4 or more years in backend development"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "go",
+          "level": null,
+          "text_en": "Go"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "postgres",
+          "level": null,
+          "text_en": "PostgreSQL"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "rest_api",
+          "level": null,
+          "text_en": "REST APIs"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "skill",
+          "tag": "docker",
+          "level": null,
+          "text_en": "Docker"
+        },
+        {
+          "n": 6,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "kafka",
+          "level": null,
+          "text_en": "Kafka"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "redis",
+          "level": null,
+          "text_en": "Redis"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "aws",
+          "level": null,
+          "text_en": "AWS"
+        },
+        {
+          "n": 10,
+          "must": false,
+          "kind": "skill",
+          "tag": "grpc",
+          "level": null,
+          "text_en": "gRPC"
+        },
+        {
+          "n": 11,
+          "must": false,
+          "kind": "skill",
+          "tag": "unit_testing",
+          "level": null,
+          "text_en": "Automated testing"
+        }
+      ],
+      "not_criteria": [
+        "Team player, fast learner: soft traits"
+      ],
+      "bytes": 21466,
+      "sha256": "e339cf6f64c05322c821e490f25478eaf6c271c1d8979fe27ce749a93444808e"
+    },
+    {
+      "id": "si_frontend_react",
+      "client": "silico",
+      "file": "si_frontend_react.txt",
+      "format": "txt",
+      "language": "en",
+      "title": "Senior Frontend Engineer (React)",
+      "level": "senior",
+      "place": "Da Nang, remote OK",
+      "pod": "pod_eu_fintech",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "frontend",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "frontend",
+          "level": 3,
+          "text_en": "3 or more years in frontend development"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "react",
+          "level": null,
+          "text_en": "React"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "typescript",
+          "level": null,
+          "text_en": "TypeScript"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "css",
+          "level": null,
+          "text_en": "Modern CSS"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "testing_js",
+          "level": null,
+          "text_en": "UI testing"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "nextjs",
+          "level": null,
+          "text_en": "Next.js"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "accessibility",
+          "level": null,
+          "text_en": "Accessibility"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "graphql",
+          "level": null,
+          "text_en": "GraphQL"
+        }
+      ],
+      "not_criteria": [
+        "Eye for design: soft trait"
+      ],
+      "bytes": 699,
+      "sha256": "41426c5e08c21986546149eeb0e84c8668896d8aa5e12448a26f1e57ba0a05d2"
+    },
+    {
+      "id": "si_qa",
+      "client": "silico",
+      "file": "si_qa.docx",
+      "format": "docx",
+      "language": "en",
+      "title": "QA Automation Engineer",
+      "level": "mid",
+      "place": "Ho Chi Minh City",
+      "pod": "pod_eu_fintech",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "qa",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "qa",
+          "level": 3,
+          "text_en": "3 or more years in QA"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "e2e_automation",
+          "level": null,
+          "text_en": "End-to-end test automation"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "api_testing",
+          "level": null,
+          "text_en": "API testing"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "test_planning",
+          "level": null,
+          "text_en": "Test planning"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "ci_cd",
+          "level": null,
+          "text_en": "CI/CD"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "performance_testing",
+          "level": null,
+          "text_en": "Performance testing"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "python",
+          "level": null,
+          "text_en": "Python"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "certificate",
+          "tag": "istqb",
+          "level": null,
+          "text_en": "ISTQB"
+        }
+      ],
+      "not_criteria": [],
+      "bytes": 1400,
+      "sha256": "06afd4a0b451b1cb3bdbac7f4b35877847a39f831bce1319edc5b0b4c4bea670"
+    },
+    {
+      "id": "si_devops",
+      "client": "silico",
+      "file": "si_devops.md",
+      "format": "md",
+      "language": "en",
+      "title": "DevOps Engineer, Platform Team",
+      "level": "senior",
+      "place": "Hanoi or Ho Chi Minh City",
+      "pod": "pod_sg_platform",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "devops",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "devops",
+          "level": 4,
+          "text_en": "4 or more years in DevOps"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "kubernetes",
+          "level": null,
+          "text_en": "Kubernetes"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "terraform",
+          "level": null,
+          "text_en": "Terraform"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "ci_cd",
+          "level": null,
+          "text_en": "CI/CD"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "skill",
+          "tag": "aws",
+          "level": null,
+          "text_en": "AWS"
+        },
+        {
+          "n": 6,
+          "must": true,
+          "kind": "skill",
+          "tag": "linux",
+          "level": null,
+          "text_en": "Linux administration"
+        },
+        {
+          "n": 7,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "prometheus",
+          "level": null,
+          "text_en": "Monitoring"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "ansible",
+          "level": null,
+          "text_en": "Ansible"
+        },
+        {
+          "n": 10,
+          "must": false,
+          "kind": "certificate",
+          "tag": "cka",
+          "level": null,
+          "text_en": "CKA"
+        }
+      ],
+      "not_criteria": [
+        "On-call one week in six: a condition"
+      ],
+      "bytes": 719,
+      "sha256": "a009726f138946d88f8a3f4f9ec60d497285dc6d118c6c094251ec973934dc99"
+    },
+    {
+      "id": "si_data",
+      "client": "silico",
+      "file": "si_data.pdf",
+      "format": "pdf",
+      "language": "en",
+      "title": "Data Engineer",
+      "level": "mid",
+      "place": "Ho Chi Minh City",
+      "pod": "pod_sg_platform",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "data",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "data",
+          "level": 3,
+          "text_en": "3 or more years in data engineering"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "python",
+          "level": null,
+          "text_en": "Python"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "sql",
+          "level": null,
+          "text_en": "SQL"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "airflow",
+          "level": null,
+          "text_en": "Airflow"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 2,
+          "text_en": "English, working level"
+        },
+        {
+          "n": 6,
+          "must": false,
+          "kind": "skill",
+          "tag": "spark",
+          "level": null,
+          "text_en": "Spark"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "dbt",
+          "level": null,
+          "text_en": "dbt"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "warehouse",
+          "level": null,
+          "text_en": "Cloud data warehouse"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "kafka",
+          "level": null,
+          "text_en": "Kafka"
+        }
+      ],
+      "not_criteria": [],
+      "bytes": 19705,
+      "sha256": "4dddfae78f8c7df93d7af7101b2f5b963a45586c18aa0410f0d63463c991de56"
+    },
+    {
+      "id": "si_architect",
+      "client": "silico",
+      "file": "si_architect.pdf",
+      "format": "pdf",
+      "language": "en",
+      "title": "Solution Architect",
+      "level": "principal",
+      "place": "Ho Chi Minh City",
+      "pod": "pod_eu_fintech",
+      "position_id": null,
+      "pay_band": null,
+      "role_family": "architect",
+      "confirmed_criteria": [
+        {
+          "n": 1,
+          "must": true,
+          "kind": "years",
+          "tag": "architect",
+          "level": 8,
+          "text_en": "8 or more years in software or solution architecture"
+        },
+        {
+          "n": 2,
+          "must": true,
+          "kind": "skill",
+          "tag": "system_design",
+          "level": null,
+          "text_en": "System design"
+        },
+        {
+          "n": 3,
+          "must": true,
+          "kind": "skill",
+          "tag": "microservices",
+          "level": null,
+          "text_en": "Microservices"
+        },
+        {
+          "n": 4,
+          "must": true,
+          "kind": "skill",
+          "tag": "aws",
+          "level": null,
+          "text_en": "AWS"
+        },
+        {
+          "n": 5,
+          "must": true,
+          "kind": "certificate",
+          "tag": "aws_sap",
+          "level": null,
+          "text_en": "AWS Solutions Architect Professional"
+        },
+        {
+          "n": 6,
+          "must": true,
+          "kind": "language",
+          "tag": "en",
+          "level": 3,
+          "text_en": "Fluent English"
+        },
+        {
+          "n": 7,
+          "must": false,
+          "kind": "skill",
+          "tag": "event_driven",
+          "level": null,
+          "text_en": "Event-driven design"
+        },
+        {
+          "n": 8,
+          "must": false,
+          "kind": "skill",
+          "tag": "security_arch",
+          "level": null,
+          "text_en": "Security architecture"
+        },
+        {
+          "n": 9,
+          "must": false,
+          "kind": "skill",
+          "tag": "cost_optimization",
+          "level": null,
+          "text_en": "Cloud cost control"
+        },
+        {
+          "n": 10,
+          "must": false,
+          "kind": "skill",
+          "tag": "kafka",
+          "level": null,
+          "text_en": "Kafka"
+        }
+      ],
+      "not_criteria": [
+        "Client-facing workshops: a duty, not a criterion"
+      ],
+      "bytes": 19756,
+      "sha256": "eeef16970940dbf1bafd5f19b2ca790be166a27289fe401dd89d50c3948ca5cf"
+    }
+  ]
+}

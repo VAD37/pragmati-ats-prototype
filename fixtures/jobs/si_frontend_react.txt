@@ -1,0 +1,29 @@
+HIRING: Senior Frontend Engineer (React)
+Company: Silico Offshore Engineering Hub (pod eu fintech)
+Location: Da Nang, remote OK
+Level: senior
+
+ABOUT THE ROLE
+- Build customer-facing web screens for the client's dashboard
+- Work with designers to turn mock-ups into reusable components
+- Review pull requests and keep the component library tidy
+- Help QA to reproduce UI bugs
+
+MUST HAVE
+- 3 or more years in frontend development
+- React
+- TypeScript
+- Modern CSS
+- English, working level
+
+NICE TO HAVE
+- UI testing
+- Next.js
+- Accessibility
+- GraphQL
+
+ALSO
+- Eye for design
+
+BENEFITS: health cover, 13th-month pay, learning budget.
+Send your CV to the hiring address and name the role you apply for.

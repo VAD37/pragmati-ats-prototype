@@ -1,0 +1,109 @@
+{
+  "note": "Budgeted positions held by the mock HR system. Carbon Bank only. Silico has no HR system: its jobs are saved with no position.",
+  "positions": [
+    {
+      "position_id": "POS-CB-1041",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_retail_q1",
+      "title": "Teller, District 1 Branch",
+      "grade": "G3",
+      "budget_ledger_id": "BL-2026-RB-0412",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 2,
+      "headcount_filled": 0,
+      "status": "budgeted",
+      "opened_on": "2026-09-14"
+    },
+    {
+      "position_id": "POS-CB-1042",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_retail_q1",
+      "title": "Teller, District 1 Branch",
+      "grade": "G3",
+      "budget_ledger_id": "BL-2026-RB-0413",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 1,
+      "headcount_filled": 1,
+      "status": "filled",
+      "opened_on": "2026-04-02"
+    },
+    {
+      "position_id": "POS-CB-2210",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_risk",
+      "title": "Credit Risk Analyst",
+      "grade": "G5",
+      "budget_ledger_id": "BL-2026-RK-0108",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 2,
+      "headcount_filled": 1,
+      "status": "budgeted",
+      "opened_on": "2026-08-21"
+    },
+    {
+      "position_id": "POS-CB-2211",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_risk",
+      "title": "Model Validation Specialist",
+      "grade": "G6",
+      "budget_ledger_id": "BL-2026-RK-0109",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 1,
+      "headcount_filled": 0,
+      "status": "frozen",
+      "opened_on": "2026-10-05"
+    },
+    {
+      "position_id": "POS-CB-3302",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_ops_pay",
+      "title": "Payment Operations Specialist",
+      "grade": "G5",
+      "budget_ledger_id": "BL-2026-OP-0221",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 3,
+      "headcount_filled": 1,
+      "status": "budgeted",
+      "opened_on": "2026-10-12"
+    },
+    {
+      "position_id": "POS-CB-4120",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_retail_td",
+      "title": "Branch Manager, Thu Duc",
+      "grade": "G8",
+      "budget_ledger_id": "BL-2026-RB-0501",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 1,
+      "headcount_filled": 0,
+      "status": "budgeted",
+      "opened_on": "2026-10-27"
+    },
+    {
+      "position_id": "POS-CB-5033",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_compliance",
+      "title": "AML Specialist",
+      "grade": "G5",
+      "budget_ledger_id": "BL-2026-CP-0077",
+      "confidentiality_tier": "standard",
+      "headcount_budget": 1,
+      "headcount_filled": 0,
+      "status": "budgeted",
+      "opened_on": "2026-11-02"
+    },
+    {
+      "position_id": "POS-CB-9001",
+      "client": "ten_carbon_bank",
+      "org_unit_id": "ou_cb_treasury",
+      "title": "Director of Treasury",
+      "grade": "E2",
+      "budget_ledger_id": "BL-2026-EX-0003",
+      "confidentiality_tier": "executive",
+      "headcount_budget": 1,
+      "headcount_filled": 0,
+      "status": "budgeted",
+      "opened_on": "2026-11-09"
+    }
+  ]
+}
