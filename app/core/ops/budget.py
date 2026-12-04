@@ -51,9 +51,14 @@ def spend(cur) -> dict:
     """The two figures every page shows for AI money, one query for all of them (Operations and the cost page read this):
     `own_usd` is what this client's own calls cost; `outside_product_usd` is the site's spend that belongs to no client
     (the evaluation ledger and checks made outside the product), counted apart and the same number for every client."""
-    cur.execute("""select count(*) filter (where status = 'ok') as calls, count(*) filter (where status = 'reused') as reused,
-                          count(*) filter (where status = 'refused') as refused, count(*) filter (where status = 'failed') as failed,
-                          coalesce(sum(cost_usd), 0) as own from keep.ai_usage where client_id = ctx_client()""")
+    # The counts are of the calls this caller may see (a run of a unit they are not in is not theirs to list), the same
+    # rule as the calls list, so the two pages agree; the money is the client's whole spend, which the limit is held against.
+    cur.execute("""select count(*) filter (where status = 'ok' and vis) as calls, count(*) filter (where status = 'reused' and vis) as reused,
+                          count(*) filter (where status = 'refused' and vis) as refused,
+                          count(*) filter (where status = 'failed' and vis) as failed,
+                          coalesce(sum(cost_usd), 0) as own
+                   from (select u.status, u.cost_usd, (u.run_id is null or run_visible(u.run_id)) as vis
+                         from keep.ai_usage u where u.client_id = ctx_client()) x""")
     own = cur.fetchone()
     cur.execute("select coalesce(sum(cost_usd), 0) as outside from keep.ai_usage where client_id is null")
     outside = cur.fetchone()["outside"]
