@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Self-test page for walk.mjs. Built to fail on purpose: a banner that pushes
+     content down, a button that does nothing, a browser pop-up, a far-away button. -->
+<html lang="en"><head><meta charset="utf-8"><title>Self-test one</title>
+<style>body{font:16px sans-serif;margin:0;padding:16px} #del{position:fixed;right:24px;bottom:24px}
+.moved #add{margin-left:40px}</style></head>
+<body>
+<h1>Jobs</h1>
+<button id="add">Add job</button>
+<form id="form" hidden><label>Title <input name="title"></label></form>
+<p><button>Does nothing</button></p>
+<button id="del">Delete</button>
+<p><a href="two.html">Next</a></p>
+<div style="height:500px;background:#f6f6f6">Job list</div>
+<script>
+  if (location.search.includes('move')) document.body.classList.add('moved');
+  document.getElementById('add').onclick = () => { document.getElementById('form').hidden = false; };
+  document.getElementById('del').onclick = () => { if (confirm('Delete?')) document.title = 'Deleted'; };
+  setTimeout(() => {
+    const b = document.createElement('div');
+    b.textContent = 'Late banner';
+    b.style.cssText = 'height:300px;background:#eee';
+    document.body.insertBefore(b, document.body.firstChild);
+  }, 300);
+</script>
+</body></html>

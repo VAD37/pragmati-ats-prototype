@@ -1,0 +1,13 @@
+{
+  "name": "pragmati-ux-walk",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chromium walks that measure user effort per task. See CLAUDE.md.",
+  "scripts": {
+    "walk": "node walk.mjs",
+    "selftest": "node selftest.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

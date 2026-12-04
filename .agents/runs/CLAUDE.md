@@ -10,4 +10,6 @@ Each round folder holds:
 - `<role>-report.md`: what that agent did. Copy [_report-template.md](_report-template.md).
 - `checks.md`: check output after the round. `STATUS.md` is filled from this file.
 
-No rounds yet.
+Rounds so far: `000-flow-triage` (flow scores, a cold review, CV sources). It ran before the templates, so it has no briefs and no `checks.md`.
+
+`001-contract`: stage 1, first half. Product, architecture, AI evaluation and test: flows and criteria, stack and security design, AI contract, check command.

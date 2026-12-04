@@ -8,5 +8,5 @@ Each check names where it comes from (a data-room document, the owner, or "gener
 
 - [orchestrator.md](orchestrator.md), [product.md](product.md), [architecture.md](architecture.md), [data.md](data.md), [api.md](api.md), [ui.md](ui.md), [ai.md](ai.md), [test-data.md](test-data.md)
 - [telemetry.md](telemetry.md), [infra.md](infra.md)
-- [test.md](test.md), [security.md](security.md), [reviewer.md](reviewer.md)
+- [test.md](test.md), [security.md](security.md), [reviewer.md](reviewer.md), [user-tester.md](user-tester.md)
 - [demo.md](demo.md)

@@ -25,7 +25,7 @@ GitHub <--git fetch (read-only key)-- deployer --> docker compose up --build
 | Tunnel token | `.env` → `TUNNEL_TOKEN` | runs this tunnel only; hub id `cloudflare-tunnel-token-pragmati-demo` |
 | Deploy key | node `~/.ssh/pragmati-ats_deploy` | read-only on the repo; hub id `github-deploy-key-pragmati-ats` |
 | App secrets | `.env` → `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `APP_SECRET_KEY` | fresh, unused until Gate 2 |
-| Claude API | `.env` → `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL=claude-opus-5-5` | for the app's agents; hub id `anthropic-api-key-platform-main` (shared key, billed per token). Pass it only to the service that calls Claude |
+| Claude API | `.env` → `ANTHROPIC_API_KEY`, `AI_BUDGET_USD=10`, `AI_BUDGET_WARN_USD=8` | for the ATS's AI analysis, not dev agents; hub id `anthropic-api-key-platform-main` (shared key, billed per token). Pass it only to the service that calls Claude. Model choice and cost rules: [ai-model-budget.md](ai-model-budget.md) |
 
 Source of truth for every value: the hub (`D:\personal\hub-main`, registry ids above). `.env` and `.env.cloudflare` are gitignored; `.env.example` lists the names.
 

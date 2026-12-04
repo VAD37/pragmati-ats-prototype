@@ -28,6 +28,7 @@ The checks each role works to are in [../checks/](../checks/CLAUDE.md). They are
 - [test.md](test.md): end-to-end tests, the check command, the issue list.
 - [security.md](security.md): tries to see, change or leak what a user should not.
 - [reviewer.md](reviewer.md): plain words, true claims, each user type and decision-maker walked through.
+- [user-tester.md](user-tester.md): walks each real task in a headless browser as each user type; counts clicks, mouse trips, scrolls and anything that moves on screen.
 
 **Story**
 

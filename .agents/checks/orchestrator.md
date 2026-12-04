@@ -9,11 +9,11 @@ Last reviewed: round 0, at setup. Not yet tested against the real work.
 1. Read `STATUS.md`, the owner's `docs/`, `DONE.md` and `STAGES.md`. Read the inbox for new answers. Note what changed since last round in the owner's docs, `DONE.md`, the project and the data room. A change wins over any check: name it in the briefs of the roles it touches, so they bring their checks up to date first.
 2. Run the usage check. Stop at the budget limit in the guide.
 3. Run all checks. Do not trust last round's reports.
-4. Pick the work from `issues.md` and the scoreboard: only the fails that block the current stage's exit, and among those, the ones that block other roles first. If the stage is late, apply `STAGES.md` section 3.
+4. Pick the work from `issues.md` and the scoreboard: only the fails that block the current stage's exit, and among those, the ones that block other roles first. If the stage is stuck, apply `STAGES.md` section 3.
 5. Settle every open ticket in `conflicts.md`, by the order in the guide, section 4. The result shapes this round's briefs.
 6. Write `runs/<round>/plan.md` and one brief per role. No two briefs share a file. Name the model for each brief, using the table in the guide. At most 5 roles in one round.
 7. Run the role loop for each role (guide, section 3): start the role to plan, send its outside questions to fresh agents that see only the question and the sources, hand the answers back, then start a fresh agent to build from the settled plan.
-8. Start the cold checkers (test, security, reviewer) on the finished work, with no builder notes.
+8. Start the cold checkers (test, security, reviewer, user tester) on the finished work, with no builder notes.
 9. Run all checks again. Save the output in `runs/<round>/checks.md`.
 10. Update `STATUS.md` with the scoreboard and the numbers in `STAGES.md` section 4. Move report items into `decisions.md`, and pushback into `conflicts.md`. A question goes to `INBOX.md` only if it is on the owner-only list; any other question gets a default in `DONE.md`.
 11. Stop only on a stop condition in `STAGES.md` section 7. Otherwise start the next round.

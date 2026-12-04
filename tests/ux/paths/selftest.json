@@ -1,0 +1,19 @@
+{
+  "task": "self-test: a page built to fail",
+  "userType": "none (fixture)",
+  "budget": { "clicks": 4 },
+  "shortest": 3,
+  "start": "/one.html",
+  "actions": [
+    { "screen": "one", "main": { "role": "button", "name": "Add job" } },
+    { "click": { "role": "button", "name": "Add job" } },
+    { "fill": { "label": "Title" }, "value": "Credit analyst" },
+    { "click": { "role": "button", "name": "Does nothing" } },
+    { "doubt": "Clicked Does nothing and nothing happened. Not sure the job was added." },
+    { "click": { "role": "button", "name": "Delete" } },
+    { "click": { "role": "link", "name": "Next" } },
+    { "screen": "two", "main": { "role": "button", "name": "Save" } },
+    { "click": { "role": "button", "name": "Save" } },
+    { "expect": { "text": "Saved", "exact": true } }
+  ]
+}

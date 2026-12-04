@@ -1,0 +1,13 @@
+{
+  "task": "self-test: a page that should pass",
+  "userType": "none (fixture)",
+  "budget": { "clicks": 2 },
+  "shortest": 2,
+  "start": "/clean.html",
+  "actions": [
+    { "screen": "jobs", "main": { "role": "button", "name": "Save job" } },
+    { "fill": { "label": "Title" }, "value": "Credit analyst" },
+    { "click": { "role": "button", "name": "Save job" } },
+    { "expect": { "text": "Job saved" } }
+  ]
+}

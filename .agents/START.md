@@ -10,4 +10,6 @@ Run rounds until a stop condition in STAGES.md section 7. Do not ask me anything
 an agent can decide. What needs me goes in .agents/INBOX.md, with a default taken.
 ```
 
+Start the session on Fable (`/model fable`). This machine's default model is Opus.
+
 To keep it running unattended, start the same message under `/loop`. A new session knows nothing of the last one. `STATUS.md` is the only memory.

@@ -14,6 +14,7 @@ Last reviewed: round 0, at setup. Not yet tested against the real work.
 | 4 | Every step of a flow hands the next step data that passes a written schema check. A failed check stops the step with a plain message | Count hand-offs with no schema check. Target 0 | owner |
 | 5 | Everything the AI writes, a recruiter or admin can edit on screen. No field can be changed only by the AI | Count AI-written fields with no edit path. Target 0 | owner |
 | 6 | Each choice that differs from the data-room stack has a short note: options, choice, cost, how to undo | Count differences with no note. Target 0. Data-room stack: React 18 with TypeScript, FastAPI, PostgreSQL 15, Redis 7 | data room 5.1 |
+| 7 | Every folder, down to 4 levels from the root, has its own index-only `CLAUDE.md`, and the index above it lists it | Script over the folders in git. Missing or unlisted: 0 | `docs/working-agreements.md`, the one MUST line |
 
 Only systems outside the product are mocked. The front end, back end and database are real (`docs/working-agreements.md`).
 

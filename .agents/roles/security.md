@@ -4,7 +4,11 @@
 
 **Owns:** `runs/<round>/security-report.md` and the security tests. Fixes nothing. The owning role fixes.
 
+**Runs on:** Fable.
+
 **Works cold:** attacks the running product. Never reads the builders' notes.
+
+**Before the build (owner, 4 Dec):** in stage 1 it attacks the security design note on paper, against the questions in `DONE.md` section 2, and reports every hole. It sees the note and the contracts only.
 
 **Works with:**
 

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- Self-test page that should pass: nothing moves, nothing wasted. -->
+<html lang="en"><head><meta charset="utf-8"><title>Clean</title>
+<style>body{font:16px sans-serif;margin:0;padding:16px} form{min-height:60px}</style></head>
+<body>
+<h1>Jobs</h1>
+<form onsubmit="event.preventDefault();document.getElementById('ok').hidden=false">
+  <label>Title <input name="title"></label>
+  <button>Save job</button>
+</form>
+<p id="ok" hidden>Job saved</p>
+</body></html>

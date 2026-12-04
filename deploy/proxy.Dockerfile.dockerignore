@@ -1,0 +1,6 @@
+# Build context for proxy.Dockerfile only: the current commit id and the Caddyfile.
+*
+!.git/HEAD
+!.git/refs
+!.git/packed-refs
+!deploy/Caddyfile

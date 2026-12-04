@@ -4,32 +4,22 @@ What needs you. Write under "Your answer". If you skip an item, the default stay
 
 ## Open
 
-### 1. May agents use the earlier lab's fake database?
-- **Found:** `docs/sources.md` says the Session 5 lab is off limits here, and the course notes call it an invalid base.
-- **Default now:** not used. Agents start from the data-room sandbox (6 tables, 6 seed inserts, 30 AI test cases) and generate the rest.
-- **Your answer:** use data-room sandbox as template and guide how to build seed database, seed test case and seed workflow like real human would
-
-### 2. Your rule on data and AI is in the checks, not in your docs
-- **The rule as recorded:** every step hands the next step data that passes a schema check. Recruiters and admins can edit anything the AI writes. The AI only helps and automates.
-- **Where:** in `checks/`: architecture 4 and 5, data 5, AI 5, backend 6. Checks can shift, so this is not a safe home for a rule of yours.
-- **Default now:** agents follow it from the checks. Put it in `docs/` if you want it to outrank them.
-- **Your answer:** AI imagine demo and dataset, all checks are AI generated now. When I feel agent doing wrong then there will be real direction under `docs/`. dont worry about it, just do the best you can for the demo
-
-### 3. What "finished" means is an agent draft
-- **Why it matters:** your `docs/` hold no plan yet, so agents had nothing to aim at. `DONE.md` now names the 3 flows, 15 demo steps that must pass, the written parts, and a default for 22 open choices. The flows follow your message of 4 Dec: cost and AI first, hours and outside tools second, security third. Approvals are out. `STAGES.md` sets the order and the stop rules.
-- **Most worth your eye:** the weights and "what this pick gives up" (`DONE.md` section 2), and the defaults table (section 5).
-- **Default now:** agents build to it and do not wait. Anything you write in `docs/` overrules it.
-- **Your answer:** (edit a line in `DONE.md`, or write here)
-
-### 4. When is the clinic on Saturday?
-- **Why it matters:** agents push to `main` freely, and a push changes the live site. A push in the middle of your demo could break it.
-- **Default now:** no push to `main` on Sat 5 Dec, 08:00 to 13:00. The site stays on the last version where the full story passed.
-- **Your answer:** dont care about deadline. just push to latest and deploy during build phase
+Nothing.
 
 ## Answered
 
+- **What success is (4 Dec):** workflows run end to end, a user has no complaint, and screens read like a person wrote them. 10 to 40% wrong on mock data is acceptable. In `DONE.md`, section 1 and section 5, lines 44 to 46.
+- **Public site (4 Dec):** the site is public with no passcode. AI spend inside the $10 guard is accepted. In `DONE.md`, section 5, line 28.
+- **Real CVs (4 Dec):** real public CVs are used as they are, so the anonymizer is tested on real data. The files stay outside git and enter through the upload screen. In `DONE.md` section 5, line 25.
+- **Memory (4 Dec):** the whole deployment may use 2 to 3 GB. 1 GB is a guide for the app alone. The heading in `docs/deploy.md` still says 1 GB for the whole stack; that file is yours.
+- **Data-room AI rules (4 Dec):** reference only. The product is a new demo product. AI spend follows `docs/ai-model-budget.md`.
+- **Jobs, criteria and scoring (4 Dec):** not designed yet. Starting defaults are lines 32 to 37 in `DONE.md` section 5, with LinkedIn's applicant sorting as the example. Agents settle them in stage 1.
+- **Seed data (4 Dec):** the data-room sandbox is the template and the guide. Agents build the seed database, the test cases and the seed workflows the way a real person would have made them. The earlier lab's database is not used. In `checks/test-data.md`, check 9.
+- **Your data and AI rule (4 Dec):** it stays in the checks. All checks are agent-written. When agents go wrong you will write the real direction in `docs/`, and that overrules them.
+- **`DONE.md` (4 Dec):** agents build to it and do their best for the demo. Anything you write in `docs/` overrules it.
+- **Deadlines and pushes (4 Dec):** no clock deadlines and no clinic freeze. Agents push to `main` and deploy at any time. In `STAGES.md`, section 2.
 - **Commit and push:** agents may push freely, including to `main`. In `GUIDE.md`, section 5.
 - **Budget:** stop at 30% usage (not cap, this is gate check for manually review agents work before increasing budget). Orchestration and planning on Fable; other jobs on the cheapest model that passes. In `GUIDE.md`, sections 3 and 6.
 - **Roles:** 13 roles plus the orchestrator, including a test data designer. In `roles/`.
 - **Old gate wording:** you are fixing your own files. Agents do not edit them.
-- **Role checks:** they are agent-drafted guidelines, not rules. Moved out of the role files into `checks/`. Each role shifts its own when the goals, the project or the data room change, and logs it.
+- **Role checks:** they are agent-drafted guidelines, not rules. In `checks/`. Each role shifts its own when the goals, the project or the data room change, and logs it.

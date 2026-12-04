@@ -26,8 +26,18 @@
 
 http://{$PUBLIC_HOST} {
 	import common
-	# Placeholder until the app exists (Gate 2). Then: reverse_proxy /api/* api:8000 and file_server for the built front end.
-	respond "Pragmati ATS demo: not deployed yet" 200
+	# The commit this proxy image was built from. scripts/deploy-check.mjs polls it after a push. Keep this block.
+	handle /deploy-version {
+		header Cache-Control "no-store"
+		header Content-Type "text/plain; charset=utf-8"
+		root * /srv/deploy
+		rewrite * /version
+		file_server
+	}
+	# Placeholder until the app exists. Then: reverse_proxy /api/* api:8000 and file_server for the built front end.
+	handle {
+		respond "Pragmati ATS demo: not deployed yet" 200
+	}
 }
 
 # More subdomains: run scripts/cf-add-host.ps1 -Name pragmati-demo-<x>, then add a block like this:
