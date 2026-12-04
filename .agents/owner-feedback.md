@@ -11,3 +11,6 @@ One row per item of the owner's `docs/feedbacks.md`. Any agent adds or updates a
 | 5 | Why several sign-ins for several pods? One user handles many clients' data | 4 Dec | open | Test data, data, backend | | | `DONE.md` default 64. With item 3 |
 | 6 | Wants a Hyperplexed-style role for UI and UX: animation and fun. Can his skills be used? | 4 Dec | picked up | UI | | | `DONE.md` default 65. In `ui2-brief.md` |
 | 7 | Could not make a job and see where it went. Where are the templates? | 4 Dec | picked up | Backend (templates route, create returns the job), UI (the flow) | | | `DONE.md` default 66. Sent to the backend agent; in `ui2-brief.md` |
+| 8 | A shortlist must know who it goes to, by itself: units name their approvers and reviewers in settings | 4 Dec, in session | open | Data, backend, UI (slice B, step 13) | | | `DONE.md` default 67 |
+| 9 | A normal recruiter uses Settings too. Do not split normal against admin: treat everyone as admin | 4 Dec, in session | picked up | Backend, UI | | | `DONE.md` default 68. Sent to the backend and UI agents: no action or page gated by user type |
+| 10 | A manager may see every CV that applied, and the shortlist, if they want | 4 Dec, in session | open | Backend, UI (slice B, steps 13 and 14) | | | `DONE.md` default 69 |
