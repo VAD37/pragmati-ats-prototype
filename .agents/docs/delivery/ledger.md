@@ -2,13 +2,13 @@ Agent draft.
 
 # Week 3 delivery ledger
 
-Kept by the delivery owner from 5 Dec, 01:20, until the hand-in on Sun 6 Dec, 23:59. One row per thing the assignment asks for: where it sits, its state, its proof, and who closes the gap. Proof comes from gate 4 (the assignment check, `.agents/runs/003-build-all/gate4.md`, commit 5d743f1). **Every gate 4 verdict is pinned at commit efead90**, older than the server fixes of 00:33 to 01:17 (employer mask, erase seed, plain client job, numbers, api memory). A fix made after efead90 is written "fixed by its builder, not yet re-proved" and never counted as a pass. A rerun on the live site from a clean reset comes before the clinic.
+Kept by the delivery owner from 5 Dec, 01:20, until the hand-in on Sun 6 Dec, 23:59. One row per thing the assignment asks for: where it sits, its state, its proof, and who closes the gap. Proof comes from gate 4 (the assignment check). Second run: `.agents/runs/003-build-all/gate4-r2.md` (commit 76901b0), **on the live site at commit 6572cf6 from a clean reset**, 5 Dec 03:37 to 04:24. Rows it checked say "checked on live at 6572cf6". Checks it did not rerun (3, 10, 18, the code share, the manifest count) keep the first run's verdict at efead90 (`gate4.md`), marked so.
 
 States, used the same way in every row:
 
-- **Proved (efead90)**: gate 4 ran the check and it passed, with an example.
-- **Proved, limited (efead90)**: passed, with a part gate 4 says it did not run or that holds only in part.
-- **Failing (efead90)**: gate 4 or a story run shows it failing. If a builder reports a fix since, the row says so.
+- **Proved**: gate 4 ran the check and it passed, with an example.
+- **Proved, limited**: passed, with a part gate 4 says it did not run or that holds only in part.
+- **Failing**: gate 4 shows it failing.
 - **Not run**: gate 4 did not run it.
 - **Written, not proved**: the part exists, and gate 4 has no check for it.
 - **Missing**: nothing exists for it.
@@ -29,27 +29,27 @@ States, used the same way in every row:
 
 | # | Asked for | Where | State | Proof (gate 4 check; example) | Who closes the gap |
 |---|---|---|---|---|---|
-| 10.1 | A working, interactive prototype of the 3 flows, Carbon Bank and Silico | Live site; page tab 10 | Failing (efead90) | Check 1: 14 of 23 must steps pass for both clients on the gate 4 stack (Carbon Bank 18, Silico 15). Failing: 8, 9, 10, 11, 12, 17, P1, P2, P3. Live half not run. Fixes since (mask, seed fence, erase seed, numbers): fixed by their builders, not yet re-proved | Test (gate 4 rerun on live); server and screens (issues 28 to 42) |
-| 10.2a | Mock APIs, documented and running | `architecture/mocks.md`; page tab 10 | Proved (efead90) | Check 4: sign-in, HR positions, message box, AI each answered through the fail-switch probe; nothing unlisted answered | None |
-| 10.2b | Async HTTP 202 queues | Upload route; page tab 10 | Proved (efead90) | Check 4, example G: 202 in 13 ms, run done 9 s later; live 202 in 11 ms and 5 ms | None |
-| 10.2c | Row-level-security stub | Real row filters; page tab 10 | Failing (efead90) | Check 8: pay-band wall holds (branch manager 0 rows, events 474 and 475, reason pay_band). Silico pod wall does not hold as seeded: the EU recruiter read a US-fenced person's full CV, 200, no event; holds once the fence is set (event 515). Seed fix aaf77c4 and d51864f: fixed by its builder, not yet re-proved | Test (rerun); settings/ops/imports (seed) |
-| 10.2d | Guest-JWT stub | Short link plus password (decision 005); page tab 10 | Proved (efead90) | Check 4, example H: wrong password 403, right password 204 (event 486, level masked), original refused 403, taken back 403 | None |
+| 10.1 | A working, interactive prototype of the 3 flows, Carbon Bank and Silico | Live site; page tab 10 | Proved, limited (checked on live at 6572cf6) | Gate 4 r2 check 1: Carbon Bank and Silico each pass 22 must steps; the 23rd (P4, the 1,000-CV volume run) is skipped on live by rule. Must steps passing for both: 22 of 23, P4 skipped. Before the fixes (efead90): 14 of 23. Limit: the proxy answers 502 now and then under load (issue 55) | Infra (issue 55, a builder is on it) |
+| 10.2a | Mock APIs, documented and running | `architecture/mocks.md`; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 4: HR positions answered 6 on Carbon Bank, the message box showed the link; fail switches are internal only and were not flipped on live (efead90: all four answered their switches) | None |
+| 10.2b | Async HTTP 202 queues | Upload route; page tab 10 | Proved (checked on live at 6572cf6) | Check 4, example C: 202 in 10 ms, run done 4 s later | None |
+| 10.2c | Row-level-security stub | Real row filters; page tab 10 | Proved (checked on live at 6572cf6) | Check 8, example E: the EU recruiter's search for a US-fenced person returns 0 rows, event 458 reason person_scope; Carbon Bank branch manager gets 0 rows for the executive-pay CV (story step 11) | None |
+| 10.2d | Guest-JWT stub | Short link plus password (decision 005); page tab 10 | Proved (checked on live at 6572cf6) | Check 4, example D: guest open 204 at the anonymous level; the whole guest answer holds 0 planted employers, names, emails, phones, links of the 100 fixture CVs | None |
 | 10.2e | Bench ERP simulator | None | Left out | Check 4 lists it left out; `DONE.md` line 288 | Owner (accepts or reopens) |
 | 10.2f | VN-PaySync simulator | None | Left out | Check 4; `DONE.md` line 288 | Owner |
-| 10.3a | Bilingual CVs of 4 to 9 pages | Fixture set; page tab 10 | Proved, limited (efead90) | Check 5: 23 bilingual of 100; 21 of 4 to 9 pages, the minority of the set; seeded database holds 4 (Carbon Bank) and 2 (Silico) of 4 to 9 pages; example cb-011, 5 pages, bilingual | Test data, if more long CVs are wanted |
-| 10.3b | Duplicate job-board entries | Fixture set | Proved (efead90) | Check 5: 1 byte copy in the manifest; 16 repeat-file skips stored; 1 person with 2 sources | None |
+| 10.3a | Bilingual CVs of 4 to 9 pages | Fixture set; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 5: live database holds 20 CVs per client after the seed; the manifest (100 CVs, 23 bilingual, 21 of 4 to 9 pages) was not recounted (efead90 count) | Test data, if more long CVs are wanted |
+| 10.3b | Duplicate job-board entries | Fixture set | Proved (checked on live at 6572cf6) | Check 3 and story step 3 pass on live for both pilots; example A shows a repeat skipped (efead90: 16 repeat-file skips) | None |
 | 10.3c | Bench roll-offs | None | Left out | Check 4; `DONE.md` line 288 | Owner |
-| 10.3d | `exec_band_L9` executive-band records | Fixture set (named executive band, not L9) | Proved (efead90) | Check 5: 6 executive-band CVs; example cb-036, blocked for a branch manager (check 8) | None |
-| 10.3e | Multi-pod fixtures | Seed: 18 Silico pods | Proved (efead90) | Check 5: 18 pods, 4 persons fenced to a pod; but the seeded fence fails (10.2c) | See 10.2c |
+| 10.3d | `exec_band_L9` executive-band records | Fixture set (named executive band, not L9) | Proved (checked on live at 6572cf6) | Check 5 and story step 11: the executive-pay probe passes | None |
+| 10.3e | Multi-pod fixtures | Seed: 18 Silico pods | Proved (checked on live at 6572cf6) | Check 5: Silico 18 pods on live; the fenced person holds (10.2c) | None |
 
 ## Artifact 10: hard constraints (brief lines 23 to 26)
 
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
-| H.1 | One shared core, 80% or more code reuse, client adapters, zero forks | Page tab 10 | Failing (efead90) | Check 6: 95.8% of `app/` outside modules (411 of 9,844 lines in modules), client names in the core 0. Fails because the plain third client cannot make a job (form needs a pay band): 20 of 23 steps fail. Server fix 5621b4a (lowest band by default): fixed by its builder, not yet re-proved; the form still has no band field | Screens (job form); test (rerun) |
+| H.1 | One shared core, 80% or more code reuse, client adapters, zero forks | Page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 6: the shared flow passes for both pilots; the plain third client now makes a job and passes 14 steps, 7 fail (two 502s, upload count, filter rows, no golden set, reset count), 2 skip. Share outside modules 95.9% (411 of 10,139 lines, health row 13 on today's tree, gate 1 r2); not rerun by gate 4 | Test (issue 54); infra (issue 55) |
 | H.2a | AI cost at or under $0.08 per evaluation | Page tab 12 | Proved (efead90) | Check 18, example Q: 10 real calls, $0.007875, $0.0007875 each, 101.6 times under | AI owner (larger run) |
 | H.2b | Gross margin 65.0% or more | Page Overview | Left out | No statement claims it (`selection-sheet.md`, "What this set gives up") | Owner (accepts the gap in words) |
-| H.3 | Each flow traces back to evidence and forward to an Impact Statement and an event | Page tabs 10 and 12 | Proved, limited (efead90) | Check 16: 14 numbers mapped; 3 formulas re-run on stored events; 12 projected, 2 measured with a limit; Carbon Bank numbers panel failed story step P3 | Test (rerun P3) |
+| H.3 | Each flow traces back to evidence and forward to an Impact Statement and an event | Page tabs 10 and 12 | Proved, limited (checked on live at 6572cf6) | Check 16: Carbon Bank recount matches the panel; Silico panel 0.0021 h against 0.0027 h from the stored seconds (the panel counts from the first file received; basis not stated on the page); story P3 passes for both | Telemetry (state the basis) |
 | H.4 | Smallest end-to-end slice: removes a worst workaround, proves the shared core, earns endorsement | Page tab 10 | Written, not proved | No gate 4 check; endorsement needs the clinic | Owner (clinic) |
 
 ## Artifact 10: written parts per flow (brief Steps 1 to 3)
@@ -57,30 +57,30 @@ States, used the same way in every row:
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
 | W.1 | Pick 3 of 20 with a rubric, balanced | `selection-sheet.md`; page tab 10 | Written, not proved | No gate 4 check. Weights are an agent default on the owner's order | Owner (adopt weights) |
-| W.2 | Flow 1: as-is, zero-switch path, mechanism, recovery path | `flow-1-screening.md`; page tab 10 | Failing in part (efead90) | Check 9: with the AI down, the run page says only "Running" for 25 s; nothing says the AI is down; the run finishes by itself when it returns. Empty file refused 422 with a plain line; wrong-type file fails with a plain line; image-only page not proven | Screens and server (an "AI is down" line); test (image-only case) |
-| W.3 | Flow 2 (Carbon Bank): same four parts | `flow-2-...md`; page tab 10 | Proved, limited (efead90) | Checks 1 and 4: Carbon Bank steps 12 to 16 pass; link refusals proved (example H). Step 10 (note and tags on a job) fails both clients | Screens (step 10, issue 39) |
-| W.4 | Flow 3 (Silico): same four parts | `flow-3-...md`; page tab 10 | Failing (efead90) | Check 1: Silico step 12 fails (employer left for 5 people at the anonymous level). Mask v3 (93f34fb, 7c87750, d57fc5f): fixed by its builder, not yet re-proved | Test (rerun) |
+| W.2 | Flow 1: as-is, zero-switch path, mechanism, recovery path | `flow-1-screening.md`; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 9: empty file refused 422 with a plain line; a wrong-type file fails with a plain line and a "Save the name" control; a partly-image PDF reads; at a $0 AI limit: "The AI budget is used up. Screen this CV by hand." AI really down: not run on live (no switch reachable); at efead90 the screen showed only "Running" | Test (AI-down screen, issue 42) |
+| W.3 | Flow 2 (Carbon Bank): same four parts | `flow-2-...md`; page tab 10 | Proved (checked on live at 6572cf6) | Check 1: Carbon Bank passes steps 1 to 18 on live, note and tags on a job included | None |
+| W.4 | Flow 3 (Silico): same four parts | `flow-3-...md`; page tab 10 | Proved (checked on live at 6572cf6) | Check 1: Silico passes steps 1 to 18 on live; step 12 (no planted detail at the anonymous level) passes; guest answer 0 hits (example D) | None |
 | W.5 | Leading indicator named per flow | Page tab 10 | Written, not proved | Taken from each statement's "improving" clause; the flow sheets do not label it | Product (label it) |
-| W.6 | One Impact Statement per flow and per client, course wording, step maths | Flow sheets; page tab 10 | Proved, limited (efead90) | Check 16: 4 statements; no statement joins two clients | None |
-| W.7 | No invented percentages; live audit test | Page tabs 10 and 12; Source | Proved, limited (efead90) | Check 16; each page number has a Source row | None |
+| W.6 | One Impact Statement per flow and per client, course wording, step maths | Flow sheets; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 16: 4 statements, 14 numbers; no statement joins two clients | None |
+| W.7 | No invented percentages; live audit test | Page tabs 10 and 12; Source | Proved, limited (checked on live at 6572cf6) | Check 16; each page number has a Source row | None |
 | W.8 | Assumptions listed; each technology difference has a decision note | `.agents/DONE.md`; `decisions/`; page tab 10 | Proved, limited (efead90) | Check 10: 118 defaults, 9 decision notes; difference-by-difference check not run | Test (optional) |
 
 ## Artifact 11: validation (brief lines 86 to 91)
 
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
-| 11.1 | Dual-audience plan | `validation/plan.md`; page tab 11 | Proved (efead90) | Check 11 | None |
-| 11.2 | Hypotheses with pass or fail thresholds and what changes next | Same; page tab 11 | Proved, limited (efead90) | Check 12: R1 to R9, D1 to D6; R9 has no number (left out) | Owner (move any guess) |
-| 11.3 | Validation script: 3 tasks and Mom Test questions per client | Clinic sheets; page tab 11 | Not run (partly) | Check 13: scripts exist for both clients. Gate 4 walk, Carbon Bank: task 1 finished in 5 clicks, task 2 in 6 clicks; task 3 not finished by the walker (story step for it passes). Silico walk and every live walk not run by the gate. Silico AI limit read $10 on live at 19:00 UTC | Demo and validation (walk Silico and live before the clinic) |
-| 11.4 | Clinic Change Log: real recruiter feedback and revisions by Sunday | `validation/change-log.md`; page tab 11 | Missing (clinic part) | Check 14 passes the pre-clinic form: clinic section empty and says so; owner rows real; no simulated row | Owner (clinic notes); demo and validation (rows, commits) |
+| 11.1 | Dual-audience plan | `validation/plan.md`; page tab 11 | Proved (checked on live at 6572cf6) | Check 11 | None |
+| 11.2 | Hypotheses with pass or fail thresholds and what changes next | Same; page tab 11 | Proved, limited (checked on live at 6572cf6) | Check 12: R1 to R9, D1 to D6; R9 has no number (left out) | Owner (move any guess) |
+| 11.3 | Validation script: 3 tasks and Mom Test questions per client | Clinic sheets; page tab 11 | Proved, limited (checked on live at 6572cf6) | Check 13, recruiter halves on live: Carbon Bank task 1 5 clicks 2.8 s, task 2 6 clicks 17.3 s, task 3 7 clicks 6.2 s; Silico task 1 5 clicks 3.1 s, task 2 7 clicks 5.8 s. Not timed: the reviewer's answers and the recruiter's confirm (walker selector), Silico task 3. 0 tasks stopped by the product | Demo and validation (time the reviewer half) |
+| 11.4 | Clinic Change Log: real recruiter feedback and revisions by Sunday | `validation/change-log.md`; page tab 11 | Missing (clinic part) | Check 14 passes the pre-clinic form (checked on live at 6572cf6): clinic section empty, owner rows real, no simulated row | Owner (clinic notes); demo and validation (rows, commits) |
 
 ## Artifact 12: telemetry (brief lines 93 to 98)
 
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
-| 12.1 | PII-free event schema with `event_name`, `ui_trigger`, `tenant_context`, `properties` | Page tab 12 | Failing in part (efead90) | Check 15 passes: 0 hits in 515 events, 3,302 usage rows and 2,313 AI call rows. `ui_trigger` not stored (Part 4) | Server (add a screen-action field), or owner accepts |
-| 12.2 | Each Impact Statement mapped to events and formulas | Page tab 12 | Proved, limited (efead90) | Check 16 | None |
-| 12.3 | Live event console | Activity log page; page tab 12 | Proved (efead90) | Check 17, example P: live Carbon Bank 1.4 s and Silico 1.1 s from click to the log line | None |
+| 12.1 | PII-free event schema with `event_name`, `ui_trigger`, `tenant_context`, `properties` | Page tab 12 | Failing (checked on live at 6572cf6) | Check 15: 606 events 0 hits, 4,941 usage rows 0 hits, 2,296 AI call rows 1 hit: a referee's name in one stored AI request (issue 53). `ui_trigger` not stored | Server (issue 53, a builder is on it); server or owner (`ui_trigger`) |
+| 12.2 | Each Impact Statement mapped to events and formulas | Page tab 12 | Proved, limited (checked on live at 6572cf6) | Check 16 (see H.3) | Telemetry |
+| 12.3 | Live event console | Activity log page; page tab 12 | Proved (checked on live at 6572cf6) | Check 17: Carbon Bank event 0.8 s after the click, log line 0.88 s; Silico event 4.1 s, line 8.7 s (the save took 6 s) | None |
 | 12.4a | `latency_ms`, `cache_hit`, `token_cost_usd` per AI call | AI calls page; page tab 12 | Proved (efead90) | Check 18: `ms`, `cache_read_tokens` and outcome `reused`, `cost_usd` present | None |
 | 12.4b | `duration_sec` | Run-finished event | Proved (efead90) | Check 18: `seconds` per run, not per call | None |
 | 12.4c | Collision blocks | None | Missing | Check 18 and Part 4: no field; pod locks left out | Owner (accepts) |
@@ -89,15 +89,22 @@ States, used the same way in every row:
 
 | # | Asked for | Where | State | Proof | Who closes the gap |
 |---|---|---|---|---|---|
-| P.1 | At least one flow shared by both clients | Flow 1; page tab 10 | Proved, limited (efead90) | Check 1: steps 1 to 7 pass both clients; step 9 fails Silico (a list wait) | Test (rerun) |
+| P.1 | At least one flow shared by both clients | Flow 1; page tab 10 | Proved (checked on live at 6572cf6) | Check 1: steps 1 to 9 pass for both pilots | None |
 | P.2 | Real front end, back end, database; only outside systems mocked | Page tab 10 | Proved, limited (efead90) | Check 3: a tag set on screen read back after an api restart; the bundle search for fake data not run (no tool) | None |
-| P.3 | Success: each flow passes its criteria live, for both clients | Page Overview, tab 10 | Failing (efead90) | Check 1: 14 of 23 on the gate 4 stack; live half not run | Server, screens; test (live rerun) |
-| P.4 | The AI never auto-rejects; override logged with who | Page tab 10 | Proved (efead90) | Check 7, example E: event 452 names the user, old good, new strong, reason 72 characters (length only); AI rejects 0 | None |
-| P.5 | No real personal data in fixtures, logs or events | Page tabs 10 and 12 | Proved (efead90) | Check 15, example N: 0 hits of 155 seeded names, 95 emails, 163 phones, 27 ids, 77 links | None |
-| P.6 | Events stored, and they compute the numbers | Page tab 12 | Failing in part (efead90) | Check 16: three formulas re-run match; Carbon Bank numbers panel 0 rows (story P3). Numbers fix 8526acb: fixed by its builder, not yet re-proved | Test (rerun) |
-| P.7 | Focus: per client, a CV uploaded, scored by AI, in the log, its AI run checkable | Page tab 10 | Proved, limited (efead90) | Check 2, examples A and B: cb-011 and si-040 followed by id on the gate 4 stack. On live every CV was already held, so no fresh chain there | Test (live chain with a new CV) |
-| P.8 | AI checked against a golden set | AI check page | Failing (efead90) | Story step 8 fails both clients: "No check has run yet" (issue 28; server-fix-3: left, not built) | Server; AI owner |
-| P.9 | Identity and the executive pay band never reach the AI (Carbon Bank CISO veto) | Page tab 10 | Proved, limited (efead90) | Check 8, example F: masked text holds `[NAME] [PHONE] [EMAIL] [ADDRESS]`; Carbon Bank employer masked. Silico: **employer names reach the AI; names, contacts and ids do not** (144 stored request texts hold a seeded employer). Gate 4 counted the employer as a leak; owner judges | Owner (is an employer in the AI text a leak?) |
+| P.3 | Success: each flow passes its criteria live, for both clients | Page Overview, tab 10 | Proved, limited (checked on live at 6572cf6) | Check 1: 22 of 23 for both pilots, P4 skipped on live by rule; the plain client fails 7; 502s under load (issue 55) | Infra; test |
+| P.4 | The AI never auto-rejects; override logged with who | Page tab 10 | Proved (checked on live at 6572cf6) | Check 7, example F: event 496 (Khanh Bui) and 457 (Huy Tran) carry the user; reason length 77; AI rejects 0 | None |
+| P.5 | No real personal data in fixtures, logs or events | Page tabs 10 and 12 | Failing (checked on live at 6572cf6) | Check 15: 1 hit, a seeded referee's name (synthetic) left in one stored AI request text; events 0 hits (issue 53) | Server (issue 53) |
+| P.6 | Events stored, and they compute the numbers | Page tab 12 | Proved, limited (checked on live at 6572cf6) | Check 16: story P3 passes both pilots; Silico panel basis differs from the stored seconds | Telemetry |
+| P.7 | Focus: per client, a CV uploaded, scored by AI, in the log, its AI run checkable | Page tab 10 | Proved (checked on live at 6572cf6) | Check 2, examples A and B: a Carbon Bank and a Silico CV followed by id on live: 202 in 10 ms, run done, band with cited lines, 12 log events, AI rows with model, mode, tokens, cost, ms | None |
+| P.8 | AI checked against a golden set | AI check page | Proved, limited (checked on live at 6572cf6) | Story step 8 passes on live for both pilots: 2 rounds stored, hidden-instruction CVs kept 1 of 1; Silico golden set 4 pairs. Not looked at on the page by the gate; the plain client has no golden set. The 60-pair golden run is not made | AI owner (60 pairs) |
+| P.9 | Identity and the executive pay band never reach the AI (Carbon Bank CISO veto) | Page tab 10 | Failing (checked on live at 6572cf6) | Check 8: names, emails, phones, ID numbers masked (example G); one stored AI request keeps a referee's name (issue 53). Employer names stay in the AI text by a logged decision; the anonymous shared view hides them | Server (issue 53) |
+
+## Found by the production review tonight (gate 3, second run)
+
+| # | Found | Where | State | Proof | Who closes the gap |
+|---|---|---|---|---|---|
+| G3.1 | The mask hid a candidate's skills and languages from the AI as "employer" ("Good at English" lost "English"), so fits were scored without them | `gate3-r2.md` N1; page Overview | Proved fixed (checked on live at 6572cf6) | server-fix-6 (11aded2, unit tests that fail on the old code); gate 4 r2 spot check, example G: "English" and "Python" stay in the AI text and the criterion is met with the quoted line | None |
+| G3.2 | Erasing one person rewrote other people's names in notes, decisions and answers (shared family and middle names) | `gate3-r2.md` N2; page Overview | Proved, limited (database test, not checked on live) | server-fix-6 (1d64160, 58015d2): a database test with two people sharing family and middle names fails on the old schema and passes now; story step 17 passes on live, but it does not test shared names | Test (a live check with shared names) |
 
 ## The hidden assignment (outcome.md)
 
@@ -112,4 +119,6 @@ States, used the same way in every row:
 
 ## Counts
 
-Rows: 50. Proved (efead90): 13. Proved, limited (efead90): 12. Failing or failing in part (efead90): 9 (10.1, 10.2c, H.1, W.2, W.4, 12.1, P.3, P.6, P.8). Not run: 1 (11.3). Written, not proved: 5 (H.4, W.1, W.5, O.1, O.3). Missing: 3 (11.4 clinic part, 12.4c, O.4). Left out: 5 (10.2e, 10.2f, 10.3c, H.2b, O.6). Delivery's own: 1 (O.2). Owner only: 1 (O.5). Fixed by a builder after efead90 and not yet re-proved: 6 rows (10.1, 10.2c, H.1, W.4, P.6, and the employer mask under P.9).
+Rows: 52. Proved: 17 (14 checked on live at 6572cf6, 3 kept from efead90: H.2a, 12.4a, 12.4b). Proved, limited: 17 (W.8 and P.2 kept from efead90; G3.2 by a database test). Failing: 3 (12.1, P.5, P.9: one referee name in one stored AI request, issue 53; `ui_trigger` not stored). Written, not proved: 5 (H.4, W.1, W.5, O.1, O.3). Missing: 3 (11.4 clinic rows, 12.4c collision blocks, O.4 not published). Left out: 5 (10.2e, 10.2f, 10.3c, H.2b, O.6). Delivery's own: 1 (O.2). Owner only: 1 (O.5).
+
+Before the fixes (efead90) 9 rows were failing. The six rows then written "fixed by its builder, not yet re-proved" took the second run's verdict: 10.1, 10.2c, H.1, W.4, P.6 proved or proved with a limit; P.9 still failing, on a new finding (the referee name).

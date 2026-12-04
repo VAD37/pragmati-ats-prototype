@@ -20,7 +20,7 @@ Every action in the prototype stores an event in the database, and the activity 
 | Tenant context | Client and unit (branch, department or client pod), on every row. A user reads only their own client's events | None |
 | Properties | A small object of numbers, true or false, and short codes; only the keys listed for that name | None |
 
-No personal data: an event never holds a name, email, phone, file name, note, reason or comment. A reason sits on a separate row tied to the person, so it is erased with them; the event holds only its length. A scan of the [4,055 events](#ref-SR-31) the two sign-in users could read on live found 0 email- or phone-shaped strings. The assignment check then scanned [every stored event, AI usage row and AI call row with its request text: 0 hits](#ref-SR-51) for emails, phones, ID numbers, profile links, pay, addresses and every seeded name. Employer names do appear in Silico's AI request texts: see the Prototype tab, End-to-end proof.
+No personal data: an event never holds a name, email, phone, file name, note, reason or comment. A reason sits on a separate row tied to the person, so it is erased with them; the event holds only its length. A scan of the [4,055 events](#ref-SR-31) the two sign-in users could read on live found 0 email- or phone-shaped strings. On the live site, after a clean reset and the test story, the assignment check scanned every stored event, AI usage row and AI call row with its full text ([606, 4,941 and 2,296 rows](#ref-SR-61)) for the emails, phones, ID numbers, profile links, pay, addresses and names planted in the 100 test CVs. **It found [one hit](#ref-SR-61)**: a referee's name, made up for the test data, left unmasked in the text of one stored AI request. Events: 0 hits. A fix is in progress. Employer names appear in AI request texts by decision (see the Prototype tab, End-to-end proof); they are not counted.
 
 [One stored event, copied from live on 4 Dec](#ref-SR-42): the end of an upload of three CVs during the clinic rehearsal.
 
@@ -42,7 +42,7 @@ No personal data: an event never holds a name, email, phone, file name, note, re
 }
 ```
 
-**Live console.** The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. Checked on the live site: a tag set on a CV showed as a line on the activity log [1.4 seconds after the click for Carbon Bank, 1.1 seconds for Silico](#ref-SR-52).
+**Live console.** The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. Checked on the live site: a tag set on a CV was stored [0.8 seconds after the click and showed on the log page at 0.88 seconds for Carbon Bank; 4.1 and 8.7 seconds for Silico, where the save itself took 6 seconds](#ref-SR-62).
 
 ![The activity log on the live site: what happened, who, and the stored fields of each event](img/carbon-log.jpg)
 
@@ -65,7 +65,7 @@ Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45,
 | 3, Silico | [4 switches to 0](#ref-SR-09) | None | As above | None | Projected |
 | 3, Silico | 0 CV files sent outside the product | As flow 2 | As flow 2 | [0 files](#ref-SR-30) | Measured, same limit |
 
-No row joins two clients. The assignment check re-ran three formulas on its own stored events and got the same figures as the product; it passes with a limit, because Carbon Bank's numbers panel showed no rows at the checked version (a fix came after, not yet re-proved).
+No row joins two clients. On live, the assignment check recounted from the stored events: Carbon Bank's last run matches its panel; Silico's panel shows [0.0021 hours where the stored run seconds give 0.0027](#ref-SR-65), because the panel counts from the first file received and the page does not say so. The numbers-panel step of the story passes for both pilots.
 
 ![The numbers screen for Silico: each figure labelled quoted, target, measured or projection](img/silico-numbers.jpg)
 

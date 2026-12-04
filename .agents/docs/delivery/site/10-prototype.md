@@ -53,7 +53,7 @@ Each flow: the steps today with every detour to an outside tool struck through, 
 | Part of a CV cannot be read | Pages read out of pages in the file | The recruiter opens that CV by hand |
 | One person merged wrongly | One record with two sources | The recruiter splits it |
 | The AI budget is used up | "The AI budget is used up. Screen this CV by hand." | The recruiter carries on by hand |
-| The AI service fails mid-run | Designed: the run shows the failure. Checked: the screen said only "Running" (see Proof) | The run waits and carries on (checked: it does) |
+| The AI service fails mid-run | Designed: the run shows the failure. Checked on an earlier version: the screen said only "Running"; not re-checked on live (the switch cannot be reached there) | The run waits and carries on (checked: it does) |
 
 **Leading indicator:** screening time per batch.
 
@@ -190,7 +190,7 @@ Each mock has fail switches (down, slow, and for the AI, budget and malformed re
 |---|---|---|
 | Jobs and criteria, upload queue, reading, identity hiding, scoring and bands, stored results, budget guard, decisions, notes and tags, shortlist, protected link, guest page, "Needs you" and "Waiting", erase, activity log | A job is tied to a budgeted HR position. Pay-band fence. Link level: masked. Reviewer: bank manager. Next stage: "Ready for HR" | No HR system. Pod fence. Link level: anonymous only, employers hidden. Reviewer: client manager. Next stage: "Interview". Module hides an accepted person from other pods |
 
-Share of the back-end code outside client modules: [95.8% (411 of 9,844 lines in modules)](#ref-SR-45), against a line of [80%](#ref-SR-56), and no client name in the core. The constraint still **fails** at the checked version: the plain third client could not make a job, because the job form needs a pay band and it has none, so [20 of its 23 steps fail](#ref-SR-45). A server fix (a job takes the client's lowest band) came after; the form still has no band field; not yet re-proved.
+Share of the back-end code outside client modules: [95.9% (411 of 10,139 lines in modules)](#ref-SR-58), against a line of [80%](#ref-SR-56), and no client name in the core. The plain third client, with no module, now makes a job and passes [14 of its 23 steps on live; 7 fail, 2 skip](#ref-SR-57), some of the fails on the proxy's 502s.
 
 **The screens.** Taken from the live site on 5 Dec at about 01:28 Vietnam time, read only, right after a reset and seed; synthetic data and a mock AI.
 
@@ -208,61 +208,46 @@ Share of the back-end code outside client modules: [95.8% (411 of 9,844 lines in
 
 ## End-to-end proof
 
-The assignment check ran the whole story cold on its own stack, reset and seeded by the documented commands, with a mock AI, on 4 Dec at an **earlier version** than the one now live. Fixes made after that version are written "fixed, not yet re-proved". It did not run the story on the live site; a rerun there comes before the clinic.
+The assignment check ran the whole story cold **on the live site**, at 04:00 on 5 Dec, after a clean reset and the documented seed, with a mock AI. A first run on an earlier version, before the evening's fixes, passed [14 of 23](#ref-SR-57).
 
-| What was checked | Result at the checked version |
+| What was checked | Result on live |
 |---|---|
-| The 23 must steps, both clients | **Fail.** [14 of 23 pass for both clients](#ref-SR-44) (Carbon Bank 18, Silico 15) |
-| Steps failing for at least one client | The AI check page (no golden round stored); a note and tags on a job; Silico: the override list did not show the CV in time, the pod wall did not hold as seeded, employer names stayed at the anonymous level, the erase left rows; both: the activity log's stage filter, operations against the cost page; Carbon Bank: the numbers panel. Pod wall, employer mask, erase seed and numbers: fixed by their builders since, not yet re-proved |
-| The plain third client | **Fail.** It could not make a job: [20 of 23 steps fail](#ref-SR-45) |
-| Mocks, the 202 queue, the guest link | **Pass.** All four mocks answer and fail on their switches; upload accepted in [13 ms](#ref-SR-46) |
-| Seeded data | **Pass.** Bilingual long CVs, duplicates, executive-band records, 18 pods. Long CVs are a minority of the set |
-| The AI never rejects; a recruiter overrides | **Pass.** AI rejects 0; the override event names the user and stores the [reason's length](#ref-SR-47), not its text |
-| The vetoes | **Fail, in part.** The bank's pay-band wall holds; Silico runs with no HR module; names, contacts and ID numbers never reach the AI. The Silico pod wall did not hold as seeded, and Silico employer names reach the AI (see below) |
-| The recovery path | **Fail.** With the AI off, the run page said only "Running" for [25 seconds](#ref-SR-50); it finished by itself when the AI came back. An empty file is refused with a plain line; an unreadable file fails with a plain line. An image-only page was not proven |
+| The 23 must steps, both pilot clients | **Pass, 22 of 23.** Carbon Bank and Silico each pass every must step that runs on live; the 23rd, the 1,000-CV volume run, is skipped on live by rule ([22 of 23](#ref-SR-57)) |
+| The plain third client | **Fail, in part.** It makes a job and passes [14 steps; 7 fail, 2 skip](#ref-SR-57): three answered 502 from the proxy, one upload count, one filter count, no golden set, one reset count |
+| Mocks, the 202 queue, the guest link | **Pass.** Upload accepted in [10 ms](#ref-SR-59); the HR mock and the message box answered. The fail switches are internal only and were not flipped on live |
+| Seeded data | **Pass.** 20 CVs per client after the seed, 56 bank units, 18 Silico pods; the executive-pay and fenced-person probes pass |
+| The AI never rejects; a recruiter overrides | **Pass.** AI rejects 0; the override event names the user and stores the [reason's length](#ref-SR-60), not its text |
+| The vetoes | **Fail, on one hit.** The pod wall and the pay-band wall hold; Silico runs with no HR module; names, emails, phones and ID numbers are masked. [One stored AI request kept a referee's name](#ref-SR-61) (made up, from the test data); a fix is in progress |
+| The recovery path | **Pass, with limits.** An empty file is refused with a plain line; an unreadable file fails with a plain line and a "Save the name" control; a part-image PDF reads; at the AI budget limit the CV says "The AI budget is used up. Screen this CV by hand." The AI really down was not forced on live; on the earlier version the screen said only "Running" |
 
-**One CV followed per client, by its id.**
+**One CV followed per client, by its id, on live.**
 
-| Step | Carbon Bank: a 5-page bilingual CV, branch manager | Silico: a 6-page bilingual engineer's CV |
+| Step | Carbon Bank: a branch-manager CV | Silico: a one-page DevOps CV |
 |---|---|---|
-| Upload | Accepted at once, [13 ms](#ref-SR-46) | Accepted at once, [7 ms](#ref-SR-46) |
-| Run | Received, read, identity hidden, screened, done in [9 s](#ref-SR-46) | The same stages, done in [3 s](#ref-SR-46) |
-| Band and evidence | Good fit; three quoted lines for its first criterion, from pages 1 and 4 | Low fit, missing musts named; quoted lines from pages 1, 2 and 4 |
-| Activity log | [10 events](#ref-SR-46) for the run, ending in "run finished" | Run-finished event stored |
-| AI call | One mock call row: model, tokens in and out, cost $0, [76 ms](#ref-SR-46) | One row marked "reused": a stored reply, no new call, $0 |
+| Upload | Accepted at once, [10 ms](#ref-SR-59); a repeated file in the same upload was skipped | Accepted at once |
+| Run | Received, read, identity hidden, screened, done in [4 s](#ref-SR-59) | Done in [8.7 s](#ref-SR-59) |
+| Band and evidence | Low fit, one must-have missing; a met criterion quoted from page 3 (a line on English, IELTS 7.8, in Vietnamese) | Partial fit; one criterion met and one partly met, each with its quoted line |
+| Activity log | [12 events](#ref-SR-59) for the run, ending in "run finished" | Events of the run, ending in "run finished" |
+| AI calls | One mock call row with model, tokens, cost $0 and [74 ms](#ref-SR-59); one stored reply reused | Two mock read rows, [57 and 43 ms](#ref-SR-59), cost $0 |
 
-On the live site every test CV was already held, so a fresh chain there was not shown; it is a rerun item.
-
-**What the AI receives**, the first lines of the Carbon Bank CV above as sent:
+**What the AI receives.** A made-up test CV with the line "Good at English and skilled at Python", sent through the upload:
 
 ```
-p1.01: [NAME]
-p1.02: Giám đốc phòng giao dịch
-p1.03: Điện thoại: [PHONE]
-p1.04: Email: [EMAIL]
-p1.05: [ADDRESS]
-p1.06: [BIRTH DATE]
-p1.07: Thông tin chung
-p1.08: 12 năm kinh nghiệm quản lý đơn vị kinh doanh
-p1.12: Giám đốc phòng giao dịch - [EMPLOYER]
+p1.01 [NAME]
+p1.02 Email: [EMAIL]
+p1.03 Phone: [PHONE]
+p1.05 Good at English and skilled at Python. 6 years in payments operations.
+p1.07 2019 - now Operations Analyst, Acme Synthetic Ltd
+p1.11 Python, SQL, English
 ```
 
-For Silico, names, contacts, links and pay are hidden the same way, but employer names reach the AI: [144 stored requests](#ref-SR-51) hold a seeded employer name. Names, contacts and ID numbers do not. The check counted the employer as a leak; the assignment's line is about what identifies a person and the executive pay band, so the owner judges.
+Name, email and phone are hidden; the skills stay, and the criterion is met with the quoted line. The employer stays in the AI text by a logged decision; the anonymous view a client sees hides it, with [0 hits across the 100 test CVs](#ref-SR-67). A Carbon Bank CV also hides its address, ID number and birth date.
 
-**The guest link, opened** (Carbon Bank, masked level, [12-character password, 72 hours](#ref-SR-48)):
+**The guest link, opened.** On live, a Silico link at the anonymous level opened with no account and showed [2 people](#ref-SR-67), title and years only. On the earlier version the Carbon Bank sequence was checked in full ([12-character password, 72 hours](#ref-SR-48)): a wrong password refused, the right one opened, the original CV refused, a taken-back link refused.
 
-| Action | Answer |
-|---|---|
-| Wrong password | Refused; the try is counted |
-| Right password | Opened, with no account; [2 people](#ref-SR-48) at the masked level, phones hidden |
-| Ask for the original CV | Refused: "The original CV is not offered on this link." |
-| Recruiter takes the link back, then open again | Refused: taken back |
+**A blocked read.** On live, a Silico recruiter in a European pod searched for a person fenced to a US pod: 0 rows, where the lead recruiter finds one, and one "access blocked" event, reason person scope, with no name in it. A Carbon Bank branch manager gets 0 rows for an executive-pay CV.
 
-The Silico link at the anonymous level showed title and years only.
-
-**A blocked read.** A branch manager searched for a person in the executive pay band: [0 rows](#ref-SR-49), where the HR director finds one; a direct read answered "Nothing found". Two "access blocked" events were stored, reason pay band, with no name in them.
-
-**The real AI, separately** (10 CVs, local stack, before the check): [10 of 10 bands as expected; 77 of 77 quotes found in the CV text](#ref-SR-21). One Carbon Bank CV: [one call costing $0.001251 in 4.5 seconds](#ref-SR-39); one Silico CV: [$0.000468 in 2.9 seconds](#ref-SR-39).
+**The real AI, separately** (10 CVs, local stack): [10 of 10 bands as expected; 77 of 77 quotes found in the CV text](#ref-SR-21). One Carbon Bank CV: [one call costing $0.001251 in 4.5 seconds](#ref-SR-39); one Silico CV: [$0.000468 in 2.9 seconds](#ref-SR-39).
 
 ## Left out, and assumptions
 

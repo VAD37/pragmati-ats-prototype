@@ -97,3 +97,36 @@ Every verdict pinned at efead90; a fix after it is "fixed by its builder, not ye
 - Employer names in the AI request text for Silico: owner decides whether it is a leak.
 - Silico clinic walk and every live walk (check 13): demo and validation.
 - Activity log stage filter (story P1, strict selector): test or screens.
+
+## Resume 2: gate 4 second run on live (gate4-r2.md, 76901b0; live at 6572cf6)
+
+- Ledger: every row the second run checked now says "checked on live at 6572cf6"; rows it did not rerun (checks 3, 10, 18, code share, manifest count) keep the efead90 verdict, marked so. The six "fixed by its builder, not yet re-proved" rows took the gate's verdict: 10.1, 10.2c, H.1, W.4, P.6 proved or proved with a limit; P.9 failing on the new finding (referee name, issue 53). Added G3.1 and G3.2 (gate 3 r2 fix-now items N1 and N2).
+- Counts, 52 rows: proved 17 (14 on live, 3 from efead90); proved, limited 17; failing 3 (12.1, P.5, P.9: one referee name in one stored AI request; `ui_trigger` not stored); written, not proved 5; missing 3; left out 5; delivery's own 1; owner only 1.
+- Page: Overview proof line, biggest risk (the one hit; the 502s) and case against rewritten from the second run; the first run's 14 of 23 appears only as "before the fixes". 22 of 23 is written with "the 23rd, the 1,000-CV volume run, is skipped on live by rule". Tab 10 proof section and examples from the second run (A, B, C, D, E, F, G, J); the full guest sequence kept from the first run, labelled so. Tab 11: the live walk numbers (recruiter halves; reviewer halves and Silico task 3 not timed). Tab 12: scan with its one hit stated plainly; console and panel recount from the second run. Shared core 95.9% (411 of 10,139, gate 1 r2). Employer names: kept in the AI text by decision; hidden in the anonymous view, 0 hits on live. Gate 3 r2 N1 and N2 in the case against as found and fixed tonight: N1 proved on live (example G), N2 by a database test that fails on the old schema, not on live.
+- Source: SR-57 to SR-67 added (67 rows).
+- Build: 5 pages, 14 internal tabs, 201 #links, 0 unresolved, 0 prose warnings, 790 KB; 0 script errors at 1280 and 390 px.
+
+### Check 2, third run
+
+1. 30 s recommendation, cost, biggest risk: PASS.
+2. Each tab alone, no outside link: PASS.
+3. Every number opens its Source row: PASS, limited (numbers in screenshots and code blocks not linked; data-room match from the product role's number check).
+4. Guess shown as guess: PASS.
+5. Strongest case against, what would change it: PASS.
+6. No codes, bracket marks, file names in prose: PASS by lint (0).
+7. Interactive default: PASS (no sliders).
+8. Every part asked for: FAIL (clinic rows; collision blocks; `ui_trigger`; two simulators left out, shown so).
+9. Public link on a phone, nothing private: FAIL until published.
+10. Owner explains every number: owner only.
+
+### Gaps after the second run
+
+- Referee name in an AI request (issue 53): server (a builder is on it); then a rescan.
+- Proxy 502s under load (issue 55): infra (a builder is on it).
+- Plain client 7 fails (issue 54): test, server.
+- AI really down screen not re-proved on live: test.
+- Reviewer halves of clinic tasks and Silico task 3 untimed: demo and validation.
+- Silico numbers panel basis not stated: telemetry, screens.
+- Erase with shared names not checked on live: test.
+- Clinic rows; publishing: owner, then orchestrator.
+
