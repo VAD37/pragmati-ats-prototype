@@ -71,6 +71,7 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `PUT /api/budget` | A | `Cost`. Sets the AI limit of the caller's client only, from 0 to `hard_cap_usd`. The site's limit is never changed by a route. One change a minute per client (`slow_down`). One `budget.changed` event in that client, with the user | 6 |
 | `POST /api/jobs/{id}/rescreen` | R | 202, `Run` of kind `rescreen`. Stored results are reused | 7 |
 | `GET /api/ai-check` | U | `AiCheck` | 8 |
+| `GET /api/ai/calls?run_id=&job_id=&limit=&offset=` | U | `AiCalls`, section 3 "AI calls": one row per AI call of the caller's client, with the totals | D |
 | `POST /api/applications/{id}/decisions` | R | 201, `ApplicationRow`. Move up or down, pass, hold or reject, with a reason | 9 |
 
 The golden-set and evaluation runs are started by the AI owner's command inside `ai`, not by a route. Each makes a `Run` row of kind `golden` or `eval`.
@@ -180,7 +181,8 @@ Run = {
   status,                                        // running | done | failed | stopped
   total,
   stages: {received: n, read: n, identity_hidden: n, screened: n, done: n},   // items that passed each stage
-  skipped, failed, ai_calls, cost_usd
+  skipped, failed, ai_calls, cost_usd,
+  ai: {mode, model}                              // mock | real, and the model that answered this run's calls (before any call: what the AI answers with now; `mock` model in mock mode)
 }
 RunItem = {
   no, stage, outcome?,                           // ok | skipped_duplicate | already_held | failed | refused
@@ -287,9 +289,37 @@ AiCheck = {
   pass_line_pct: 60,
   golden?: {pairs, model, cost_usd, stored_at},
   rounds: [{round, at, what_changed, pairs, same_band_pct, within_one_pct,
-            per_criterion_pct, hidden_kept, hidden_total, cost_usd}]
+            per_criterion_pct, hidden_kept, hidden_total, cost_usd,
+            mode, model, prompt_version}]                // mode: mock | real
 }
 ```
+
+### AI calls (round 003, group D)
+
+```
+GET /api/ai/calls?run_id=&job_id=&limit=100&offset=0        limit 1 to 500, newest first
+AiCalls = {
+  items: [{
+    id, at (ISO), run_id?, job_id?,
+    cv?: {id, subject_key},          // the CV the call was about (reads, judges); null for a criteria draft. Null when the caller may not see that person
+    subject_key?,                    // same key as cv.subject_key: the key that the events `subject_key` carry
+    kind,                            // read | judge | draft
+    model,                           // "mock" in mock mode, else the model that answered
+    mode,                            // mock | real
+    input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
+    cost_usd, ms,                    // ms: how long the call took
+    outcome,                         // ok | reused (a stored reply, 0 calls, $0) | refused (budget) | retried (this try failed, a later try of the same call is ok) | failed
+    fail_code?                       // set when outcome is failed or retried: timeout | down | malformed | refused | ... (a code, never a text)
+  }],
+  total,                             // every call that matches, not only this page
+  limit, offset,
+  runs: [{run_id, mode, model, calls, reused, failed, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, ms}],   // totals per run that matches
+  totals: {calls, reused, failed, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, ms},                          // totals of everything that matches
+  ai: {mode, model}                  // what the AI part answers with now
+}
+```
+
+Never the prompt, the reply or any CV text. `calls` counts the calls made (ok, failed, refused); `reused` counts stored replies. A bad `run_id` or `job_id`: 404. Another client's run: an empty list. `GET /api/ops` `ai`: `{calls, reused, refused, failed, cost_usd, outside_product_usd, mode, model}`; `cost_usd` is this client's own spend; `outside_product_usd` is the site's spend outside any client (the evaluation ledger), the same for every client; `mode` and `model` as on a run. A real round for the AI check page is a row of `keep.eval_runs` with `mode = 'real'`, written by the AI role (`evals/`), not by a route.
 
 ### Events
 
@@ -393,7 +423,7 @@ Written before the code, 4 Dec, by `server-c`. `ui-c` codes against these shapes
 - `GET /api/home` -> `{cvs_held, cvs_old, jobs_open, runs_running, links_waiting, answers_waiting, shortlisted, cvs_by_day: [{day, count}], cvs_by_source: [{name, count}], jobs_by_status: {draft, confirmed, closed}, bands}`. `links_waiting` is the links sent, still live and not yet answered by every person; `answers_waiting` is the answers that wait for the recruiter's confirm. Each equals a count in the database for what the caller may see.
 - `GET /api/activity?by=run|stage&job_id=&limit=&offset=` -> by `run`: `{items: [{run: {id, kind, status, stage, job?: {id, title}, source?: {id, name}, started_at}, events, stages: {received, read, identity_hidden, screened, done}, last_at}], total}` (newest run first; `stages` count the run's events at each stage). By `stage`: `{items: [{stage, events, runs, last_at}], no_stage: n, total}`. Events with no run are counted in `no_run` (a number beside `items`).
 - `GET /api/events/{id}` -> the whole event: `Event` plus `text` (the one-line sentence the log shows) and `raw` (the stored row as it is: `{id, at, name, stage, actor_kind, actor_role, actor_user_id, run_id, job_id, link_id, item_no, subject_key, details}`). `GET /api/events` also takes `after` (an event id, newer ones only) and `since` (ISO time).
-- `GET /api/ops` -> `{at (ISO 8601 UTC), runs: {running, waiting_files}, work: [{kind, ready, running, failed}], last_run?: {id, kind, status, total, ok, skipped, failed, seconds, ai_calls, cost_usd}, ai: {calls, reused, cost_usd, refused}, errors: {failed_items, failed_work, outbox_set_aside, http_5xx}, outbox: {set_aside: [{listener, event, code, tries, at}], total}, services: [{part, up, memory_used_bytes, memory_limit_bytes, requests?, errors?}], scope}`. Run, work, AI and error counts are the caller's client's, read from stored rows. `services` are read live from each part's own metrics: the numbers there are the whole site's (`scope` says so); a part that does not answer shows `up: false`. `outbox.set_aside` lists the events a listener failed on five times and that were set aside, with the error's code (the client's own events only). No counter of `access.blocked`.
+- `GET /api/ops` -> `{at (ISO 8601 UTC), runs: {running, waiting_files}, work: [{kind, ready, running, failed}], last_run?: {id, kind, status, total, ok, skipped, failed, seconds, ai_calls, cost_usd}, ai: {calls, reused, refused, failed, cost_usd (this client's own), outside_product_usd (the site's, apart), mode, model}, errors: {failed_items, failed_work, outbox_set_aside, http_5xx}, outbox: {set_aside: [{listener, event, code, tries, at}], total}, services: [{part, up, memory_used_bytes, memory_limit_bytes, requests?, errors?}], scope}`. Run, work, AI and error counts are the caller's client's, read from stored rows. `services` are read live from each part's own metrics: the numbers there are the whole site's (`scope` says so); a part that does not answer shows `up: false`. `outbox.set_aside` lists the events a listener failed on five times and that were set aside, with the error's code (the client's own events only). No counter of `access.blocked`.
 - `GET /api/numbers` -> `{items: [{id, pick, flow, label, unit, today: {value, label: "quoted", source}, target: {value, label: "target"}, measured: {value?, label: "measured", basis}, projection?: {value, label: "projection", how}}]}`. `today` and `target` come from the client's own lines (its module); `measured` is recomputed from stored events and rows on every call and is null with a `basis` that says why when nothing was measured yet; `projection` is never called measured.
 - `GET /api/recent` -> `{items: [{kind: "cv"|"job", id, title, subtitle?, at}], total}`, the caller's last 20, newest first. `POST /api/recent` `{kind, id}` -> 204. Opening a CV or a job is what the screen posts.
 - The reset is not a route. It is a command on the node (`docker compose run --rm init reset`, `.agents/docs/architecture/system-map.md` section 8). `GET`, `POST` and `DELETE /api/reset` answer 404.

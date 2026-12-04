@@ -41,6 +41,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `job.made` | job made | 1 | api | `made_from` |
 | `criteria.drafted` | criteria drafted by AI | 1 | ai | `count`, `must_count`, `reused`, `usage_id` |
 | `criteria.confirmed` | criteria confirmed | 1 | api | `count`, `must_count`, `edited_count` |
+| `run.started` | run started | D | api | `kind` (upload, rescreen, reapply). The user who started it, in the actor columns. One per run, written when the run is made; stage `received` for an upload, none for a repeat |
 | `run.received` | batch received | 2, P4 | api | `kind`, `source_id`, `files` |
 | `run.stage_changed` | run stage changed | 2, P4 | jobs | `done`, `total` |
 | `cv.read` | CV read | 2 | jobs | `file_kind`, `pages_found`, `pages_read`, `pages_image`, `pages_unreadable`, `hidden_dropped`. Always `pages_found` = `pages_read` + `pages_image` + `pages_unreadable` |

@@ -17,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from app.api.ai import current_ai
 from app.api.common import ITEM_MESSAGES, page, retry_once, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
@@ -38,7 +39,12 @@ select r.id, r.kind, r.stage, r.status, r.total, r.created_at as started_at, r.d
        (select count(*) from run_items i where i.run_id = r.id and i.outcome in ('failed','refused')) as n_failed,
        r.consent_at, r.consent_basis,
        (select count(*) from keep.ai_usage u where u.run_id = r.id and u.status = 'ok') as ai_calls,
-       (select coalesce(sum(u.cost_usd), 0) from keep.ai_usage u where u.run_id = r.id) as cost_usd
+       (select coalesce(sum(u.cost_usd), 0) from keep.ai_usage u where u.run_id = r.id) as cost_usd,
+       (select case when bool_or(u.origin = 'mock' or u.model = 'mock') then 'mock'
+                    when count(*) filter (where u.status <> 'reused') > 0 then 'real' end
+          from keep.ai_usage u where u.run_id = r.id) as ai_mode,
+       (select (array_agg(u.model order by u.at desc) filter (where u.status = 'ok'))[1]
+          from keep.ai_usage u where u.run_id = r.id) as ai_model
 from runs r left join jobs j on j.id = r.job_id left join sources s on s.id = r.source_id
 left join users u on u.id = r.made_by
 """
@@ -56,6 +62,8 @@ def run_shape(r: dict) -> dict:
                    "screened": r["n_screened"], "done": r["n_done"]},
         "skipped": r["n_skipped"], "failed": r["n_failed"],
         "ai_calls": r["ai_calls"], "cost_usd": float(r["cost_usd"] or 0),
+        # what answered this run's AI calls; before any call, what the AI part answers with now
+        "ai": {"mode": r["ai_mode"] or current_ai()["mode"], "model": r["ai_model"] or current_ai()["model"]},
         "consent_at": r["consent_at"],  # null when nobody stated one and no source default is set
         "consent_basis": r["consent_basis"] or "not_stated",  # stated | source_default | not_stated
     }

@@ -1,6 +1,6 @@
 # server-fix-2 report (round 003)
 
-Builder: `server-fix-2`. Commits: deadlock `87fdd32`; groups A and B `a4d6800`; group C `ed37ba1`. The schema is touched by all three groups, so A, B and C went in one push (one live wipe).
+Builder: `server-fix-2`. Group D (AI telemetry) is the last section. Commits: deadlock `87fdd32`; groups A and B `a4d6800`; group C `ed37ba1`. The schema is touched by all three groups, so A, B and C went in one push (one live wipe).
 
 Tested on a clean clone (own compose project `sfix2`, port 8123, fresh volumes) after merging `origin/main`: `sh db/tests/run.sh` 381 pass 0 fail; `uv run pytest` all pass; `seed-demo` exit 0; `run-all` 35 of 35 pass; health check all rows pass but row 14 (the one raised number, see C12), which passes with the tip commit's "Baseline raised:" line.
 
@@ -80,6 +80,30 @@ Test-file changes: `step19-sources.mjs` now expects 150 to 170 files (LinkedIn t
 - `step15-guest-burst`: behind Cloudflare the address header is set by Cloudflare, so the test could not choose an address and the burst did not fill the gate. Test now runs those two checks only against a server that takes the header as sent.
 - `step02-close-race` round 4 and `step14` (a PUT answered 502): the api container is killed by the memory limit. The api limit is 320 MiB; each of the two workers holds about 150 to 180 MiB, so `dmesg` on the node shows six `Memory cgroup out of memory: Killed process (python)` between 21:33 and 21:48 while my run and other agents' runs were on the site. This is the live stability finding for the orchestrator: raise the api limit (448m), or run one worker. Not changed by me (node settings).
 - Node trouble found and fixed: a deploy stuck on containers left `Dead` by Docker; removing them by hand raced the deployer and made it stop at "deploy FAILED"; restarting the deployer container ran the deploy again (the site was down about 40 minutes: 502). The deployer does not retry a failed deploy by itself until the next commit.
+
+## Group D: telemetry of the AI agents (orchestrator, last)
+
+| Item | Done | Test | Before / after |
+|---|---|---|---|
+| 1 `run.started` | yes | `tests/api/step65-ai-telemetry.mjs` | every run event was `system` / one `run.started` per run (upload, rescreen, reapply) naming the user (`actor_user_id`, `actor_name`, `actor_role`), `details.kind`; the per-file `run.received` stays `system` |
+| 2 `GET /api/ai/calls?run_id=&job_id=&limit=&offset=` | yes | step65 (4 new CVs: 4 rows, 4 reads, totals equal the rows and the run page, other client sees 0, paging), `db/tests/85_ai_calls.sql` (outcomes retried, failed, reused; own client only; the site's rows never listed) | no list; the data was in `keep.ai_usage` / one row per call: time, run, job, CV (`cv.subject_key`, also for reads: joined through the stored call), kind read, judge or draft, model, mode, tokens in, out, cache read, cache write, cost, ms, outcome, `fail_code`; totals per run and in all; never prompt, reply or CV text |
+| 3 `/api/ops` `ai.cost_usd` | yes | step65 | $0.011557 (client + outside) / this client's own spend only; `ai.outside_product_usd` apart (same number for every client); also `ai.failed` |
+| 4 mode and model | yes | step65, `tests/unit/test_ai_current.py` | nowhere on a route / `ai.mode` (mock or real) and `ai.model` on `/api/ops` and `/api/ai/calls`; `ai: {mode, model}` on each run (what answered its calls; before any call, what the AI part says now) |
+| 5 a real round for the AI check page | table side only | health, db tests | `evals/run.py --store` mock only / `keep.eval_runs.mode` ('mock' default, 'real'), `GET /api/ai-check` rounds carry `mode`, `model`, `prompt_version`. The AI role stores a real round with an insert as `r_ai` with `mode = 'real'` (no route: no user may write a round) |
+
+Also: `keep.ai_usage.fail_code` (a code for a failed call: `timeout`, `down`, `malformed`, `refused`); the AI part's `work.py` now passes it (one line). `retried` is worked out when read: a failed row whose call key has a later `ok` row.
+
+### Differences for the screens (`wire-2`), group D
+
+- New page data: `GET /api/ai/calls` (shape in `api.md`, "AI calls"). Table per run: `items[]` (time `at`, `kind`, `cv.subject_key`, `model`, `mode`, tokens, `cost_usd`, `ms`, `outcome`, `fail_code`), `runs[]` for the run header, `totals` for the footer. `total` is the count for paging (`limit` 1 to 500, `offset`).
+- `outcome` words: `ok`, `reused` (stored reply, no call, $0), `refused` (budget), `retried` (failed once, made good by a later try), `failed`. `fail_code` is a code: say it in words in both languages.
+- `kind` words: `read`, `judge`, `draft`. `mode` words: `mock`, `real`. A `mock` call has model `mock` and cost 0: say "test mode, nothing spent".
+- A read has a CV; a draft has none (`cv: null`). A CV the user may not see: `cv: null`.
+- Run: new `ai: {mode, model}`.
+- `GET /api/ops` `ai`: `{calls, reused, refused, failed, cost_usd, outside_product_usd, mode, model}`. `cost_usd` is this client's own; show `outside_product_usd` as its own labelled line ("site spend outside any client"). Same figure as `GET /api/cost` `outside_product_usd`.
+- Activity log: new event name `run.started` (field `kind`: upload, rescreen, reapply). Add words in `names.en.ts` and `names.vi.ts`.
+- `GET /api/ai-check` rounds: new `mode`, `model`, `prompt_version`; a round with `mode: real` is a real-model round. Label it.
+- A bad `run_id` or `job_id` is 404 like every route.
 
 ## What is left
 

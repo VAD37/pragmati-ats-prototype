@@ -12,6 +12,7 @@ import httpx
 from fastapi import APIRouter, Depends, Response
 from prometheus_client.parser import text_string_to_metric_families
 
+from app.api.ai import current_ai
 from app.api.bodies import Obj, fields
 from app.api.common import page, uid
 from app.api.errors import NOT_FOUND, ApiError
@@ -288,8 +289,13 @@ def ops_page(facts: dict = Depends(current)):
             cur.execute("""select count(*) filter (where status = 'ok') as calls,
                                   count(*) filter (where status = 'reused') as reused,
                                   count(*) filter (where status = 'refused') as refused,
-                                  coalesce(sum(cost_usd), 0) as cost from keep.ai_usage""")
+                                  count(*) filter (where status = 'failed') as failed,
+                                  coalesce(sum(cost_usd), 0) as cost from keep.ai_usage
+                           where client_id = ctx_client()""")
             ai = cur.fetchone()
+            # Spend outside the product (the evaluation ledger and runs of the AI role): rows with no client.
+            cur.execute("select coalesce(sum(cost_usd), 0) as cost from keep.ai_usage where client_id is null")
+            outside = cur.fetchone()["cost"]
             cur.execute("select count(*) as n from run_items where outcome in ('failed', 'refused')")
             failed_items = cur.fetchone()["n"]
             cur.execute("select * from outbox_set_aside()")
@@ -325,7 +331,15 @@ def ops_page(facts: dict = Depends(current)):
         "runs": {"running": running, "waiting_files": spooled},
         "work": sorted(work.values(), key=lambda w: w["kind"]),
         "last_run": last_run,
-        "ai": {"calls": ai["calls"], "reused": ai["reused"], "refused": ai["refused"], "cost_usd": float(ai["cost"])},
+        "ai": {
+            "calls": ai["calls"],
+            "reused": ai["reused"],
+            "refused": ai["refused"],
+            "failed": ai["failed"],
+            "cost_usd": float(ai["cost"]),  # this client's own spend only
+            "outside_product_usd": float(outside),  # the site's spend outside any client (evaluation ledger)
+            **current_ai(),  # mode (mock | real) and model
+        },
         "outbox": {"set_aside": aside, "total": len(aside)},
         "errors": {
             "failed_items": failed_items,

@@ -74,6 +74,7 @@ def make_run(cur, facts: dict, body: dict) -> str:
              facts["role"]))
         rid = str(cur.fetchone()["id"])
         cur.execute("release savepoint mr")
+        runstate.event(cur, "run.started", {"kind": "upload"}, job_id=str(job["id"]), run_id=rid, stage="received")
     except (psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow,
             psycopg.errors.InvalidTextRepresentation):
         cur.execute("rollback to savepoint mr")

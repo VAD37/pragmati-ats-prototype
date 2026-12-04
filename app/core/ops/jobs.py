@@ -310,6 +310,7 @@ def rescreen(cur, facts: dict, job_id: str) -> str:
                    values (%s, 'rescreen', %s, %s, 'identity_hidden', %s, %s, now(), %s) returning id""",
                 (facts["client_id"], job["id"], job["unit_id"], facts["user_id"], facts["role"], n))
     run_id = str(cur.fetchone()["id"])
+    event(cur, "run.started", {"kind": "rescreen"}, job_id=str(job["id"]), run_id=run_id)
     queue.add(cur, "score", f"rescreen:{run_id}", {"job_id": str(job["id"]), "run_id": run_id, "rescreen": True},
               run_id)
     event(cur, "run.repeated", {"reused": n, "new_calls": 0}, job_id=str(job["id"]), run_id=run_id)

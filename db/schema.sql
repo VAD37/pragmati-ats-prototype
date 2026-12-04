@@ -958,7 +958,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('job.made','made_from','code'),
  ('criteria.drafted','count','num'),('criteria.drafted','must_count','num'),('criteria.drafted','reused','bool'),('criteria.drafted','usage_id','code'),
  ('criteria.confirmed','count','num'),('criteria.confirmed','must_count','num'),('criteria.confirmed','edited_count','num'),
- ('run.received','kind','code'),('run.received','source_id','code'),('run.received','files','num'),
+ ('run.started','kind','code'),('run.received','kind','code'),('run.received','source_id','code'),('run.received','files','num'),
  ('run.stage_changed','done','num'),('run.stage_changed','total','num'),
  ('cv.read','file_kind','code'),('cv.read','pages_found','num'),('cv.read','pages_read','num'),('cv.read','pages_image','num'),('cv.read','pages_unreadable','num'),('cv.read','hidden_dropped','num'),
  ('cv.failed','fail_code','code'),
@@ -2080,7 +2080,7 @@ BEGIN
   DELETE FROM keep.budget_holds WHERE call_key = p_call_key RETURNING usd INTO h;
   INSERT INTO keep.ai_usage (at, client_id, run_id, subject_key, purpose, call_key, model, prompt_version,
                              input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, ms,
-                             status, origin, ledger_key)
+                             status, origin, ledger_key, fail_code)
   VALUES (coalesce((u ->> 'at')::timestamptz, now()),
           coalesce(ctx_client(), (u ->> 'client_id')::uuid),
           (u ->> 'run_id')::uuid, (u ->> 'subject_key')::uuid, u ->> 'purpose',
@@ -2088,7 +2088,8 @@ BEGIN
           coalesce((u ->> 'input_tokens')::int, 0), coalesce((u ->> 'output_tokens')::int, 0),
           coalesce((u ->> 'cache_read_tokens')::int, 0), coalesce((u ->> 'cache_write_tokens')::int, 0),
           coalesce((u ->> 'cost_usd')::numeric, 0), (u ->> 'ms')::int,
-          coalesce(u ->> 'status', 'ok'), coalesce(u ->> 'origin', 'product'), u ->> 'ledger_key')
+          coalesce(u ->> 'status', 'ok'), coalesce(u ->> 'origin', 'product'), u ->> 'ledger_key',
+          left(u ->> 'fail_code', 40))
   RETURNING id, cost_usd INTO uid, cost;
   UPDATE keep.budget SET held_usd = greatest(held_usd - coalesce(h, 0), 0), spent_usd = spent_usd + cost
   WHERE id = 1;
@@ -2446,6 +2447,72 @@ BEGIN
                     WHERE c.call_key = u.call_key AND c.client_id = u.client_id AND c.cv_id = p_cv_id));
 END $$;
 
+-- The AI calls of this client, newest first, for the page that shows the AI agents running (owner: "there is telemetry
+-- to check AI agents run"). Never the prompt, the reply or any CV text: kind, model, tokens, cost, time, outcome.
+-- A row is shown when its run (or its job) is the caller's to see; the CV is named only when the person is visible.
+-- outcome: ok | reused | refused | retried (a failed try that a later try of the same call made good) | failed.
+-- The totals count every call that matches, not only the page.
+CREATE FUNCTION ai_calls_list(p_run uuid, p_job uuid, p_limit int DEFAULT 100, p_offset int DEFAULT 0)
+RETURNS TABLE (id uuid, at timestamptz, run_id uuid, job_id uuid, cv_id uuid, subject_key uuid, purpose text,
+               model text, origin text, input_tokens int, output_tokens int, cache_read_tokens int,
+               cache_write_tokens int, cost_usd numeric, ms int, outcome text, fail_code text, total bigint)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  PERFORM _need_user();
+  IF to_regclass('keep.ai_usage') IS NULL THEN RETURN; END IF;
+  RETURN QUERY
+  WITH rows AS (
+    SELECT u.id, u.at, u.run_id, coalesce(c.job_id, r.job_id) AS job_id, c.cv_id, cv.event_key AS cv_key,
+           u.subject_key AS usage_key, u.purpose, u.model, u.origin, u.input_tokens, u.output_tokens,
+           u.cache_read_tokens, u.cache_write_tokens, u.cost_usd, u.ms, u.status, u.fail_code,
+           CASE WHEN c.person_id IS NULL OR person_visible(c.person_id) THEN true ELSE false END AS seen,
+           EXISTS (SELECT 1 FROM keep.ai_usage o WHERE o.client_id = u.client_id AND o.call_key = u.call_key
+                   AND o.status = 'ok') AS made_good
+    FROM keep.ai_usage u
+    LEFT JOIN runs r ON r.id = u.run_id
+    LEFT JOIN keep.ai_calls c ON c.client_id = u.client_id AND c.call_key = u.call_key
+    LEFT JOIN cvs cv ON cv.id = c.cv_id
+    WHERE u.client_id = ctx_client() AND u.origin <> 'evals_ledger'
+      AND (p_run IS NULL OR u.run_id = p_run)
+      AND (p_job IS NULL OR coalesce(c.job_id, r.job_id) = p_job)
+      AND (u.run_id IS NULL OR run_visible(u.run_id))
+      AND (c.job_id IS NULL OR job_visible(c.job_id))
+  )
+  SELECT x.id, x.at, x.run_id, x.job_id, CASE WHEN x.seen THEN x.cv_id END,
+         CASE WHEN x.seen THEN coalesce(x.usage_key, x.cv_key) END, x.purpose, x.model, x.origin,
+         x.input_tokens, x.output_tokens, x.cache_read_tokens, x.cache_write_tokens, x.cost_usd, x.ms,
+         CASE WHEN x.status = 'failed' AND x.made_good THEN 'retried' ELSE x.status END, x.fail_code,
+         count(*) OVER ()
+  FROM rows x ORDER BY x.at DESC, x.id LIMIT greatest(least(p_limit, 500), 1) OFFSET greatest(p_offset, 0);
+END $$;
+
+-- Per run and in all: the AI calls that match, counted and added up, for the totals of the same page.
+CREATE FUNCTION ai_calls_totals(p_run uuid, p_job uuid)
+RETURNS TABLE (run_id uuid, calls bigint, reused bigint, failed bigint, input_tokens bigint, output_tokens bigint,
+               cache_read_tokens bigint, cache_write_tokens bigint, cost_usd numeric, ms bigint,
+               mode text, model text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  PERFORM _need_user();
+  IF to_regclass('keep.ai_usage') IS NULL THEN RETURN; END IF;
+  RETURN QUERY
+  SELECT u.run_id, count(*) FILTER (WHERE u.status IN ('ok', 'failed', 'refused')),
+         count(*) FILTER (WHERE u.status = 'reused'), count(*) FILTER (WHERE u.status = 'failed'),
+         coalesce(sum(u.input_tokens), 0)::bigint, coalesce(sum(u.output_tokens), 0)::bigint,
+         coalesce(sum(u.cache_read_tokens), 0)::bigint, coalesce(sum(u.cache_write_tokens), 0)::bigint,
+         coalesce(sum(u.cost_usd), 0)::numeric, coalesce(sum(u.ms), 0)::bigint,
+         CASE WHEN bool_or(u.origin = 'mock' OR u.model = 'mock') THEN 'mock' WHEN count(*) FILTER (WHERE u.status <> 'reused') > 0
+              THEN 'real' END,
+         (array_agg(u.model ORDER BY u.at DESC) FILTER (WHERE u.status = 'ok'))[1]
+  FROM keep.ai_usage u
+  LEFT JOIN runs r ON r.id = u.run_id
+  WHERE u.client_id = ctx_client() AND u.origin <> 'evals_ledger'
+    AND (p_run IS NULL OR u.run_id = p_run)
+    AND (p_job IS NULL OR r.job_id = p_job)
+    AND (u.run_id IS NULL OR run_visible(u.run_id))
+  GROUP BY u.run_id;
+END $$;
+
 -- Run items that can never end by themselves: no outcome, the run still running, a work row for the item's CV in
 -- that run failed for good, and no work row for it is waiting or running. For the sweep in the jobs part, which
 -- ends each one as failed so the run can end.
@@ -2501,6 +2568,8 @@ GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_us
 GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
 GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
+REVOKE EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;
 GRANT EXECUTE ON FUNCTION budget_get() TO r_user, r_ai;
 GRANT EXECUTE ON FUNCTION budget_set_limit(numeric, numeric) TO r_user;

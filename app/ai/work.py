@@ -117,7 +117,7 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
             use["cost_usd"] = worst  # a real call that timed out may still be billed: keep the hold as spent
         status = "refused" if sent.status == "refused" else "failed"
         with tx(client_id) as cur:
-            budget.settle(cur, key, {**use, "status": status})
+            budget.settle(cur, key, {**use, "status": status, "fail_code": sent.status})
             if sent.status == "refused":
                 event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id,
                       run_id=run_id, subject_key=subject_key)
