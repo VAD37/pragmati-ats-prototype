@@ -10,9 +10,16 @@ Stage: 1 and 2 overlap. Stage 1 exit lines true: 5 of 9 (lines 1, 2, 3, 6, 7). S
 
 Wave 1 of round 002 is done and pushed: the stack (`compose.yml`, `app/`, deploy), the database (`db/`, 174 SQL tests), the screens in fake mode (`web/`), the attack on paper and its fixes, the criteria fixes and messages. The live site (https://pragmati-demo.vad37.com) serves the UI and the skeleton: sign-in, runs, upload, unpack and read work; every other route answers 501. Memory on the node: 513 MB used, limits 2,304 MB.
 
-Wave 2 is running (`runs/002-skeleton-and-slice-a/`): AI module on the mock (`ai-brief.md`), backend slice A (`backend-brief.md`: routes, work kinds, `scripts/seed-demo.mjs`, fake mode off).
+Wave 2 is running (`runs/002-skeleton-and-slice-a/`):
+- AI part on the mock: done, both gates run (`ai-gate1.md`, `ai-gate2.md`), committed a916cac. Mock against the 60 expected pairs: same band 55 of 60.
+- Backend slice A (`backend-brief.md`): running. Also has: the module mechanism and core operations (`DONE.md` default 59), the demo lead sign-in (60), job templates (66).
+- UI owner-feedback pass (`ui2-brief.md`): running. Client logo and readable text (61), sign-in (60), making a job (66), motion (65).
 
-Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Findings no check caught: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 20%, pause at 30%.
+Owner feedback (`docs/feedbacks.md`, tracked in `owner-feedback.md`): 7 items; fixed 0, picked up 4 (1, 2, 6, 7), open 3 (3 and 5: demo data follows the data room, one recruiter across pods; 4: a Settings page where an admin edits everything loaded).
+
+Owner rules added 4 Dec: the Week 2 pictures are the core vision (`docs/architecture/vision.md`, moving to `.agents/docs/`); two cold gates on every report (`checks/gates.md`); every agent reads `docs/feedbacks.md` at each step. Another session is moving agent-written docs from `docs/` to `.agents/docs/`: re-read paths before editing.
+
+Must steps passing for both clients: 0 of 23. Slices tagged: 0 of 3. Regressions: 0. Inbox items open: 0. Must steps parked: 0. Conflicts settled: 2. AI spend: $0.0074 of $10. Usage: 22%, pause at 30%.
 
 A push is live in 2 to 3 minutes (`node scripts/deploy-check.mjs --path /api/health`); the site answers 502 for about 20 s during a deploy.
 
@@ -44,9 +51,9 @@ Totals: 139 checks, 3 pass, 135 fail, 1 parked.
 
 A new orchestrator picks up here.
 
-1. If `ai-report.md` or `backend-report.md` is missing from `runs/002-skeleton-and-slice-a/`, start that role again from its brief there. Uncommitted files in `app/ai/`, `evals/` and `db/seed/040_skill_tags.sql` are the AI owner's: commit them by path once its report exists.
+1. If `backend-report.md` or `ui2-report.md` is missing from `runs/002-skeleton-and-slice-a/`, start that role again from its brief there. Run both gates (`checks/gates.md`, on Sonnet) on each report.
 2. When both are in: `node scripts/seed-demo.mjs` locally and against the live site. Fix what breaks before new work.
-3. Then, in this order while usage allows: a cold user-tester walk of slice A on the live site with the reviewer's screen gate; test owner's story scripts for steps 1 to 9 and 11 and the stage scripts for lines 4, 5, 8, 9; tag `slice-ok-A-1`.
+3. Then the open owner-feedback rows: a seed pass (defaults 62 and 64: 42 branches, 12 Silico pods, a manager per unit, one recruiter across pods), then the Settings page (default 63). After that, while usage allows: a cold user-tester walk of slice A on the live site with the reviewer's screen gate; test owner's story scripts for steps 1 to 9 and 11 and the stage scripts for lines 4, 5, 8, 9; tag `slice-ok-A-1`.
 4. Real AI: only after the mock path passes. Add `DB_PASS_APP`, `DB_PASS_JOBS`, `DB_PASS_AI` to the node's `.env` first (`init` refuses real mode until they differ), then the 10-pair pilot ($2 cap). Steps 2 and 5 passing live with a real AI call passes stage 2.
 5. Slices B (steps 12 to 16) and C (10, 17, 18, P1 to P5) follow the same pattern.
 
