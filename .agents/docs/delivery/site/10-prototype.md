@@ -148,7 +148,7 @@ In the course wording. Every days or hours figure is the case's own figure and t
 | Stage "Shortlist and Risk Gate" | [7 days to 3](#ref-SR-05): minus 4 days |
 | Share this flow gives | 4 of 22; with flow 1, 8 of 22 |
 | Intake lag | [2 to 4 days](#ref-SR-08) today; days saved unknown, so not in the statement |
-| CV files sent by email | Measured: [0](#ref-SR-30), because no route sends a file |
+| CV files sent by email | Measured: [0 files](#ref-SR-30), because no route sends a file |
 
 **Flow 3, Silico.** By implementing one-click anonymous CVs and a protected anonymous shortlist link for the Silico recruiter and the client manager, we eliminate hand redaction in Word and the PDF packet sent over Slack and email, improving time to send a shortlist from 9.5 hours to 0.25 and tool switches from 4 to 0, driving 9.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection), with 0 CV files sent outside the product.
 

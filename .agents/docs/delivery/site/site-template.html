@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pragmati ATS: Week 3 delivery</title>
+<meta name="description" content="Week 3 of the Pragmati AI hiring course work: the prototype of three flows, its validation plan and change log, its telemetry, and the source of every number.">
+<script>document.documentElement.className += " js";</script>
+<style>
+/* Six colour tokens, each with one job. Swap here; the dark set is below (system setting and data-theme). */
+:root {
+  --bg: #fcfcfd;      /* page */
+  --ink: #1b1d21;     /* text */
+  --muted: #5b616b;   /* secondary text */
+  --rule: #d9dde2;    /* lines and borders */
+  --accent: #1d4e89;  /* links, current place */
+  --tint: #eef1f5;    /* current item, code, quotes, highlighted row */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #16181b; --ink: #e7e9ec; --muted: #a0a7b1; --rule: #343a41; --accent: #8cb8ea; --tint: #1f242a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #16181b; --ink: #e7e9ec; --muted: #a0a7b1; --rule: #343a41; --accent: #8cb8ea; --tint: #1f242a; color-scheme: dark; }
+/* Names the architecture drawings use, mapped onto the six tokens: shared core = accent, client adapters = ink. */
+:root { --ink-2: var(--muted); --line: var(--rule); --panel: var(--bg); --note-bg: var(--tint);
+  --common: var(--accent); --carbon: var(--ink); --silico: var(--ink); --pragmati: var(--muted); }
+/* Type scale: six steps. */
+:root { --fs-xs: .8rem; --fs-s: .875rem; --fs-m: 1rem; --fs-l: 1.125rem; --fs-xl: 1.375rem; --fs-xxl: 1.875rem; }
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --w: 37rem;          /* reading width, about 65 characters */
+  --toc: 16rem;
+  --strip: 2.75rem;    /* internal-tab bar, fixed height */
+  --top: 0rem;         /* phone picker bar */
+}
+.art { --stick: var(--top); }
+.art.tabbed { --stick: calc(var(--top) + var(--strip)); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+
+/* ---- Shell: left contents (always visible on desktop) + reading column ---- */
+.shell { display: grid; grid-template-columns: var(--toc) minmax(0, 1fr); min-height: 100vh; }
+aside.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--rule); padding: 1.4rem .75rem 1.5rem 1rem; font-size: var(--fs-s);
+  display: flex; flex-direction: column;
+}
+.toc .brand { font-weight: 700; font-size: var(--fs-l); line-height: 1.3; padding: 0 .5rem 1rem; }
+.toc .brand span { display: block; font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
+.toc .grp { margin: 0 0 1.1rem; }
+.toc .grp-name { color: var(--muted); padding: 0 .5rem .25rem; }
+.toc a { display: flex; align-items: baseline; gap: .5rem; padding: .25rem .5rem; color: var(--ink); text-decoration: none; line-height: 1.35; border-left: 3px solid transparent; }
+.toc a .lbl { flex: 1; }
+.toc a[href]:hover .lbl { text-decoration: underline; }
+.toc a[aria-current="page"] { background: var(--tint); border-left-color: var(--accent); font-weight: 700; }
+.toc .st { color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }
+.toc .built { margin-top: auto; padding: 1rem .5rem 0; color: var(--muted); font-size: var(--fs-xs); }
+
+.topbar { display: none; }
+main { min-width: 0; }
+.content { padding: 2rem 2.5rem 5rem; max-width: 76rem; }
+
+/* ---- Internal tabs: directly under the title, fixed height, sticky ---- */
+.tabbar { display: none; }
+.js .tabbar {
+  display: flex; gap: 1.2rem; position: sticky; top: var(--top); z-index: 4; height: var(--strip);
+  background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin: 0 0 .5rem;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar a {
+  display: inline-flex; flex-direction: column; justify-content: center; flex: none;
+  color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; font-size: var(--fs-m);
+  min-width: 2.75rem; align-items: center;
+}
+.tabbar a::after { content: attr(data-t); font-weight: 700; height: 0; visibility: hidden; overflow: hidden; }  /* reserves the bold width */
+.tabbar a:hover { text-decoration: underline; }
+.tabbar a[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+
+/* ---- Document type ---- */
+h1 { font-size: var(--fs-xxl); line-height: 1.2; font-weight: 700; margin: 0 0 1rem; }
+h1 .num { color: var(--muted); font-weight: 400; }
+h2 { font-size: var(--fs-xl); line-height: 1.3; font-weight: 700; margin: 2.4rem 0 .6rem; }
+h3 { font-size: var(--fs-l); font-weight: 700; margin: 1.8rem 0 .4rem; }
+h4 { font-size: var(--fs-m); font-weight: 700; margin: 1.4rem 0 .3rem; }
+.panel > :first-child { margin-top: 1rem; }
+.js .panel { min-height: calc(100vh - var(--stick)); }
+@media (max-width: 400px) { .js .tabbar { gap: .75rem; } }
+p, ul, ol { margin: .6rem 0; }
+li + li { margin-top: .2rem; }
+.note { color: var(--muted); margin: -.4rem 0 1.2rem; }
+blockquote { margin: 1rem 0; padding: .6rem 1rem; background: var(--tint); }
+blockquote p { margin: .3rem 0; }
+code { font-size: var(--fs-s); background: var(--tint); padding: .05rem .3rem; }
+figure { margin: 1.2rem 0; }
+figure svg { display: block; width: 100%; max-width: 30rem; height: auto; }
+.art img { display: block; max-width: 100%; height: auto; border: 1px solid rgba(127,127,127,.35); border-radius: 6px; margin: .8rem 0 .3rem; }
+.art del { opacity: .7; }
+figcaption { color: var(--muted); font-size: var(--fs-s); margin-top: .5rem; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+a.idref { white-space: nowrap; }
+.idw { white-space: nowrap; }
+
+/* Prose keeps a reading width; tables and source files use the column. */
+.art-head > *, .lead > *, .panel > *, .src-doc > * { max-width: var(--w); }
+.lead > .tbl-box, .panel > .tbl-box, .src-doc > .tbl-box, .lead > .src-doc, .panel > .src-doc { max-width: none; }
+.art-head > h1 { max-width: 48rem; }
+.content p, .content li, .content figcaption, .content blockquote { max-width: 57ch; }
+td p, td li, th p { max-width: none; }
+.tbl-box.narrow { max-width: 48rem; }
+
+/* ---- Tables ---- */
+.tbl-box { margin: 1rem 0 1.4rem; }
+.tbl-frame { position: relative; }
+.tbl-wrap { overflow-x: auto; }
+.tbl-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fade { position: absolute; top: 0; bottom: 0; width: 1.25rem; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+.fade.r { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 16%, transparent), transparent); }
+.fade.l { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 16%, transparent), transparent); }
+.fade.on { opacity: 1; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fs-s); line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .65rem; border-bottom: 1px solid var(--rule); background: var(--bg); }
+th { font-weight: 700; border-bottom: 2px solid var(--rule); }
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable::after { content: " \2195\FE0E"; color: var(--muted); font-weight: 400; font-size: var(--fs-xs); }
+th.sortable[aria-sort="ascending"]::after { content: " \2191\FE0E"; color: var(--ink); }
+th.sortable[aria-sort="descending"]::after { content: " \2193\FE0E"; color: var(--ink); }
+th.sortable:hover { text-decoration: underline; }
+.col-off { display: none; }
+th.c-id:first-child, td.c-id:first-child { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 0 var(--rule); }
+td.c-id { white-space: nowrap; font-weight: 700; }
+td.c-num, th.c-num { width: 3.2rem; }
+th.c-r, td.c-r { text-align: right; }
+td.c-title { min-width: 11rem; }
+td.c-desc { min-width: 22rem; }
+td.c-long { min-width: 13rem; color: var(--muted); }
+td.c-long.c-ev { min-width: 21rem; }
+@media (max-width: 860px) { td.c-title { min-width: 9rem; } td.c-long { min-width: 11rem; } td.c-long.c-ev { min-width: 26rem; } td.c-desc { min-width: 16rem; } }
+td .ln { display: block; }
+td.c-ev .ln { padding-left: 1.2em; text-indent: -1.2em; }
+td .ln + .ln { margin-top: .3rem; }
+td.c-ev .ln > strong:first-child { display: inline-block; width: 1.2em; text-indent: 0; color: var(--ink); }
+td.c-num:empty::after { content: "\00b7"; color: var(--muted); }
+td.c-num.c-score { font-weight: 700; }
+tr:target > td, tr.hit > td { background: var(--tint); }
+.content tbody tr[id] { scroll-margin-top: calc(var(--stick) + var(--thh, 0px) + .5rem); }
+/* Sticky header copy for tall tables (the real header scrolls inside its box). */
+.thead-float { position: sticky; top: var(--stick); height: 0; z-index: 3; }
+.thead-float .in { position: absolute; left: 0; top: 0; overflow: hidden; visibility: hidden; box-shadow: 0 1px 0 var(--rule); }
+.thead-float.on .in { visibility: visible; }
+.thead-float table { width: auto; table-layout: fixed; }
+.thead-float th:first-child.c-id { position: relative; z-index: 2; }
+
+.tbl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: var(--fs-s); color: var(--muted); margin: 0 0 .5rem; }
+.tbl-tools .count { margin-left: auto; }
+.tbl-tools input[type="search"] { font: inherit; padding: .3rem .55rem; min-width: 0; flex: 0 1 14rem; color: var(--ink); background: var(--bg); border: 2px solid var(--muted); }
+@media (max-width: 860px) { .tbl-tools input[type="search"] { font-size: 16px; flex-basis: 100%; } }
+
+/* ---- Embedded files ---- */
+details { margin: 0; }
+details.src-doc { border-top: 1px solid var(--rule); }
+details.src-doc:last-child { border-bottom: 1px solid var(--rule); }
+details.src-doc > summary { padding: .6rem 0; cursor: pointer; color: var(--accent); }
+details.src-doc > summary:hover { text-decoration: underline; }
+details.src-doc > summary code { margin-right: .4rem; }
+details.src-doc > h2:first-of-type { margin-top: .8rem; }
+div.src-doc > h2:first-child { margin-top: 1.6rem; }
+.content [id] { scroll-margin-top: calc(var(--stick) + .75rem); }
+
+/* ---- Routing: one artifact and one internal tab at a time (only with JS) ---- */
+.js .art:not(.on), .js .panel:not(.on) { display: none; }
+.art + .art { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 2rem; }
+.js .art + .art { border: 0; margin: 0; padding: 0; }
+
+/* ---- Phone and narrow screens: contents become a sticky picker ---- */
+@media (max-width: 860px) {
+  :root { --top: 3.1rem; }
+  .shell { display: block; }
+  aside.toc { display: none; }
+  .topbar { display: flex; align-items: center; position: sticky; top: 0; z-index: 5; height: var(--top); padding: 0 16px; padding-top: env(safe-area-inset-top, 0px); background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .picker { position: relative; display: flex; align-items: center; width: 100%; height: 2.3rem; padding: 0 2rem 0 .6rem; border: 2px solid var(--ink); font-weight: 700; font-size: var(--fs-m); }
+  .picker::after { content: "\25BE"; position: absolute; right: .6rem; }
+  .picker .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+  .picker:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .content { padding: 1.25rem 16px 4rem; }
+  h1 { font-size: var(--fs-xl); }
+  html { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="toc" aria-label="Contents">
+<div class="brand">Pragmati ATS<span>Week 3 delivery</span></div>
+{{SIDEBAR}}
+<div class="built">Built {{BUILT}}</div>
+</aside>
+<main>
+<div class="topbar"><label class="picker"><span class="txt"></span><select aria-label="Artifact">
+{{OPTIONS}}
+</select></label></div>
+<div class="content">
+{{ARTICLES}}
+</div>
+</main>
+</div>
+<script>
+(function () {
+  var ALIASES = {{ALIASES}}, DEFAULT = "{{DEFAULT}}";
+  var arr = function (x) { return Array.prototype.slice.call(x); };
+  var arts = {}, order = [];
+  arr(document.querySelectorAll("article.art")).forEach(function (a) {
+    arts[a.id] = a; order.push(a.id);
+    a._tabs = arr(a.querySelectorAll(":scope > .tabbar [role=tab]"));
+    a._panels = arr(a.querySelectorAll(":scope > .panel"));
+    var bar = a.querySelector(":scope > .tabbar");
+    if (bar) { a._mark = document.createElement("div"); a._mark.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(a._mark, bar); }
+  });
+  var tocLinks = arr(document.querySelectorAll(".toc a[data-art]"));
+  var sel = document.querySelector(".topbar select"), pickTxt = document.querySelector(".picker .txt");
+  var cur = { art: null, tab: "" }, pos = {};
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  function key(a, t) { return a + "/" + t; }
+  function stickPx(a) {
+    var bar = a && a.querySelector(":scope > .tabbar"), top = document.querySelector(".topbar");
+    var t = top && top.offsetHeight ? top.getBoundingClientRect().bottom : 0;
+    return bar ? Math.max(t, bar.getBoundingClientRect().bottom) : t;
+  }
+  // Remember where the reader was before any in-page jump, so Back returns there.
+  function remember() { try { history.replaceState({ y: window.pageYOffset }, ""); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    var l = e.target.closest && e.target.closest('a[href^="#"]');
+    if (l && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) remember();
+  }, true);
+
+  function resolve(h) {
+    if (!h) return { art: DEFAULT };
+    if (ALIASES[h]) h = ALIASES[h];
+    if (!document.getElementById(h)) {
+      for (var old in ALIASES) if (h.indexOf(old + "-") === 0) { h = ALIASES[old] + h.slice(old.length); break; }
+    }
+    var m = /^([\w-]+)\/([\w-]+)$/.exec(h);
+    if (m && arts[m[1]]) return { art: m[1], tab: m[2] };
+    if (arts[h]) return { art: h };
+    var el = document.getElementById(h);
+    if (el) {
+      var a = el.closest("article.art");
+      if (a) { var p = el.closest(".panel"); return { art: a.id, tab: p ? p.getAttribute("data-tab") : "", el: el }; }
+    }
+    return { art: DEFAULT };
+  }
+
+  function route() {
+    var r = resolve(decodeURIComponent(location.hash.replace(/^#/, "")));
+    var a = arts[r.art] || arts[DEFAULT];
+    var tabs = a._panels.map(function (p) { return p.getAttribute("data-tab"); });
+    var tab = r.tab && tabs.indexOf(r.tab) >= 0 ? r.tab : (tabs[0] || "");
+    var prev = cur, saved = history.state && typeof history.state.y === "number" ? history.state.y : null;
+    order.forEach(function (id) { arts[id].classList.toggle("on", id === a.id); });
+    a._panels.forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-tab") === tab); });
+    a._tabs.forEach(function (t) {
+      var on = t.getAttribute("data-tab") === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      if (on) t.removeAttribute("href"); else t.setAttribute("href", "#" + a.id + "/" + t.getAttribute("data-tab"));
+    });
+    tocLinks.forEach(function (l) {
+      var id = l.getAttribute("data-art");
+      if (id === a.id) { l.setAttribute("aria-current", "page"); l.removeAttribute("href"); }
+      else { l.removeAttribute("aria-current"); l.setAttribute("href", "#" + id); }
+    });
+    sel.value = a.id;
+    var g = a.getAttribute("data-group"), lab = a.getAttribute("data-label");
+    pickTxt.textContent = g && g !== lab ? g + ": " + lab : lab;
+    cur = { art: a.id, tab: tab };
+    document.title = lab + " – Pragmati ATS: Week 3 delivery";
+    arr(document.querySelectorAll("tr.hit")).forEach(function (x) { x.classList.remove("hit"); });
+    syncTables();
+
+    if (saved !== null) {                       // Back / Forward: return to the remembered place
+      window.scrollTo(0, saved);
+    } else if (r.el) {
+      for (var d = r.el; d && d !== a; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+      if (r.el.tagName === "TR") r.el.classList.add("hit");
+      r.el.scrollIntoView({ block: "start" });
+    } else if (prev.art !== a.id) {
+      window.scrollTo(0, 0);
+    } else if (prev.tab !== tab) {
+      // Same artifact, other tab: back to where the reader left that tab,
+      // or to the tab's first line if the reader was already below it.
+      // The bar never moves: if it was stuck, stay at or below its stick point.
+      var topbar = document.querySelector(".topbar"), th = topbar && topbar.offsetHeight ? topbar.offsetHeight : 0;
+      var S = a._mark ? a._mark.getBoundingClientRect().top + window.pageYOffset - th : 0;
+      if (window.pageYOffset >= S - 1) {
+        var back = pos[key(a.id, tab)];
+        window.scrollTo(0, back != null ? Math.max(back, S) : S);
+      }
+    }
+    floatCheck();
+  }
+
+  // Tabs: arrow keys, Home and End move between tabs (APG tabs, automatic activation).
+  arr(document.querySelectorAll(".tabbar")).forEach(function (bar) {
+    bar.addEventListener("keydown", function (e) {
+      var tabs = arr(bar.querySelectorAll("[role=tab]")), i = tabs.indexOf(document.activeElement), n = -1;
+      if (i < 0) return;
+      if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      if (n < 0) return;
+      e.preventDefault(); remember(); tabs[n].focus(); location.hash = bar.parentNode.id + "/" + tabs[n].getAttribute("data-tab");
+    });
+  });
+
+  // ---- IDs: every known ID links to its row in Source ----
+  var IDRX = /\bF-[A-Z]{2}-\d{2}\b|\b[A-Z]{2,5}-\d{2}\b/g;
+  var IDONE = /^(F-[A-Z]{2}-\d{2}|[A-Z]{2,5}-\d{2})$/;
+  var targets = {}, ownCells = [];
+  arr(document.querySelectorAll("#source tbody tr")).forEach(function (tr) {
+    var c = tr.cells[0], k = c && c.textContent.trim();
+    if (k && IDONE.test(k) && !targets[k]) { tr.id = "ref-" + k; targets[k] = tr; ownCells.push(c); }
+  });
+  function linkIds(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p.closest("a, button, code, h1, h2, h3, h4, summary, svg, select, option, .tabbar") &&
+          ownCells.indexOf(p.closest("td")) < 0 && IDRX.test(n.nodeValue)) nodes.push(n);
+      IDRX.lastIndex = 0;
+    }
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, last = 0, frag = document.createDocumentFragment(), m, any = false;
+      IDRX.lastIndex = 0;
+      while ((m = IDRX.exec(text))) {
+        if (!targets[m[0]]) continue;
+        any = true;
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var l = document.createElement("a"); l.className = "idref"; l.href = "#ref-" + m[0]; l.textContent = m[0];
+        var end = m.index + m[0].length, punct = /^[,;.)]+/.exec(text.slice(end));
+        if (punct) {   // keep "ID," together so the comma never wraps alone
+          var w = document.createElement("span"); w.className = "idw"; w.appendChild(l);
+          w.appendChild(document.createTextNode(punct[0])); frag.appendChild(w); end += punct[0].length;
+        } else frag.appendChild(l);
+        last = end; IDRX.lastIndex = end;
+      }
+      if (!any) return;
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  // ---- Tables: column roles, empty columns, scroll cue, sort, filter, sticky header ----
+  var NUM = /^(D|V|F|Score)$/, LONG = /^(Evidence|Note|What it is|Used for)\b/;
+  var NUMVAL = /^[+\-\u2212~]?\$?\d[\d.,]*\s*[%KkMx]?(\s*[\u2013-]\s*\$?\d[\d.,]*\s*[%KkMx]?)?$/;
+  var MIN_ROWS = 12;   // sorting and a filter box
+  var FLOAT_ROWS = 6;  // a sticky header copy   // tables this tall get sorting, a filter box and a sticky header
+  var boxes = [], labelCount = {};
+
+  function splitLines(td) {
+    if (!td.querySelector(":scope > br")) return;
+    var line = document.createElement("span"), out = [line];
+    line.className = "ln";
+    arr(td.childNodes).forEach(function (n) {
+      if (n.nodeName === "BR") { td.removeChild(n); line = document.createElement("span"); line.className = "ln"; out.push(line); }
+      else line.appendChild(n);
+    });
+    out.forEach(function (l) { td.appendChild(l); });
+  }
+
+  arr(document.querySelectorAll("article.art table")).forEach(function (table, ti) {
+    if (!table.tHead || !table.tBodies[0]) return;
+    var wrap = table.closest(".tbl-wrap");
+    var heads = arr(table.tHead.rows[0].cells).map(function (th) { return th.textContent.trim(); });
+    var rows = arr(table.tBodies[0].rows);
+    var inSource = !!table.closest("#source");
+    rows.forEach(function (tr, ri) {
+      tr.setAttribute("data-i", ri);
+      arr(tr.cells).forEach(function (td, i) {
+        var h = heads[i], txt = td.textContent.trim();
+        if (h === "ID" || (i === 0 && IDONE.test(txt))) td.classList.add("c-id");
+        if (NUM.test(h)) { td.classList.add("c-num"); if (h === "Score") td.classList.add("c-score"); return; }
+        if (h === "Title" || h === "Feature") td.classList.add("c-title");
+        if (inSource && i === 1 && heads[0] === "ID") td.classList.add("c-desc");
+        if (LONG.test(h)) { td.classList.add("c-long"); splitLines(td); }
+        if (/^Evidence\b/.test(h)) td.classList.add("c-ev");
+      });
+    });
+    var c0 = rows[0] && rows[0].cells[0];
+    if (c0 && c0.classList.contains("c-id")) table.tHead.rows[0].cells[0].classList.add("c-id");
+    arr(table.tHead.rows[0].cells).forEach(function (th, i) { if (NUM.test(heads[i])) th.classList.add("c-num"); });
+    // Numeric columns (all filled cells are numbers, percents, money or ranges) align right.
+    heads.forEach(function (h, i) {
+      var vals = rows.map(function (r) { return r.cells[i] ? r.cells[i].textContent.trim() : ""; }).filter(Boolean);
+      if (!vals.length || !vals.every(function (v) { return NUMVAL.test(v); })) return;
+      table.tHead.rows[0].cells[i].classList.add("c-r");
+      rows.forEach(function (r) { if (r.cells[i]) r.cells[i].classList.add("c-r"); });
+    });
+    // A column empty in every row is hidden; it shows again once any cell is filled.
+    heads.forEach(function (h, i) {
+      if (!rows.length || rows.some(function (r) { return r.cells[i] && r.cells[i].textContent.trim(); })) return;
+      table.tHead.rows[0].cells[i].classList.add("col-off");
+      rows.forEach(function (r) { if (r.cells[i]) r.cells[i].classList.add("col-off"); });
+    });
+
+    // Box: [filter bar] [sticky header copy] frame(wrap + edge fades)
+    var box = document.createElement("div"); box.className = "tbl-box";
+    if (heads.length <= 3) box.classList.add("narrow");
+    var frame = document.createElement("div"); frame.className = "tbl-frame";
+    wrap.parentNode.insertBefore(box, wrap);
+    box.appendChild(frame); frame.appendChild(wrap);
+    var fl = document.createElement("span"), fr = document.createElement("span");
+    fl.className = "fade l"; fr.className = "fade r"; frame.appendChild(fl); frame.appendChild(fr);
+    var B = { box: box, wrap: wrap, table: table, fl: fl, fr: fr };
+    var cap = table.caption && table.caption.textContent.trim(), h2 = null, h3 = null;
+    for (var e = box.previousElementSibling; e && !h2; e = e.previousElementSibling) {
+      if (e.tagName === "H2" || e.tagName === "SUMMARY") h2 = e.textContent.trim();
+      else if (/^H[34]$/.test(e.tagName) && !h3) h3 = e.textContent.trim();
+    }
+    if (!h2) { var sd = box.closest("details.src-doc"); if (sd) h2 = sd.querySelector("summary").textContent.trim(); }
+    var name = cap || [h2, h3].filter(Boolean).join(": ") || heads[0] || "Table";
+    labelCount[name] = (labelCount[name] || 0) + 1;
+    B.label = labelCount[name] > 1 ? name + " (" + labelCount[name] + ")" : name;
+    boxes.push(B);
+    wrap.addEventListener("scroll", function () { fades(B); if (B.float) placeFloat(B); }, { passive: true });
+
+    if (rows.length >= FLOAT_ROWS) makeFloat(B);
+    if (rows.length < MIN_ROWS) return;
+
+    // Sorting: down, up, then back to the original order.
+    var ths = arr(table.tHead.rows[0].cells);
+    ths.forEach(function (th, i) {
+      if (!heads[i]) return;
+      th.classList.add("sortable"); th.tabIndex = 0; th.title = "Sort";
+      function sortBy() {
+        var now = th.getAttribute("aria-sort");
+        var dir = now === "descending" ? "ascending" : now === "ascending" ? "" : "descending";
+        ths.forEach(function (o) { o.removeAttribute("aria-sort"); });
+        if (dir) th.setAttribute("aria-sort", dir);
+        var body = table.tBodies[0], sign = dir === "ascending" ? 1 : -1;
+        arr(body.rows).sort(function (a, b) {
+          if (!dir) return a.getAttribute("data-i") - b.getAttribute("data-i");
+          var x = a.cells[i] ? a.cells[i].textContent.trim() : "", y = b.cells[i] ? b.cells[i].textContent.trim() : "";
+          if (!x && !y) return 0; if (!x) return 1; if (!y) return -1;
+          if (/^[\d.]+$/.test(x) && /^[\d.]+$/.test(y)) return sign * (parseFloat(x) - parseFloat(y));
+          return sign * x.localeCompare(y, undefined, { numeric: true });
+        }).forEach(function (r) { body.appendChild(r); });
+        if (B.float) copyHead(B);
+      }
+      th.addEventListener("click", sortBy);
+      th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(); } });
+    });
+
+    // Filter box and row count.
+    var bar = document.createElement("div"); bar.className = "tbl-tools";
+    var input = document.createElement("input");
+    input.type = "search"; input.id = "filter-" + ti; input.placeholder = "Filter rows"; input.setAttribute("aria-label", "Filter rows");
+    var count = document.createElement("span"); count.className = "count";
+    bar.appendChild(input); bar.appendChild(count);
+    box.insertBefore(bar, frame);
+    function update() {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      rows.forEach(function (tr) { var ok = !q || tr.textContent.toLowerCase().indexOf(q) >= 0; tr.hidden = !ok; if (ok) shown++; });
+      count.textContent = q ? (shown ? shown + " of " + rows.length : "No rows match") : rows.length + " rows";
+    }
+    input.addEventListener("input", update); update();
+
+  });
+
+  // Sticky header copy, kept in step with the real one.
+  function makeFloat(B) {
+    var float = document.createElement("div"); float.className = "thead-float"; float.setAttribute("aria-hidden", "true");
+    var inner = document.createElement("div"); inner.className = "in";
+    var ft = document.createElement("table"); inner.appendChild(ft); float.appendChild(inner);
+    B.box.insertBefore(float, B.wrap.parentNode);
+    B.float = float; B.inner = inner; B.ft = ft;
+    copyHead(B);
+    ft.addEventListener("click", function (e) {
+      var th = e.target.closest("th"); if (!th) return;
+      var i = arr(th.parentNode.cells).indexOf(th), real = B.table.tHead.rows[0].cells[i];
+      if (real && real.classList.contains("sortable")) real.click();
+    });
+    if (window.ResizeObserver) new ResizeObserver(function () { sizeFloat(B); }).observe(B.table);
+  }
+
+  function copyHead(B) {
+    B.ft.textContent = ""; B.ft.appendChild(B.table.tHead.cloneNode(true));
+    arr(B.ft.querySelectorAll("[tabindex]")).forEach(function (x) { x.removeAttribute("tabindex"); });
+    sizeFloat(B);
+  }
+  function sizeFloat(B) {
+    if (!B.float || !B.table.offsetWidth) return;
+    var src = arr(B.table.tHead.rows[0].cells), dst = arr(B.ft.tHead.rows[0].cells);
+    src.forEach(function (th, i) { var w = th.getBoundingClientRect().width + "px"; dst[i].style.width = w; dst[i].style.minWidth = w; dst[i].style.maxWidth = w; });
+    B.ft.style.width = B.table.getBoundingClientRect().width + "px";
+    B.inner.style.width = B.wrap.clientWidth + "px";
+    B.box.style.setProperty("--thh", B.table.tHead.getBoundingClientRect().height + "px");
+    placeFloat(B); fades(B);
+  }
+  function placeFloat(B) {
+    var x = B.wrap.scrollLeft;
+    B.ft.style.transform = "translateX(" + (-x) + "px)";
+    var first = B.ft.tHead.rows[0].cells[0];
+    if (first && first.classList.contains("c-id")) first.style.transform = "translateX(" + x + "px)";
+  }
+  function fades(B) {
+    var w = B.wrap, over = w.scrollWidth - w.clientWidth > 1;
+    if (over) { w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", B.label + " table"); }
+    else { w.removeAttribute("tabindex"); w.removeAttribute("role"); w.removeAttribute("aria-label"); }
+    B.fl.classList.toggle("on", over && w.scrollLeft > 1);
+    B.fr.classList.toggle("on", over && w.scrollLeft < w.scrollWidth - w.clientWidth - 1);
+  }
+  function floatCheck() {
+    var a = arts[cur.art]; if (!a) return;
+    var s = stickPx(a);
+    boxes.forEach(function (B) {
+      if (!B.float || !a.contains(B.box) || !B.table.offsetWidth) return;
+      var hr = B.table.tHead.getBoundingClientRect(), tb = B.table.getBoundingClientRect();
+      B.float.classList.toggle("on", hr.top < s && tb.bottom - hr.height > s);
+    });
+  }
+  function syncTables() { boxes.forEach(function (B) { if (B.table.offsetWidth) { if (B.float) sizeFloat(B); else fades(B); } }); }
+
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { ticking = false; if (cur.art) pos[key(cur.art, cur.tab)] = window.pageYOffset; floatCheck(); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { syncTables(); floatCheck(); });
+
+  linkIds(document.querySelector(".content"));
+  sel.addEventListener("change", function () { remember(); location.hash = sel.value; });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

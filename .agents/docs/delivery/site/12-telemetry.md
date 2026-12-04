@@ -56,10 +56,10 @@ Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45,
 | 1, Silico | [3 outside tools to 0](#ref-SR-09) | None | As above | None | Projected |
 | 2, Carbon Bank | Review [7 days to 3](#ref-SR-05); 4 more of 22; 8 with flow 1 | Link made, review answered, review confirmed | Today minus target; seconds from link made to first answer | [5.5 s](#ref-SR-29), a scripted reviewer | Projected |
 | 2, Carbon Bank | [5 switches to 0](#ref-SR-09) | None | As above | None | Projected |
-| 2, Carbon Bank | 0 CV files sent by email | Original opened, message sent | Count of originals opened; message kinds carry no file | [0](#ref-SR-30) | Measured, limit: no route can send a file |
+| 2, Carbon Bank | 0 CV files sent by email | Original opened, message sent | Count of originals opened; message kinds carry no file | [0 files](#ref-SR-30) | Measured, limit: no route can send a file |
 | 3, Silico | Send a shortlist [9.5 hours to 0.25](#ref-SR-07); 9.25 of 36.5; 19.5 with flow 1 | Shortlist changed, view made, link made | Today minus target; seconds from first shortlist change to link made | [3.0 s](#ref-SR-29), a script | Projected |
 | 3, Silico | [4 switches to 0](#ref-SR-09) | None | As above | None | Projected |
-| 3, Silico | 0 CV files sent outside the product | As flow 2 | As flow 2 | [0](#ref-SR-30) | Measured, same limit |
+| 3, Silico | 0 CV files sent outside the product | As flow 2 | As flow 2 | [0 files](#ref-SR-30) | Measured, same limit |
 
 No row joins two clients. Gate 4 check 16 runs each formula on the stored events: **not yet proved**.
 

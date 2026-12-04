@@ -1,0 +1,2184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pragmati ATS: Week 3 delivery</title>
+<meta name="description" content="Week 3 of the Pragmati AI hiring course work: the prototype of three flows, its validation plan and change log, its telemetry, and the source of every number.">
+<script>document.documentElement.className += " js";</script>
+<style>
+/* Six colour tokens, each with one job. Swap here; the dark set is below (system setting and data-theme). */
+:root {
+  --bg: #fcfcfd;      /* page */
+  --ink: #1b1d21;     /* text */
+  --muted: #5b616b;   /* secondary text */
+  --rule: #d9dde2;    /* lines and borders */
+  --accent: #1d4e89;  /* links, current place */
+  --tint: #eef1f5;    /* current item, code, quotes, highlighted row */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #16181b; --ink: #e7e9ec; --muted: #a0a7b1; --rule: #343a41; --accent: #8cb8ea; --tint: #1f242a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #16181b; --ink: #e7e9ec; --muted: #a0a7b1; --rule: #343a41; --accent: #8cb8ea; --tint: #1f242a; color-scheme: dark; }
+/* Names the architecture drawings use, mapped onto the six tokens: shared core = accent, client adapters = ink. */
+:root { --ink-2: var(--muted); --line: var(--rule); --panel: var(--bg); --note-bg: var(--tint);
+  --common: var(--accent); --carbon: var(--ink); --silico: var(--ink); --pragmati: var(--muted); }
+/* Type scale: six steps. */
+:root { --fs-xs: .8rem; --fs-s: .875rem; --fs-m: 1rem; --fs-l: 1.125rem; --fs-xl: 1.375rem; --fs-xxl: 1.875rem; }
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --w: 37rem;          /* reading width, about 65 characters */
+  --toc: 16rem;
+  --strip: 2.75rem;    /* internal-tab bar, fixed height */
+  --top: 0rem;         /* phone picker bar */
+}
+.art { --stick: var(--top); }
+.art.tabbed { --stick: calc(var(--top) + var(--strip)); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+
+/* ---- Shell: left contents (always visible on desktop) + reading column ---- */
+.shell { display: grid; grid-template-columns: var(--toc) minmax(0, 1fr); min-height: 100vh; }
+aside.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--rule); padding: 1.4rem .75rem 1.5rem 1rem; font-size: var(--fs-s);
+  display: flex; flex-direction: column;
+}
+.toc .brand { font-weight: 700; font-size: var(--fs-l); line-height: 1.3; padding: 0 .5rem 1rem; }
+.toc .brand span { display: block; font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
+.toc .grp { margin: 0 0 1.1rem; }
+.toc .grp-name { color: var(--muted); padding: 0 .5rem .25rem; }
+.toc a { display: flex; align-items: baseline; gap: .5rem; padding: .25rem .5rem; color: var(--ink); text-decoration: none; line-height: 1.35; border-left: 3px solid transparent; }
+.toc a .lbl { flex: 1; }
+.toc a[href]:hover .lbl { text-decoration: underline; }
+.toc a[aria-current="page"] { background: var(--tint); border-left-color: var(--accent); font-weight: 700; }
+.toc .st { color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }
+.toc .built { margin-top: auto; padding: 1rem .5rem 0; color: var(--muted); font-size: var(--fs-xs); }
+
+.topbar { display: none; }
+main { min-width: 0; }
+.content { padding: 2rem 2.5rem 5rem; max-width: 76rem; }
+
+/* ---- Internal tabs: directly under the title, fixed height, sticky ---- */
+.tabbar { display: none; }
+.js .tabbar {
+  display: flex; gap: 1.2rem; position: sticky; top: var(--top); z-index: 4; height: var(--strip);
+  background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin: 0 0 .5rem;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar a {
+  display: inline-flex; flex-direction: column; justify-content: center; flex: none;
+  color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; font-size: var(--fs-m);
+  min-width: 2.75rem; align-items: center;
+}
+.tabbar a::after { content: attr(data-t); font-weight: 700; height: 0; visibility: hidden; overflow: hidden; }  /* reserves the bold width */
+.tabbar a:hover { text-decoration: underline; }
+.tabbar a[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+
+/* ---- Document type ---- */
+h1 { font-size: var(--fs-xxl); line-height: 1.2; font-weight: 700; margin: 0 0 1rem; }
+h1 .num { color: var(--muted); font-weight: 400; }
+h2 { font-size: var(--fs-xl); line-height: 1.3; font-weight: 700; margin: 2.4rem 0 .6rem; }
+h3 { font-size: var(--fs-l); font-weight: 700; margin: 1.8rem 0 .4rem; }
+h4 { font-size: var(--fs-m); font-weight: 700; margin: 1.4rem 0 .3rem; }
+.panel > :first-child { margin-top: 1rem; }
+.js .panel { min-height: calc(100vh - var(--stick)); }
+@media (max-width: 400px) { .js .tabbar { gap: .75rem; } }
+p, ul, ol { margin: .6rem 0; }
+li + li { margin-top: .2rem; }
+.note { color: var(--muted); margin: -.4rem 0 1.2rem; }
+blockquote { margin: 1rem 0; padding: .6rem 1rem; background: var(--tint); }
+blockquote p { margin: .3rem 0; }
+code { font-size: var(--fs-s); background: var(--tint); padding: .05rem .3rem; }
+figure { margin: 1.2rem 0; }
+figure svg { display: block; width: 100%; max-width: 30rem; height: auto; }
+.art img { display: block; max-width: 100%; height: auto; border: 1px solid rgba(127,127,127,.35); border-radius: 6px; margin: .8rem 0 .3rem; }
+.art del { opacity: .7; }
+figcaption { color: var(--muted); font-size: var(--fs-s); margin-top: .5rem; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+a.idref { white-space: nowrap; }
+.idw { white-space: nowrap; }
+
+/* Prose keeps a reading width; tables and source files use the column. */
+.art-head > *, .lead > *, .panel > *, .src-doc > * { max-width: var(--w); }
+.lead > .tbl-box, .panel > .tbl-box, .src-doc > .tbl-box, .lead > .src-doc, .panel > .src-doc { max-width: none; }
+.art-head > h1 { max-width: 48rem; }
+.content p, .content li, .content figcaption, .content blockquote { max-width: 57ch; }
+td p, td li, th p { max-width: none; }
+.tbl-box.narrow { max-width: 48rem; }
+
+/* ---- Tables ---- */
+.tbl-box { margin: 1rem 0 1.4rem; }
+.tbl-frame { position: relative; }
+.tbl-wrap { overflow-x: auto; }
+.tbl-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fade { position: absolute; top: 0; bottom: 0; width: 1.25rem; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+.fade.r { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 16%, transparent), transparent); }
+.fade.l { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 16%, transparent), transparent); }
+.fade.on { opacity: 1; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fs-s); line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .65rem; border-bottom: 1px solid var(--rule); background: var(--bg); }
+th { font-weight: 700; border-bottom: 2px solid var(--rule); }
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable::after { content: " \2195\FE0E"; color: var(--muted); font-weight: 400; font-size: var(--fs-xs); }
+th.sortable[aria-sort="ascending"]::after { content: " \2191\FE0E"; color: var(--ink); }
+th.sortable[aria-sort="descending"]::after { content: " \2193\FE0E"; color: var(--ink); }
+th.sortable:hover { text-decoration: underline; }
+.col-off { display: none; }
+th.c-id:first-child, td.c-id:first-child { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 0 var(--rule); }
+td.c-id { white-space: nowrap; font-weight: 700; }
+td.c-num, th.c-num { width: 3.2rem; }
+th.c-r, td.c-r { text-align: right; }
+td.c-title { min-width: 11rem; }
+td.c-desc { min-width: 22rem; }
+td.c-long { min-width: 13rem; color: var(--muted); }
+td.c-long.c-ev { min-width: 21rem; }
+@media (max-width: 860px) { td.c-title { min-width: 9rem; } td.c-long { min-width: 11rem; } td.c-long.c-ev { min-width: 26rem; } td.c-desc { min-width: 16rem; } }
+td .ln { display: block; }
+td.c-ev .ln { padding-left: 1.2em; text-indent: -1.2em; }
+td .ln + .ln { margin-top: .3rem; }
+td.c-ev .ln > strong:first-child { display: inline-block; width: 1.2em; text-indent: 0; color: var(--ink); }
+td.c-num:empty::after { content: "\00b7"; color: var(--muted); }
+td.c-num.c-score { font-weight: 700; }
+tr:target > td, tr.hit > td { background: var(--tint); }
+.content tbody tr[id] { scroll-margin-top: calc(var(--stick) + var(--thh, 0px) + .5rem); }
+/* Sticky header copy for tall tables (the real header scrolls inside its box). */
+.thead-float { position: sticky; top: var(--stick); height: 0; z-index: 3; }
+.thead-float .in { position: absolute; left: 0; top: 0; overflow: hidden; visibility: hidden; box-shadow: 0 1px 0 var(--rule); }
+.thead-float.on .in { visibility: visible; }
+.thead-float table { width: auto; table-layout: fixed; }
+.thead-float th:first-child.c-id { position: relative; z-index: 2; }
+
+.tbl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: var(--fs-s); color: var(--muted); margin: 0 0 .5rem; }
+.tbl-tools .count { margin-left: auto; }
+.tbl-tools input[type="search"] { font: inherit; padding: .3rem .55rem; min-width: 0; flex: 0 1 14rem; color: var(--ink); background: var(--bg); border: 2px solid var(--muted); }
+@media (max-width: 860px) { .tbl-tools input[type="search"] { font-size: 16px; flex-basis: 100%; } }
+
+/* ---- Embedded files ---- */
+details { margin: 0; }
+details.src-doc { border-top: 1px solid var(--rule); }
+details.src-doc:last-child { border-bottom: 1px solid var(--rule); }
+details.src-doc > summary { padding: .6rem 0; cursor: pointer; color: var(--accent); }
+details.src-doc > summary:hover { text-decoration: underline; }
+details.src-doc > summary code { margin-right: .4rem; }
+details.src-doc > h2:first-of-type { margin-top: .8rem; }
+div.src-doc > h2:first-child { margin-top: 1.6rem; }
+.content [id] { scroll-margin-top: calc(var(--stick) + .75rem); }
+
+/* ---- Routing: one artifact and one internal tab at a time (only with JS) ---- */
+.js .art:not(.on), .js .panel:not(.on) { display: none; }
+.art + .art { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 2rem; }
+.js .art + .art { border: 0; margin: 0; padding: 0; }
+
+/* ---- Phone and narrow screens: contents become a sticky picker ---- */
+@media (max-width: 860px) {
+  :root { --top: 3.1rem; }
+  .shell { display: block; }
+  aside.toc { display: none; }
+  .topbar { display: flex; align-items: center; position: sticky; top: 0; z-index: 5; height: var(--top); padding: 0 16px; padding-top: env(safe-area-inset-top, 0px); background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .picker { position: relative; display: flex; align-items: center; width: 100%; height: 2.3rem; padding: 0 2rem 0 .6rem; border: 2px solid var(--ink); font-weight: 700; font-size: var(--fs-m); }
+  .picker::after { content: "\25BE"; position: absolute; right: .6rem; }
+  .picker .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+  .picker:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .content { padding: 1.25rem 16px 4rem; }
+  h1 { font-size: var(--fs-xl); }
+  html { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="toc" aria-label="Contents">
+<div class="brand">Pragmati ATS<span>Week 3 delivery</span></div>
+<div class="grp"><div class="grp-name">Week 3</div><a href="#overview" data-art="overview" data-status="draft"><span class="lbl">Overview</span><span class="st">draft</span></a><a href="#a10" data-art="a10" data-status="draft"><span class="lbl">10 Prototype</span><span class="st">draft</span></a><a href="#a11" data-art="a11" data-status="draft"><span class="lbl">11 Validation</span><span class="st">draft</span></a><a href="#a12" data-art="a12" data-status="draft"><span class="lbl">12 Telemetry</span><span class="st">draft</span></a></div>
+<div class="grp single"><a href="#source" data-art="source" data-status="draft"><span class="lbl">Source</span><span class="st">draft</span></a></div>
+<div class="built">Built 2026-12-05</div>
+</aside>
+<main>
+<div class="topbar"><label class="picker"><span class="txt"></span><select aria-label="Artifact">
+<optgroup label="Week 3"><option value="overview">Overview</option><option value="a10">10 Prototype</option><option value="a11">11 Validation</option><option value="a12">12 Telemetry</option></optgroup>
+<option value="source">Source</option>
+</select></label></div>
+<div class="content">
+<article class="art" id="overview" data-label="Overview" data-group="Week 3" data-status="draft">
+<header class="art-head"><h1 id="overview-week-3-prototype-validation-and-telemetry">Week 3: prototype, validation and telemetry</h1></header>
+<div class="lead">
+
+<p>Pragmati's AI hiring system is failing two pilot clients. Carbon Bank takes <a href="#ref-SR-01">46 days to an offer against a target of 24</a>, with a <a href="#ref-SR-13">$285K renewal at risk</a>. Silico takes <a href="#ref-SR-03">40 hours from job to shortlist against a target under 4</a>, with a <a href="#ref-SR-13">$135K deal that opens a $1.8M pipeline</a>. This week's work: pick 3 of the 20 hiring flows, rebuild them as a working prototype, test it with recruiters, and measure it.</p>
+<h2 id="overview-in-30-seconds">In 30 seconds</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Recommendation (draft, the owner's wording to come)</strong></td>
+<td>Build the three picks: one shared CV screening engine for both clients, Carbon Bank's intake with a masked shortlist link for the bank manager, and Silico's one-click anonymous shortlist sent by a protected link</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>AI: <a href="#ref-SR-19">$0.000788 per evaluation</a> on the one real run of 10 CVs, against a <a href="#ref-SR-12">line of $0.08</a>. Spent so far: <a href="#ref-SR-23">$0.0152 of a $10 budget</a>. What the set gives up: Carbon Bank's approval stage, the largest one (<a href="#ref-SR-14">10 of 46 days</a>), so no statement claims the <a href="#ref-SR-12">65% margin floor</a></td>
+</tr>
+<tr>
+<td><strong>Biggest risk</strong></td>
+<td>It does not yet pass its own story on the live site: <a href="#ref-SR-24">12 of 23 steps pass for both clients</a>. One failure touches a veto: Silico's anonymous view still showed an employer name. It is reported fixed and not yet re-run on the live site</td>
+</tr>
+<tr>
+<td><strong>Proof</strong></td>
+<td>The assignment check (gate 4) had not reported when this page was built. Every claim that the prototype does something is marked "not yet proved" until it does</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="overview-at-a-glance">At a glance</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Today</th>
+<th>The picks</th>
+<th>Where it stands on 5 Dec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carbon Bank screens CVs by hand for <a href="#ref-SR-02">6 days</a> and tracks them in Excel</td>
+<td>Shared: bulk upload that does not time out; the AI reads the whole CV, quotes its evidence, and never sees a name</td>
+<td>Built on one shared core: <a href="#ref-SR-25">96.3% of the back-end code</a></td>
+</tr>
+<tr>
+<td>Silico splits uploads past <a href="#ref-SR-10">25 CVs</a> and pays <a href="#ref-SR-11">$4.12 a run</a></td>
+<td>Carbon Bank: CVs from every source in one place, notes and tags, a masked link for the bank manager</td>
+<td>Real AI: <a href="#ref-SR-21">10 of 10 bands as expected</a> on 10 CVs</td>
+</tr>
+<tr>
+<td>Silico redacts CVs in Word, <a href="#ref-SR-06">20 to 40 minutes each</a></td>
+<td>Silico: one click hides identity and employers; the client answers on a protected page</td>
+<td>Story: <a href="#ref-SR-24">15 of 23 steps local, 12 of 23 live</a></td>
+</tr>
+<tr>
+<td>The bank's risk reviewers get "access denied" on <a href="#ref-SR-15">71% of clicks</a></td>
+<td>One Impact Statement per flow and per client: 4 in all</td>
+<td><a href="#ref-SR-36">12 of 14 statement numbers are projected</a>, not measured</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Clinic with two recruiters: Saturday morning, not yet run</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="overview-the-strongest-case-against">The strongest case against</h2>
+<ul>
+<li><strong>Neither client's largest problem is touched.</strong> Carbon Bank's approval tracker in Excel holds <a href="#ref-SR-14">64% of hiring requests</a> and is a named veto; Silico's bench roll-off is its largest stage (<a href="#ref-SR-14">12 of 40 hours</a>). Two of the three things the Silico recruiter will test (find a rolling-off engineer, see pod locks) cannot be tested.</li>
+<li><strong>The time savings are projections.</strong> Every days-or-hours figure in the statements is the case's own target, not a measurement. The prototype measures machine time (for example <a href="#ref-SR-28">16.4 seconds for 10 CVs</a>), not a recruiter's day.</li>
+<li><strong>The real AI figure is thin.</strong> One run, <a href="#ref-SR-19">10 CVs</a>, reads only. The live site runs a mock AI. The golden-set check page says "No check has run yet".</li>
+<li><strong>It fails steps today.</strong> <a href="#ref-SR-38">10 issues from the story run</a> are not closed by a passing run, among them the anonymous view, the erase, the AI check round and a third client that cannot make a job.</li>
+</ul>
+<p><strong>What would change this reading:</strong> gate 4 passing every must step on the live site for both clients; both recruiters finishing their tasks unaided with no reach for Excel, Word or Outlook; a 60-pair golden run at 60% or more same band; a Silico recruiter saying bench roll-off comes up weekly, which would reopen the selection.</p>
+<h2 id="overview-on-the-other-tabs">On the other tabs</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#a10">10 Prototype</a></td>
+<td>The three picks and why; each flow before and after, its mechanism and recovery path; the four Impact Statements with their step maths; what is built, real or mocked; the end-to-end proof; what is left out</td>
+</tr>
+<tr>
+<td><a href="#a11">11 Validation</a></td>
+<td>The two audiences; hypotheses with pass and fail numbers; the three tasks and the questions per client; the Clinic Change Log</td>
+</tr>
+<tr>
+<td><a href="#a12">12 Telemetry</a></td>
+<td>The event shape with one real event; each statement number traced to its events; cost and speed per AI call; cost per evaluation</td>
+</tr>
+<tr>
+<td><a href="#source">Source</a></td>
+<td>Every number on these tabs, with where it comes from and whether it is quoted, measured, projected or set</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</article>
+<article class="art tabbed" id="a10" data-label="10 Prototype" data-group="Week 3" data-status="draft">
+<header class="art-head"><h1 id="a10-10-prototype-three-flows-built-and-running">10 Prototype: three flows, built and running</h1></header>
+<div class="tabbar" role="tablist" aria-label="10 Prototype"><a role="tab" id="t-a10-picks" href="#a10/picks" aria-controls="p-a10-picks" data-tab="picks" data-t="Picks">Picks</a><a role="tab" id="t-a10-flows" href="#a10/flows" aria-controls="p-a10-flows" data-tab="flows" data-t="Flows">Flows</a><a role="tab" id="t-a10-impact" href="#a10/impact" aria-controls="p-a10-impact" data-tab="impact" data-t="Impact">Impact</a><a role="tab" id="t-a10-built" href="#a10/built" aria-controls="p-a10-built" data-tab="built" data-t="Built">Built</a><a role="tab" id="t-a10-proof" href="#a10/proof" aria-controls="p-a10-proof" data-tab="proof" data-t="Proof">Proof</a><a role="tab" id="t-a10-left" href="#a10/left" aria-controls="p-a10-left" data-tab="left" data-t="Left out">Left out</a></div>
+<section class="panel" id="p-a10-picks" data-tab="picks" role="tabpanel" aria-labelledby="t-a10-picks" tabindex="0">
+
+<p>The task: pick 3 of the 20 hiring flows in the Session 6 handout as a balanced set (one shared by both clients, one for Carbon Bank, one for Silico), redesign each, write one Impact Statement per flow and per client, and build the three as a working prototype with a real back end and mocked outside systems.</p>
+
+<h2 id="a10-the-three-picks">The three picks</h2>
+<p>All 20 flows were scored on four criteria, each 1 to 5. Impact = 0.35 × AI cost and proof + 0.30 × hours and outside tools removed + 0.20 × security + 0.15 × shared between clients (<a href="#ref-SR-17">weights</a>). The weights follow the owner's order; the numbers are an agent default.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Pick</th>
+<th>What it fixes</th>
+<th>Flows</th>
+<th>Impact score</th>
+<th>Runner-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Shared anchor</td>
+<td>Bulk upload that does not time out. The AI reads the whole CV, quotes its evidence and costs little. Identity is hidden before the AI call. Nobody sees another pod's or pay band's data</td>
+<td>Carbon Bank flow 4 and Silico flow 4, CV screening</td>
+<td><a href="#ref-SR-18">5.00 and 5.00</a></td>
+<td>Pool governance, the highest shared pair not picked</td>
+</tr>
+<tr>
+<td>2. Carbon Bank</td>
+<td>CVs from several sources in one place, each with its source. Notes and tags next to every CV and job. The shortlist goes to the bank manager by a protected link and the answer is tracked</td>
+<td>Carbon Bank flows 3 (intake) and 5 (review)</td>
+<td><a href="#ref-SR-18">3.10 and 3.95</a></td>
+<td>Dual approval</td>
+</tr>
+<tr>
+<td>3. Silico</td>
+<td>One-click anonymous CVs. The shortlist goes to the client by a protected link. The client decides on the page</td>
+<td>Silico flows 5 (anonymizer) and 7 (client shortlist)</td>
+<td><a href="#ref-SR-18">3.80 and 3.65</a></td>
+<td>Pool governance</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why this set.</strong> Pick 1 is the only pair that scores top on all four criteria, and it carries both security vetoes (pay bands leaking to branch managers; data crossing pods). Picks 2 and 3 reuse its upload, identity hiding and link, so the shared core is proved twice. A pair of twin flows counts as one pick, and two neighbour flows in one slot follow the deck's own worked example (Silico flows 5 and 7).</p>
+<p><strong>What the set gives up.</strong> Carbon Bank's approval tracker in Excel stays: the largest stage (<a href="#ref-SR-14">10 of 46 days</a>), and a named veto. Silico's bench roll-off and cross-pod search stay: its largest stage (<a href="#ref-SR-14">12 of 40 hours</a>). Pod locks stay. So no statement claims the <a href="#ref-SR-12">65% margin floor</a>.</p>
+
+</section>
+<section class="panel" id="p-a10-flows" data-tab="flows" role="tabpanel" aria-labelledby="t-a10-flows" tabindex="0">
+<h2 id="a10-the-flows">The flows</h2>
+<p>Each flow: the steps today with every detour to an outside tool struck through, the steps after, the mechanism, and what happens when it fails. Days and hours are the handout's figures.</p>
+<h3 id="a10-flow-1-shared-bulk-upload-and-ai-screening">Flow 1, shared: bulk upload and AI screening</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Today, Carbon Bank</th>
+<th>Today, Silico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The AI cuts each CV at <a href="#ref-SR-10">4,096 characters</a>; senior CVs lose pages 2 to 4</td>
+<td>Uploads above <a href="#ref-SR-10">25 CVs</a> time out</td>
+</tr>
+<tr>
+<td>The security chief froze AI screening after pay bands leaked to branch managers</td>
+<td><del>Split uploads across 4 to 5 browser tabs and local folders</del></td>
+</tr>
+<tr>
+<td><del>Open every PDF one by one</del></td>
+<td>Filter re-runs cost <a href="#ref-SR-11">$4.12 a run</a>; notes leak across pods</td>
+</tr>
+<tr>
+<td><del>Type pass, hold or reject into an Excel sheet</del></td>
+<td><del>Ignore the scores, read every PDF, rank by hand in Excel</del></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>After.</strong> The recruiter makes a job and confirms the criteria the AI drafted. Uploads CVs in batches or one ZIP; they are accepted at once and a run inbox shows each stage. Repeated files are skipped; one person from two sources is one record. Identity is hidden before any AI call. The AI reads each whole CV once; each CV gets a band and, per criterion, met, partly met or not found, with a quoted line. Cost shows per CV and per run. Filters and repeat runs re-sort with no new AI cost. The recruiter moves or rejects a CV with a reason; the AI never rejects. A user outside the client, pod or pay band finds nothing. Outside tools after: 0.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Background queue</td>
+<td>The upload answers at once (HTTP 202); workers read, hide, score and store each CV</td>
+</tr>
+<tr>
+<td>Whole-CV reading</td>
+<td>No character cut; pages read are counted against pages in the file</td>
+</tr>
+<tr>
+<td>Identity hiding</td>
+<td>Rules and lists replace names, phones, emails and ID numbers before any AI call. No AI call is used to hide</td>
+</tr>
+<tr>
+<td>Profile and facts</td>
+<td>Each CV is read once into a profile, stored per client and reused for every job</td>
+</tr>
+<tr>
+<td>Fit per criterion</td>
+<td>The cheap model answers met, partly met or not found, with a quote; code works out the band</td>
+</tr>
+<tr>
+<td>Budget guard</td>
+<td>Every call is priced and stored; at the budget limit the call is refused</td>
+</tr>
+<tr>
+<td>Fence</td>
+<td>Client, pod and pay band are enforced in the database on every query</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What the user sees</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part of a CV cannot be read</td>
+<td>Pages read out of pages in the file</td>
+<td>The recruiter opens that CV by hand</td>
+</tr>
+<tr>
+<td>One person merged wrongly</td>
+<td>One record with two sources</td>
+<td>The recruiter splits it</td>
+</tr>
+<tr>
+<td>The AI budget is used up</td>
+<td>"The AI budget is used up. Screen this CV by hand."</td>
+<td>The recruiter carries on by hand</td>
+</tr>
+<tr>
+<td>The AI service fails mid-run</td>
+<td>The run shows the failure</td>
+<td>The run waits and carries on</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Leading indicator:</strong> screening time per batch.</p>
+<h3 id="a10-flow-2-carbon-bank-intake-from-many-sources-and-the-bank-managers-review">Flow 2, Carbon Bank: intake from many sources, and the bank manager's review</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><del>Log into each job board daily, download ZIP files that expire in 48 hours</del></td>
+</tr>
+<tr>
+<td><del>Keep CVs in a local folder on the remote desktop; lost when it resets</del></td>
+</tr>
+<tr>
+<td><del>Type names, phones and sources into a personal Excel sheet; find duplicates by eye</del></td>
+</tr>
+<tr>
+<td><del>Upload 10 to 15 at a time, because more than 25 times out</del></td>
+</tr>
+<tr>
+<td>The share link gives the risk committee "access denied": <a href="#ref-SR-15">71% of clicks fail</a></td>
+</tr>
+<tr>
+<td><del>Email 5 to 10 unredacted PDFs with ID numbers, phones and pay, plus an Excel shortlist</del></td>
+</tr>
+<tr>
+<td><del>Copy the answers from separate email threads back into Excel</del></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>After.</strong> The recruiter uploads batches from two job boards and referrals; each batch carries its source and each CV its consent time. One person from two boards is one record. Notes and tags sit on CVs and jobs, with a filter by tag. The recruiter adds 5 people to the shortlist and hides ID number, phone and pay with one click; the name shows. A masked link goes to the bank manager; the short link and the password go out in two separate messages. The manager answers yes, hold or no per person, with no account. The answer shows in "Needs you"; the recruiter confirms; accepted people move to "Ready for HR", which is named and not built. Outside tools after: 0.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source label</td>
+<td>A label on each upload batch, from a list per client</td>
+</tr>
+<tr>
+<td>Duplicate check</td>
+<td>Same file: skipped. Same person by email or phone: one record, every source kept</td>
+</tr>
+<tr>
+<td>Notes and tags</td>
+<td>On a CV, a job and the link between them. Never sent to the AI, never shown on a link</td>
+</tr>
+<tr>
+<td>Masked view</td>
+<td>Name, role history and certificates show; ID number, phone and pay are hidden</td>
+</tr>
+<tr>
+<td>Protected link</td>
+<td>Random link code and password, stored as hashes. <a href="#ref-SR-16">5 wrong tries lock it; it ends at 72 hours</a>. The recruiter can take it back. Every open is logged</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What the user sees</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong password 5 times</td>
+<td>"This link is locked"</td>
+<td>The recruiter sends a new link</td>
+</tr>
+<tr>
+<td>Link older than 72 hours</td>
+<td>"This link has ended"</td>
+<td>The recruiter sends a new link</td>
+</tr>
+<tr>
+<td>Link sent to the wrong person</td>
+<td>The recruiter takes it back; it is refused</td>
+<td>The recruiter sends a new link</td>
+</tr>
+<tr>
+<td>One person merged wrongly from two boards</td>
+<td>One record with two sources</td>
+<td>The recruiter splits it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Leading indicator:</strong> shortlist review time, and tool switches.</p>
+<h3 id="a10-flow-3-silico-one-click-anonymous-cvs-and-the-clients-review">Flow 3, Silico: one-click anonymous CVs, and the client's review</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><del>Gather 5 to 8 raw finalist PDFs in local files</del></td>
+</tr>
+<tr>
+<td>Public ChatGPT is banned for CVs, and nothing in the product replaces it</td>
+</tr>
+<tr>
+<td><del>Copy skills into a Word template and delete personal details by hand: <a href="#ref-SR-06">20 to 40 minutes a CV, 5.5 hours a batch</a></del></td>
+</tr>
+<tr>
+<td><del>Save the anonymous PDFs locally with no check; phones and GitHub links slip through</del></td>
+</tr>
+<tr>
+<td>The share link gives the client "access denied"</td>
+</tr>
+<tr>
+<td><del>Attach the PDFs in client Slack or email across <a href="#ref-SR-27">18 client channels</a></del></td>
+</tr>
+<tr>
+<td><del>Collect the client's answer from Slack or email; the PDFs are never taken back</del></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>After.</strong> The recruiter adds 5 people to the job's shortlist. One click hides names, phones, ID numbers, emails, profile links and employer names; the original stays stored. The link goes to the client manager at the anonymous level only, with the password in a second message. The client answers yes, hold or no per person on the page. The answer shows in "Needs you"; the recruiter confirms; accepted people move to "Interview", named and not built, and a Silico module hides them from other pods. Outside tools after: 0.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anonymizer</td>
+<td>Rules and lists replace the six kinds of detail. No AI call</td>
+</tr>
+<tr>
+<td>Anonymous level only</td>
+<td>A Silico client link can show only the anonymous version</td>
+</tr>
+<tr>
+<td>Pod fence</td>
+<td>Each link and shortlist belongs to one pod; other pods cannot open it</td>
+</tr>
+<tr>
+<td>Silico module</td>
+<td>Listens for "accepted" and hides that person from other pods</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What the user sees</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A detail is missed by the anonymizer</td>
+<td>The measured miss rate on the page</td>
+<td>The recruiter takes the link back</td>
+</tr>
+<tr>
+<td>Wrong password, ended or taken-back link</td>
+<td>A plain refusal</td>
+<td>The recruiter sends a new link</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Leading indicator:</strong> time to send a shortlist, and tool switches.</p>
+
+</section>
+<section class="panel" id="p-a10-impact" data-tab="impact" role="tabpanel" aria-labelledby="t-a10-impact" tabindex="0">
+<h2 id="a10-impact-statements">Impact Statements</h2>
+<p>In the course wording. Every days or hours figure is the case's own figure and target, so each statement ends "projection". What the prototype measures beside each is on the Telemetry tab.</p>
+<p><strong>Flow 1, Carbon Bank.</strong> By implementing bulk upload with whole-CV AI screening, quoted evidence and identity hidden before the AI call for the Carbon Bank recruiter, we eliminate the hand scan of every PDF and the Excel shortlist sheet, improving screening time from 6 days to 2, driving 4 of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection).</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Step maths</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Removed: the hand PDF scan and the Excel notes</td>
+<td><a href="#ref-SR-09">2 outside tools to 0</a></td>
+</tr>
+<tr>
+<td>Stage "Manual CV Scan"</td>
+<td><a href="#ref-SR-02">6 days to 2</a>: minus 4 days</td>
+</tr>
+<tr>
+<td>Days to cut in all</td>
+<td><a href="#ref-SR-01">46 minus 24 = 22</a></td>
+</tr>
+<tr>
+<td>Share this flow gives</td>
+<td>4 of 22</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Flow 1, Silico.</strong> By implementing bulk upload with whole-CV AI screening, quoted evidence and stored results for the Silico offshore recruiter, we eliminate split uploads across browser tabs and hand ranking in Excel, improving bulk ingest and screening time from 11.5 hours a batch to 1.25, driving 10.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection).</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Step maths</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Removed: split uploads and hand ranking</td>
+<td><a href="#ref-SR-09">3 outside tools to 0</a></td>
+</tr>
+<tr>
+<td>Stage "Bulk Ingest and AI Scan"</td>
+<td><a href="#ref-SR-04">11.5 hours to 1.25</a>: minus 10.25 hours</td>
+</tr>
+<tr>
+<td>Hours to cut in all</td>
+<td><a href="#ref-SR-03">40 minus 3.5 = 36.5</a></td>
+</tr>
+<tr>
+<td>Share this flow gives</td>
+<td>10.25 of 36.5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Flow 2, Carbon Bank.</strong> By implementing sourced bulk intake with one record per person, notes and tags in the product, and a protected masked shortlist link for the Carbon Bank recruiter and bank manager, we eliminate the local folder, the personal Excel sheet, chunked uploads and the Outlook packet of unredacted CVs, improving shortlist review time from 7 days to 3 and tool switches from 5 to 0, driving 4 more of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection), with 0 CV files sent by email.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Step maths</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Removed at intake: local folder, personal Excel, chunked uploads</td>
+<td><a href="#ref-SR-09">3 switches to 0</a></td>
+</tr>
+<tr>
+<td>Removed at review: Outlook packet, Excel answers</td>
+<td><a href="#ref-SR-09">2 outside tools to 0</a></td>
+</tr>
+<tr>
+<td>Switches in all</td>
+<td>3 + 2 = 5, to 0</td>
+</tr>
+<tr>
+<td>Stage "Shortlist and Risk Gate"</td>
+<td><a href="#ref-SR-05">7 days to 3</a>: minus 4 days</td>
+</tr>
+<tr>
+<td>Share this flow gives</td>
+<td>4 of 22; with flow 1, 8 of 22</td>
+</tr>
+<tr>
+<td>Intake lag</td>
+<td><a href="#ref-SR-08">2 to 4 days</a> today; days saved unknown, so not in the statement</td>
+</tr>
+<tr>
+<td>CV files sent by email</td>
+<td>Measured: <a href="#ref-SR-30">0 files</a>, because no route sends a file</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Flow 3, Silico.</strong> By implementing one-click anonymous CVs and a protected anonymous shortlist link for the Silico recruiter and the client manager, we eliminate hand redaction in Word and the PDF packet sent over Slack and email, improving time to send a shortlist from 9.5 hours to 0.25 and tool switches from 4 to 0, driving 9.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection), with 0 CV files sent outside the product.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Step maths</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Removed: Word redaction and local PDFs</td>
+<td><a href="#ref-SR-06">5.5 hours</a></td>
+</tr>
+<tr>
+<td>Removed: the Slack and email packet</td>
+<td><a href="#ref-SR-07">4 hours</a></td>
+</tr>
+<tr>
+<td>Today in all; after</td>
+<td><a href="#ref-SR-07">5.5 + 4 = 9.5 hours; 0.25 hours</a></td>
+</tr>
+<tr>
+<td>Saved</td>
+<td>9.5 minus 0.25 = 9.25 hours</td>
+</tr>
+<tr>
+<td>Switches</td>
+<td><a href="#ref-SR-09">4 to 0</a></td>
+</tr>
+<tr>
+<td>Share this flow gives</td>
+<td>9.25 of 36.5; with flow 1, 19.5 of 36.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>The handout's stage 5 figure for Silico (7.5 hours) is not used: it includes pod locks, which this set gives up. No statement claims the under-4-hours target or the 65% margin floor: 40 hours minus every hour in this set still leaves more than 4.</p>
+
+</section>
+<section class="panel" id="p-a10-built" data-tab="built" role="tabpanel" aria-labelledby="t-a10-built" tabindex="0">
+<h2 id="a10-what-is-built">What is built</h2>
+<p>One web app for both clients and a plain third client, on the same screens. The front end, back end and database are real; only outside systems are mocked.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Real or mocked</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screens</td>
+<td>Real</td>
+<td>React and TypeScript, served as static files</td>
+</tr>
+<tr>
+<td>Back end</td>
+<td>Real</td>
+<td>Python and FastAPI: one image started as the web API, the background workers and the AI caller</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Real</td>
+<td>PostgreSQL 15. The queue, the reuse store, the budget and the CV files are tables. Row filters enforce client, pod and pay band</td>
+</tr>
+<tr>
+<td>Upload queue</td>
+<td>Real</td>
+<td>The upload answers HTTP 202 at once; workers take the files from a table. Accepted in <a href="#ref-SR-32">13 ms</a> on the clinic walk</td>
+</tr>
+<tr>
+<td>Guest link</td>
+<td>Real</td>
+<td>A short link plus a random password, in place of a guest token. Hashes only are stored</td>
+</tr>
+<tr>
+<td>Sign-in</td>
+<td>Mocked</td>
+<td>The client's sign-in service: one user per client on the sign-in page</td>
+</tr>
+<tr>
+<td>HR positions</td>
+<td>Mocked</td>
+<td>Carbon Bank's HR system: budgeted positions a bank job is tied to. Silico never calls it</td>
+</tr>
+<tr>
+<td>Message box</td>
+<td>Mocked</td>
+<td>Mail to a person with no account: the link and the password, in two messages</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Mocked on live, real once</td>
+<td>Same request and reply shape as the real model. Live runs the mock; <a href="#ref-SR-19">one real run of 10 CVs</a> used the cheapest model</td>
+</tr>
+<tr>
+<td>Bench system, payroll</td>
+<td>Left out</td>
+<td>Named on screen as the next stage, not built</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each mock has fail switches (down, slow, and for the AI, budget and malformed reply), and the screen says what failed in plain words.</p>
+<p><strong>Seeded data.</strong> A generator makes <a href="#ref-SR-26">100 CVs, 50 per client</a>, from data-room facts: 23 bilingual, 21 of 4 to 9 pages (15 of them bilingual), 6 in the executive pay band, 1 byte copy and 2 people in two files, 3 bad files, 3 with a hidden instruction to the AI. Carbon Bank is seeded with its <a href="#ref-SR-27">42 branches under 6 main branches and 8 departments</a>; Silico with <a href="#ref-SR-27">18 client pods</a>, one CV fenced to one pod. No real person is in any file.</p>
+<p><strong>Shared core and client modules.</strong> The core names no client. Client behaviour is a module that listens to events, or a row of settings.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Shared core</th>
+<th>Carbon Bank module and settings</th>
+<th>Silico module and settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs and criteria, upload queue, reading, identity hiding, scoring and bands, stored results, budget guard, decisions, notes and tags, shortlist, protected link, guest page, "Needs you" and "Waiting", erase, activity log</td>
+<td>A job is tied to a budgeted HR position. Pay-band fence. Link level: masked. Reviewer: bank manager. Next stage: "Ready for HR"</td>
+<td>No HR system. Pod fence. Link level: anonymous only, employers hidden. Reviewer: client manager. Next stage: "Interview". Module hides an accepted person from other pods</td>
+</tr>
+</tbody>
+</table></div>
+<p>Share of the back-end code in the shared core: <a href="#ref-SR-25">96.3%</a> (403 of 10,933 lines in modules), against a line of 80%. A third client with no module runs on rows and settings; on screen it cannot yet make a job, because the job form has no pay-band field.</p>
+
+</section>
+<section class="panel" id="p-a10-proof" data-tab="proof" role="tabpanel" aria-labelledby="t-a10-proof" tabindex="0">
+<h2 id="a10-end-to-end-proof">End-to-end proof</h2>
+<p><strong>Not yet proved by the assignment check.</strong> Gate 4 runs the story from a clean reset and follows one CV per client by its id. Until it reports, these are the latest runs:</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story run, 23 must steps, local stack, mock AI, clean reset</td>
+<td><a href="#ref-SR-24">15 of 23 pass for both clients</a></td>
+</tr>
+<tr>
+<td>Same story on the live site</td>
+<td><a href="#ref-SR-24">12 of 23 pass for both clients</a></td>
+</tr>
+<tr>
+<td>Steps failing on live for at least one client</td>
+<td>AI check page (no golden round stored); note and tags on a job; Silico: a fenced person found by another pod (seed), employer name in the anonymous view, erase rows, AI budget and filters while memory was full; operations page against the cost page; the reset on live</td>
+</tr>
+<tr>
+<td>Real AI, 10 CVs, local stack</td>
+<td><a href="#ref-SR-21">10 of 10 bands as expected; 77 of 77 quotes found in the CV text</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One CV followed per client (real AI run, local stack, 4 Dec).</strong> Carbon Bank: a synthetic risk-analyst CV, uploaded to a risk job, read once with identity hidden, scored "strong" with 9 of 9 criteria as expected, <a href="#ref-SR-39">one AI call on the cheapest model costing $0.001251 in 4.5 seconds</a>. Silico: a synthetic frontend engineer, scored "strong", <a href="#ref-SR-39">one call costing $0.000468 in 2.9 seconds</a>. The activity log held the read, identity-hidden and scored events for each. The same chain on the live site, by CV id, is gate 4's check 2: not yet proved.</p>
+
+</section>
+<section class="panel" id="p-a10-left" data-tab="left" role="tabpanel" aria-labelledby="t-a10-left" tabindex="0">
+<h2 id="a10-left-out-and-assumptions">Left out, and assumptions</h2>
+<p><strong>Left out on purpose:</strong> running the old system (the "today" steps quote the handout); approving a hiring request and the Excel tracker; more than one approver and a risk-committee step (the bank manager answers for the committee); job-board connections (a source is a label on the upload); bench roll-off, cross-pod search and pod locks; scheduling, offers, payroll and bench hand-off; dashboards for managers; reading scanned images; the data room's production controls no step needs (chained event hashes, a key per client, storage pinned to Vietnam, seven-year audit keeping, signed calls between services, several zones).</p>
+<p><strong>Differences from the data room and the Week 2 design</strong>, each with a decision note: no Redis (tables in PostgreSQL); CV files stored in the database; one image started three ways; metrics without a hosted dashboard; a short link with a password instead of a guest token; facts and tags instead of vector search; mock sign-in; the security items left out; and the differences from the Week 2 pictures.</p>
+<p><strong>Assumptions</strong>, each to be checked by the owner:</p>
+<ul>
+<li>The masked level for the bank shows the name and hides ID number, phone and pay.</li>
+<li>The bank manager is the bank's only reviewer.</li>
+<li>Five wrong passwords lock a link (the owner's default; the data room gives only the 72 hours).</li>
+<li>A reason of 20 characters or more is needed to override the AI (agent-set).</li>
+<li>Results on mock data may be 10 to 40% wrong, as long as the rate is shown (the owner).</li>
+<li>Days and hours saved are projections; no statement is measured until a recruiter's own time is stored.</li>
+</ul>
+</section>
+</article>
+<article class="art tabbed" id="a11" data-label="11 Validation" data-group="Week 3" data-status="draft">
+<header class="art-head"><h1 id="a11-11-validation-what-the-clinic-must-show-and-what-changed">11 Validation: what the clinic must show, and what changed</h1></header>
+<div class="tabbar" role="tablist" aria-label="11 Validation"><a role="tab" id="t-a11-audiences" href="#a11/audiences" aria-controls="p-a11-audiences" data-tab="audiences" data-t="Audiences">Audiences</a><a role="tab" id="t-a11-hypotheses" href="#a11/hypotheses" aria-controls="p-a11-hypotheses" data-tab="hypotheses" data-t="Hypotheses">Hypotheses</a><a role="tab" id="t-a11-script" href="#a11/script" aria-controls="p-a11-script" data-tab="script" data-t="Script">Script</a><a role="tab" id="t-a11-log" href="#a11/log" aria-controls="p-a11-log" data-tab="log" data-t="Change log">Change log</a></div>
+<section class="panel" id="p-a11-audiences" data-tab="audiences" role="tabpanel" aria-labelledby="t-a11-audiences" tabindex="0">
+
+<p>Saturday 5 Dec, morning: a live clinic with one Carbon Bank recruiter and one Silico recruiter. This tab holds the plan for both audiences, the hypotheses with their pass and fail lines, the script per client, and the Clinic Change Log. <strong>The clinic has not run yet.</strong> Every "reading today" below is the drafter's own walk on the live site, at script speed, on a mock AI: a floor to compare with, not a result.</p>
+
+<h2 id="a11-two-audiences">Two audiences</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Decision makers</th>
+<th>Daily recruiters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who</td>
+<td>Carbon Bank: the HR head (buyer) and the security chief (veto). Silico: the talent head (buyer) and the CTO (veto)</td>
+<td>One Carbon Bank recruiter or recruitment-operations power user; one Silico offshore technical recruiter</td>
+</tr>
+<tr>
+<td>When</td>
+<td>Not stated by the course; the Monday 7 Dec review at the latest</td>
+<td>The Saturday clinic</td>
+</tr>
+<tr>
+<td>What they must see</td>
+<td>The vetoes cleared: no identifying detail and no executive pay band reach the AI, no read crosses a pod or pay-band wall, big uploads do not fail, Silico runs with no HR system. The cost per evaluation against <a href="#ref-SR-12">$0.08</a>. Each statement number traced to a step and a stored event, measured or projected</td>
+<td>Their own daily steps on the product: upload CVs, read the AI's band and its quoted line, change a band, send a shortlist, read the log</td>
+</tr>
+<tr>
+<td>What we learn</td>
+<td>Whether the evidence answers their veto and their money question, and whether they ask for a next step</td>
+<td>Whether they finish unaided, in how many clicks and seconds, whether they reach for Excel, Outlook, Word or Slack, whether they trust the quotes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two of the Silico recruiter's three tests from the brief cannot be run: finding a rolling-off engineer and seeing pod locks. Both are left out of the build. They stay as questions about the last time it happened, so the answer still says whether they matter.</p>
+
+</section>
+<section class="panel" id="p-a11-hypotheses" data-tab="hypotheses" role="tabpanel" aria-labelledby="t-a11-hypotheses" tabindex="0">
+<h2 id="a11-hypotheses">Hypotheses</h2>
+<p>A pass line marked "guess" has no source; the owner may move it. Clicks and seconds are written down by the facilitator; stored events fix the true time between two actions afterwards.</p>
+<p><strong>Daily recruiters</strong></p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>We assume</th>
+<th>Pass</th>
+<th>Fail</th>
+<th>Reading today (drafter's walk)</th>
+<th>If it fails, we change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>A recruiter uploads CVs to a job and sees who fits, with no help</td>
+<td>Task 1 unaided, <a href="#ref-SR-33">8 clicks or fewer</a> (guess)</td>
+<td>A hint, or more clicks</td>
+<td><a href="#ref-SR-32">5 clicks</a> on Carbon Bank</td>
+<td>The upload page and the step after it</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>The product stops the detours</td>
+<td>0 reaches for Excel, Outlook, Word or Slack across the 3 tasks</td>
+<td>1 or more</td>
+<td>Not measured</td>
+<td>The step where they reached out</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>The recruiter trusts the AI's quotes</td>
+<td><a href="#ref-SR-33">60% or more</a> of the quotes they check judged the right line</td>
+<td>Under 60%, or they open every CV anyway</td>
+<td>Real run: <a href="#ref-SR-21">77 of 77 quotes found in the CV text</a>. That counts text found, not a recruiter's agreement</td>
+<td>What the AI quotes, or how it is shown</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>The recruiter can override the AI, and the log names who</td>
+<td>Override unaided in 4 clicks or fewer, with a reason of <a href="#ref-SR-33">20 characters or more</a>; the stored event names the user</td>
+<td>Needs help, or no user on the event</td>
+<td>3 clicks plus the typed reason</td>
+<td>The actions menu or the reason box</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Sending a shortlist is quick</td>
+<td>First person added to link sent in <a href="#ref-SR-33">15 minutes or fewer</a></td>
+<td>Over 15 minutes</td>
+<td><a href="#ref-SR-32">8 clicks</a>; stored <a href="#ref-SR-29">3.0 seconds</a> on a script</td>
+<td>The send dialog or the hide step</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Silico: one click hides everything that identifies a person</td>
+<td>0 names, phones, emails, profile links or employers found in 3 anonymous CVs</td>
+<td>1 or more</td>
+<td>A story check found an employer name left; reported fixed, not re-run on live</td>
+<td>The anonymizer lists</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Carbon Bank: the reviewer opens the masked link with no refusal</td>
+<td>0 refusals with the right password (today <a href="#ref-SR-15">71% of clicks fail</a>)</td>
+<td>Any</td>
+<td>0 refusals on the walk</td>
+<td>Link and password handling</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>The recruiter finds the AI run when something looks wrong</td>
+<td>Names the model, tokens and cost of one CV's AI call, unaided</td>
+<td>Cannot, or needs a hint</td>
+<td>4 clicks on Carbon Bank</td>
+<td>The route from a CV to its AI calls</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Silico: bench roll-off and pod locks matter more than what we built</td>
+<td>Not testable; left out</td>
+<td></td>
+<td>Question only</td>
+<td>If weekly use, the owner reopens the selection</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision makers</strong></p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>We assume</th>
+<th>Pass</th>
+<th>Fail</th>
+<th>Reading today</th>
+<th>If it fails, we change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>The security vetoes are cleared</td>
+<td>Every probe refused or hidden, <a href="#ref-SR-33">at least 3</a>: a branch manager looking for executive pay, one pod looking for a person fenced to another, a wrong password five times</td>
+<td>One probe gets through</td>
+<td>Story steps for these exist; Silico's pod fence failed on a seed error, reported fixed</td>
+<td>The row filter or the link rule, first</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>The AI costs far under the line</td>
+<td>At or under <a href="#ref-SR-12">$0.08 an evaluation</a> on a real run</td>
+<td>Above</td>
+<td><a href="#ref-SR-19">$0.000788</a>, 10 CVs, reads only</td>
+<td>The model, the cache, the number of calls</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Each number can be traced</td>
+<td>3 numbers picked at random, each traced to step, events and route in 1 minute (guess)</td>
+<td>Fewer than 3 of 3</td>
+<td>Not measured</td>
+<td>The trace table or the log filters</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Projections are never shown as measured</td>
+<td>0 numbers on screen labelled measured that the trace marks projected</td>
+<td>1 or more</td>
+<td>The numbers screen labels each figure quoted, target, measured or projection</td>
+<td>The label on the page</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>The cheap model agrees with the best model often enough</td>
+<td>Same band as the golden set in <a href="#ref-SR-33">60% or more</a> of pairs</td>
+<td>Under 60%</td>
+<td><a href="#ref-SR-21">10 of 10</a> on the real run; the live check page has no round</td>
+<td>The prompt, the tags, the criteria design</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>The buyer wants the next step</td>
+<td>At least one request that costs them something (a pilot date, a sample of their data, an introduction)</td>
+<td>Only compliments</td>
+<td>None</td>
+<td>The pitch and the ask</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="panel" id="p-a11-script" data-tab="script" role="tabpanel" aria-labelledby="t-a11-script" tabindex="0">
+<h2 id="a11-the-clinic-script">The clinic script</h2>
+<p>Three hands-on tasks per client, read aloud in the recruiter's words, with no button named. The facilitator writes clicks, seconds, hints, where they stopped, and every reach for an outside tool. <a href="#ref-SR-37">Five of the six tasks</a> were walked to the end on live; Silico's first task was blocked by an AI limit of $0 left by a test, since set back and not walked again.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Goal, in the recruiter's words</th>
+<th>Finished when</th>
+<th>Shortest walk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carbon Bank 1</td>
+<td>"Three new CVs came in from the job board for the payments job. Put them in and tell me who looks right."</td>
+<td>The three show with a fit and, below strong, the missing must-have</td>
+<td><a href="#ref-SR-32">5 clicks</a></td>
+</tr>
+<tr>
+<td>Carbon Bank 2</td>
+<td>"The AI calls this one a good fit. I do not trust it yet. Show me why, check the line it quotes is really in the CV, and if I disagree, change it."</td>
+<td>Two quoted lines read against the CV; band left or changed with a reason</td>
+<td><a href="#ref-SR-32">5 clicks</a> and a typed reason</td>
+</tr>
+<tr>
+<td>Carbon Bank 3</td>
+<td>"Put these three on a shortlist and get it to the branch manager so he can say yes or no. He must not see ID numbers or phones."</td>
+<td>Link waiting; the reviewer answers all three; the recruiter confirms</td>
+<td><a href="#ref-SR-32">8 clicks</a> to send</td>
+</tr>
+<tr>
+<td>Silico 1</td>
+<td>"Three new engineers' CVs for the client's React role. Put them in and tell me who fits."</td>
+<td>As Carbon Bank 1</td>
+<td>Blocked on the walk (AI limit at $0)</td>
+</tr>
+<tr>
+<td>Silico 2</td>
+<td>"The client wants three finalists today, with no names, no contact details and no employers. Get it to them."</td>
+<td>Anonymous view checked, link sent, reviewer answers, recruiter confirms</td>
+<td><a href="#ref-SR-32">8 clicks</a> to send</td>
+</tr>
+<tr>
+<td>Silico 3</td>
+<td>"My manager asks what the AI did with these CVs and what it cost. Show me, and show me the line the AI relied on for one person."</td>
+<td>One quoted line found in the CV, and one AI call with model, tokens, cost and time</td>
+<td><a href="#ref-SR-32">5 clicks</a> in two parts</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Questions about the last time (Mom Test).</strong> Never "would you use this?". Asked before the screen is shown, so the answers are not about the screen. A sample per client:</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Carbon Bank recruiter</th>
+<th>Silico recruiter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Think of the last vacancy you got CVs for from a job board. Walk me through what you did until you had a list you could discuss.</td>
+<td>Think of the last batch of CVs you screened for a client. Walk me through it. How long did each part take?</td>
+</tr>
+<tr>
+<td>Last time you uploaded a batch of CVs, what happened? How many, and what did you do when it failed?</td>
+<td>The last time you anonymised CVs for a client, how many and how? How long did one take?</td>
+</tr>
+<tr>
+<td>Think of the last CV a tool scored badly. What did you do?</td>
+<td>The last time an AI or a tool ranked someone you disagreed with, what did you do?</td>
+</tr>
+<tr>
+<td>Tell me about the last time you sent a shortlist to the bank manager or to Risk. How did it get there, and what came back?</td>
+<td>Last time you sent finalists to a foreign client, which channel did you use, and how long did the answer take?</td>
+</tr>
+<tr>
+<td>On Friday, what did you do with the approval workbook, and what happens when it is wrong?</td>
+<td>Think of the last time you needed an engineer who was rolling off a project. How did you find out who was free?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each answer is written word for word, with the hypothesis it feeds and "signal" or "noise". A compliment or a wish is noise. The last real time is the signal. The only commitment signal is what they would give up to go further.</p>
+
+</section>
+<section class="panel" id="p-a11-log" data-tab="log" role="tabpanel" aria-labelledby="t-a11-log" tabindex="0">
+<h2 id="a11-clinic-change-log">Clinic Change Log</h2>
+<p><strong>Clinic feedback (Saturday 5 Dec).</strong> Empty until the clinic. One row per remark, word for word, with who said it, adopt, park or reject, the reason, what shipped by Sunday, and the commit. No remark is written here before the clinic, and none is simulated.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feedback, word for word</th>
+<th>Who</th>
+<th>Decision</th>
+<th>Reason</th>
+<th>What shipped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The owner's own feedback before the clinic: <a href="#ref-SR-34">14 rows shipped</a>.</strong> Real, from the owner while the product was built. Each was adopted and shipped; <a href="#ref-SR-40">the commit of each is in Source</a>.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Feedback</th>
+<th>What shipped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The sign-in page lists ten names nobody remembers; one user per client</td>
+<td>Two client cards; one click signs in the client's one recruiter</td>
+</tr>
+<tr>
+<td>Text is hard to read; nothing says which client you are in</td>
+<td>A made-up logo, name and colour per client on every screen; larger body text</td>
+</tr>
+<tr>
+<td>The mock data does not follow the data room</td>
+<td>Carbon Bank's branches and departments, Silico's 18 pods, each unit with its manager (seed and schema; screens follow)</td>
+</tr>
+<tr>
+<td>Why several sign-ins for several pods?</td>
+<td>One recruiter per client holds every unit</td>
+</tr>
+<tr>
+<td>Motion and some fun</td>
+<td>Motion that explains what changed; off under reduced motion</td>
+</tr>
+<tr>
+<td>Do not split normal users from admins</td>
+<td>One kind of staff user</td>
+</tr>
+<tr>
+<td>The schema fits two pilots, not a general core</td>
+<td>One general schema with client modules; a third client on rows and settings (screens follow)</td>
+</tr>
+<tr>
+<td>The word "demo" everywhere</td>
+<td>Treated as a real pilot on every screen</td>
+</tr>
+<tr>
+<td>One recruiter with full rights per client, no sign-in personas</td>
+<td>One card and one user per client</td>
+</tr>
+<tr>
+<td>Tags as a dropdown do not scale</td>
+<td>A tag is picked by typing, with suggestions; the same box filters</td>
+</tr>
+<tr>
+<td>Where is my notification?</td>
+<td>A bell with a count and a "Recent" panel</td>
+</tr>
+<tr>
+<td>Telling apart CVs with the same name and title</td>
+<td>A second line on the card says what differs</td>
+</tr>
+<tr>
+<td>A colour theme switch</td>
+<td>Light and dark</td>
+</tr>
+<tr>
+<td>Why download the PDF?</td>
+<td>The CV is read in the page, quoted lines marked; no download</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</article>
+<article class="art tabbed" id="a12" data-label="12 Telemetry" data-group="Week 3" data-status="draft">
+<header class="art-head"><h1 id="a12-12-telemetry-can-the-events-prove-the-numbers">12 Telemetry: can the events prove the numbers?</h1></header>
+<div class="tabbar" role="tablist" aria-label="12 Telemetry"><a role="tab" id="t-a12-events" href="#a12/events" aria-controls="p-a12-events" data-tab="events" data-t="Events">Events</a><a role="tab" id="t-a12-trace" href="#a12/trace" aria-controls="p-a12-trace" data-tab="trace" data-t="Trace">Trace</a><a role="tab" id="t-a12-calls" href="#a12/calls" aria-controls="p-a12-calls" data-tab="calls" data-t="AI calls">AI calls</a><a role="tab" id="t-a12-cost" href="#a12/cost" aria-controls="p-a12-cost" data-tab="cost" data-t="Cost">Cost</a></div>
+<section class="panel" id="p-a12-events" data-tab="events" role="tabpanel" aria-labelledby="t-a12-events" tabindex="0">
+
+<p>Every action in the prototype stores an event in the database, and the activity log page shows it as it happens. This tab shows the event shape beside the one the brief asks for, one real stored event, each Impact Statement number traced to its events, the cost and speed of each AI call, and the cost per evaluation.</p>
+<p><strong>The signal in one line:</strong> no days-or-hours figure in the statements can be computed from stored events today. The "today" side is the case's figure and the "after" side needs a recruiter's own clock. The events do compute the machine time of each step, the cost of each AI call, and the zero files sent. <a href="#ref-SR-36">12 of 14 statement numbers are projected; 2 are measured with a limit</a>.</p>
+
+<h2 id="a12-the-event-shape">The event shape</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>The brief asks for</th>
+<th>We store</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event name</td>
+<td>The event's name, from a fixed list; an unknown name is refused</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Screen action that caused it</td>
+<td>Not stored. Nearest: who wrote it (a user, a guest, the system, a module), the run stage, the run or link</td>
+<td><strong>Missing</strong>: no field records which button was clicked</td>
+</tr>
+<tr>
+<td>Tenant context</td>
+<td>Client and unit (branch, department or client pod), on every row. A user reads only their own client's events</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Properties</td>
+<td>A small object of numbers, true or false, and short codes; only the keys listed for that name</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>No personal data: an event never holds a name, email, phone, file name, note, reason or comment. A reason sits on a separate row tied to the person, so it is erased with them; the event holds only its length. A scan of the <a href="#ref-SR-31">4,055 events</a> the two sign-in users could read on live found 0 email- or phone-shaped strings. That was the drafter's scan, not gate 4's: <strong>not yet proved</strong>.</p>
+<p><a href="#ref-SR-42">One stored event, copied from live on 4 Dec</a>: the end of an upload of three CVs during the clinic rehearsal.</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;4031&quot;,
+  &quot;at&quot;: &quot;2026-12-04T17:30:48.444194+00:00&quot;,
+  &quot;name&quot;: &quot;run.finished&quot;,
+  &quot;stage&quot;: &quot;done&quot;,
+  &quot;actor_kind&quot;: &quot;system&quot;,
+  &quot;actor_role&quot;: &quot;jobs&quot;,
+  &quot;actor_user_id&quot;: null,
+  &quot;run_id&quot;: &quot;e56b1280-bfb6-422f-9762-5ef88d4956d1&quot;,
+  &quot;job_id&quot;: &quot;26562658-c48c-4d0c-b179-c1b0bd577b39&quot;,
+  &quot;link_id&quot;: null,
+  &quot;item_no&quot;: null,
+  &quot;subject_key&quot;: null,
+  &quot;details&quot;: {&quot;ok&quot;: 3, &quot;total&quot;: 3, &quot;failed&quot;: 0, &quot;seconds&quot;: 4.0, &quot;skipped&quot;: 0, &quot;ai_calls&quot;: 6, &quot;cost_usd&quot;: 0.0}
+}
+</code></pre>
+<p><strong>Live console.</strong> The activity log page lists each stored event as it happens, by run and stage, for the current client and pod only; a click on a line opens every stored field. Gate 4 check 17 times one action to its event: <strong>not yet proved</strong>.</p>
+
+</section>
+<section class="panel" id="p-a12-trace" data-tab="trace" role="tabpanel" aria-labelledby="t-a12-trace" tabindex="0">
+<h2 id="a12-each-statement-number-traced">Each statement number, traced</h2>
+<p>Step: the step after, in the flow's own order. Read on live, 4 Dec, about 17:45, with a mock AI. "Measured beside it" is what the events compute next to a projected number.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Flow and client</th>
+<th>Number in the statement</th>
+<th>Events</th>
+<th>Formula</th>
+<th>Measured beside it</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, Carbon Bank</td>
+<td>Screening <a href="#ref-SR-02">6 days to 2</a>; 4 of <a href="#ref-SR-01">22 days</a></td>
+<td>Run received, run finished</td>
+<td>Today minus target</td>
+<td>Machine time of one batch: <a href="#ref-SR-28">4.0 s for 3 CVs</a></td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>1, Carbon Bank</td>
+<td><a href="#ref-SR-09">2 outside tools to 0</a></td>
+<td>None</td>
+<td>No event records leaving the product</td>
+<td>None</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>1, Silico</td>
+<td>Screening <a href="#ref-SR-04">11.5 hours to 1.25</a>; 10.25 of <a href="#ref-SR-03">36.5 hours</a></td>
+<td>Run received, run finished</td>
+<td>Today minus target</td>
+<td><a href="#ref-SR-28">16.4 s for 10 CVs</a></td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>1, Silico</td>
+<td><a href="#ref-SR-09">3 outside tools to 0</a></td>
+<td>None</td>
+<td>As above</td>
+<td>None</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>2, Carbon Bank</td>
+<td>Review <a href="#ref-SR-05">7 days to 3</a>; 4 more of 22; 8 with flow 1</td>
+<td>Link made, review answered, review confirmed</td>
+<td>Today minus target; seconds from link made to first answer</td>
+<td><a href="#ref-SR-29">5.5 s</a>, a scripted reviewer</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>2, Carbon Bank</td>
+<td><a href="#ref-SR-09">5 switches to 0</a></td>
+<td>None</td>
+<td>As above</td>
+<td>None</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>2, Carbon Bank</td>
+<td>0 CV files sent by email</td>
+<td>Original opened, message sent</td>
+<td>Count of originals opened; message kinds carry no file</td>
+<td><a href="#ref-SR-30">0 files</a></td>
+<td>Measured, limit: no route can send a file</td>
+</tr>
+<tr>
+<td>3, Silico</td>
+<td>Send a shortlist <a href="#ref-SR-07">9.5 hours to 0.25</a>; 9.25 of 36.5; 19.5 with flow 1</td>
+<td>Shortlist changed, view made, link made</td>
+<td>Today minus target; seconds from first shortlist change to link made</td>
+<td><a href="#ref-SR-29">3.0 s</a>, a script</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>3, Silico</td>
+<td><a href="#ref-SR-09">4 switches to 0</a></td>
+<td>None</td>
+<td>As above</td>
+<td>None</td>
+<td>Projected</td>
+</tr>
+<tr>
+<td>3, Silico</td>
+<td>0 CV files sent outside the product</td>
+<td>As flow 2</td>
+<td>As flow 2</td>
+<td><a href="#ref-SR-30">0 files</a></td>
+<td>Measured, same limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>No row joins two clients. Gate 4 check 16 runs each formula on the stored events: <strong>not yet proved</strong>.</p>
+<p><strong>What would make a number measured:</strong> a recruiter's own clock time on the task, stored (the clinic sheet times tasks by hand; storing them is not built); an event for leaving the product (it cannot exist inside the product); a field for the screen action.</p>
+
+</section>
+<section class="panel" id="p-a12-calls" data-tab="calls" role="tabpanel" aria-labelledby="t-a12-calls" tabindex="0">
+<h2 id="a12-cost-and-speed-per-ai-call">Cost and speed per AI call</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>The brief asks for</th>
+<th>We store, per AI call</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency in ms</td>
+<td>Time the call took, in ms</td>
+<td>One row per call, on the AI calls page</td>
+</tr>
+<tr>
+<td>Cache hit</td>
+<td>Whether a stored reply was reused (no call, $0), and the tokens read from the provider's prompt cache</td>
+<td>Two kinds of reuse, both stored</td>
+</tr>
+<tr>
+<td>Token cost in dollars</td>
+<td>Cost, with input, output and cache tokens</td>
+<td>The screen calls tokens "words"</td>
+</tr>
+<tr>
+<td>Duration in seconds</td>
+<td>Seconds per run, in the run-finished event</td>
+<td>Per run, not per call</td>
+</tr>
+<tr>
+<td>Collision blocks</td>
+<td><strong>Missing</strong></td>
+<td>Pod locks are not built, so no event exists</td>
+</tr>
+</tbody>
+</table></div>
+<p>One real call, from the AI spend ledger: model "claude-haiku-5-5", <a href="#ref-SR-41">682 tokens in, 1,397 out, 4,707 read from the cache, $0.000814, 6,003 ms</a>. The live site runs a mock AI: its call rows show model "mock" and $0.</p>
+
+</section>
+<section class="panel" id="p-a12-cost" data-tab="cost" role="tabpanel" aria-labelledby="t-a12-cost" tabindex="0">
+<h2 id="a12-cost-per-evaluation">Cost per evaluation</h2>
+<p>One evaluation is one CV against one job. The only real calls made through the product's own path are <a href="#ref-SR-19">10 calls on 4 Dec</a>, one per CV, on the cheapest model.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost of the 10 calls, in dollars</td>
+<td>0.001251 + 0.001121 + 0.000494 + 0.000450 + 0.000877 + 0.000997 + 0.000814 + 0.000924 + 0.000468 + 0.000479 = <a href="#ref-SR-19">0.007875</a></td>
+</tr>
+<tr>
+<td>Cost per evaluation</td>
+<td>0.007875 ÷ 10 = <a href="#ref-SR-19">$0.000788</a></td>
+</tr>
+<tr>
+<td>The line</td>
+<td><a href="#ref-SR-12">$0.08</a></td>
+</tr>
+<tr>
+<td>Under the line by</td>
+<td>0.08 ÷ 0.000788 = <a href="#ref-SR-19">about 101 times</a></td>
+</tr>
+<tr>
+<td>Time per call</td>
+<td><a href="#ref-SR-20">2.7 to 6.5 s, mean 4.0 s</a></td>
+</tr>
+<tr>
+<td>Calls that read the prompt cache</td>
+<td><a href="#ref-SR-20">7 of 10</a></td>
+</tr>
+<tr>
+<td>1,000 new CVs read once</td>
+<td><a href="#ref-SR-22">$0.65 to $0.79</a>, projected from these 10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Limits.</strong> Ten CVs is one small run. All 10 calls were CV reads; the fit was worked out in code from stored facts, so there were no judge calls. The 1,000-CV run on the real model has not been made, and the 60-pair golden run has not been run. The old system's <a href="#ref-SR-11">$4.12 a run</a> is a per-run figure and is never compared with this per-CV figure. Gate 4 check 18 recomputes the cost from the stored rows: <strong>not yet proved</strong>.</p>
+<p><strong>A signal for the test owner.</strong> On 4 Dec the AI calls page listed <a href="#ref-SR-35">116 calls for Carbon Bank where the operations page counted 673</a>. A later fix changed the operations page to count what the caller may see; not re-read here.</p>
+</section>
+</article>
+<article class="art" id="source" data-label="Source" data-group="Source" data-status="draft">
+<header class="art-head"><h1 id="source-source">Source</h1></header>
+<div class="lead">
+
+<p>Every number on the other tabs has one row here. A number on a page opens its row. Four kinds of number:</p>
+<ul>
+<li><strong>Quoted</strong>: copied from the course case (the Session 6 deck and handout, the data room). Session notes rank above the data room where they differ.</li>
+<li><strong>Measured</strong>: read from the running prototype, or from the one real AI run. The row says the route or the record and the time.</li>
+<li><strong>Projected</strong>: a target, or arithmetic on quoted figures. Never measured.</li>
+<li><strong>Set</strong>: a pass line or weight set by the owner or an agent where no source gives one. The row says who.</li>
+</ul>
+<p>Times are UTC. "Live" is the pilot site; "local" is a stack on the build machine.</p>
+<h2 id="source-numbers">Numbers</h2>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Number</th>
+<th>What it is</th>
+<th>Source</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr id="ref-SR-01">
+<td>SR-01</td>
+<td>46 days to 24; 22 to cut</td>
+<td>Carbon Bank time to offer, today and target</td>
+<td>Session 6 handout, header and stage chart; data room 0.1, 2.2, 3.2, 4.2 (same value)</td>
+<td>Quoted; 22 is projected arithmetic</td>
+</tr>
+<tr id="ref-SR-02">
+<td>SR-02</td>
+<td>6 days to 2</td>
+<td>Carbon Bank stage "Manual CV Scan"</td>
+<td>Session 6 handout, stage chart stage 3 and the Carbon Bank flow 4 card. Not in the data room at this stage</td>
+<td>Quoted (today), target</td>
+</tr>
+<tr id="ref-SR-03">
+<td>SR-03</td>
+<td>40 hours to 3.5; 36.5 to cut</td>
+<td>Silico job description to shortlist</td>
+<td>Session 6 handout chart (40.0 to 3.5) and header (under 4 hours); data room 0.1, 2.2, 3.2 (5 days, 40 working hours)</td>
+<td>Quoted; 36.5 is projected arithmetic</td>
+</tr>
+<tr id="ref-SR-04">
+<td>SR-04</td>
+<td>11.5 hours to 1.25 a batch</td>
+<td>Silico stage "Bulk Ingest and AI Scan"</td>
+<td>Session 6 handout, stage 3 and the Silico flow 4 card</td>
+<td>Quoted (today), target</td>
+</tr>
+<tr id="ref-SR-05">
+<td>SR-05</td>
+<td>7 days to 3</td>
+<td>Carbon Bank stage "Shortlist and Risk Gate"</td>
+<td>Session 6 handout, stage 4 and the Carbon Bank flow 5 card; deck page 10, Example B (7 days)</td>
+<td>Quoted (today), target</td>
+</tr>
+<tr id="ref-SR-06">
+<td>SR-06</td>
+<td>5.5 hours a batch; 20 to 40 minutes a CV</td>
+<td>Silico hand redaction in Word, 8 CVs</td>
+<td>Deck page 10, Example A; handout Silico flow 5 card</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-07">
+<td>SR-07</td>
+<td>4 hours; 9.5 to 0.25; minus 9.25</td>
+<td>Silico client packet; packet plus redaction, per shortlist</td>
+<td>Deck page 10, Example A (5.5 + 4 = 9.5 to 0.25). The handout's stage 5 (7.5 hours) includes pod locks, left out, so it is not used</td>
+<td>Quoted; 9.25 is projected</td>
+</tr>
+<tr id="ref-SR-08">
+<td>SR-08</td>
+<td>2 to 4 days</td>
+<td>Carbon Bank intake lag from job boards</td>
+<td>Session 6 handout, Carbon Bank flow 3 card. Target not given</td>
+<td>Quoted; target unknown</td>
+</tr>
+<tr id="ref-SR-09">
+<td>SR-09</td>
+<td>2, 3, 3, 2 and 4 tool switches, each to 0</td>
+<td>Outside tools today: Carbon Bank screening 2 (PDF viewer, Excel); Silico screening 3 (local folders, PDF viewer, Excel); Carbon Bank intake 3; Carbon Bank review 2 (Outlook, Excel); Silico flows 5 and 7: 4</td>
+<td>Session 6 handout, each flow card's context-switch line; deck page 10, Example A</td>
+<td>Quoted; "to 0" is the to-be design, not measured</td>
+</tr>
+<tr id="ref-SR-10">
+<td>SR-10</td>
+<td>25 CVs; 4,096 characters</td>
+<td>Old upload limit; old CV text cut</td>
+<td>Handout Carbon Bank flow 3, Silico flow 4; data room 3.2, 3.3, 5.4</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-11">
+<td>SR-11</td>
+<td>$4.12 a run</td>
+<td>Old AI cost, one Silico batch run</td>
+<td>Handout header and Silico flow 4; data room 3.2, 4.1. A per-run figure: never compared with a per-CV figure</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-12">
+<td>SR-12</td>
+<td>$0.08 an evaluation; 65.0% margin floor; 19.4% and 56.9%</td>
+<td>AI cost line; gross margin floor; Silico margin and Carbon Bank uplift margin today</td>
+<td>Session 6 deck, hard constraints (Week 3 brief)</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-13">
+<td>SR-13</td>
+<td>$285K; $135K; $1.8M</td>
+<td>Carbon Bank renewal at risk; Silico deal; the pipeline it opens</td>
+<td>Week 3 brief, the task paragraph; workspace problem statement</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-14">
+<td>SR-14</td>
+<td>10 of 46 days; 64%; 12 of 40 hours</td>
+<td>Carbon Bank approval stage; hiring requests tracked in Excel; Silico bench stage</td>
+<td>Handout stage chart (stage 1, stage 2) and header; data room 3.3, 4.2, 5.1 (64%)</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-15">
+<td>SR-15</td>
+<td>71%</td>
+<td>Carbon Bank risk-committee clicks that fail today</td>
+<td>Handout Carbon Bank flow 5, step 2</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-16">
+<td>SR-16</td>
+<td>72 hours; 5 tries</td>
+<td>Guest link life; wrong passwords before it locks</td>
+<td>72 hours: data room 5.4 section 2, deck pages 5 and 10. 5 tries: the owner's default</td>
+<td>Quoted; set (owner)</td>
+</tr>
+<tr id="ref-SR-17">
+<td>SR-17</td>
+<td>35, 30, 20, 15</td>
+<td>Weights: AI cost and proof, hours and outside tools, security, shared between clients</td>
+<td>The owner's order, 4 Dec; the numbers are an agent default</td>
+<td>Set (agent, on the owner's order)</td>
+</tr>
+<tr id="ref-SR-18">
+<td>SR-18</td>
+<td>5.00 and 5.00; 3.10 and 3.95; 3.80 and 3.65</td>
+<td>Impact score of each pick's two flows, 1 to 5</td>
+<td>Agent scores of all 20 flows, round 000 triage, with the weights above</td>
+<td>Set (agent scores)</td>
+</tr>
+<tr id="ref-SR-19">
+<td>SR-19</td>
+<td>10 calls; $0.007875; $0.000788 an evaluation; about 101 times under</td>
+<td>The one real AI run through the product: 10 CVs against 4 jobs, cheapest model</td>
+<td>AI spend ledger, run "pilot-003", 4 Dec 15:05 to 15:06. 0.007875 / 10 = 0.000788; 0.08 / 0.000788 = 101.5</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-20">
+<td>SR-20</td>
+<td>2.7 to 6.5 s, mean 4.0 s; 7 of 10</td>
+<td>Time per real AI call; calls that read the prompt cache</td>
+<td>Same ledger lines (sum 39,996 ms)</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-21">
+<td>SR-21</td>
+<td>10 of 10; 95 of 96; 77 of 77</td>
+<td>Real run: same band as the expected answer; criteria matching; quotes found in the CV text</td>
+<td>Real AI run report, 4 Dec, section 2</td>
+<td>Measured (10 pairs only)</td>
+</tr>
+<tr id="ref-SR-22">
+<td>SR-22</td>
+<td>$0.65 to $0.79</td>
+<td>Real AI cost to read 1,000 new CVs once</td>
+<td>Extrapolated from the 10 measured calls</td>
+<td>Projected</td>
+</tr>
+<tr id="ref-SR-23">
+<td>SR-23</td>
+<td>$10; $0.0152</td>
+<td>Whole AI budget; spent to date (the real run plus tests outside the product)</td>
+<td>The owner's AI budget note; cost page on 4 Dec</td>
+<td>Set (owner); measured</td>
+</tr>
+<tr id="ref-SR-24">
+<td>SR-24</td>
+<td>15 of 23; 12 of 23</td>
+<td>Must steps passing for both clients: local stack (commit a9cad9f, mock AI, clean reset) and live (a34d92e)</td>
+<td>Story run, round 003, 4 Dec, about 00:30 Vietnam time</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-25">
+<td>SR-25</td>
+<td>96.3%; 403 of 10,933 lines</td>
+<td>Share of the back-end code in the shared core; lines in client modules</td>
+<td>Gate 1 count of the build wave, 4 Dec</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-26">
+<td>SR-26</td>
+<td>100 CVs; 23 bilingual; 21 of 4 to 9 pages, 15 bilingual; 6 executive band; 1 copy and 2 same-person pairs; 3 bad files; 3 hidden instructions</td>
+<td>The generated CV set, 50 per client</td>
+<td>Fixture manifest, counted 5 Dec 01:25</td>
+<td>Measured (count of the set)</td>
+</tr>
+<tr id="ref-SR-27">
+<td>SR-27</td>
+<td>18 pods; 42 branches, 6 main branches, 8 departments</td>
+<td>Silico client pods; Carbon Bank units in the seed</td>
+<td>Data room 0.1, 2.2 (18 pods); the owner's feedback row 3 for the bank's units</td>
+<td>Quoted</td>
+</tr>
+<tr id="ref-SR-28">
+<td>SR-28</td>
+<td>4.0 s for 3 CVs; 16.4 s for 10 CVs</td>
+<td>Machine time of one upload run, upload received to finished, mock AI</td>
+<td>Live, run-finished events and the numbers route, 4 Dec 17:45 (deployed 2e639e7)</td>
+<td>Measured (test run, not a recruiter)</td>
+</tr>
+<tr id="ref-SR-29">
+<td>SR-29</td>
+<td>5.5 s; 3.0 s; about 1.4 s</td>
+<td>Link sent to the first answer (scripted reviewer); first shortlist change to link sent (script); upload to identity hidden, 3 CVs</td>
+<td>Live, numbers route, 4 Dec 17:41 to 17:45</td>
+<td>Measured (script)</td>
+</tr>
+<tr id="ref-SR-30">
+<td>SR-30</td>
+<td>0</td>
+<td>CV files opened as originals or sent by any route</td>
+<td>Live, events "cv.original_opened" and "message.sent", 4 Dec 17:43. Holds because no route sends a file</td>
+<td>Measured, with that limit</td>
+</tr>
+<tr id="ref-SR-31">
+<td>SR-31</td>
+<td>4,055 events; 0</td>
+<td>Events the two sign-in users can read on live (2,162 and 1,893); email- or phone-shaped strings found</td>
+<td>Telemetry drafter's scan, live, 4 Dec 17:45. Not the gate's own scan</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-32">
+<td>SR-32</td>
+<td>13 ms; 5, 5, 8, 8 and 5 clicks; 4 clicks; 3 clicks</td>
+<td>Upload accepted; shortest clicks for clinic tasks Carbon Bank 1, 2, 3 and Silico 2, 3 walked on live (task 2 also needs a typed reason; tasks 3 count to the link sent); Carbon Bank route from the runs page to one AI call; an override from the list</td>
+<td>Clinic walk by the drafter, live, 4 Dec 17:30 to 17:45, headless browser</td>
+<td>Measured (floor, not a recruiter)</td>
+</tr>
+<tr id="ref-SR-33">
+<td>SR-33</td>
+<td>8 clicks; 60%; 15 minutes; 20 characters; 3 probes</td>
+<td>Clinic pass lines: task 1 clicks (guess); quotes judged right (owner: 10 to 40% wrong is fine on mock data); time to send a shortlist (0.25 hours); override reason length (agent); security probes</td>
+<td>Validation plan, 5 Dec</td>
+<td>Set (agent guess or owner)</td>
+</tr>
+<tr id="ref-SR-34">
+<td>SR-34</td>
+<td>14</td>
+<td>The owner's feedback rows shipped before the clinic, with commits</td>
+<td>Change log, section 2</td>
+<td>Measured (count)</td>
+</tr>
+<tr id="ref-SR-35">
+<td>SR-35</td>
+<td>116 against 673</td>
+<td>AI calls listed for Carbon Bank on the calls page, against the count on the operations page, same time</td>
+<td>Live, 4 Dec 17:44. A signal, not explained; server-fix-3 later changed operations to count what the caller may see</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-36">
+<td>SR-36</td>
+<td>12 of 14; 2 of 14</td>
+<td>Statement numbers that are projected; measured with a limit</td>
+<td>Trace table, 5 Dec 00:45</td>
+<td>Count</td>
+</tr>
+<tr id="ref-SR-37">
+<td>SR-37</td>
+<td>5 of 6</td>
+<td>Clinic tasks walked to the end on live</td>
+<td>Clinic sheet, 5 Dec</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-38">
+<td>SR-38</td>
+<td>10 issues open</td>
+<td>Story fails still open on 5 Dec (rows 28, 30, 31, 33 to 39 of the issue list; 27, 29, 32 closed)</td>
+<td>Issue list, 5 Dec</td>
+<td>Count</td>
+</tr>
+<tr id="ref-SR-39">
+<td>SR-39</td>
+<td>$0.001251 in 4.5 s; $0.000468 in 2.9 s; 9 of 9</td>
+<td>One CV followed per client on the real run: Carbon Bank pair "P08" (risk job, strong), Silico pair "P39" (React job, strong); criteria as expected for the bank CV</td>
+<td>Real AI run report, 4 Dec, section 2 table; events counted in its section 3</td>
+<td>Measured (local stack)</td>
+</tr>
+<tr id="ref-SR-40">
+<td>SR-40</td>
+<td>14 rows, commits 42f58dd, a8d1e96, a4c32b3, 88639ff, 268d570, 8009833, 4e09e2a</td>
+<td>Commits that shipped the owner's feedback rows on the Validation tab: sign-in cards (42f58dd, a8d1e96, a4c32b3, 88639ff, 268d570, 8009833); logo and text size, motion (42f58dd); seed and general schema, one user per client (8009833); one staff kind (88639ff, 8009833); no "demo" (a8d1e96); tags, bell, same-name cards, themes, CV in the page (4e09e2a)</td>
+<td>Change log section 2, copied from the owner-feedback tracker</td>
+<td>Record</td>
+</tr>
+<tr id="ref-SR-41">
+<td>SR-41</td>
+<td>682 in, 1,397 out, 4,707 cached; $0.000814; 6,003 ms</td>
+<td>One real AI call: a CV read on the cheapest model</td>
+<td>AI spend ledger, line 19 of 21, run "pilot-003", 4 Dec 15:05:56</td>
+<td>Measured</td>
+</tr>
+<tr id="ref-SR-42">
+<td>SR-42</td>
+<td>4031</td>
+<td>The stored event shown on the Telemetry tab: end of a 3-CV upload run</td>
+<td>Live, events route, event 4031, read 4 Dec 17:45 (deployed 2e639e7)</td>
+<td>Record</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</article>
+</div>
+</main>
+</div>
+<script>
+(function () {
+  var ALIASES = {}, DEFAULT = "overview";
+  var arr = function (x) { return Array.prototype.slice.call(x); };
+  var arts = {}, order = [];
+  arr(document.querySelectorAll("article.art")).forEach(function (a) {
+    arts[a.id] = a; order.push(a.id);
+    a._tabs = arr(a.querySelectorAll(":scope > .tabbar [role=tab]"));
+    a._panels = arr(a.querySelectorAll(":scope > .panel"));
+    var bar = a.querySelector(":scope > .tabbar");
+    if (bar) { a._mark = document.createElement("div"); a._mark.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(a._mark, bar); }
+  });
+  var tocLinks = arr(document.querySelectorAll(".toc a[data-art]"));
+  var sel = document.querySelector(".topbar select"), pickTxt = document.querySelector(".picker .txt");
+  var cur = { art: null, tab: "" }, pos = {};
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  function key(a, t) { return a + "/" + t; }
+  function stickPx(a) {
+    var bar = a && a.querySelector(":scope > .tabbar"), top = document.querySelector(".topbar");
+    var t = top && top.offsetHeight ? top.getBoundingClientRect().bottom : 0;
+    return bar ? Math.max(t, bar.getBoundingClientRect().bottom) : t;
+  }
+  // Remember where the reader was before any in-page jump, so Back returns there.
+  function remember() { try { history.replaceState({ y: window.pageYOffset }, ""); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    var l = e.target.closest && e.target.closest('a[href^="#"]');
+    if (l && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) remember();
+  }, true);
+
+  function resolve(h) {
+    if (!h) return { art: DEFAULT };
+    if (ALIASES[h]) h = ALIASES[h];
+    if (!document.getElementById(h)) {
+      for (var old in ALIASES) if (h.indexOf(old + "-") === 0) { h = ALIASES[old] + h.slice(old.length); break; }
+    }
+    var m = /^([\w-]+)\/([\w-]+)$/.exec(h);
+    if (m && arts[m[1]]) return { art: m[1], tab: m[2] };
+    if (arts[h]) return { art: h };
+    var el = document.getElementById(h);
+    if (el) {
+      var a = el.closest("article.art");
+      if (a) { var p = el.closest(".panel"); return { art: a.id, tab: p ? p.getAttribute("data-tab") : "", el: el }; }
+    }
+    return { art: DEFAULT };
+  }
+
+  function route() {
+    var r = resolve(decodeURIComponent(location.hash.replace(/^#/, "")));
+    var a = arts[r.art] || arts[DEFAULT];
+    var tabs = a._panels.map(function (p) { return p.getAttribute("data-tab"); });
+    var tab = r.tab && tabs.indexOf(r.tab) >= 0 ? r.tab : (tabs[0] || "");
+    var prev = cur, saved = history.state && typeof history.state.y === "number" ? history.state.y : null;
+    order.forEach(function (id) { arts[id].classList.toggle("on", id === a.id); });
+    a._panels.forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-tab") === tab); });
+    a._tabs.forEach(function (t) {
+      var on = t.getAttribute("data-tab") === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      if (on) t.removeAttribute("href"); else t.setAttribute("href", "#" + a.id + "/" + t.getAttribute("data-tab"));
+    });
+    tocLinks.forEach(function (l) {
+      var id = l.getAttribute("data-art");
+      if (id === a.id) { l.setAttribute("aria-current", "page"); l.removeAttribute("href"); }
+      else { l.removeAttribute("aria-current"); l.setAttribute("href", "#" + id); }
+    });
+    sel.value = a.id;
+    var g = a.getAttribute("data-group"), lab = a.getAttribute("data-label");
+    pickTxt.textContent = g && g !== lab ? g + ": " + lab : lab;
+    cur = { art: a.id, tab: tab };
+    document.title = lab + " – Pragmati ATS: Week 3 delivery";
+    arr(document.querySelectorAll("tr.hit")).forEach(function (x) { x.classList.remove("hit"); });
+    syncTables();
+
+    if (saved !== null) {                       // Back / Forward: return to the remembered place
+      window.scrollTo(0, saved);
+    } else if (r.el) {
+      for (var d = r.el; d && d !== a; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+      if (r.el.tagName === "TR") r.el.classList.add("hit");
+      r.el.scrollIntoView({ block: "start" });
+    } else if (prev.art !== a.id) {
+      window.scrollTo(0, 0);
+    } else if (prev.tab !== tab) {
+      // Same artifact, other tab: back to where the reader left that tab,
+      // or to the tab's first line if the reader was already below it.
+      // The bar never moves: if it was stuck, stay at or below its stick point.
+      var topbar = document.querySelector(".topbar"), th = topbar && topbar.offsetHeight ? topbar.offsetHeight : 0;
+      var S = a._mark ? a._mark.getBoundingClientRect().top + window.pageYOffset - th : 0;
+      if (window.pageYOffset >= S - 1) {
+        var back = pos[key(a.id, tab)];
+        window.scrollTo(0, back != null ? Math.max(back, S) : S);
+      }
+    }
+    floatCheck();
+  }
+
+  // Tabs: arrow keys, Home and End move between tabs (APG tabs, automatic activation).
+  arr(document.querySelectorAll(".tabbar")).forEach(function (bar) {
+    bar.addEventListener("keydown", function (e) {
+      var tabs = arr(bar.querySelectorAll("[role=tab]")), i = tabs.indexOf(document.activeElement), n = -1;
+      if (i < 0) return;
+      if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      if (n < 0) return;
+      e.preventDefault(); remember(); tabs[n].focus(); location.hash = bar.parentNode.id + "/" + tabs[n].getAttribute("data-tab");
+    });
+  });
+
+  // ---- IDs: every known ID links to its row in Source ----
+  var IDRX = /\bF-[A-Z]{2}-\d{2}\b|\b[A-Z]{2,5}-\d{2}\b/g;
+  var IDONE = /^(F-[A-Z]{2}-\d{2}|[A-Z]{2,5}-\d{2})$/;
+  var targets = {}, ownCells = [];
+  arr(document.querySelectorAll("#source tbody tr")).forEach(function (tr) {
+    var c = tr.cells[0], k = c && c.textContent.trim();
+    if (k && IDONE.test(k) && !targets[k]) { tr.id = "ref-" + k; targets[k] = tr; ownCells.push(c); }
+  });
+  function linkIds(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p.closest("a, button, code, h1, h2, h3, h4, summary, svg, select, option, .tabbar") &&
+          ownCells.indexOf(p.closest("td")) < 0 && IDRX.test(n.nodeValue)) nodes.push(n);
+      IDRX.lastIndex = 0;
+    }
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, last = 0, frag = document.createDocumentFragment(), m, any = false;
+      IDRX.lastIndex = 0;
+      while ((m = IDRX.exec(text))) {
+        if (!targets[m[0]]) continue;
+        any = true;
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var l = document.createElement("a"); l.className = "idref"; l.href = "#ref-" + m[0]; l.textContent = m[0];
+        var end = m.index + m[0].length, punct = /^[,;.)]+/.exec(text.slice(end));
+        if (punct) {   // keep "ID," together so the comma never wraps alone
+          var w = document.createElement("span"); w.className = "idw"; w.appendChild(l);
+          w.appendChild(document.createTextNode(punct[0])); frag.appendChild(w); end += punct[0].length;
+        } else frag.appendChild(l);
+        last = end; IDRX.lastIndex = end;
+      }
+      if (!any) return;
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  // ---- Tables: column roles, empty columns, scroll cue, sort, filter, sticky header ----
+  var NUM = /^(D|V|F|Score)$/, LONG = /^(Evidence|Note|What it is|Used for)\b/;
+  var NUMVAL = /^[+\-\u2212~]?\$?\d[\d.,]*\s*[%KkMx]?(\s*[\u2013-]\s*\$?\d[\d.,]*\s*[%KkMx]?)?$/;
+  var MIN_ROWS = 12;   // sorting and a filter box
+  var FLOAT_ROWS = 6;  // a sticky header copy   // tables this tall get sorting, a filter box and a sticky header
+  var boxes = [], labelCount = {};
+
+  function splitLines(td) {
+    if (!td.querySelector(":scope > br")) return;
+    var line = document.createElement("span"), out = [line];
+    line.className = "ln";
+    arr(td.childNodes).forEach(function (n) {
+      if (n.nodeName === "BR") { td.removeChild(n); line = document.createElement("span"); line.className = "ln"; out.push(line); }
+      else line.appendChild(n);
+    });
+    out.forEach(function (l) { td.appendChild(l); });
+  }
+
+  arr(document.querySelectorAll("article.art table")).forEach(function (table, ti) {
+    if (!table.tHead || !table.tBodies[0]) return;
+    var wrap = table.closest(".tbl-wrap");
+    var heads = arr(table.tHead.rows[0].cells).map(function (th) { return th.textContent.trim(); });
+    var rows = arr(table.tBodies[0].rows);
+    var inSource = !!table.closest("#source");
+    rows.forEach(function (tr, ri) {
+      tr.setAttribute("data-i", ri);
+      arr(tr.cells).forEach(function (td, i) {
+        var h = heads[i], txt = td.textContent.trim();
+        if (h === "ID" || (i === 0 && IDONE.test(txt))) td.classList.add("c-id");
+        if (NUM.test(h)) { td.classList.add("c-num"); if (h === "Score") td.classList.add("c-score"); return; }
+        if (h === "Title" || h === "Feature") td.classList.add("c-title");
+        if (inSource && i === 1 && heads[0] === "ID") td.classList.add("c-desc");
+        if (LONG.test(h)) { td.classList.add("c-long"); splitLines(td); }
+        if (/^Evidence\b/.test(h)) td.classList.add("c-ev");
+      });
+    });
+    var c0 = rows[0] && rows[0].cells[0];
+    if (c0 && c0.classList.contains("c-id")) table.tHead.rows[0].cells[0].classList.add("c-id");
+    arr(table.tHead.rows[0].cells).forEach(function (th, i) { if (NUM.test(heads[i])) th.classList.add("c-num"); });
+    // Numeric columns (all filled cells are numbers, percents, money or ranges) align right.
+    heads.forEach(function (h, i) {
+      var vals = rows.map(function (r) { return r.cells[i] ? r.cells[i].textContent.trim() : ""; }).filter(Boolean);
+      if (!vals.length || !vals.every(function (v) { return NUMVAL.test(v); })) return;
+      table.tHead.rows[0].cells[i].classList.add("c-r");
+      rows.forEach(function (r) { if (r.cells[i]) r.cells[i].classList.add("c-r"); });
+    });
+    // A column empty in every row is hidden; it shows again once any cell is filled.
+    heads.forEach(function (h, i) {
+      if (!rows.length || rows.some(function (r) { return r.cells[i] && r.cells[i].textContent.trim(); })) return;
+      table.tHead.rows[0].cells[i].classList.add("col-off");
+      rows.forEach(function (r) { if (r.cells[i]) r.cells[i].classList.add("col-off"); });
+    });
+
+    // Box: [filter bar] [sticky header copy] frame(wrap + edge fades)
+    var box = document.createElement("div"); box.className = "tbl-box";
+    if (heads.length <= 3) box.classList.add("narrow");
+    var frame = document.createElement("div"); frame.className = "tbl-frame";
+    wrap.parentNode.insertBefore(box, wrap);
+    box.appendChild(frame); frame.appendChild(wrap);
+    var fl = document.createElement("span"), fr = document.createElement("span");
+    fl.className = "fade l"; fr.className = "fade r"; frame.appendChild(fl); frame.appendChild(fr);
+    var B = { box: box, wrap: wrap, table: table, fl: fl, fr: fr };
+    var cap = table.caption && table.caption.textContent.trim(), h2 = null, h3 = null;
+    for (var e = box.previousElementSibling; e && !h2; e = e.previousElementSibling) {
+      if (e.tagName === "H2" || e.tagName === "SUMMARY") h2 = e.textContent.trim();
+      else if (/^H[34]$/.test(e.tagName) && !h3) h3 = e.textContent.trim();
+    }
+    if (!h2) { var sd = box.closest("details.src-doc"); if (sd) h2 = sd.querySelector("summary").textContent.trim(); }
+    var name = cap || [h2, h3].filter(Boolean).join(": ") || heads[0] || "Table";
+    labelCount[name] = (labelCount[name] || 0) + 1;
+    B.label = labelCount[name] > 1 ? name + " (" + labelCount[name] + ")" : name;
+    boxes.push(B);
+    wrap.addEventListener("scroll", function () { fades(B); if (B.float) placeFloat(B); }, { passive: true });
+
+    if (rows.length >= FLOAT_ROWS) makeFloat(B);
+    if (rows.length < MIN_ROWS) return;
+
+    // Sorting: down, up, then back to the original order.
+    var ths = arr(table.tHead.rows[0].cells);
+    ths.forEach(function (th, i) {
+      if (!heads[i]) return;
+      th.classList.add("sortable"); th.tabIndex = 0; th.title = "Sort";
+      function sortBy() {
+        var now = th.getAttribute("aria-sort");
+        var dir = now === "descending" ? "ascending" : now === "ascending" ? "" : "descending";
+        ths.forEach(function (o) { o.removeAttribute("aria-sort"); });
+        if (dir) th.setAttribute("aria-sort", dir);
+        var body = table.tBodies[0], sign = dir === "ascending" ? 1 : -1;
+        arr(body.rows).sort(function (a, b) {
+          if (!dir) return a.getAttribute("data-i") - b.getAttribute("data-i");
+          var x = a.cells[i] ? a.cells[i].textContent.trim() : "", y = b.cells[i] ? b.cells[i].textContent.trim() : "";
+          if (!x && !y) return 0; if (!x) return 1; if (!y) return -1;
+          if (/^[\d.]+$/.test(x) && /^[\d.]+$/.test(y)) return sign * (parseFloat(x) - parseFloat(y));
+          return sign * x.localeCompare(y, undefined, { numeric: true });
+        }).forEach(function (r) { body.appendChild(r); });
+        if (B.float) copyHead(B);
+      }
+      th.addEventListener("click", sortBy);
+      th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(); } });
+    });
+
+    // Filter box and row count.
+    var bar = document.createElement("div"); bar.className = "tbl-tools";
+    var input = document.createElement("input");
+    input.type = "search"; input.id = "filter-" + ti; input.placeholder = "Filter rows"; input.setAttribute("aria-label", "Filter rows");
+    var count = document.createElement("span"); count.className = "count";
+    bar.appendChild(input); bar.appendChild(count);
+    box.insertBefore(bar, frame);
+    function update() {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      rows.forEach(function (tr) { var ok = !q || tr.textContent.toLowerCase().indexOf(q) >= 0; tr.hidden = !ok; if (ok) shown++; });
+      count.textContent = q ? (shown ? shown + " of " + rows.length : "No rows match") : rows.length + " rows";
+    }
+    input.addEventListener("input", update); update();
+
+  });
+
+  // Sticky header copy, kept in step with the real one.
+  function makeFloat(B) {
+    var float = document.createElement("div"); float.className = "thead-float"; float.setAttribute("aria-hidden", "true");
+    var inner = document.createElement("div"); inner.className = "in";
+    var ft = document.createElement("table"); inner.appendChild(ft); float.appendChild(inner);
+    B.box.insertBefore(float, B.wrap.parentNode);
+    B.float = float; B.inner = inner; B.ft = ft;
+    copyHead(B);
+    ft.addEventListener("click", function (e) {
+      var th = e.target.closest("th"); if (!th) return;
+      var i = arr(th.parentNode.cells).indexOf(th), real = B.table.tHead.rows[0].cells[i];
+      if (real && real.classList.contains("sortable")) real.click();
+    });
+    if (window.ResizeObserver) new ResizeObserver(function () { sizeFloat(B); }).observe(B.table);
+  }
+
+  function copyHead(B) {
+    B.ft.textContent = ""; B.ft.appendChild(B.table.tHead.cloneNode(true));
+    arr(B.ft.querySelectorAll("[tabindex]")).forEach(function (x) { x.removeAttribute("tabindex"); });
+    sizeFloat(B);
+  }
+  function sizeFloat(B) {
+    if (!B.float || !B.table.offsetWidth) return;
+    var src = arr(B.table.tHead.rows[0].cells), dst = arr(B.ft.tHead.rows[0].cells);
+    src.forEach(function (th, i) { var w = th.getBoundingClientRect().width + "px"; dst[i].style.width = w; dst[i].style.minWidth = w; dst[i].style.maxWidth = w; });
+    B.ft.style.width = B.table.getBoundingClientRect().width + "px";
+    B.inner.style.width = B.wrap.clientWidth + "px";
+    B.box.style.setProperty("--thh", B.table.tHead.getBoundingClientRect().height + "px");
+    placeFloat(B); fades(B);
+  }
+  function placeFloat(B) {
+    var x = B.wrap.scrollLeft;
+    B.ft.style.transform = "translateX(" + (-x) + "px)";
+    var first = B.ft.tHead.rows[0].cells[0];
+    if (first && first.classList.contains("c-id")) first.style.transform = "translateX(" + x + "px)";
+  }
+  function fades(B) {
+    var w = B.wrap, over = w.scrollWidth - w.clientWidth > 1;
+    if (over) { w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", B.label + " table"); }
+    else { w.removeAttribute("tabindex"); w.removeAttribute("role"); w.removeAttribute("aria-label"); }
+    B.fl.classList.toggle("on", over && w.scrollLeft > 1);
+    B.fr.classList.toggle("on", over && w.scrollLeft < w.scrollWidth - w.clientWidth - 1);
+  }
+  function floatCheck() {
+    var a = arts[cur.art]; if (!a) return;
+    var s = stickPx(a);
+    boxes.forEach(function (B) {
+      if (!B.float || !a.contains(B.box) || !B.table.offsetWidth) return;
+      var hr = B.table.tHead.getBoundingClientRect(), tb = B.table.getBoundingClientRect();
+      B.float.classList.toggle("on", hr.top < s && tb.bottom - hr.height > s);
+    });
+  }
+  function syncTables() { boxes.forEach(function (B) { if (B.table.offsetWidth) { if (B.float) sizeFloat(B); else fades(B); } }); }
+
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { ticking = false; if (cur.art) pos[key(cur.art, cur.tab)] = window.pageYOffset; floatCheck(); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { syncTables(); floatCheck(); });
+
+  linkIds(document.querySelector(".content"));
+  sel.addEventListener("change", function () { remember(); location.hash = sel.value; });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
