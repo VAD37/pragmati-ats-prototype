@@ -53,7 +53,12 @@ async function flow(card, theme, lang) {
     expect(await count() === count0, `the count on the job (${count0}) equals the server's`);
     // clear the shortlist through the screen, then add three
     await need('take everyone off the shortlist', async () => {
-      for (let i = 0; i < 60 && (await p.locator('.cv-sl.on').count()) > 0; i++) { await p.locator('.cv-sl.on').first().click(); await sleep(250); }
+      for (let i = 0; i < 60 && (await p.locator('.cv-sl.on').count()) > 0; i++) {
+        const before = await count();
+        await p.locator('.cv-sl.on').first().click();
+        // wait for the server's answer to show before the next click (a slow server)
+        await p.waitForFunction((/** @type {number} */ n) => Number(document.querySelector('.sb-count b')?.textContent) === n - 1, before, { timeout: 20000 });
+      }
       if ((await p.locator('.cv-sl.on').count()) > 0) throw new Error('still on');
       if ((await count()) !== 0) throw new Error('count ' + (await count()));
     });
@@ -63,8 +68,11 @@ async function flow(card, theme, lang) {
         const btn = p.locator('.cv-sl:not(.on)').nth(i);
         names.push(await btn.getAttribute('aria-label'));
       }
-      for (let i = 0; i < 3; i++) { await p.locator('.cv-sl:not(.on)').first().click(); await sleep(350); }
-      await p.waitForFunction(() => document.querySelector('.sb-count b')?.textContent === '3', null, { timeout: 8000 });
+      for (let i = 0; i < 3; i++) {
+        await p.locator('.cv-sl:not(.on)').first().click();
+        // one at a time: a slow server (the Pi) is still answering the last click
+        await p.waitForFunction((/** @type {number} */ n) => document.querySelector('.sb-count b')?.textContent === String(n), i + 1, { timeout: 20000 });
+      }
       return names;
     });
     const srv = (await api('GET', `/api/jobs/${job.id}/applications?shortlisted=true&limit=50`)).body.items;
