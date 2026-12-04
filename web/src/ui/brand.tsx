@@ -26,26 +26,37 @@ export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: s
   );
 }
 
-// ---------- words for units: from the unit's own kind ----------
-const UNIT_WORD: Record<string, [string, string]> = {
-  branch: ['branch', 'branches'],
-  head_office: ['department', 'departments'],
-  pod: ['client pod', 'client pods'],
+// ---------- words for units: from the client's data (unit.kind_label), never a word list in code ----------
+/** The word for one unit, or several of the same kind. Without a label, the kind as the server sent it. */
+export function unitWord(u: Unit | undefined, n = 1) {
+  if (!u) return n === 1 ? 'unit' : 'units';
+  const one = u.kind_label || u.kind.replace(/_/g, ' ');
+  if (n === 1) return one;
+  return u.kind_label_plural || (/(s|x|ch|sh)$/.test(one) ? `${one}es` : `${one}s`);
+}
+/** One unit of each kind, in the order they first appear. */
+const byKind = (units: Unit[]) => {
+  const m = new Map<string, { u: Unit; n: number }>();
+  for (const u of units) {
+    const e = m.get(u.kind);
+    if (e) e.n++;
+    else m.set(u.kind, { u, n: 1 });
+  }
+  return [...m.values()];
 };
-export const unitWord = (kind: string | undefined, n = 1) => {
-  const w = UNIT_WORD[kind || ''] || ['unit', 'units'];
-  return n === 1 ? w[0] : w[1];
-};
-/** "Thu Duc Transaction Office", or "3 branches and 3 departments". */
+/** "Thu Duc Transaction Office", or "2 branches and 4 departments". */
 export function unitsLine(units: Unit[]) {
   if (units.length === 1) return units[0].name;
-  const by = new Map<string, number>();
-  for (const u of units) by.set(u.kind, (by.get(u.kind) || 0) + 1);
-  return [...by].map(([k, n]) => `${n} ${unitWord(k, n)}`).join(' and ');
+  return byKind(units)
+    .map(({ u, n }) => `${n} ${unitWord(u, n)}`)
+    .join(' and ');
+}
+/** Plural words for all kinds: "Branches and departments". */
+export function unitsTitle(units: Unit[]) {
+  return cap(byKind(units).map(({ u }) => unitWord(u, 2)).join(' and '));
 }
 /** The label for a field that picks one of these units: "Branch or department", "Client pod". */
 export function unitLabel(units: Unit[]) {
-  const kinds = [...new Set(units.map((u) => u.kind))];
-  const s = kinds.map((k) => unitWord(k)).join(' or ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return cap(byKind(units).map(({ u }) => unitWord(u)).join(' or '));
 }
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

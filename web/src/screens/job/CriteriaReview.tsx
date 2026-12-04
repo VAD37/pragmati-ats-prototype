@@ -120,7 +120,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           <>
             <span className="dot running" />
             <span>
-              <b>The AI is drafting the criteria from the {job.made_from === 'file' ? 'file' : 'job text'}.</b> About a minute. Next, you check each line and confirm.
+              <b>The AI is drafting the criteria from the {job.made_from === 'file' ? 'file' : 'job text'}.</b> This page updates by itself. Next, you check each line and confirm.
             </span>
           </>
         ) : failed ? (

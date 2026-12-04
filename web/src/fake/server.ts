@@ -36,10 +36,15 @@ const BRAND: Record<string, { accent: string; logo: string; hr_system: boolean }
   ten_carbon_bank: { accent: '#1F6F5C', logo: 'carbon_bank', hr_system: true },
   ten_silico_vn: { accent: '#3B5BDB', logo: 'silico', hr_system: false },
 };
+// The client's own word for each unit kind, as the back end is asked to send it (unit.kind_label, kind_label_plural).
+const KIND_LABEL: Record<string, [string, string]> = { branch: ['branch', 'branches'], head_office: ['department', 'departments'], pod: ['client pod', 'client pods'] };
 const unitKind = (ck: string, name: string) => (ck === 'ten_silico_vn' ? 'pod' : /Branch|Transaction Office/.test(name) ? 'branch' : 'head_office');
 for (const x of D.users) {
   Object.assign(x.session.client, BRAND[x.client_key]);
-  for (const un of x.session.units) un.kind = unitKind(x.client_key, un.name);
+  for (const un of x.session.units) {
+    un.kind = unitKind(x.client_key, un.name);
+    [un.kind_label, un.kind_label_plural] = KIND_LABEL[un.kind];
+  }
 }
 // One demo lead per client (users.json, type demo_lead): every unit, every pay band, every action.
 for (const ck of Object.keys(BRAND)) {
@@ -51,13 +56,12 @@ for (const ck of Object.keys(BRAND)) {
   lead.session.user = { ...lead.session.user, code: lead.code, name, title: lead.title };
   D.users.unshift(lead);
 }
-const WORD: Record<string, [string, string]> = { branch: ['branch', 'branches'], head_office: ['department', 'departments'], pod: ['client pod', 'client pods'] };
 function canLine(x: any): string {
   const all = D.users.filter((y: any) => y.client_key === x.client_key).reduce((m: number, y: any) => Math.max(m, y.unit_keys.length), 0);
   const us = x.session.units;
-  const kinds = [...new Set(us.map((un: any) => un.kind))] as string[];
+  const kinds = [...new Set(us.map((un: any) => un.kind_label))] as string[];
   // DONE 68: the line says what data the person sees, not which buttons they get.
-  const sees = us.length >= all ? `Sees every ${kinds.map((k) => WORD[k][0]).join(' and ')}` : `Sees only ${us.map((un: any) => un.name).join(', ')}`;
+  const sees = us.length >= all ? `Sees every ${kinds.join(' and ')}` : `Sees only ${us.map((un: any) => un.name).join(', ')}`;
   const maxBand = D.users.filter((y: any) => y.client_key === x.client_key && y.pay_bands).reduce((m: number, y: any) => Math.max(m, y.pay_bands.length), 0);
   if (!x.pay_bands) return `${sees}.`;
   return x.pay_bands.length >= maxBand ? `${sees}, and people in every pay band.` : `${sees}; cannot see people above the ${x.session.pay_top} pay band.`;
@@ -164,6 +168,8 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     return ok(page(js.map((j: any) => ({ ...strip(j), criteria: [] })), q));
   }
   if (p === '/jobs' && method === 'POST') {
+    // The client's module (app/modules): a client with an HR system fills a budgeted position with every job.
+    if (user.session.client.hr_system && !body.hr_position_id) return err(422, 'bad_request', 'Pick the budgeted position this job fills.');
     const unit = user.session.units.find((x: any) => x.id === body.unit_id);
     if (!unit) return err(422, 'bad_request', 'The unit is missing or in the wrong form. Fix it and try again.');
     const unitKey = user.unit_keys[user.session.units.indexOf(unit)];

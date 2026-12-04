@@ -84,7 +84,7 @@ export function SignIn() {
                 </GlowGroup>
                 <details className="roles">
                   <summary>See it as another role</summary>
-                  <p className="muted">Everyone can do every step. These people see less data: use them to show the limits of one branch, one client pod or a pay band.</p>
+                  <p className="muted">Everyone can do every step. These people see less data: use them to show a narrower view: fewer units, or a pay-band limit.</p>
                   <div className="roles-cols">
                     {clients.map((c) => (
                       <section key={c.name} aria-label={c.name} className="branded" style={brandVars(c.brand)}>

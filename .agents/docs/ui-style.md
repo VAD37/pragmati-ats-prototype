@@ -19,7 +19,7 @@ Text contrast 5:1 or better on every surface; hints are #4f5b67 (6.6:1 on white)
 
 ## Motion
 
-Each pattern below explains a change. Each lasts 150 to 400 ms and never blocks a click.
+Each pattern below explains a change and never blocks a click. One-shot changes last 150 to 400 ms. Three ambient loops run longer, only while something runs or loads: the running-stage stripes (900 ms), the running dot pulse (1.6 s) and the loading shimmer (1.4 s).
 All of it is off when the browser asks for reduced motion (one rule at the end of `styles.css`, and `reduced()` in the hooks).
 
 Ideas are taken from Hyperplexed's public demos. No code is copied from them.
@@ -50,5 +50,5 @@ Page content rises in once (260 ms) on each page change.
 
 ## Words
 
-Units are named from their own kind: branch, department (`head_office`), client pod. Never "team".
+Units are named with the client's own word for their kind, sent as `unit.kind_label` and `unit.kind_label_plural` (for example branch, department, client pod). Without it the screen shows the kind as sent. The front end holds no word list. Never "team".
 A unit line reads "2 branches and 4 departments" or the unit's own name.

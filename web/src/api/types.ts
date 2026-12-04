@@ -29,11 +29,13 @@ export interface Session {
   pay_top: string | null;
   idle_minutes: number;
 }
-/** kind: 'branch' | 'head_office' | 'pod' (tables.md). The screen word comes from the kind. */
+/** kind: 'branch' | 'head_office' | 'pod' (tables.md). The word on screen comes from the client's data, never from code. */
 export interface Unit {
   id: string;
   name: string;
   kind: string;
+  kind_label?: string; // gap: the client's word for this kind, for example "branch", "department", "client pod"
+  kind_label_plural?: string; // gap: its plural, for example "branches"
 }
 // gap: api.md says "the seeded users to pick from" with no shape
 export interface PickUser {

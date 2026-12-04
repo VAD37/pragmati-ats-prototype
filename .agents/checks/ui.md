@@ -21,8 +21,8 @@ Last reviewed: round 002 wave 2, the owner-feedback pass (4 Dec). Result per che
 | 9 | All screen text passes the reviewer's plain-words checks, in English and Vietnamese, with no cut-off text | Reviewer report. Fails: 0 | owner, data room 3.3 |
 | 10 | Each screen has one main action and shows only what the user needs for it. AI text is one line per item, and more opens on request | Reviewer checks 9 to 11 and user tester check 10. Fails: 0 | owner, 4 Dec |
 | 11 | Every screen shows which client it is in: the made-up logo, the client's name and its accent colour, all from session data. No client name or code in a condition in `web/src` outside `fake/`. No page or action hidden by user type | `grep -rniE "carbon\|silico\|ten_" web/src --exclude-dir=fake`: 0 hits. Screenshots of both clients | owner, `docs/feedbacks.md` 4 Dec (`DONE.md` 61, 68); `.agents/platform-core.md` |
-| 12 | Motion explains a change, lasts 150 to 400 ms, never blocks a click, and is off under reduced motion. CSS and small hooks only; script under 300 KB | Build size; the screenshot run with reduced motion; patterns in `.agents/docs/ui-style.md` | owner, `docs/feedbacks.md` 4 Dec (`DONE.md` 65) |
-| 13 | Units are named from their kind: branch, department, client pod. Never "team" | `grep -rni "team" web/src --exclude-dir=fake`: 0 hits in screen text | owner, `docs/feedbacks.md` 4 Dec |
+| 12 | Motion explains a change and never blocks a click. One-shot changes last 150 to 400 ms; three ambient loops run longer while something is running or loading (running-stage stripes 900 ms, running dot pulse 1.6 s, loading shimmer 1.4 s). All of it is off under reduced motion. CSS and small hooks only; script under 300 KB | Build size; the screenshot run with reduced motion; patterns in `.agents/docs/ui-style.md` | owner, `docs/feedbacks.md` 4 Dec (`DONE.md` 65) |
+| 13 | Units are named with the client's word for their kind (`unit.kind_label`, from data; no word list in `web/src`). Never "team" | `grep -rni "team" web/src --exclude-dir=fake`: 0 hits in screen text | owner, `docs/feedbacks.md` 4 Dec |
 
 ## Watch for
 

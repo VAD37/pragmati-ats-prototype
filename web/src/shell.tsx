@@ -17,10 +17,7 @@ export function Shell() {
       <aside className="side">
         <div className="brand">
           <Logo brand={me.client} name={me.client.name} size={44} />
-          <span>
-            <b>{me.client.name}</b>
-            <span className="by">Hiring, on Pragmati</span>
-          </span>
+          <b>{me.client.name}</b>
         </div>
         <nav className="nav" aria-label="Main">
           <NavLink to="/" end>

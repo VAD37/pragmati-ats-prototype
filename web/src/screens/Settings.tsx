@@ -1,7 +1,7 @@
 import { api } from '../api/client';
 import { useMe } from '../session';
 import { plural, useLoad } from '../ui/kit';
-import { unitLabel, unitWord } from '../ui/brand';
+import { unitLabel, unitsTitle } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
 
 // DONE 63 and 68: one Settings page, open to every signed-in user. Editing comes in a later slice;
@@ -14,8 +14,6 @@ export function Settings() {
   const templates = useLoad(() => api.templates(), []);
   const sources = useLoad(() => api.sources(), []);
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
-  const kinds = [...new Set(me.units.map((u) => u.kind))];
-  const unitsTitle = kinds.map((k) => cap(unitWord(k, 2))).join(' and ');
 
   return (
     <div className="page" style={{ maxWidth: 1000 }}>
@@ -26,7 +24,7 @@ export function Settings() {
         </div>
       </div>
       <GlowGroup className="setgrid stagger">
-        <Card title={unitsTitle} what={`Each ${unitLabel(me.units).toLowerCase()} with its manager and the people who check its shortlists.`}>
+        <Card title={unitsTitle(me.units)} what={`Each ${unitLabel(me.units).toLowerCase()} with its manager and the people who check its shortlists.`}>
           {me.units.slice(0, 6).map((u) => (
             <li key={u.id}>{u.name}</li>
           ))}
@@ -59,7 +57,6 @@ export function Settings() {
   );
 }
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Card({ title, what, children }: { title: string; what: string; children: React.ReactNode }) {
   return (
