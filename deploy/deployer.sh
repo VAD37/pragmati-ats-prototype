@@ -1,15 +1,21 @@
 #!/bin/sh
-# Runs inside the deployer container. Polls GitHub with the read-only deploy key and redeploys on change.
+# Runs inside the deployer container (uid 1000). Polls GitHub with the read-only deploy key and redeploys on change.
 set -u
 cd "$REPO_DIR"
-
-apk add --no-cache git openssh-client >/dev/null
 
 export GIT_SSH_COMMAND="ssh -i /run/secrets/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$REPO_DIR/deploy/github_known_hosts -o StrictHostKeyChecking=yes"
 git config --global --add safe.directory "$REPO_DIR"
 
 COMPOSE="docker compose --env-file .env -f deploy/compose.yml -p pragmati"
+STATUS=/tmp/status
 log() { echo "$(date -u +%FT%TZ) $*"; }
+
+# Builds run in this capped BuildKit container, not in dockerd, so a build cannot eat the host's RAM.
+BUILDER=pragmati-builder
+docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+  docker buildx create --name "$BUILDER" --driver docker-container \
+    --driver-opt memory=768m --driver-opt memory-swap=768m --driver-opt cpuset-cpus=0-2 >/dev/null
+export BUILDX_BUILDER="$BUILDER"
 
 deploy() {
   # Everything except the deployer itself, so it does not restart mid-run.
@@ -17,8 +23,13 @@ deploy() {
   # shellcheck disable=SC2086
   if $COMPOSE up -d --build --remove-orphans $services; then
     log "deployed $(git rev-parse --short HEAD)"
+    echo "ok $(git rev-parse --short HEAD)" > "$STATUS"
+    # Tidy up: old images of this project and build cache over 2 GB.
+    docker image prune -f --filter "label=com.docker.compose.project=pragmati" >/dev/null 2>&1
+    docker buildx prune -f --builder "$BUILDER" --keep-storage 2gb >/dev/null 2>&1
   else
     log "deploy FAILED at $(git rev-parse --short HEAD)"
+    echo "fail $(git rev-parse --short HEAD)" > "$STATUS"
   fi
 }
 
@@ -30,8 +41,13 @@ while :; do
     log "fetch failed: $(tail -1 /tmp/fetch.err)"; continue
   fi
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
+    changed=$(git diff --name-only HEAD FETCH_HEAD)
     git reset -q --hard FETCH_HEAD   # .env and other ignored files are kept
     log "new commit $(git rev-parse --short HEAD)"
     deploy
+    if echo "$changed" | grep -qE '^deploy/(deployer\.(sh|Dockerfile)|compose\.yml)$'; then
+      log "NOTE: deploy files changed; if the deployer itself changed, run on the node: docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d --build deployer"
+    fi
   fi
+  touch "$STATUS"   # heartbeat for the healthcheck
 done

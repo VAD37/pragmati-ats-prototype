@@ -2,15 +2,37 @@
 {
 	auto_https off
 	admin off
+	servers {
+		# Requests only arrive from cloudflared on the private Docker network; take the visitor IP from Cloudflare.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+	}
+}
+
+(common) {
+	log {
+		output stdout
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
 }
 
 http://{$PUBLIC_HOST} {
+	import common
 	# Placeholder until the app exists (Gate 2). Then: reverse_proxy /api/* api:8000 and file_server for the built front end.
 	respond "Pragmati ATS demo: not deployed yet" 200
 }
 
 # More subdomains: run scripts/cf-add-host.ps1 -Name pragmati-demo-<x>, then add a block like this:
 # http://pragmati-demo-api.vad37.com {
+# 	import common
 # 	reverse_proxy api:8000
 # }
 
