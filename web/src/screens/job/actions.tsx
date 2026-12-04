@@ -43,7 +43,7 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
       { label: 'Add a tag', disabled: true, note: later },
       'sep',
       { label: 'Download the original CV', disabled: !can('open_original'), onPick: () => downloadOriginal(row.card.cv_id) },
-      ...(me.user.role === 'admin' ? [{ label: 'Erase this person', danger: true, disabled: true, note: later } as MenuItem] : []),
+      { label: 'Erase this person', danger: true, disabled: true, note: later },
     ];
   };
 

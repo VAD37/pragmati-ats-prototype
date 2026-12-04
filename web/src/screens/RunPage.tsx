@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import type { RunItem } from '../api/types';
-import { canWrite, useMe } from '../session';
 import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, plural, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
 import { runTitle } from './Runs';
 
@@ -10,7 +9,6 @@ const STAGE_WORD: Record<string, string> = { receiving: 'Waiting', received: 'Wa
 
 export function RunPage() {
   const { id = '' } = useParams();
-  const me = useMe();
   const [stopping, setStopping] = useState(false);
   const [view, setView] = useState<'all' | 'problem'>('all');
   const [offset, setOffset] = useState(0);
@@ -52,7 +50,7 @@ export function RunPage() {
           </p>
         </div>
         <RunDot status={r.status} />
-        {running && r.kind === 'upload' && canWrite(me) && (
+        {running && r.kind === 'upload' && (
           <button className="btn" onClick={() => setStopping(true)}>
             Stop the run
           </button>
@@ -148,7 +146,7 @@ export function RunPage() {
                       </td>
                       <td className="muted">
                         {it.message || ''}
-                        {it.fail_code === 'no_name_found' && it.cv?.person_id && canWrite(me) && <NameFix item={it} onSaved={() => items.reload()} />}
+                        {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
                       </td>
                     </tr>
                   ))}

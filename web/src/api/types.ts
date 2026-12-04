@@ -17,12 +17,23 @@ export interface SessionUser {
   role: Role;
   title?: string; // gap: the user's job title, shown in the shell
 }
+/** How a client looks on screen: data from the client's settings (`brand`), never chosen in code. */
+export interface Brand {
+  accent?: string | null; // a hex colour, for example "#1F6F5C"
+  logo?: string | null; // a logo key: the file web/public/brands/<logo>.svg
+}
 export interface Session {
   user: SessionUser;
-  client: { code: string; name: string; next_stage_label: string; link_levels: string[] };
-  units: { id: string; name: string; kind: string }[];
+  client: { code: string; name: string; next_stage_label: string; link_levels: string[]; hr_system?: boolean } & Brand; // gap: hr_system
+  units: Unit[];
   pay_top: string | null;
   idle_minutes: number;
+}
+/** kind: 'branch' | 'head_office' | 'pod' (tables.md). The screen word comes from the kind. */
+export interface Unit {
+  id: string;
+  name: string;
+  kind: string;
 }
 // gap: api.md says "the seeded users to pick from" with no shape
 export interface PickUser {
@@ -30,7 +41,9 @@ export interface PickUser {
   name: string;
   role: Role;
   title: string;
-  client: { code: string; name: string };
+  client: { code: string; name: string } & Brand; // gap: accent and logo on the sign-in list
+  primary?: boolean; // the client's demo lead: one click on the sign-in page
+  can?: string; // one plain line: what this person sees and may do
 }
 
 export interface Named {
@@ -42,6 +55,8 @@ export interface Template {
   title: string;
   level: string;
   criteria_count: number;
+  pay_band?: string | null;
+  criteria?: { must: boolean; kind: string; tag: string; level: string | number | null; text: string }[];
 }
 // gap: api.md names the route but not the shape
 export interface HrPosition {

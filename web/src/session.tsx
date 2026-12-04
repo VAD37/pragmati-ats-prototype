@@ -47,4 +47,5 @@ export function RequireSession({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export const canWrite = (s: Session) => s.user.role !== 'manager';
+// DONE 68: one kind of staff user. No page, menu entry or action is hidden by user type;
+// what differs between people is only the data they see, and the server decides that.

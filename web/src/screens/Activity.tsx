@@ -12,7 +12,7 @@ const STAGE_OPTS = [
   { k: 'screened', label: 'Screened' },
 ];
 const FAIL: Record<string, string> = { empty_file: 'the file is empty', wrong_type: 'not a PDF or Word file', cut_off_pdf: 'the PDF is cut off' };
-const BLOCK: Record<string, string> = { pay_band: 'pay band', fence: 'another pod', unit: 'another team' };
+const BLOCK: Record<string, string> = { pay_band: 'pay band', fence: 'another pod', unit: 'another branch or department' };
 const ROLE: Record<string, string> = { recruiter: 'Recruiter', manager: 'Manager', admin: 'Admin', jobs: 'System', ai: 'AI', bank_manager: 'Bank manager', client_manager: 'Client manager' };
 
 function hidden(d: Record<string, unknown>) {
@@ -96,7 +96,7 @@ export function Activity() {
       <div className="head">
         <div className="grow">
           <h1>Activity log</h1>
-          <p className="muted">Every step, as it happened. Only your client and teams. No personal detail is stored here.</p>
+          <p className="muted">Every step, as it happened. Only what you are allowed to see. No personal detail is stored here.</p>
         </div>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>

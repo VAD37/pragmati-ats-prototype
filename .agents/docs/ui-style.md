@@ -1,0 +1,54 @@
+Agent draft.
+
+# UI style note
+
+Written by the UI owner, round 002 wave 2, from the owner's feedback of 4 Dec (`docs/feedbacks.md`; `DONE.md` defaults 60, 61, 65, 66, 68). Code: `web/src/styles.css`, `web/src/ui/brand.tsx`, `web/src/ui/motion.tsx`.
+
+## Where am I: the client's look
+
+The client's accent colour and logo come from the session (`client.accent`, `client.logo`; the client's `brand` settings row). No screen branches on a client.
+The accent is set once as `--brand` on a `.branded` wrapper; the action colour, its hover and soft tints, the sidebar and a 4 px line on top of every page are mixed from it.
+
+Logos are made-up SVG files, `web/public/brands/<logo key>.svg`. No real brand is drawn.
+With no logo key, a tile with the client's first letter in its accent colour stands in.
+
+## Reading
+
+Body text 16 px, nothing a user must read under 14 px (`--fs-xs` and `--fs-s` are both 14 px). Measured per screen by `.agents/local/ui2/shots2.mjs`.
+Text contrast 5:1 or better on every surface; hints are #4f5b67 (6.6:1 on white). The only smaller glyphs are the ✓ ½ ✕ ? marks, which are icons with a text label beside them.
+
+## Motion
+
+Each pattern below explains a change. Each lasts 150 to 400 ms and never blocks a click.
+All of it is off when the browser asks for reduced motion (one rule at the end of `styles.css`, and `reduced()` in the hooks).
+
+Ideas are taken from Hyperplexed's public demos. No code is copied from them.
+
+**Pointer glow.** Cards in a `GlowGroup` get a soft light, and a lit rim, that follow the pointer, in the client's colour.
+One pointer listener per group writes `--mx` and `--my`; CSS draws two radial gradients. Used on the sign-in cards, the Home numbers, templates, HR positions and Settings.
+
+**Staggered arrival.** Items of a list with class `stagger` rise 8 px and fade in, 24 ms apart, 280 ms each, ten steps at most.
+Only items that are new to the list move, so a filter shows which rows arrived. Used on jobs, CV rows, criteria, the Home list and templates.
+
+**Numbers that tick up.** `<Num value>` counts from its last value to the new one in 400 ms with an ease-out.
+It shows a change in a count: the Home numbers, the fit strip on a job, the stage counts of a run.
+
+**Row that flashes, chip that flips.** After a move or a decision, the CV row flashes the client's tint once (400 ms) and the changed chip flips in (300 ms).
+`useChanged(value)` is true for 600 ms after the value changes, never on first render.
+
+**A run that feels alive.** The running stage is marked, its bar is striped and the stripes move; the bars grow to their new width in 400 ms; the running dot pulses.
+The motion stops the moment the run ends, so a still bar means nothing is moving.
+
+**A sign-in with character.** Two large client cards on a dotted canvas, each with its logo, a large faded copy of the logo that turns on hover, a bar that fills, and the pointer glow.
+They arrive 70 ms apart. One click opens the client as its demo lead.
+
+**Steps of a new job.** Make the job, confirm criteria, upload CVs, see who fits: a strip of four steps; the current one pops in.
+Under it, one line says what happens next. A new job is marked "New" in the jobs list for the rest of the tab.
+
+**Small answers.** Buttons press down 1 px; menus and dialogs scale in from 98% (160 to 220 ms); toasts slide up; the active menu item grows its marker.
+Page content rises in once (260 ms) on each page change.
+
+## Words
+
+Units are named from their own kind: branch, department (`head_office`), client pod. Never "team".
+A unit line reads "2 branches and 4 departments" or the unit's own name.

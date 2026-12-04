@@ -1,41 +1,54 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
+import type { Template } from '../api/types';
 import { useMe } from '../session';
-import { useLoad } from '../ui/kit';
+import { plural, toast, useLoad } from '../ui/kit';
+import { unitLabel } from '../ui/brand';
+import { GlowGroup } from '../ui/motion';
+import { JobSteps, markNew } from './job/steps';
 
-type From = 'template' | 'text' | 'file';
+// DONE 66: "New job" offers the templates by name, a pasted text, or the HR position (when the client has one).
+// After "Create job" the user lands on the job's page. Every step says in one line what happens next.
+
+type From = 'template' | 'text' | 'file' | 'hr';
 
 export function NewJob() {
   const me = useMe();
   const nav = useNavigate();
   const templates = useLoad(() => api.templates(), []);
-  const positions = useLoad(() => api.hrPositions(), []);
+  const hrOn = me.client.hr_system !== false;
+  const positions = useLoad(() => (hrOn ? api.hrPositions() : Promise.resolve({ items: [], total: 0 })), [hrOn]);
   const [from, setFrom] = useState<From>('template');
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [unit, setUnit] = useState(me.units.length === 1 ? me.units[0].id : '');
   const [pos, setPos] = useState('');
+  const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const tplList = templates.data?.items || [];
   const posList = positions.data?.items || [];
-  const hasHr = posList.length > 0;
-  const position = posList.find((p) => p.id === pos);
+  const hasHr = hrOn && posList.length > 0;
+  const position = from === 'hr' ? posList.find((p) => p.id === pos) : undefined;
   const unitId = position ? position.unit_id : unit;
+  const chosen = tplList.find((t) => t.id === tpl);
+  // What the job is made from, as the API names it.
+  const made: 'template' | 'text' | 'file' = from === 'hr' ? posFrom : from;
 
   const missing = useMemo(() => {
     const m: string[] = [];
-    if (hasHr && !pos) m.push('position');
-    if (!hasHr && !unitId) m.push('team');
-    if (from === 'template' && !tpl) m.push('template');
-    if (from === 'text' && text.trim().length < 40) m.push('text');
-    if (from === 'file' && !file) m.push('file');
+    if (from === 'hr' && !pos) m.push('position');
+    if (from !== 'hr' && !unitId) m.push('unit');
+    if (made === 'template' && !tpl) m.push('template');
+    if (made === 'text' && text.trim().length < 40) m.push('text');
+    if (made === 'file' && !file) m.push('file');
     return m;
-  }, [hasHr, pos, unitId, from, tpl, text, file]);
+  }, [from, pos, unitId, made, tpl, text, file]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,14 +58,16 @@ export function NewJob() {
     setError(null);
     try {
       const job = await api.makeJob({
-        made_from: from,
-        template_id: from === 'template' ? tpl : undefined,
-        text: from === 'text' ? text : undefined,
+        made_from: made,
+        template_id: made === 'template' ? tpl : undefined,
+        text: made === 'text' ? text : undefined,
         unit_id: unitId,
         hr_position_id: position?.id,
-        title: position && from !== 'template' ? position.title : undefined,
+        title: position ? position.title : undefined,
       });
-      if (from === 'file' && file) await api.jobFile(job.id, file);
+      if (made === 'file' && file) await api.jobFile(job.id, file);
+      markNew(job.id);
+      toast(`Job made: ${job.title}`);
       nav(`/jobs/${job.id}`);
     } catch (e) {
       setError(e instanceof HttpError ? e.message : 'The job was not saved. Try again.');
@@ -61,38 +76,46 @@ export function NewJob() {
   };
 
   const bad = (k: string) => tried && missing.includes(k);
-  const action = from === 'template' ? 'Make the job' : 'Make the job and draft criteria';
+  const next = nextLine(made, chosen, !!position);
 
   return (
-    <div className="page" style={{ maxWidth: 760 }}>
+    <div className="page" style={{ maxWidth: 940 }}>
       <div className="head">
         <div className="grow">
           <Link className="crumb" to="/jobs">
             Jobs
           </Link>
           <h1>New job</h1>
-          <p className="muted">You check the criteria before any CV is screened.</p>
         </div>
       </div>
+      <JobSteps now={0} />
+
       <form className="panel panel-pad stack" onSubmit={submit} noValidate>
-        {hasHr ? (
-          <label className="field">
-            <span>Budgeted position</span>
-            <select className={`input${bad('position') ? ' bad' : ''}`} value={pos} onChange={(e) => setPos(e.target.value)}>
-              <option value="">Pick a position</option>
-              {posList.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}, {p.id} ({p.open} open)
-                </option>
-              ))}
-            </select>
-            {position && <div className="field-msg">Team: {me.units.find((u) => u.id === position.unit_id)?.name}</div>}
-            {bad('position') && <div className="field-msg bad">Pick the position this job fills.</div>}
-          </label>
-        ) : (
-          <label className="field">
-            <span>{me.units[0]?.kind === 'pod' ? 'Client pod' : 'Team'}</span>
-            <select className={`input${bad('team') ? ' bad' : ''}`} value={unit} onChange={(e) => setUnit(e.target.value)}>
+        <div>
+          <span className="field-label">Start from</span>
+          <div className="from-tiles" role="group" aria-label="Start from">
+            <button type="button" className="from-tile" aria-pressed={from === 'template'} onClick={() => setFrom('template')}>
+              <b>A template</b>
+              <span>{templates.data ? plural(tplList.length, 'saved job') : 'Loading'}, with criteria ready</span>
+            </button>
+            <button type="button" className="from-tile" aria-pressed={from === 'text' || from === 'file'} onClick={() => setFrom('text')}>
+              <b>Pasted text</b>
+              <span>The AI drafts the criteria from it</span>
+            </button>
+            {hasHr && (
+              <button type="button" className="from-tile" aria-pressed={from === 'hr'} onClick={() => setFrom('hr')}>
+                <b>An HR position</b>
+                <span>{plural(posList.length, 'budgeted position')} in the HR system</span>
+              </button>
+            )}
+          </div>
+          {positions.error && hrOn && <p className="field-msg">The HR system is not answering, so its positions are not shown. Templates and pasted text still work.</p>}
+        </div>
+
+        {from !== 'hr' && me.units.length > 1 && (
+          <label className="field" style={{ maxWidth: 520 }}>
+            <span>{unitLabel(me.units)}</span>
+            <select className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => setUnit(e.target.value)}>
               <option value="">Pick one</option>
               {me.units.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -100,50 +123,96 @@ export function NewJob() {
                 </option>
               ))}
             </select>
-            {bad('team') && <div className="field-msg bad">Pick who this job is for.</div>}
+            {bad('unit') && <div className="field-msg bad">Pick who this job is for.</div>}
           </label>
         )}
 
-        <div>
-          <span className="field-label">Start from</span>
-          <div className="seg" role="group" aria-label="Start from">
-            <button type="button" aria-pressed={from === 'template'} onClick={() => setFrom('template')}>
-              A saved job
-            </button>
-            <button type="button" aria-pressed={from === 'text'} onClick={() => setFrom('text')}>
-              Pasted text
-            </button>
-            <button type="button" aria-pressed={from === 'file'} onClick={() => setFrom('file')}>
-              A file
-            </button>
+        {from === 'hr' && (
+          <div>
+            <span className="field-label">Which position does this job fill?</span>
+            <GlowGroup as="ul" className="tplcards stagger">
+              {posList.map((p) => (
+                <li key={p.id}>
+                  <button type="button" className="tplcard glow" aria-pressed={pos === p.id} onClick={() => setPos(p.id)}>
+                    <b>{p.title}</b>
+                    <span className="meta">
+                      {me.units.find((u) => u.id === p.unit_id)?.name}. Grade {p.grade}, {p.open} open
+                    </span>
+                    <span className="pick">{pos === p.id ? 'Picked' : 'Pick this position'}</span>
+                  </button>
+                </li>
+              ))}
+            </GlowGroup>
+            {bad('position') && <div className="field-msg bad">Pick the position this job fills.</div>}
+            {position && (
+              <div style={{ marginTop: 14 }}>
+                <span className="field-label">Where do its criteria come from?</span>
+                <div className="seg" role="group" aria-label="Criteria from">
+                  <button type="button" aria-pressed={posFrom === 'template'} onClick={() => setPosFrom('template')}>
+                    A template
+                  </button>
+                  <button type="button" aria-pressed={posFrom === 'text'} onClick={() => setPosFrom('text')}>
+                    Pasted text
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-
-        {from === 'template' && (
-          <fieldset className="tpls" aria-label="Saved jobs">
-            {(templates.data?.items || []).map((t) => (
-              <label key={t.id} className={`tpl${tpl === t.id ? ' on' : ''}`}>
-                <input type="radio" name="tpl" value={t.id} checked={tpl === t.id} onChange={() => setTpl(t.id)} />
-                <span className="grow">
-                  <b>{t.title}</b>
-                  <span className="hint">
-                    {t.level}, {t.criteria_count} criteria
-                  </span>
-                </span>
-              </label>
-            ))}
-            {templates.data && !templates.data.items.length && <p className="muted">No saved jobs yet. Paste the text or upload a file.</p>}
-            {bad('template') && <div className="field-msg bad">Pick a saved job.</div>}
-          </fieldset>
         )}
-        {from === 'text' && (
+
+        {made === 'template' && (from !== 'hr' || position) && (
+          <div>
+            <span className="field-label">Pick a template</span>
+            {templates.data && !tplList.length ? (
+              <p className="muted">No templates yet. Paste the job text instead.</p>
+            ) : (
+              <GlowGroup as="ul" className="tplcards stagger">
+                {tplList.map((t) => (
+                  <li key={t.id}>
+                    <button type="button" className="tplcard glow" aria-pressed={tpl === t.id} onClick={() => setTpl(t.id)}>
+                      <b>{t.title}</b>
+                      <span className="meta">
+                        {t.level ? `${cap(t.level)}, ` : ''}
+                        {plural(t.criteria_count, 'criterion', 'criteria')}
+                      </span>
+                      {t.criteria && t.criteria.length > 0 && (
+                        <ul>
+                          {t.criteria
+                            .filter((c) => c.must)
+                            .slice(0, 3)
+                            .map((c, i) => (
+                              <li key={i}>{c.text}</li>
+                            ))}
+                        </ul>
+                      )}
+                      <span className="pick">{tpl === t.id ? 'Picked' : 'Use this template'}</span>
+                    </button>
+                  </li>
+                ))}
+              </GlowGroup>
+            )}
+            {bad('template') && <div className="field-msg bad">Pick a template.</div>}
+          </div>
+        )}
+
+        {made === 'text' && (from !== 'hr' || position) && (
           <label className="field">
             <span>Job text</span>
-            <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={10} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the job description here, in English or Vietnamese." />
-            <div className={`field-msg${bad('text') ? ' bad' : ''}`}>{bad('text') ? 'Paste the whole job text: at least a few lines.' : 'The AI drafts the criteria in about a minute. Pay is never sent to it.'}</div>
+            <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the job description here, in English or Vietnamese." />
+            <div className={`field-msg${bad('text') ? ' bad' : ''}`}>
+              {bad('text') ? 'Paste the whole job text: at least a few lines.' : 'Pay is never sent to the AI.'}
+              {from === 'text' && (
+                <>
+                  {' '}
+                  <button type="button" className="linkbtn" onClick={() => setFrom('file')}>
+                    Upload a file instead
+                  </button>
+                </>
+              )}
+            </div>
           </label>
         )}
-        {from === 'file' && (
+        {made === 'file' && (
           <div>
             <span className="field-label">Job file</span>
             <div className={`drop small${bad('file') ? ' bad' : ''}`}>
@@ -152,6 +221,9 @@ export function NewJob() {
                 Choose a file
               </label>
               <span className={file ? '' : 'hint'}>{file ? file.name : 'PDF, Word or text, 10 MB at most'}</span>
+              <button type="button" className="linkbtn" style={{ marginLeft: 'auto' }} onClick={() => setFrom('text')}>
+                Paste text instead
+              </button>
             </div>
             {bad('file') && <div className="field-msg bad">Choose the job file.</div>}
           </div>
@@ -162,15 +234,26 @@ export function NewJob() {
             {error}
           </div>
         )}
-        <div className="row" style={{ justifyContent: 'flex-end', paddingTop: 4 }}>
+        <div className="row" style={{ paddingTop: 4 }}>
+          <p className="grow muted" aria-live="polite">
+            {next}
+          </p>
           <Link className="btn ghost" to="/jobs">
             Cancel
           </Link>
           <button className="btn primary" disabled={busy}>
-            {busy ? 'Saving' : action}
+            {busy ? 'Creating' : 'Create job'}
           </button>
         </div>
       </form>
     </div>
   );
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function nextLine(made: 'template' | 'text' | 'file', t: Template | undefined, hr: boolean) {
+  const fill = hr ? 'The job fills this position. ' : '';
+  if (made === 'template') return t ? `${fill}Next: the job opens with this template's ${t.criteria_count} criteria for you to check.` : 'Pick a template. Next, you check its criteria.';
+  return `${fill}Next: the AI drafts the criteria in about a minute, and you check them.`;
 }

@@ -2,17 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
-import { canWrite, useMe } from '../../session';
 import { BAND_HINT, BandChip, DECISION_LABEL, Empty, Failed, Loading, Mark, Pager, Track, ago, plural, toast, useLoad, usePoll, usdSmall } from '../../ui/kit';
 import { QuickLookPanel } from './QuickLook';
 import { useCvActions } from './actions';
+import { JobSteps } from './steps';
+import { Num, stagger, useChanged } from '../../ui/motion';
 
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
 
 export function Screened({ job }: { job: Job }) {
-  const me = useMe();
-  const writer = canWrite(me);
   const [f, setF] = useState<AppQuery>({ sort: 'best_first' });
   const [offset, setOffset] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -88,9 +87,9 @@ export function Screened({ job }: { job: Job }) {
             {job.counts.by_source.length > 0 && <>. From {job.counts.by_source.map((s) => `${s.name} ${s.count}`).join(', ')}</>}
           </p>
         </div>
-        {writer && job.status === 'confirmed' && (
+        {job.status === 'confirmed' && (
           <Link className={`btn${totalCvs ? '' : ' primary'}`} to={`/jobs/${job.id}/upload`}>
-            Add CVs
+            Upload CVs
           </Link>
         )}
       </div>
@@ -116,20 +115,28 @@ export function Screened({ job }: { job: Job }) {
       ) : !rows || !meta ? (
         <Loading rows={8} />
       ) : totalCvs === 0 && !liveRun ? (
-        <Empty title="No CVs on this job yet." action={writer ? <Link className="btn primary" to={`/jobs/${job.id}/upload`}>Add CVs</Link> : undefined}>
-          Upload CV files or a ZIP. Each CV is read, its identity hidden, then screened against the criteria.
-        </Empty>
+        <>
+          <JobSteps now={2} />
+          <div className="nextline" role="status">
+            <span>
+              <b>Next: upload CVs.</b> Each CV is read, its identity hidden, then screened against the {plural(job.criteria.length, 'criterion', 'criteria')} you confirmed.
+            </span>
+          </div>
+          <Empty title="No CVs on this job yet." action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}>Upload CVs</Link>}>
+            Upload CV files or a ZIP, from one source at a time.
+          </Empty>
+        </>
       ) : (
         <>
           <div className="row" style={{ marginBottom: 8, alignItems: 'stretch' }}>
             <div className="bandbar" role="group" aria-label="Show fit">
               <button className="all" aria-pressed={!f.band} onClick={() => set({ band: undefined })}>
-                <span className="n num">{totalCvs}</span>
+                <span className="n"><Num value={totalCvs} /></span>
                 <span className="l">All CVs</span>
               </button>
               {BANDS.map((b) => (
                 <button key={b} className={b} aria-pressed={f.band === b} title={BAND_HINT[b]} onClick={() => set({ band: f.band === b ? undefined : b })}>
-                  <span className="n num">{meta.bands[b]}</span>
+                  <span className="n"><Num value={meta.bands[b]} /></span>
                   <span className="l">{b === 'strong' ? 'Strong fit' : b === 'good' ? 'Good fit' : b === 'partial' ? 'Partial fit' : 'Low fit'}</span>
                 </button>
               ))}
@@ -138,11 +145,9 @@ export function Screened({ job }: { job: Job }) {
               <span className="l">AI cost added</span>
               <span className="n num">{usdSmall(meta.ai.cost_added_usd)}</span>
             </div>
-            {writer && (
-              <button className="btn small ghost" style={{ alignSelf: 'center' }} onClick={rescreen}>
-                Screen again
-              </button>
-            )}
+            <button className="btn small ghost" style={{ alignSelf: 'center' }} onClick={rescreen}>
+              Screen again
+            </button>
           </div>
           <div className="filters row wrap" role="group" aria-label="Filters">
             <select className="input" aria-label="Decision" value={f.decision || ''} onChange={(e) => set({ decision: e.target.value || undefined })}>
@@ -187,10 +192,11 @@ export function Screened({ job }: { job: Job }) {
                   </button>
                 </Empty>
               ) : (
-                <ul className="cvlist" aria-label="Screened CVs">
-                  {rows.map((r) => (
+                <ul className="cvlist stagger" aria-label="Screened CVs">
+                  {rows.map((r, i) => (
                     <CvRow
                       key={r.id}
+                      i={i}
                       r={r}
                       crit={crit}
                       on={r.id === sel}
@@ -241,12 +247,15 @@ export function summary(r: ApplicationRow, crit: Map<string, Criterion>) {
   return { must, nice, missing, partly, unchecked, niceMet };
 }
 
-function CvRow({ r, crit, on, onOpen, onMenu }: { r: ApplicationRow; crit: Map<string, Criterion>; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void }) {
+function CvRow({ r, i, crit, on, onOpen, onMenu }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void }) {
   const s = summary(r, crit);
+  // After a move or a decision, the row flashes once and the changed chip flips in.
+  const changed = useChanged(`${r.person_band}|${r.decision}`);
   const ordered = [...s.must].sort((a, b) => rank(a.result) - rank(b.result));
   return (
     <li
-      className={`cvrow${on ? ' on' : ''}${r.decision === 'reject' ? ' rejected' : ''}`}
+      className={`cvrow${on ? ' on' : ''}${r.decision === 'reject' ? ' rejected' : ''}${changed ? ' flash' : ''}`}
+      style={stagger(i)}
       onContextMenu={(e) => {
         e.preventDefault();
         onOpen();
@@ -304,7 +313,9 @@ function CvRow({ r, crit, on, onOpen, onMenu }: { r: ApplicationRow; crit: Map<s
           <>
             <span className="who-band">
               <span className="hint">You</span>
-              <BandChip band={r.person_band} person />
+              <span className="flip" key={r.person_band}>
+                <BandChip band={r.person_band} person />
+              </span>
             </span>
             <span className="who-band">
               <span className="hint">AI</span>
@@ -314,7 +325,11 @@ function CvRow({ r, crit, on, onOpen, onMenu }: { r: ApplicationRow; crit: Map<s
         ) : (
           <BandChip band={r.band} />
         )}
-        {r.decision && <span className={`dec ${r.decision}`}>{DECISION_LABEL[r.decision]}</span>}
+        {r.decision && (
+          <span className={`dec ${r.decision} flip`} key={r.decision}>
+            {DECISION_LABEL[r.decision]}
+          </span>
+        )}
       </span>
       <button
         className="btn small ghost cv-more"

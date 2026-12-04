@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Home as HomeData, Job, Run } from '../api/types';
-import { canWrite, useMe } from '../session';
+import { useMe } from '../session';
 import { Failed, Loading, Track, ago, plural, useLoad } from '../ui/kit';
 import { jobState } from './Jobs';
+import { Logo, unitsLine } from '../ui/brand';
+import { GlowGroup, Num as Count } from '../ui/motion';
 
 export function Home() {
   const me = useMe();
@@ -21,26 +23,23 @@ export function Home() {
   return (
     <div className="page">
       <div className="head">
+        <Logo brand={me.client} name={me.client.name} size={52} />
         <div className="grow">
           <h1>{me.client.name}</h1>
-          <p className="muted">
-            {me.units.length === 1 ? me.units[0].name : `${me.units.length} ${me.units[0]?.kind === 'pod' ? 'pods' : 'teams'}`}
-          </p>
+          <p className="muted">{unitsLine(me.units)}</p>
         </div>
-        {canWrite(me) && (
-          <Link className="btn" to="/jobs/new">
-            New job
-          </Link>
-        )}
+        <Link className="btn primary" to="/jobs/new">
+          New job
+        </Link>
       </div>
 
-      <div className="ledger" role="list" aria-label="Numbers">
+      <GlowGroup className="ledger stagger" style={{}}>
         <Num label="CVs held" n={h.cvs_held} to="/cvs" />
         <Num label="Jobs open" n={h.jobs_open} to="/jobs" />
         <Num label="Runs in progress" n={h.runs_running} to="/runs" />
         <Num label="Links waiting" n={h.links_waiting} later="Comes with sharing" />
         <Num label="Answers for you" n={h.answers_waiting} later="Comes with sharing" />
-      </div>
+      </GlowGroup>
 
       <div className="homegrid">
         <section className="panel">
@@ -50,7 +49,7 @@ export function Home() {
               Nothing waits for you. New CVs show on their job as they are screened.
             </p>
           ) : (
-            <ul className="todo">
+            <ul className="todo stagger">
               {todo.map((t, i) => (
                 <li key={i}>
                   <Link to={t.to}>
@@ -103,13 +102,13 @@ export function Home() {
 function Num({ label, n, to, later }: { label: string; n: number | null; to?: string; later?: string }) {
   const body = (
     <>
-      <span className={`n num${n === null ? ' off' : ''}`}>{n === null ? '–' : n.toLocaleString('en')}</span>
+      <span className={`n num${n === null ? ' off' : ''}`}>{n === null ? '–' : <Count value={n} />}</span>
       <span className="l">{label}</span>
       {later && n === null && <span className="hint">{later}</span>}
     </>
   );
   return (
-    <div role="listitem" className="ledger-i">
+    <div className="ledger-i glow">
       {to ? <Link to={to}>{body}</Link> : <span>{body}</span>}
     </div>
   );

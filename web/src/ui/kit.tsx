@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Band, Result, Run, Stage } from '../api/types';
 import { HttpError, inBackground } from '../api/client';
+import { Num } from './motion';
 
 // ---------- words: one name for one thing ----------
 export const BAND_LABEL: Record<Band, string> = { strong: 'Strong fit', good: 'Good fit', partial: 'Partial fit', low: 'Low fit' };
@@ -111,7 +112,7 @@ export function Failed({ error, retry, back }: { error: HttpError; retry?: () =>
   return (
     <div className="panel state error" role="alert">
       <h2>{error.status === 404 ? 'Nothing found.' : 'This did not load.'}</h2>
-      <p>{error.status === 404 ? 'It may have been removed, or it is outside your teams.' : error.message}</p>
+      <p>{error.status === 404 ? 'It may have been removed, or it is outside what you can see.' : error.message}</p>
       {error.status === 404 && (
         <Link className="btn" to={back?.to || '/'}>
           {back?.label || 'Go to Home'}
@@ -170,13 +171,15 @@ export function RunDot({ status }: { status: Run['status'] }) {
 }
 export function Track({ run, small }: { run: Run; small?: boolean }) {
   const total = Math.max(1, run.total);
+  // While a run runs, the first stage not yet full is the one moving: it is marked and its bar is striped.
+  const now = run.status === 'running' ? STAGES.find((s) => run.stages[s.key] < run.total)?.key : undefined;
   return (
     <div className={`track${small ? ' small' : ''}`} role="list" aria-label="Stages">
       {STAGES.map((s) => (
-        <div key={s.key} className="st" role="listitem">
+        <div key={s.key} className={`st${s.key === now ? ' now' : ''}`} role="listitem">
           <span className="l">{s.label}</span>
           <span className="n num">
-            {run.stages[s.key]}
+            <Num value={run.stages[s.key]} />
             <span className="muted" style={{ fontWeight: 400 }}>
               {' '}
               of {total}

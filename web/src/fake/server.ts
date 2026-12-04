@@ -30,6 +30,38 @@ for (const rows of Object.values(D.applications) as any[]) {
     break;
   }
 }
+// Round 002, owner feedback: what the back end now sends and data.json does not hold yet.
+// The brand is the client's `brand` settings row (db/seed/030_settings.sql); the unit kinds are tables.md's.
+const BRAND: Record<string, { accent: string; logo: string; hr_system: boolean }> = {
+  ten_carbon_bank: { accent: '#1F6F5C', logo: 'carbon_bank', hr_system: true },
+  ten_silico_vn: { accent: '#3B5BDB', logo: 'silico', hr_system: false },
+};
+const unitKind = (ck: string, name: string) => (ck === 'ten_silico_vn' ? 'pod' : /Branch|Transaction Office/.test(name) ? 'branch' : 'head_office');
+for (const x of D.users) {
+  Object.assign(x.session.client, BRAND[x.client_key]);
+  for (const un of x.session.units) un.kind = unitKind(x.client_key, un.name);
+}
+// One demo lead per client (users.json, type demo_lead): every unit, every pay band, every action.
+for (const ck of Object.keys(BRAND)) {
+  const base = D.users.filter((x: any) => x.client_key === ck && x.role === 'admin').sort((a: any, b: any) => b.unit_keys.length - a.unit_keys.length)[0];
+  if (!base) continue;
+  const name = `${base.session.client.name} demo lead`;
+  const lead = structuredClone(base);
+  Object.assign(lead, { code: `${ck}-demo-lead`, name, title: 'Demo lead: sees everything, may do everything', primary: true });
+  lead.session.user = { ...lead.session.user, code: lead.code, name, title: lead.title };
+  D.users.unshift(lead);
+}
+const WORD: Record<string, [string, string]> = { branch: ['branch', 'branches'], head_office: ['department', 'departments'], pod: ['client pod', 'client pods'] };
+function canLine(x: any): string {
+  const all = D.users.filter((y: any) => y.client_key === x.client_key).reduce((m: number, y: any) => Math.max(m, y.unit_keys.length), 0);
+  const us = x.session.units;
+  const kinds = [...new Set(us.map((un: any) => un.kind))] as string[];
+  // DONE 68: the line says what data the person sees, not which buttons they get.
+  const sees = us.length >= all ? `Sees every ${kinds.map((k) => WORD[k][0]).join(' and ')}` : `Sees only ${us.map((un: any) => un.name).join(', ')}`;
+  const maxBand = D.users.filter((y: any) => y.client_key === x.client_key && y.pay_bands).reduce((m: number, y: any) => Math.max(m, y.pay_bands.length), 0);
+  if (!x.pay_bands) return `${sees}.`;
+  return x.pay_bands.length >= maxBand ? `${sees}, and people in every pay band.` : `${sees}; cannot see people above the ${x.session.pay_top} pay band.`;
+}
 type Reply = { status: number; body: unknown };
 
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
@@ -82,7 +114,15 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
 
   if (p === '/health') return ok({ ok: true, commit: 'fake' });
   if (p === '/session/users' && method === 'GET') {
-    const items = D.users.map((x: any) => ({ code: x.code, name: x.name, role: x.role, title: x.title, client: { code: x.session.client.code, name: x.session.client.name } }));
+    const items = D.users.map((x: any) => ({
+      code: x.code,
+      name: x.name,
+      role: x.role,
+      title: x.title,
+      client: { code: x.session.client.code, name: x.session.client.name, accent: x.session.client.accent, logo: x.session.client.logo },
+      primary: !!x.primary,
+      can: canLine(x),
+    }));
     return ok({ items, total: items.length });
   }
   if (p === '/session' && method === 'POST') {
@@ -99,7 +139,6 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     return ok(undefined, 204);
   }
   const ck = user.client_key;
-  const writer = user.role !== 'manager';
 
   if (p === '/units') return ok({ items: user.session.units, total: user.session.units.length });
   if (p === '/sources') return ok({ items: D.sources[ck].map(strip), total: D.sources[ck].length });
@@ -109,7 +148,7 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     return ok({ items, total: items.length });
   }
   if (p === '/job-templates') {
-    const items = D.templates.filter((t: any) => t._client === ck).map(strip);
+    const items = D.templates.filter((t: any) => t._client === ck).map((t: any) => ({ ...strip(t), criteria: D.template_criteria[t.id] || [] }));
     return ok({ items, total: items.length });
   }
 
@@ -125,9 +164,8 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
     return ok(page(js.map((j: any) => ({ ...strip(j), criteria: [] })), q));
   }
   if (p === '/jobs' && method === 'POST') {
-    if (!writer) return err(403, 'role_not_allowed', 'This action is not open to your role. Ask an admin if you need it.');
     const unit = user.session.units.find((x: any) => x.id === body.unit_id);
-    if (!unit) return err(422, 'bad_request', 'Team is missing or in the wrong form. Fix it and try again.');
+    if (!unit) return err(422, 'bad_request', 'The unit is missing or in the wrong form. Fix it and try again.');
     const unitKey = user.unit_keys[user.session.units.indexOf(unit)];
     const tplCrit = body.template_id ? D.template_criteria[body.template_id] : null;
     const tpl = body.template_id ? D.templates.find((t: any) => t.id === body.template_id) : null;
@@ -348,7 +386,6 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
   }
   mm = m(/^\/applications\/([^/]+)\/decisions$/);
   if (mm && method === 'POST') {
-    if (!writer) return err(403, 'role_not_allowed', 'This action is not open to your role. Ask an admin if you need it.');
     let row: any = null;
     let job: any = null;
     for (const j of D.jobs) {
@@ -403,7 +440,6 @@ export async function handle(method: string, url: string, body?: any, rawBody?: 
   // ---------- numbers ----------
   if (p === '/cost' && method === 'GET') return ok(D.cost[ck]);
   if (p === '/budget' && method === 'PUT') {
-    if (user.role !== 'admin') return err(403, 'role_not_allowed', 'This action is not open to your role. Ask an admin if you need it.');
     if (body.limit_usd > D.cost[ck].hard_cap_usd) return err(422, 'budget_capped', 'That limit is above the AI budget. Enter a lower amount.');
     D.cost[ck].limit_usd = body.limit_usd;
     return ok(D.cost[ck]);

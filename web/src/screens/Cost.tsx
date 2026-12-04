@@ -92,10 +92,10 @@ export function CostPage() {
               )}
               <p className="hint" style={{ marginTop: 8 }}>
                 A run of 0 AI calls reused stored results.
-                {c.other_runs && c.other_runs.cost_usd > 0 && ` Runs of other teams: ${c.other_runs.ai_calls} AI calls, ${usdSmall(c.other_runs.cost_usd)}.`} AI checks outside the product cost {usdSmall(c.outside_product_usd)} so far, counted apart.
+                {c.other_runs && c.other_runs.cost_usd > 0 && ` Runs you cannot see: ${c.other_runs.ai_calls} AI calls, ${usdSmall(c.other_runs.cost_usd)}.`} AI checks outside the product cost {usdSmall(c.outside_product_usd)} so far, counted apart.
               </p>
 
-              {me.user.role === 'admin' && (
+              {(
                 <form
                   className="panel panel-pad row"
                   style={{ marginTop: 16, gap: 12 }}

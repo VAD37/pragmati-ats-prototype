@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import type { Run } from '../api/types';
 import { Failed, Loading, mb, plural, useLoad } from '../ui/kit';
+import { JobSteps } from './job/steps';
 
 const MAX = 95 * 1024 * 1024;
 const OK_TYPES = /\.(pdf|docx?|zip)$/i;
@@ -95,6 +96,13 @@ export function Upload() {
             </p>
           </div>
         </div>
+        <JobSteps now={3} />
+        <div className="nextline" role="status">
+          <span className="dot running" />
+          <span>
+            <b>Next: see who fits.</b> Each CV joins the job's list as soon as it is screened.
+          </span>
+        </div>
         {refused.length > 0 && (
           <div className="notice bad" role="alert" style={{ marginBottom: 12 }}>
             {plural(refused.length, 'file')} not accepted: {refused.map((r) => `${r.name} (${r.msg})`).join('; ')}
@@ -102,7 +110,7 @@ export function Upload() {
         )}
         <div className="row">
           <Link className="btn primary" to={`/jobs/${j.id}`}>
-            Back to the job
+            See who fits
           </Link>
           <Link className="btn" to={`/runs/${run!.id}`}>
             Watch this run
@@ -131,10 +139,11 @@ export function Upload() {
           <Link className="crumb" to={`/jobs/${j.id}`}>
             {j.title}
           </Link>
-          <h1>Add CVs</h1>
+          <h1>Upload CVs</h1>
           <p className="muted">One batch from one source. For another source, upload a second batch.</p>
         </div>
       </div>
+      {j.status === 'confirmed' && <JobSteps now={2} />}
       {j.status !== 'confirmed' ? (
         <div className="notice warn">
           Screening starts after the criteria are confirmed. <Link to={`/jobs/${j.id}`}>Confirm them first.</Link>

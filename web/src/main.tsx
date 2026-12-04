@@ -20,6 +20,7 @@ import { Library } from './screens/Library';
 import { CostPage } from './screens/Cost';
 import { AiCheckPage } from './screens/AiCheck';
 import { Activity } from './screens/Activity';
+import { Settings } from './screens/Settings';
 import { Toaster } from './ui/kit';
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
             <Route path="activity" element={<Activity />} />
             <Route path="cost" element={<CostPage />} />
             <Route path="ai-check" element={<AiCheckPage />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
