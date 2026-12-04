@@ -103,6 +103,9 @@ CREATE TABLE IF NOT EXISTS keep.golden_pairs (
   UNIQUE (client_id, cv_file_hash, job_text_hash, criteria_hash)
 );
 CREATE INDEX IF NOT EXISTS golden_pairs_person ON keep.golden_pairs (person_id);
+-- A pair set through the product (public.golden_pair_set): band is the expected band, set_by the user who set it.
+-- A CV and a job are found again by file_hash and job_text_hash, so a pair outlives a reset of public.
+ALTER TABLE keep.golden_pairs ADD COLUMN IF NOT EXISTS set_by uuid;
 
 CREATE TABLE IF NOT EXISTS keep.eval_runs (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -124,6 +127,9 @@ CREATE TABLE IF NOT EXISTS keep.eval_runs (
   mode              text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'))
 );
 ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS mode text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'));
+-- client_id: the client a round belongs to. Null: a round of the site (evals/run.py --store), shown to every client.
+ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS client_id uuid;
+CREATE INDEX IF NOT EXISTS eval_runs_client ON keep.eval_runs (client_id, round);
 -- mode: what answered the round. A round of the real model is stored by the AI role (r_ai) with mode 'real'.
 
 CREATE TABLE IF NOT EXISTS keep.eval_results (
@@ -157,6 +163,7 @@ ALTER TABLE keep.budget_holds ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.budge
 ALTER TABLE keep.client_limits ENABLE ROW LEVEL SECURITY; ALTER TABLE keep.client_limits FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.golden_pairs ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.golden_pairs FORCE ROW LEVEL SECURITY;
 ALTER TABLE keep.eval_results ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.eval_results FORCE ROW LEVEL SECURITY;
+ALTER TABLE keep.eval_runs    ENABLE ROW LEVEL SECURITY;  ALTER TABLE keep.eval_runs    FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS a ON keep.ai_calls;
 CREATE POLICY a ON keep.ai_calls TO r_ai
@@ -179,6 +186,15 @@ CREATE POLICY a ON keep.ai_usage FOR INSERT TO r_ai
 DROP POLICY IF EXISTS c ON keep.golden_pairs;
 CREATE POLICY c ON keep.golden_pairs TO r_user, r_ai
   USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid);
+-- A round: the AI role writes and reads its own client's (or, with no client set, the site's: evals/run.py --store);
+-- a user reads its client's and the site's. Rates and counts only, never a result.
+DROP POLICY IF EXISTS a ON keep.eval_runs;
+CREATE POLICY a ON keep.eval_runs TO r_ai
+  USING (client_id IS NOT DISTINCT FROM nullif(current_setting('app.client_id', true), '')::uuid)
+  WITH CHECK (client_id IS NOT DISTINCT FROM nullif(current_setting('app.client_id', true), '')::uuid);
+DROP POLICY IF EXISTS u ON keep.eval_runs;
+CREATE POLICY u ON keep.eval_runs FOR SELECT TO r_user
+  USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid OR client_id IS NULL);
 DROP POLICY IF EXISTS c ON keep.eval_results;
 CREATE POLICY c ON keep.eval_results TO r_ai
   USING (client_id = nullif(current_setting('app.client_id', true), '')::uuid);

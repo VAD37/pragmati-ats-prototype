@@ -979,6 +979,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('list.filtered','keys','code'),('list.filtered','shown','num'),('list.filtered','ai_calls_added','num'),
  ('run.repeated','reused','num'),('run.repeated','new_calls','num'),
  ('golden.stored','pairs','num'),('golden.stored','model','code'),('golden.stored','cost_usd','num'),
+ ('eval.started','pairs','num'),
  ('eval.run_stored','round','num'),('eval.run_stored','pairs','num'),('eval.run_stored','same_band','num'),('eval.run_stored','within_one','num'),('eval.run_stored','cost_usd','num'),
  ('application.decided','field','code'),('application.decided','old','code'),('application.decided','new','code'),('application.decided','reason_chars','num'),('application.decided','decision_id','code'),
  ('note.written','target_kind','code'),('note.written','chars','num'),
@@ -1945,7 +1946,7 @@ BEGIN
     RAISE EXCEPTION 'run_not_found' USING ERRCODE = 'P0002';
   END IF;
   IF current_setting('role') = 'r_user' THEN
-    IF p_kind NOT IN ('unpack','job_file','ai_draft','mask','score') THEN
+    IF p_kind NOT IN ('unpack','job_file','ai_draft','mask','score','ai_eval') THEN
       RAISE EXCEPTION 'work_kind_not_allowed' USING ERRCODE = '42501';
     END IF;
     IF run IS NOT NULL THEN
@@ -1966,7 +1967,7 @@ BEGIN
       END IF;
       named := named + 1;
     END IF;
-    IF named = 0 THEN RAISE EXCEPTION 'work_names_nothing' USING ERRCODE = '22023'; END IF;
+    IF named = 0 AND p_kind <> 'ai_eval' THEN RAISE EXCEPTION 'work_names_nothing' USING ERRCODE = '22023'; END IF;
   END IF;
   INSERT INTO work (client_id, kind, key, payload, run_id, run_after)
   VALUES (c, p_kind, p_key, pl, run, coalesce(p_run_after, now()))
@@ -2422,6 +2423,48 @@ BEGIN
   RETURN n;
 END $$;
 
+-- The AI check (step 8). A user sets a golden pair: a CV and a job of the caller's client, and the band a careful
+-- recruiter expects for them. Stored in keep.golden_pairs under the CV's file hash and the job text's hash (so a
+-- pair is found again after a reset), with the user who set it. One pair per CV, job and set of criteria: set again,
+-- the band changes. Returns the pair's id. The user reads no band back (keep grants a user counts only).
+CREATE FUNCTION golden_pair_set(p_cv uuid, p_job uuid, p_band text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); fh text; pid uuid; jh text; ch text; gid uuid;
+BEGIN
+  PERFORM _need_user();
+  IF p_band IS NULL OR p_band NOT IN ('strong','good','partial','low') THEN RAISE EXCEPTION 'bad_band' USING ERRCODE = '22023'; END IF;
+  SELECT x.file_hash, x.person_id INTO fh, pid FROM cvs x WHERE x.id = p_cv AND x.client_id = c AND person_visible(x.person_id);
+  IF NOT FOUND OR NOT job_visible(p_job) THEN RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002'; END IF;
+  SELECT coalesce(t.source_text_hash, 'job:' || p_job::text) INTO jh FROM jobs j LEFT JOIN job_texts t ON t.job_id = j.id
+    WHERE j.id = p_job AND j.client_id = c;
+  IF jh IS NULL THEN RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002'; END IF;
+  SELECT md5(coalesce(string_agg(concat_ws('|', k.must::text, k.kind, k.tag, k.level), ';' ORDER BY k.position), ''))
+    INTO ch FROM criteria k WHERE k.job_id = p_job AND k.client_id = c;
+  INSERT INTO keep.golden_pairs (client_id, cv_file_hash, job_text_hash, criteria_hash, person_id, band, model, cost_usd, set_by, stored_at)
+  VALUES (c, fh, jh, ch, pid, p_band, 'expected_bands', 0, ctx_user(), now())
+  ON CONFLICT (client_id, cv_file_hash, job_text_hash, criteria_hash)
+  DO UPDATE SET band = excluded.band, set_by = excluded.set_by, person_id = excluded.person_id, stored_at = now()
+  RETURNING id INTO gid;
+  RETURN gid;
+END $$;
+
+-- What a round of the AI check reads, for the AI role: per golden pair of the caller's client, the expected band, the
+-- band the product gave the same CV on the same job text (null when that CV or job is gone), the person, whether the
+-- CV carried a hidden instruction, and the model that read it. Nothing else of cvs, jobs or applications is opened.
+CREATE FUNCTION eval_collect() RETURNS TABLE (pair_id uuid, person_id uuid, expected text, got text, hidden boolean, model text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$   -- plpgsql: keep.golden_pairs is made after this file
+BEGIN
+  RETURN QUERY
+  SELECT DISTINCT ON (g.id) g.id, c.person_id, g.band, a.band, coalesce(cardinality(r.instruction_lines) > 0, false), r.model
+  FROM keep.golden_pairs g
+  LEFT JOIN cvs c ON c.client_id = g.client_id AND c.file_hash = g.cv_file_hash
+  LEFT JOIN job_texts t ON t.client_id = g.client_id AND (t.source_text_hash = g.job_text_hash OR 'job:' || t.job_id::text = g.job_text_hash)
+  LEFT JOIN applications a ON a.cv_id = c.id AND a.job_id = t.job_id AND a.client_id = g.client_id
+  LEFT JOIN cv_reads r ON r.cv_id = c.id
+  WHERE g.client_id = ctx_client() AND g.band IS NOT NULL
+  ORDER BY g.id, a.scored_at DESC NULLS LAST;
+END $$;
+
 -- A job's own "how many nice-to-haves make a strong CV" (a share, 0 to 1), for the scoring the AI part runs. The AI role
 -- reads no column of jobs (pay band, unit and title stay out of its reach): this one number, for a job of its client.
 CREATE FUNCTION job_nice_half(p_job uuid) RETURNS numeric
@@ -2576,6 +2619,9 @@ GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work
 GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
 GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION job_nice_half(uuid) TO r_ai, r_jobs;
+REVOKE EXECUTE ON FUNCTION golden_pair_set(uuid, uuid, text), eval_collect() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION golden_pair_set(uuid, uuid, text) TO r_user;
+GRANT EXECUTE ON FUNCTION eval_collect() TO r_ai;
 REVOKE EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;

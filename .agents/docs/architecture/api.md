@@ -71,6 +71,8 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `PUT /api/budget` | A | `Cost`. Sets the AI limit of the caller's client only, from 0 to `hard_cap_usd`. The site's limit is never changed by a route. One change a minute per client (`slow_down`). One `budget.changed` event in that client, with the user | 6 |
 | `POST /api/jobs/{id}/rescreen` | R | 202, `Run` of kind `rescreen`. Stored results are reused | 7 |
 | `GET /api/ai-check` | U | `AiCheck` | 8 |
+| `PUT /api/ai-check/golden` | U | body `{pairs: [{cv_id, job_id, band}]}` (1 to 100); sets the expected band of each CV on its job for the caller's client (set again: the band changes, no second pair); answers `AiCheck`. 404 `not_found` when a CV or job is not the caller's or not visible, 422 on a band outside the four. Writes `golden.stored` (count, `model: expected_bands`, cost 0) naming the user | 8 |
+| `POST /api/ai-check/rounds` | U | no body; 202 `{queued, round, pairs}`. Queues one `ai_eval` work row (AI part) over the client's golden pairs; 409 `no_golden_set` when it has none. Two starts at once are one round. Writes `eval.started` (`pairs` only) naming the user; the AI part later writes `eval.run_stored`. The round shows on `GET /api/ai-check` (rounds oldest first, the page reads the last) | 8 |
 | `GET /api/ai/calls?run_id=&job_id=&limit=&offset=` | U | `AiCalls`, section 3 "AI calls": one row per AI call of the caller's client, with the totals | D |
 | `POST /api/applications/{id}/decisions` | R | 201, `ApplicationRow`. Move up or down, pass, hold or reject, with a reason | 9 |
 

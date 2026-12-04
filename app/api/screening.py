@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
+from app.core.ops import aicheck as aicheck_ops
 from app.core.ops import budget as budget_ops
 from app.core.ops import library as library_ops
 from app.core.ops import people as ops
@@ -609,24 +610,33 @@ def budget(body: dict, facts: dict = Depends(current)):
 @router.get("/api/ai-check")
 def ai_check(facts: dict = Depends(current)):
     with user_tx(facts) as cur:
-        cur.execute("""select count(*) as pairs, max(model) as model, coalesce(sum(cost_usd), 0) as cost_usd,
-                              max(stored_at) as stored_at from keep.golden_pairs""")
-        g = cur.fetchone()
-        cur.execute("select * from keep.eval_runs order by round, at")
-        rounds = []
-        for r in cur.fetchall():
-            pairs = r["pairs"] or 0
-            pct = (lambda n, d: round(100 * (n or 0) / d, 1) if d else 0)
-            rounds.append({"round": r["round"], "at": r["at"], "what_changed": r["what_changed"] or "",
-                           "pairs": pairs, "same_band_pct": pct(r["same_band"], pairs),
-                           "within_one_pct": pct(r["within_one"], pairs),
-                           "per_criterion_pct": pct(r["verdicts_same"], r["verdicts_total"]),
-                           "hidden_kept": r["hidden_kept"] or 0, "hidden_total": r["hidden_total"] or 0,
-                           "cost_usd": float(r["cost_usd"] or 0), "mode": r["mode"], "model": r["model"],
-                           "prompt_version": r["prompt_version"]})
-    golden = ({"pairs": g["pairs"], "model": g["model"], "cost_usd": float(g["cost_usd"]), "stored_at": g["stored_at"]}
-              if g and g["pairs"] else None)
-    return {"pass_line_pct": 60, "golden": golden, "rounds": rounds}
+        return aicheck_ops.read(cur)
+
+
+class GoldenPair(BaseModel):
+    cv_id: str
+    job_id: str
+    band: str
+
+
+class GoldenIn(BaseModel):
+    pairs: list[GoldenPair]
+
+
+@router.put("/api/ai-check/golden")
+def ai_check_golden(body: GoldenIn, facts: dict = Depends(current)):
+    """Sets the expected band of CVs on jobs: {"pairs": [{"cv_id", "job_id", "band"}]}. Writes golden.stored."""
+    with user_tx(facts) as cur:
+        aicheck_ops.set_golden(cur, facts, [p.model_dump() for p in body.pairs])
+        return aicheck_ops.read(cur)
+
+
+@router.post("/api/ai-check/rounds", status_code=202)
+def ai_check_round(facts: dict = Depends(current)):
+    """Starts one check round over the caller's client's golden pairs. Answers at once; the round shows on
+    GET /api/ai-check when the AI part has stored it. Writes eval.started naming the user."""
+    with user_tx(facts) as cur:
+        return aicheck_ops.start_round(cur, facts)
 
 
 # ---------------------------------------------------------------- home

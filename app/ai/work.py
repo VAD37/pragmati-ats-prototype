@@ -434,7 +434,50 @@ def handle_judge(work: dict) -> None:
     _after(c, "judge", cv_id, job_id, run_id, res.call_key)
 
 
-KINDS = {"ai_read": handle_read, "ai_draft": handle_draft, "ai_judge": handle_judge}
+def handle_eval(work: dict) -> None:
+    """One round of the AI check over the client's golden pairs (api: POST /api/ai-check/rounds).
+
+    ai_eval  {"pairs", "started_by"}   for each pair: the expected band, the band the product gave the same CV on the
+    same job text (db function eval_collect), same or not. Stores the round (keep.eval_runs, with the client and the
+    mode the stack runs in) and one result per pair (keep.eval_results), then one eval.run_stored event. It makes no
+    new AI call: it measures what the product stored, so it costs $0 (a new read or fit is a priced, deliberate act).
+    A round holds no CV text and no name: bands and counts."""
+    c = str(work["client_id"])
+    with tx(c) as cur:
+        cur.execute("select pg_advisory_xact_lock(hashtextextended('eval:' || %s, 0))", (c,))
+        cur.execute("select pair_id::text, person_id::text, expected, got, hidden, model from eval_collect()")
+        rows = cur.fetchall()
+        if not rows:
+            raise Stop("no_golden_set")
+        order = {b: i for i, b in enumerate(("strong", "good", "partial", "low"))}
+        same = [r["got"] is not None and r["got"] == r["expected"] for r in rows]
+        near = [r["got"] is not None and abs(order[r["got"]] - order[r["expected"]]) <= 1 for r in rows]
+        hid = [r["hidden"] for r in rows]
+        models = [r["model"] for r in rows if r["model"]]
+        model = max(set(models), key=models.count) if models else calls.MODEL
+        mode = "real" if client.mode() == "real" else "mock"
+        cur.execute("select coalesce(max(round), 0) + 1 as n from keep.eval_runs")
+        rnd = cur.fetchone()["n"]
+        cur.execute("select coalesce(max(list_version), 1) as v from skill_tags")
+        tlv = cur.fetchone()["v"]
+        cur.execute("""insert into keep.eval_runs (client_id, round, what_changed, prompt_version, model, tag_list_version,
+                           pairs, same_band, within_one, verdicts_total, verdicts_same, hidden_total, hidden_kept,
+                           cost_usd, mode)
+                       values (%s, %s, %s, %s, %s, %s, %s, %s, %s, null, null, %s, %s, 0, %s) returning id""",
+                    (c, rnd, "A check started by a user, over the stored reading of each golden pair",
+                     calls.PROMPT["read"], model, tlv, len(rows), sum(same), sum(near), sum(hid),
+                     sum(1 for h, s_ in zip(hid, same) if h and s_), mode))
+        run_id = cur.fetchone()["id"]
+        for r, s_ in zip(rows, same):
+            cur.execute("""insert into keep.eval_results (client_id, eval_run_id, golden_pair_id, person_id, band, verdicts)
+                           values (%s, %s, %s, %s, %s, %s::jsonb)""",
+                        (c, run_id, r["pair_id"], r["person_id"], r["got"],
+                         json.dumps({"expected": r["expected"], "same": s_})))
+        event(cur, "eval.run_stored", {"round": rnd, "pairs": len(rows), "same_band": sum(same),
+                                       "within_one": sum(near), "cost_usd": 0})
+
+
+KINDS = {"ai_read": handle_read, "ai_draft": handle_draft, "ai_judge": handle_judge, "ai_eval": handle_eval}
 
 
 def now() -> str:

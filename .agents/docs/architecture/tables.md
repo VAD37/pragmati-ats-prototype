@@ -190,13 +190,15 @@ A person's overrule of a fact, a role span or a masked detail is one `overrules`
 | `keep.budget` | one row, the site's: `limit_usd`, `warn_usd`, `spent_usd`, `held_usd`. `limit_usd` is the hard stop for every client together: 10, set back to 10 by `keep.sql` at every start. No function a screen calls changes it | none | budget functions |
 | `keep.client_limits` | `client_id` (key), `limit_usd` (0 or more), `set_by` (user id), `set_at`. One row for a client that set its own AI limit. The limit that applies to a client is the lower of this and the site's. No row: the site's. Emptied when `public` is rebuilt (a reset, a changed schema): every client is back on the site's limit | none | budget functions |
 | `keep.budget_holds` | `call_key`, `usd`, `at` | none | budget functions |
-| `keep.golden_pairs` | `client_id`, `cv_file_hash`, `job_text_hash`, `criteria_hash`, `person_id` null (delete-cascade), `band`, `verdicts jsonb`, `model`, `cost_usd`, `stored_at` | C | U r (`client_id`, `model`, `cost_usd`, `stored_at` only), A rw |
-| `keep.eval_runs` | `round int`, `at`, `what_changed`, `prompt_version`, `model`, `tag_list_version`, `pairs`, `same_band`, `within_one`, `verdicts_total`, `verdicts_same`, `hidden_total`, `hidden_kept`, `cost_usd` | none | U r, A rw |
+| `keep.golden_pairs` | `client_id`, `cv_file_hash`, `job_text_hash`, `criteria_hash`, `person_id` null (delete-cascade), `band` (the expected band), `verdicts jsonb`, `model` (`expected_bands` for a pair set through `golden_pair_set`), `cost_usd`, `stored_at`, `set_by` (the user who set it; no foreign key, kept over a reset). A CV and a job are found again by `cv_file_hash` and `job_text_hash`, so a pair outlives a reset | C | U r (`client_id`, `model`, `cost_usd`, `stored_at` only), A rw |
+| `keep.eval_runs` | `client_id` null (null: a round of the site, `evals/run.py --store`, read by every client), `mode` (`mock` \| `real`), `round int`, `at`, `what_changed`, `prompt_version`, `model`, `tag_list_version`, `pairs`, `same_band`, `within_one`, `verdicts_total`, `verdicts_same`, `hidden_total`, `hidden_kept`, `cost_usd` | C, or null client for a user's read | U r, A rw (its own client's, or the site's with no client set) |
 | `keep.eval_results` | `client_id`, `eval_run_id`, `golden_pair_id` (delete-cascade), `person_id` null (delete-cascade), `band`, `verdicts jsonb` | C | A rw |
 
 `call_key` is sha256 of the call kind, the request, the prompt version and the model, and every look-up also names the client. A stored reply with that key is reused: 0 calls, one `ai_usage` row with `status = reused` and cost 0.
 
 `keep.ai_usage` is the stored usage event. Every cost on a screen is a sum over it. It holds no person id.
+
+Item classes of round 003 (server-fix-4): `keep.eval_runs.client_id` and `keep.golden_pairs.set_by` are class C (a client's own rows, row filter on `client_id`; `set_by` is a user id and no text). Functions: `golden_pair_set(cv, job, band)` (user; checks the CV and job are the caller's and visible; writes the pair) and `eval_collect()` (AI role; per pair of its client: expected band, the band the product gave, hidden-instruction flag, model). Work kind `ai_eval` is queued by a user (it names no row) and run by the AI part.
 
 A user reads money and counts from `keep`, never a result: no band, no verdict, no person id, no event key of a CV. The AI check page shows rates from `keep.eval_runs` and a count of golden pairs.
 

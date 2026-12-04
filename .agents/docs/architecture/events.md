@@ -64,6 +64,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `run.repeated` | run repeated | 7 | api | `reused`, `new_calls` |
 | `golden.stored` | golden set stored | 8 | ai | `pairs`, `model`, `cost_usd` |
 | `eval.run_stored` | evaluation run stored | 8 | ai | `round`, `pairs`, `same_band`, `within_one`, `cost_usd` |
+| `eval.started` | an AI check round started | 8 | user | `pairs` |
 | `application.decided` | decision made | 9 | api | `field` (`band`, `decision`), `old`, `new`, `reason_chars`, `decision_id` |
 | `note.written` | note written | 10 | api | `target_kind`, `chars` |
 | `tag.set` | tag set | 10 | api | `target_kind`, `tag_id`, `on` |

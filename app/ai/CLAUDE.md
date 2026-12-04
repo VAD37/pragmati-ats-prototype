@@ -2,8 +2,8 @@
 
 The AI owner's folder: the only code that calls the AI. Contract: [.agents/docs/ai/ai-contract.md](../../.agents/docs/ai/ai-contract.md) (section 4.6: how the backend calls this).
 
-- `service.py`: the `ai` part (`python -m app ai`): worker threads claim `ai_read`, `ai_draft`, `ai_judge` as `r_ai`; `/health`, `/metrics` on 9102. `step()` runs one item (used by tests).
-- `work.py`: the three work kinds; `ai_call` (reuse by call key, identity scan, budget hold, send, store reply then usage).
+- `service.py`: the `ai` part (`python -m app ai`): worker threads claim `ai_read`, `ai_draft`, `ai_judge`, `ai_eval` as `r_ai`; `/health`, `/metrics` on 9102. `step()` runs one item (used by tests).
+- `work.py`: the work kinds `ai_read`, `ai_draft`, `ai_judge`, and `ai_eval` (one round of the AI check over the client's golden pairs: no AI call, stores `keep.eval_runs` and `keep.eval_results`); `ai_call` (reuse by call key, identity scan, budget hold, send, store reply then usage).
 - `calls.py`: model constant, prompts, schemas and checker, request builders, call key, prices, cost.
 - `client.py`: sends a request by `AI_MODE` (mock over HTTP, inproc, real).
 - `budget.py`: hold, settle, warn, spend file. The limit is the lowest of the client's own, the site's and `AI_BUDGET_USD`.

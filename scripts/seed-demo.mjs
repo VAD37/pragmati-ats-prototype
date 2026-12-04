@@ -201,8 +201,39 @@ async function seedClient(c) {
   if (!byTag.total) throw new Error(`no screened CV carries the tag "${tags[0].name}" after tagging ${rows.length}`);
   line(c.name, 'tags', `${tags.length} tags on ${rows.length} screened CVs; the list filtered by "${tags[0].name}" shows ${byTag.total}`);
 
+  await goldenSet(c, job, list);
   await shareStory(c, job, list, c.fence ? fenceName(c) : null);
   if (c.fence) await fencePerson(c);
+}
+
+// The AI check (DONE step 8): a small golden set per pilot client, the expected bands of fixtures/expected/pairs.json for the
+// CVs just uploaded on the client's first job, stored through PUT /api/ai-check/golden; then one round through
+// POST /api/ai-check/rounds (the AI part stores it; the stack's mode marks it mock or real). A client with no pairs of its
+// own in the fixtures (the plain client takes other people's CVs) gets none. Safe to run again: pairs are set again, a round
+// is made only when the client has none.
+const pairsFx = json('fixtures/expected/pairs.json').pairs;
+/** @param {any} c @param {any} job @param {any} list */
+async function goldenSet(c, job, list) {
+  if (c.apart_from) { line(c.name, 'ai check', 'no golden set: this client has no pairs of its own in the fixtures'); return; }
+  const byName = new Map(list.items.map((/** @type {any} */ r) => [r.card.name, r.card.cv_id]));
+  const pairs = [];
+  for (const x of pairsFx.filter((/** @type {any} */ p) => p.client === c.fixture && p.job_id === c.jobs[0])) {
+    const cv = (cvList || []).find((/** @type {any} */ m) => m.id === x.cv_id);
+    const planted = cv && cv.planted.find((/** @type {any} */ q) => q.kind === 'name');
+    const cv_id = planted && byName.get(planted.value);
+    if (cv_id) pairs.push({ cv_id, job_id: job.id, band: x.expected_band });
+  }
+  if (!pairs.length) throw new Error(`no golden pair of ${c.name} matches a screened CV`);
+  const have = await call('GET', '/api/ai-check');
+  await call('PUT', '/api/ai-check/golden', { pairs });
+  if (have.rounds.length) { line(c.name, 'ai check', `${pairs.length} golden pairs set; ${have.rounds.length} rounds already stored`); return; }
+  await call('POST', '/api/ai-check/rounds');
+  const t = Date.now();
+  let now = have;
+  while (!now.rounds.length && Date.now() - t < 60000) { await sleep(1000); now = await call('GET', '/api/ai-check'); }
+  if (!now.rounds.length) throw new Error('the AI check round was not stored in 60 s');
+  const r = now.rounds[now.rounds.length - 1];
+  line(c.name, 'ai check', `${pairs.length} golden pairs, round ${r.round} (${r.mode}): same fit ${r.same_band_pct}%, within one ${r.within_one_pct}%`);
 }
 
 /** The name written in the fixture CV that is kept to one pod. @param {any} c */

@@ -12,7 +12,7 @@
 - `mask.py`: the mask step, `mask_cv`: hides the name, the person's own stored email and phone, and every pattern hit; `scan_ok` false when anything is left.
 - `zips.py`: opening an uploaded ZIP: `zip_precheck` (count and size from the list of files), `zip_members` (one file in memory at a time), `sniff` (kind by content), the limits.
 - `outbox.py`: the outbox: a cursor per listener over the events table; `listener`, `pump`. The listeners are in `app/jobs/outbox.py`.
-- `ops/`: every write a route or a work kind makes. `ops/budget.py`: the AI limit of the caller's client.
+- `ops/`: every write a route or a work kind makes. `ops/budget.py`: the AI limit of the caller's client. `ops/aicheck.py`: the AI check: set the golden pairs, start a round, read the page.
 - `floors.py`: what each sharing level must hide at least (the floor), and the words for each kind; `level_hides` refuses below it, a link never hides less.
 - `limits.py`: the one source of the upload numbers (the client's `upload_limits`: a CV, one request, one ZIP); the session, the refusal and the worker read it.
 - `errors.py`: `Refused(status, code, message, field)`: the one refusal; `field` names the request field it is about.
