@@ -280,7 +280,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         onKeyDown={(e) => {
           if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
             e.preventDefault();
-            const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            const b = e.currentTarget.getBoundingClientRect();
             onMenu(b.left + 40, b.top + 30);
           }
         }}

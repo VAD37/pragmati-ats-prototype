@@ -1,7 +1,7 @@
 // Steps 12 to 16: the shortlist, hiding identity, sending for review, links, the reviewer's page, "Needs you", confirm.
 // The contract is `.agents/docs/architecture/api.md`, slice B (and its "Added in round 003" part). Where the contract
 // is one line only, the shapes below are what the screens expect; `normalise*` reads a reply without trusting its shape,
-// so a field the server names a little differently shows as empty rather than breaking the page.
+// so a field the server names a little differently shows empty rather than breaking the page.
 import { api, FAKE, HttpError, isBackground } from './client';
 import { FieldError } from './calls';
 import { reportStatus } from './signout';

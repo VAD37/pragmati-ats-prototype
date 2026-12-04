@@ -49,7 +49,7 @@ export function Home() {
           <h2 className="panel-title">Needs you</h2>
           {todo.length === 0 ? (
             <p className="muted" style={{ padding: '0 16px 16px' }}>
-              Nothing waits for you. New CVs show on their job as they are screened.
+              Nothing waits for you. New CVs show on their job when they are screened.
             </p>
           ) : (
             <ul className="todo stagger">
