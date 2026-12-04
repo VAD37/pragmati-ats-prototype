@@ -1,0 +1,121 @@
+"""The AI agents' telemetry (owner: "there is telemetry to check AI agents run"): the calls of this client, one row
+each, and their totals; the mode and model the AI part answers with now. Never a prompt, a reply or CV text.
+Reads through the database functions `ai_calls_list` and `ai_calls_totals` (api.md section 5, "AI calls")."""
+
+from __future__ import annotations
+
+import os
+import time
+
+import httpx
+from fastapi import APIRouter, Depends
+
+from app.api.common import uid
+from app.api.session import current, user_tx
+
+router = APIRouter()
+
+AI_HEALTH_URL = os.environ.get("AI_HEALTH_URL", "http://ai:9102/health")
+_seen: dict = {"at": 0.0, "mode": None}
+
+
+def current_ai() -> dict:
+    """{mode, model}: what the AI part answers with now. `mode` is `mock` or `real`; `model` is `mock` in mock mode,
+    else the one model the product calls. Asked of the AI part (it may fall back to the mock when it has no key), with
+    the api's own setting as the fallback. Kept for 10 seconds."""
+    now = time.monotonic()
+    if _seen["mode"] is None or now - _seen["at"] > 10:
+        mode = None
+        try:
+            r = httpx.get(AI_HEALTH_URL, timeout=1.5)
+            mode = r.json().get("mode") if r.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            mode = None
+        mode = mode or os.environ.get("AI_MODE", "mock")
+        _seen.update(at=now, mode="real" if mode == "real" else "mock")
+    from app.ai import calls
+
+    return {"mode": _seen["mode"], "model": calls.MODEL if _seen["mode"] == "real" else "mock"}
+
+
+def _mode(origin: str | None, model: str | None) -> str:
+    return "mock" if origin == "mock" or model == "mock" else "real"
+
+
+def _sums(r: dict) -> dict:
+    return {
+        "calls": int(r["calls"]),
+        "reused": int(r["reused"]),
+        "failed": int(r["failed"]),
+        "input_tokens": int(r["input_tokens"]),
+        "output_tokens": int(r["output_tokens"]),
+        "cache_read_tokens": int(r["cache_read_tokens"]),
+        "cache_write_tokens": int(r["cache_write_tokens"]),
+        "cost_usd": float(r["cost_usd"]),
+        "ms": int(r["ms"]),
+    }
+
+
+@router.get("/api/ai/calls")
+def ai_calls(
+    run_id: str | None = None,
+    job_id: str | None = None,
+    limit: int = 100,
+    offset: int = 0,
+    facts: dict = Depends(current),
+):
+    run = uid(run_id) if run_id else None
+    job = uid(job_id) if job_id else None
+    limit = max(1, min(limit, 500))
+    with user_tx(facts) as cur:
+        cur.execute("select * from ai_calls_list(%s, %s, %s, %s)", (run, job, limit, max(offset, 0)))
+        rows = cur.fetchall()
+        cur.execute("select * from ai_calls_totals(%s, %s)", (run, job))
+        per_run = cur.fetchall()
+    items = [
+        {
+            "id": r["id"],
+            "at": r["at"],
+            "run_id": r["run_id"],
+            "job_id": r["job_id"],
+            "cv": {"id": r["cv_id"], "subject_key": r["subject_key"]} if r["cv_id"] else None,
+            "subject_key": r["subject_key"],
+            "kind": {"read_cv": "read", "draft_criteria": "draft"}.get(r["purpose"], r["purpose"]),
+            "model": r["model"],
+            "mode": _mode(r["origin"], r["model"]),
+            "input_tokens": r["input_tokens"],
+            "output_tokens": r["output_tokens"],
+            "cache_read_tokens": r["cache_read_tokens"],
+            "cache_write_tokens": r["cache_write_tokens"],
+            "cost_usd": float(r["cost_usd"]),
+            "ms": r["ms"],
+            "outcome": r["outcome"],
+            "fail_code": r["fail_code"],
+        }
+        for r in rows
+    ]
+    runs = [{"run_id": r["run_id"], "mode": r["mode"], "model": r["model"], **_sums(r)} for r in per_run if r["run_id"]]
+    total = {
+        k: sum(x[k] for x in per_run)
+        for k in (
+            "calls",
+            "reused",
+            "failed",
+            "input_tokens",
+            "output_tokens",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "cost_usd",
+            "ms",
+        )
+    }
+    total["cost_usd"] = float(total["cost_usd"])
+    return {
+        "items": items,
+        "total": int(rows[0]["total"]) if rows else 0,
+        "limit": limit,
+        "offset": max(offset, 0),
+        "runs": runs,
+        "totals": total,
+        "ai": current_ai(),
+    }

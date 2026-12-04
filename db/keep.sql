@@ -49,8 +49,10 @@ CREATE TABLE IF NOT EXISTS keep.ai_usage (
   status              text NOT NULL DEFAULT 'ok' CHECK (status IN ('ok','reused','refused','failed')),
   origin              text NOT NULL DEFAULT 'product' CHECK (origin IN ('product','evals_ledger','mock')),
   ledger_key          text UNIQUE,
-  created_at          timestamptz NOT NULL DEFAULT now()
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  fail_code           text
 );
+ALTER TABLE keep.ai_usage ADD COLUMN IF NOT EXISTS fail_code text;   -- why a call failed: a code, never a text
 CREATE INDEX IF NOT EXISTS ai_usage_client_at ON keep.ai_usage (client_id, at);
 CREATE INDEX IF NOT EXISTS ai_usage_run ON keep.ai_usage (run_id);
 
@@ -118,8 +120,11 @@ CREATE TABLE IF NOT EXISTS keep.eval_runs (
   hidden_total      int,
   hidden_kept       int,
   cost_usd          numeric(12,6),
-  created_at        timestamptz NOT NULL DEFAULT now()
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  mode              text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'))
 );
+ALTER TABLE keep.eval_runs ADD COLUMN IF NOT EXISTS mode text NOT NULL DEFAULT 'mock' CHECK (mode IN ('mock','real'));
+-- mode: what answered the round. A round of the real model is stored by the AI role (r_ai) with mode 'real'.
 
 CREATE TABLE IF NOT EXISTS keep.eval_results (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -185,7 +190,7 @@ REVOKE ALL ON keep.ai_calls, keep.ai_usage, keep.golden_pairs, keep.eval_runs, k
               keep.budget, keep.budget_holds, keep.client_limits FROM r_user, r_ai;
 GRANT SELECT ON keep.ai_calls, keep.eval_runs TO r_user;
 GRANT SELECT (id, at, client_id, run_id, purpose, model, prompt_version, input_tokens, output_tokens,
-              cache_read_tokens, cache_write_tokens, cost_usd, ms, status, origin, ledger_key, created_at)
+              cache_read_tokens, cache_write_tokens, cost_usd, ms, status, origin, ledger_key, created_at, fail_code)
   ON keep.ai_usage TO r_user;
 GRANT SELECT (client_id, model, cost_usd, stored_at) ON keep.golden_pairs TO r_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON keep.ai_calls, keep.golden_pairs, keep.eval_runs, keep.eval_results TO r_ai;

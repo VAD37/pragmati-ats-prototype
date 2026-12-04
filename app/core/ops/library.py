@@ -195,6 +195,7 @@ def apply_held(cur, facts: dict, job_id: str, fields: dict) -> str:
         (facts["client_id"], job["id"], job["unit_id"], facts["user_id"], facts["role"]),
     )
     run_id = str(cur.fetchone()["id"])
+    event(cur, "run.started", {"kind": "reapply"}, job_id=str(job["id"]), run_id=run_id)
     n = 0
     if ids:
         cur.execute("select run_add_items(%s, %s::uuid[]) as n", (run_id, ids))

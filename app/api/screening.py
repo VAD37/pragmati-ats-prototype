@@ -621,7 +621,8 @@ def ai_check(facts: dict = Depends(current)):
                            "within_one_pct": pct(r["within_one"], pairs),
                            "per_criterion_pct": pct(r["verdicts_same"], r["verdicts_total"]),
                            "hidden_kept": r["hidden_kept"] or 0, "hidden_total": r["hidden_total"] or 0,
-                           "cost_usd": float(r["cost_usd"] or 0)})
+                           "cost_usd": float(r["cost_usd"] or 0), "mode": r["mode"], "model": r["model"],
+                           "prompt_version": r["prompt_version"]})
     golden = ({"pairs": g["pairs"], "model": g["model"], "cost_usd": float(g["cost_usd"]), "stored_at": g["stored_at"]}
               if g and g["pairs"] else None)
     return {"pass_line_pct": 60, "golden": golden, "rounds": rounds}
