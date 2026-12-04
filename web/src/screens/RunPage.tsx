@@ -6,6 +6,7 @@ import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track,
 import { EntryButton } from '../ui/Entry';
 import { consentText } from '../ui/consent';
 import { AiMode } from '../ui/AiMode';
+import { useAiTrouble } from '../ui/aiTrouble';
 import { aiRun } from '../api/aicalls';
 import { isKey, t, tn } from '../i18n';
 import { runTitle } from './Runs';
@@ -23,6 +24,7 @@ export function RunPage() {
   const run = useLoad(() => api.run(id), [id]);
   const items = useLoad(() => api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }), [id, view, offset]);
   const running = run.data?.status === 'running';
+  const trouble = useAiTrouble(running, id);
   usePoll(running, 4000, () => {
     api.run(id).then(run.set, () => {});
     api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }).then(items.set, () => {});
@@ -102,6 +104,11 @@ export function RunPage() {
         <Link to={`/ai-calls?run=${r.id}`}>{t('aic.linkRun')}</Link>
       </p>
       {r.kind === 'upload' && <p className="hint" style={{ marginBottom: 10 }}>{t('run.consent', { consent: consentText(r.consent_at, r.consent_basis) })}</p>}
+      {running && trouble && (
+        <div className="notice" role="status" style={{ marginBottom: 10 }}>
+          {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}
+        </div>
+      )}
       {running && <p className="hint" style={{ marginBottom: 10 }}>{t('run.leave')}</p>}
       {r.status === 'failed' && (
         <div className="notice bad" style={{ marginBottom: 10 }}>
@@ -158,7 +165,7 @@ export function RunPage() {
                         )}
                       </td>
                       <td className="muted">
-                        {it.message || ''}
+                        {it.message || (running && trouble && it.outcome === null ? t(trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : '')}
                         {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
                       </td>
                     </tr>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
+import { useAiTrouble } from '../../ui/aiTrouble';
 import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Mark, Pager, Track, ago, toast, useLoad, usePoll, usdSmall } from '../../ui/kit';
 import { QuickLookPanel } from './QuickLook';
 import { Over } from './Over';
@@ -32,6 +33,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
   const running = useLoad(() => api.runs({ job_id: job.id, status: 'running', limit: 5 }), [job.id, n]);
   const liveRun = running.data?.items[0];
+  const trouble = useAiTrouble(!!liveRun, liveRun?.id ?? '');
 
   // Ask for the running run every 5 seconds while it runs; stops when it ends or the tab is hidden.
   const lastDone = useRef<number>(-1);
@@ -128,6 +130,11 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
             </Link>
           </div>
           <Track run={liveRun} small />
+          {trouble && (
+            <p className="hint" role="status" style={{ marginTop: 6 }}>
+              {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}
+            </p>
+          )}
         </div>
       )}
 
