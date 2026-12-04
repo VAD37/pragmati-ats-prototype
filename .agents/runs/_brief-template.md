@@ -2,7 +2,7 @@
 
 **Goal:** one sentence. What is true when you finish.
 
-**Read first:** `.agents/GUIDE.md`, `.agents/roles/<role>.md`, `.agents/checks/<role>.md`, then:
+**Read first:** `docs/feedbacks.md` (the owner's feedback: fix what is inside your files, see the guide, section 3), `.agents/GUIDE.md`, `.agents/roles/<role>.md`, `.agents/checks/<role>.md`, then:
 - <owner doc or contract>
 
 **Your files:** the only files you may create or edit.

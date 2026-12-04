@@ -1,6 +1,8 @@
 # Guide for every agent
 
-Read this, then your role file in `roles/`, your working checks in `checks/`, then your brief.
+Read this, then `docs/case-brief.md` (what the case, the assignment and the sources say matters, with a source line for each), `docs/platform-core.md`, your role file in `roles/`, your working checks in `checks/`, the gates in `checks/gates.md`, then your brief.
+
+Every role's work passes two gates before it is committed: the source drift check and the validator check (`checks/gates.md`, `STAGES.md` section 2b). Build only what traces to a source line. Where the sources are silent, leave the feature out.
 
 **What the work is for (owner, 4 Dec).** Workflows that run end to end, and screens a person can read and act on at once. Results on mock data need not be perfect. See `DONE.md`, section 1.
 
@@ -118,6 +120,17 @@ Rules:
 
 Until the check command exists, the cold checkers run checks by hand and record the result in the run folder. Building that command is the test owner's first job.
 
+**Owner feedback**
+
+`docs/feedbacks.md` is the owner's running feedback. The owner adds lines to it by hand at any time. It ranks with the owner's files in `docs/` (section 1, rank 2).
+
+- Every agent reads it at the start of every step, before its brief. The orchestrator reads it at the start of every round and before each batch of agents.
+- Any agent may pick up any item, at any time, without being asked, if the fix is inside the files its brief names. It fixes the item, then adds or updates the row in `.agents/owner-feedback.md`: the item in a few words, state (open, picked up, fixed, parked), role, commit, and the check or screenshot that shows it.
+- An item outside its files goes in its report under "Needs from other roles", with the item's words. It still adds the row, as open.
+- The orchestrator gives every open row to a role in the next brief. An item that changes what "done" means also becomes a line in `DONE.md`. Open rows are counted in `STATUS.md`.
+- An item is fixed when its check passes or its screenshot shows it, not when an agent says so.
+- Nobody edits `docs/feedbacks.md` except the owner. An item no agent understands gets a default, a row, and one inbox line.
+
 ## 4. Push back
 
 Pushing back is part of the job. Never quietly do something that breaks your checks, and never quietly ignore it.
@@ -191,6 +204,7 @@ This covers screen text, documents, inbox items and reports.
 |---|---|
 | `INBOX.md`, `STATUS.md` | Orchestrator only |
 | `decisions.md` | Any agent, add at the bottom, never rewrite |
+| `owner-feedback.md` | Any agent: one row per item of `docs/feedbacks.md`, updated in place |
 | `issues.md` | Test owner only. Others report findings in their own report |
 | `conflicts.md` | Orchestrator only. Roles write tickets in their own report |
 | `runs/<round>/<role>-plan.md` | That role only. Outside answers are added by the orchestrator |

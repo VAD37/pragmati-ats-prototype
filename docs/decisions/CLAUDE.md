@@ -12,5 +12,6 @@ One short note per choice that differs from the data-room design. Each has optio
 - [006-facts-and-tags-not-vectors.md](006-facts-and-tags-not-vectors.md): stored facts and tags. No vector search at the start.
 - [007-mock-sign-in.md](007-mock-sign-in.md): a mock sign-in with real sessions.
 - [008-data-room-security-items-left-out.md](008-data-room-security-items-left-out.md): production controls of data room 5.4 that no must step needs.
+- [009-differences-from-the-week-2-pictures.md](009-differences-from-the-week-2-pictures.md): three places where the build differs from the Week 2 pictures, and how to close each.
 
 Not a note here, because the owner decided it in `docs/deploy.md`: one arm64 node behind a Cloudflare tunnel, in place of the data room's cloud services.

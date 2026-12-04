@@ -2,7 +2,7 @@ Agent draft.
 
 # The Week 2 pictures, and where this build stands against them
 
-The owner's three Week 2 pictures are the core vision (owner, 4 Dec). They are copied here unchanged from `sources/week2-design/architecture/`:
+The owner's three Week 2 pictures are the core vision (owner, 4 Dec). The requirement and how it is measured are in the owner's [../platform-core.md](../platform-core.md); this file is the map it asks for. They are copied here unchanged from `sources/week2-design/architecture/`:
 
 - [vision/big-picture.png](vision/big-picture.png): outside sources, the inbox, adapter modules, the ATS core with its four boxes, the outbox, listeners, outside systems.
 - [vision/database.png](vision/database.png): one shared database; each module keeps its own rows in one module data table; a module that breaks its rows breaks nothing else.
@@ -43,4 +43,4 @@ One hard-coded client list exists: `clients.code` in `db/schema.sql` allows only
 2. Slice A: every write goes through a named operation in `app/core/`. Routes and work kinds stay thin.
 3. Slice B: an outbox. One dispatcher reads new events and calls the listeners that subscribed: the message sender (mock email and chat), the HR hand-off, the client modules. No operation calls an outside system itself.
 4. A check, for the test owner: lines under `app/modules/` against the rest of `app/`, and a search for a client code or name anywhere outside `app/modules/`, `db/seed/` and `fixtures/`. Pass: 80% or more shared, 0 hits.
-5. Kept different on purpose: screen actions do not wait in a queue, CV import stays in the core, pages ask on a timer. Each is cheaper for a two-client prototype and none puts client code in the core.
+5. Kept different on purpose, argued in [../decisions/009-differences-from-the-week-2-pictures.md](../decisions/009-differences-from-the-week-2-pictures.md): screen actions do not wait in a queue, CV import stays in the core, pages ask on a timer.

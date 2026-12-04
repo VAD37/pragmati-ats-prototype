@@ -9,6 +9,7 @@ The agents' workspace. The owner reads only [INBOX.md](INBOX.md).
 - [STAGES.md](STAGES.md): the order of work. Seven stages with exit checks, the numbers the orchestrator watches, the reviews, when the loop stops.
 - [GUIDE.md](GUIDE.md): how every agent works here. What to trust, how to decide without asking, the role loop, how to push back, how to write.
 - [decisions.md](decisions.md): choices agents made on their own, and how to undo each.
+- [owner-feedback.md](owner-feedback.md): one row per item of the owner's `docs/feedbacks.md`: state, role, commit, proof. Any agent updates it.
 - [issues.md](issues.md): what fails right now, and which role owns each fix. Kept by the test owner.
 - [conflicts.md](conflicts.md): where two roles' checks clash, and how the orchestrator settled each.
 - [roles/CLAUDE.md](roles/CLAUDE.md): one short file per role. Its direction and what it owns.
