@@ -32,8 +32,9 @@ Read and matched: recipients, links, make link (`expires_in_days`), take back, c
 - Walk steps 12 to 16 on the live site for both clients once server-b is live (curl `/api/links`: 501 now).
 - Silico dark vi walk timed out once, passed on retry (slow first load).
 
-## Status at hand-back
+## Real mode, local stack (port 8080), after server-b's routes went live there
 
-- server-b had not pushed `app/api/share.py`, `app/core/ops/share.py`, `guest.py` (still untracked); local stack (8080) and live both answer 501 on `/api/links`. Real mode not walked. Shapes were read from the untracked server files.
-- CI `health` row 6 red since before my push (ts.as-casts 57 > 54 at base); my commits add 0 casts and 0 suppressions net. Others' unsaved: `ui/Entry.tsx`, `api/admin.ts`, `i18n/pages.en.ts`, `Activity.tsx` add casts.
-- To finish: when `/api/links` is 401 locally, run `.agents/local/ui-b/walk.mjs` with `BASE` at the real site (it is written for fake mode: needs the sign-in step and real ids), then live.
+- `GET /api/links` 401 locally. `GET /api/links/{id}` exists (200): the check page shows each person's answer and comment.
+- Walk `.agents/local/ui-b/walk-real.mjs <bank|silico> <light|dark> <en|vi>` (vite dev on 5181 proxying /api to 8080; signs in as `u_cb_recruiter` / `u_si_recruiter`). Steps 12 to 16 pass end to end: hide identity, before/after, preview, send (real link and password), links, shortlists, Needs you, bell, guest page (wrong password, then right one, answer with comment, phone and desktop width), Confirm. Passed: bank light en, bank dark vi, silico light en. Only console noise: `/mock/messages` 404 (dev server does not proxy it; the stack's proxy does) and the expected 403 on a wrong password.
+- Not done: live site (`/api/links` still 501 there; CI `health` row 6 red keeps `live` from moving). Not done: locked, ended, taken-back guest pages against real links (fake mode only).
+- CI `health` row 6 red since before my push (ts.as-casts 57 > 54 at base); my commits add 0 casts and 0 suppressions net.
