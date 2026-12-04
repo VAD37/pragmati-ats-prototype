@@ -218,7 +218,7 @@ def test_other_kinds_and_the_spans() -> None:
     assert kinds[2] == "CCCD [ID]" and kinds[3] == "[LINK]" and kinds[4] == "[PAY]"
     assert "[EMPLOYER]" not in kinds[5] and "Á Châu" in kinds[5]   # the AI reads employers; a guest does not
     assert M.mask_cv(cv("Teller at Ngân hàng TMCP Á Châu"), kinds=M.KINDS)["counts"]["employer"] == 1
-    assert m["version"] == M.VERSION == "mask.v4"
+    assert m["version"] == M.VERSION == "mask.v5"
     for s in m["spans"]:
         assert s["len"] > 0 and s["kind"] in M.KINDS
     assert sum(m["counts"].values()) == len(m["spans"])
@@ -325,10 +325,73 @@ def test_the_anonymous_shared_view_has_no_employer() -> None:
             if "from cv_text" in self.q:
                 return [{"page": 1, "line": i + 2, "text": t} for i, t in enumerate(lines)]
             if "from mask_spans" in self.q:
-                return [{"page": 1, "line": s["line"], "start": s["start"], "len": s["len"], "kind": s["kind"]} for s in spans]
+                return [{"page": 1, "line": s["line"], "start": s["start"], "len": s["len"], "kind": s["kind"], "found_by": s["found_by"]} for s in spans]
             return []
 
     hidden = share.hides({}, "anonymous")
     assert "employer" in hidden
     out, _ = share.lines_at(Cur(), "cv", hidden)
     assert "Tidepool" not in " ".join(x["text"] for x in out)
+
+
+# ---- referees: other people a CV lists (gate 4 r2, row 53). Vietnamese names first.
+REFEREES = [
+    ("under a Vietnamese heading", ["Người tham chiếu", "Đặng Anh Toàn, Giám đốc Kỹ thuật", "Trần Thị Mai"], ["Đặng Anh Toàn", "Trần Thị Mai"]),
+    ("one line, label with a colon", ["Người giới thiệu: Đặng Anh Toàn, 0912 345 678"], ["Đặng Anh Toàn"]),
+    ("under an English heading", ["References", "Phạm Quang Huy - Engineering Manager", "Ms. Lê Hoàng Yến"], ["Phạm Quang Huy", "Lê Hoàng Yến"]),
+    ("referee label, English name", ["Referee: Sarah Jane Collins, +44 20 7946 0958"], ["Sarah Jane Collins"]),
+    ("beside a phone, no heading", ["Hoàng Minh Đức (0912 345 678)"], ["Hoàng Minh Đức"]),
+    ("beside an email, no heading", ["Contact: Vũ Thị Hạnh <hanh.vu@example.com>"], ["Vũ Thị Hạnh"]),
+]
+
+
+@pytest.mark.parametrize("how,lines,names", REFEREES, ids=[r[0] for r in REFEREES])
+def test_a_referees_name_is_hidden_and_the_scan_holds(how: str, lines: list[str], names: list[str]) -> None:
+    m = M.mask_cv(cv("Python, English", *lines, "Kỹ năng", "SQL"))
+    out = text_of(m)
+    for n in names:
+        assert n not in out, n
+        for w in n.split():
+            if len(w) > 3:
+                assert w not in out, w
+    assert "Python, English" in out and "SQL" in out and "English" in out
+    assert m["scan_ok"] is True
+    assert all(s["found_by"] == "referee" for s in m["spans"] if s["kind"] == "name" and s["line"] > 1)
+
+
+def test_the_scan_fails_when_a_referee_name_is_left() -> None:
+    assert M.scan("References\nĐặng Anh Toàn, [PHONE]", []) is False
+    assert M.scan("Người tham chiếu: Đặng Anh Toàn, [PHONE]", []) is False
+    assert M.scan("Người tham chiếu: [NAME], [PHONE]", []) is True
+    assert M.scan("Worked with Đặng Anh Toàn", [], referees=["Đặng Anh Toàn"]) is False
+
+
+def test_a_title_or_company_on_a_referee_line_is_not_eaten() -> None:
+    lines = ["Người tham chiếu: Đặng Anh Toàn, Head of Engineering, Tidepool Group, 0912 345 678",
+             "Trần Thị Mai - Senior Software Engineer, LoomPay Solutions, tran.mai@loompay.vn",
+             "Giám đốc Kỹ thuật, Công ty Tidepool, Ho Chi Minh City, 0912 345 678"]
+    m = M.mask_cv(cv(*lines))
+    got = [ln["text"] for ln in m["lines"][1:]]
+    assert got[0] == "Người tham chiếu: [NAME], Head of Engineering, Tidepool Group, [PHONE]"
+    assert got[1] == "[NAME] - Senior Software Engineer, LoomPay Solutions, [EMAIL]"
+    assert got[2] == "Giám đốc Kỹ thuật, Công ty Tidepool, Ho Chi Minh City, [PHONE]"
+    assert m["scan_ok"] is True
+
+
+def test_skills_and_employers_outside_a_references_section_stay() -> None:
+    m = M.mask_cv(cv("Skills", "English, Python", "Senior Software Engineer - LoomPay   Mar 2020 - Jan 2022",
+                     "References", "Đặng Anh Toàn", "Interests", "Hà Nội Marathon"))
+    t = [ln["text"] for ln in m["lines"]]
+    assert t[2] == "English, Python" and "Senior Software Engineer" in t[3]
+    assert t[5] == "[NAME]" and t[7] == "Hà Nội Marathon"
+
+
+def test_a_referee_is_hidden_in_every_shared_level() -> None:
+    from app.core.ops import share
+    m = M.mask_cv(cv("Người tham chiếu: Đặng Anh Toàn, 0912 345 678"))
+    sp = [(s["start"], s["start"] + s["len"], "referee" if s["found_by"] == "referee" else s["kind"])
+          for s in m["spans"] if s["line"] == 2]
+    assert [k for _, _, k in sp] == ["referee", "phone"]
+    shown = M._apply("Người tham chiếu: Đặng Anh Toàn, 0912 345 678", [s for s in sp if s[2] in ("phone", "referee")])
+    assert shown == "Người tham chiếu: [NAME], [PHONE]"
+    assert share  # the shared view reads the same spans and always hides found_by "referee"

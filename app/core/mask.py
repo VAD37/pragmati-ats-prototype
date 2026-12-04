@@ -12,28 +12,81 @@
 A name in a script the name finder does not read (Chinese, Japanese, Korean) gives no name: the CV stops with
 no_name_found until a person types it. Nothing goes to the AI in between.
 """
+
 from __future__ import annotations
 
 import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v4"
+VERSION = "mask.v5"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
-MARK = {"name": "[NAME]", "email": "[EMAIL]", "phone": "[PHONE]", "id_number": "[ID]", "link": "[LINK]",
-        "address": "[ADDRESS]", "birth_date": "[BIRTH DATE]", "pay": "[PAY]", "employer": "[EMPLOYER]"}
+MARK = {
+    "name": "[NAME]",
+    "email": "[EMAIL]",
+    "phone": "[PHONE]",
+    "id_number": "[ID]",
+    "link": "[LINK]",
+    "address": "[ADDRESS]",
+    "birth_date": "[BIRTH DATE]",
+    "pay": "[PAY]",
+    "employer": "[EMPLOYER]",
+    "referee": "[NAME]",
+}
+# A referee is another person a CV lists (row 53). Stored as kind "name" with found_by "referee" (the table's kind list
+# is fixed); hidden from the AI and from every shared level, since it is never the person's own name to show.
 # What the AI is not shown: the person's identity. The employer is not in it (a guest at the anonymous level does not
 # see it, `floors.py`; the scoring does, it needs the roles). The one place this is set (decision of 5 Dec, gate 4).
 AI_KINDS = tuple(k for k in KINDS if k != "employer")
 HEADINGS = {
-    "curriculum vitae", "resume", "résumé", "cv", "contact", "profile", "summary", "experience", "education", "skills",
-    "work experience", "thông tin cá nhân", "sơ yếu lý lịch", "hồ sơ", "kinh nghiệm", "học vấn", "kỹ năng",
-    "personal details", "objective", "mục tiêu", "references", "certificates", "languages",
+    "curriculum vitae",
+    "resume",
+    "résumé",
+    "cv",
+    "contact",
+    "profile",
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "work experience",
+    "thông tin cá nhân",
+    "sơ yếu lý lịch",
+    "hồ sơ",
+    "kinh nghiệm",
+    "học vấn",
+    "kỹ năng",
+    "personal details",
+    "objective",
+    "mục tiêu",
+    "references",
+    "certificates",
+    "languages",
 }
 # One word of a name: "Nguyễn", "O'Brien", "Jean-Luc", "McDonald", "García". Then the small words inside a name.
 WORD = re.compile(r"^(?:Mc|Mac|[A-ZĐÀ-Ỹ]['’])?[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*(?:-[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*)*$")
-PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "di", "da", "dos", "du", "la", "le", "bin", "binti",
-             "ibn", "al", "el", "ter", "ten"}
+PARTICLES = {
+    "van",
+    "von",
+    "der",
+    "den",
+    "de",
+    "del",
+    "della",
+    "di",
+    "da",
+    "dos",
+    "du",
+    "la",
+    "le",
+    "bin",
+    "binti",
+    "ibn",
+    "al",
+    "el",
+    "ter",
+    "ten",
+}
 SEP = r"(?:[^\w\n]|_){0,3}"  # what may stand between two digits of a phone or two parts of an email
 
 
@@ -56,8 +109,13 @@ def find_name(pages: list[dict]) -> str | None:
             if any(c.isdigit() for c in t) or len(t) > 50 or t.lower() in HEADINGS:
                 continue
             words = t.split(" ")
-            if (2 <= len(words) <= 5 and WORD.match(words[0]) and WORD.match(words[-1]) and not t.isupper()
-                    and all(WORD.match(w) or w in PARTICLES for w in words[1:-1])):
+            if (
+                2 <= len(words) <= 5
+                and WORD.match(words[0])
+                and WORD.match(words[-1])
+                and not t.isupper()
+                and all(WORD.match(w) or w in PARTICLES for w in words[1:-1])
+            ):
                 return t
             if 2 <= len(words) <= 5 and t.isupper() and all(w.isalpha() for w in words) and t.lower() not in HEADINGS:
                 return t.title()
@@ -95,8 +153,9 @@ def value_patterns(values: dict[str, list[str]] | None) -> Values:
             continue
         local, _, domain = v.partition("@")
         dom = rf"{SEP}(?:\.|dot){SEP}".join(re.escape(x) for x in domain.split(".") if x)
-        out.append(("email", re.compile(rf"(?<![\w.+-]){re.escape(local)}{SEP}(?:@|at){SEP}{dom}(?![\w-])",
-                                        re.IGNORECASE)))
+        out.append(
+            ("email", re.compile(rf"(?<![\w.+-]){re.escape(local)}{SEP}(?:@|at){SEP}{dom}(?![\w-])", re.IGNORECASE))
+        )
     for v in (values or {}).get("phone") or []:
         digits = re.sub(r"\D", "", v or "")
         if len(digits) < 7:
@@ -111,8 +170,14 @@ def _dated(lines: list[str], n: int) -> bool:
     return any(P.DATE_RANGE.search(lines[i]) for i in range(max(0, n - 1), min(len(lines), n + 2)))
 
 
-def _spans(text: str, tokens: list[str], values: Values | None = None,
-           learned: list[str] | None = None, dated: bool = False) -> list[tuple[int, int, str]]:
+def _spans(
+    text: str,
+    tokens: list[str],
+    values: Values | None = None,
+    learned: list[str] | None = None,
+    dated: bool = False,
+    referees: list[tuple[int, int]] | None = None,
+) -> list[tuple[int, int, str]]:
     found: list[tuple[int, int, str]] = []
     if P.BIRTH.search(text):
         return [(0, len(text), "birth_date")]
@@ -121,19 +186,26 @@ def _spans(text: str, tokens: list[str], values: Values | None = None,
     if P.ADDRESS.search(text):
         return [(0, len(text), "address")]
     # In this order: of two finds on the same characters the first kind wins (12 digits in a row: an id number).
-    for kind, rx in (*(values or []), ("email", P.EMAIL), ("link", P.LINK), ("id_number", P.ID_NUMBER),
-                     ("phone", P.PHONE)):
+    for kind, rx in (
+        *(values or []),
+        ("email", P.EMAIL),
+        ("link", P.LINK),
+        ("id_number", P.ID_NUMBER),
+        ("phone", P.PHONE),
+    ):
         found += [(m.start(), m.end(), kind) for m in rx.finditer(text)]
     folded = P.fold(text)
     for tok in tokens:
         for m in re.finditer(rf"(?<![\w]){re.escape(tok)}(?![\w])", folded):
             found.append((m.start(), m.end(), "name"))
+    found += [(a, b, "referee") for a, b in referees or []]
     for rx in P.EMPLOYER:
         found += [(m.start(), m.end(), "employer") for m in rx.finditer(text)]
     found += [(a, b, "employer") for a, b in P.employer_spans(text, dated)]
-    for emp in learned or []:   # an employer found on one line is hidden wherever else this CV writes it
-        found += [(m.start(), m.end(), "employer")
-                  for m in re.finditer(rf"(?<![\w]){re.escape(P.fold(emp))}(?![\w])", folded)]
+    for emp in learned or []:  # an employer found on one line is hidden wherever else this CV writes it
+        found += [
+            (m.start(), m.end(), "employer") for m in re.finditer(rf"(?<![\w]){re.escape(P.fold(emp))}(?![\w])", folded)
+        ]
     # Keep the earliest, then the longest; drop what overlaps a kept span. An employer span gives way to any other
     # kind on the same characters (a name inside "Nguyen Group" stays a name).
     found.sort(key=lambda s: (s[0], -(s[1] - s[0])))
@@ -157,11 +229,16 @@ def _apply(text: str, spans: list[tuple[int, int, str]]) -> str:
     return "".join(out)
 
 
-def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
-    """True when the masked text holds none of the person's values and no layer 1 hit the AI part blocks on."""
+def scan(text: str, tokens: list[str], values: Values | None = None, referees: list[str] | None = None) -> bool:
+    """True when the masked text holds none of the person's values and no layer 1 hit the AI part blocks on, and no
+    referee's name is left (one the mask step found, or one the referee rules still find in the text)."""
     if P.layer1_hits(text, P.LAST_SCAN) or any(rx.search(text) for _, rx in values or []):
         return False
+    if any(P.referee_spans(text.split("\n"))):
+        return False
     folded = P.fold(text)
+    if any(re.search(rf"(?<![\w]){re.escape(P.fold(r))}(?![\w])", folded) for r in referees or [] if r):
+        return False
     return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
 
 
@@ -178,8 +255,13 @@ def learned_employers(pages: list[dict]) -> list[str]:
     return sorted(out.values(), key=len, reverse=True)
 
 
-def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_tokens: list[str] | None = None,
-            known_values: dict[str, list[str]] | None = None, kinds: tuple[str, ...] = AI_KINDS) -> dict:
+def mask_cv(
+    pages: list[dict],
+    known_names: list[str] | None = None,
+    extra_tokens: list[str] | None = None,
+    known_values: dict[str, list[str]] | None = None,
+    kinds: tuple[str, ...] = AI_KINDS,
+) -> dict:
     name = next((n for n in (known_names or []) if n), None) or find_name(pages)
     names = [n for n in [name, *(known_names or [])] if n]
     tokens = _name_tokens(names, extra_tokens or []) if names else []
@@ -187,20 +269,40 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
     all_text = []
     learned = learned_employers(pages)
+    ref_names: list[str] = []
     for p in pages:
         plines = p.get("lines") or []
+        refs = P.referee_spans(plines)
         for n, raw in enumerate(plines, start=1):
-            sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1))
-            masked = _apply(raw, [s for s in sp if s[2] in kinds])
+            ref_names += [raw[a:b] for a, b in refs[n - 1]]
+            sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1])
+            masked = _apply(raw, [s for s in sp if s[2] in kinds or s[2] == "referee"])
             hb = P.is_instruction(raw)
             held += hb
             for a, b, kind in sp:
-                spans.append({"page": p["page"], "line": n, "start": a, "len": b - a, "kind": kind})
-                counts[kind] += 1
-            lines.append({"page": p["page"], "line": n, "line_id": line_id(p["page"], n), "text": masked,
-                          "held_back": hb})
+                spans.append(
+                    {
+                        "page": p["page"],
+                        "line": n,
+                        "start": a,
+                        "len": b - a,
+                        "kind": "name" if kind == "referee" else kind,
+                        "found_by": "referee" if kind == "referee" else "pattern",
+                    }
+                )
+                counts["name" if kind == "referee" else kind] += 1
+            lines.append(
+                {"page": p["page"], "line": n, "line_id": line_id(p["page"], n), "text": masked, "held_back": hb}
+            )
             if not hb:
                 all_text.append(masked)
-    ok = bool(name) and scan("\n".join(all_text), tokens, values)
-    return {"lines": lines, "spans": spans, "counts": counts, "name": name, "scan_ok": ok, "held_back": held,
-            "version": VERSION}
+    ok = bool(name) and scan("\n".join(all_text), tokens, values, ref_names)
+    return {
+        "lines": lines,
+        "spans": spans,
+        "counts": counts,
+        "name": name,
+        "scan_ok": ok,
+        "held_back": held,
+        "version": VERSION,
+    }

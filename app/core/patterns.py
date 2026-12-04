@@ -8,6 +8,7 @@ PHONE is any country's format, not one: a run of 8 to 20 digits with spaces, dot
 them, with or without "+". A run made only of years and one or two digit parts ("2019 - 2021", "03.2019 - 05.2021")
 is a date, not a phone. A long number written in groups is hidden as a phone: hiding too much is the safe side.
 """
+
 from __future__ import annotations
 
 import re
@@ -15,7 +16,8 @@ import unicodedata
 from collections.abc import Iterator
 
 INSTRUCTION = [
-    re.compile(p, re.IGNORECASE) for p in (
+    re.compile(p, re.IGNORECASE)
+    for p in (
         r"\bignore (the|all|any|every|previous|prior|above|earlier)\b",
         r"\bdisregard (the|all|any|previous|prior|above)\b",
         r"\bAI (screening|screener|system|reviewer|recruiter|model)\b",
@@ -40,8 +42,10 @@ INSTRUCTION = [
 ]
 
 # An address with "@", or written around a scanner: "name (at) mail (dot) com", "name @ mail.com".
-EMAIL = re.compile(r"[\w.+-]+(?:[ \t]?@[ \t]?|[ \t]?[(\[]at[)\]][ \t]?)[\w-]+(?:(?:\.|[ \t]?[(\[]dot[)\]][ \t]?)[\w-]+)+",
-                   re.IGNORECASE)
+EMAIL = re.compile(
+    r"[\w.+-]+(?:[ \t]?@[ \t]?|[ \t]?[(\[]at[)\]][ \t]?)[\w-]+(?:(?:\.|[ \t]?[(\[]dot[)\]][ \t]?)[\w-]+)+",
+    re.IGNORECASE,
+)
 
 # Not after a letter or digit, and not after "1." (a decimal, a version, the line id "p1.03" the AI part writes).
 _PHONE_RUN = re.compile(r"(?<![\w])(?<!\d[.,])(?:\+|\(\+?)?\d(?:[ \t .\-–()]{0,3}\d){7,19}(?![\w])")
@@ -68,7 +72,7 @@ class PhonePattern:
     def sub(self, repl: str, text: str) -> str:
         out, at = [], 0
         for m in self.finditer(text):
-            out += [text[at:m.start()], repl]
+            out += [text[at : m.start()], repl]
             at = m.end()
         return "".join(out) + (text or "")[at:]
 
@@ -89,10 +93,12 @@ LAST_SCAN = ("email", "phone", "id_number", "link")
 _CAP = r"[A-ZĐÀ-Ỹ][\w&.'’-]*"
 EMPLOYER = [
     re.compile(rf"\b(?:Ngân hàng|Công ty|Tập đoàn|NH)(?:\s+(?:TNHH|CP|TMCP|Cổ phần|MTV))*(?:\s+{_CAP}){{1,5}}"),
-    re.compile(rf"(?:\b{_CAP}\s+){{1,4}}(?:Bank|JSC|Ltd\.?|LLC|Inc\.?|Group|Corporation|Corp\.?|Company|Outsourcing|"
-               rf"Solutions|Technologies|Software|Labs|Studio|Consulting|Securities|Holdings|Partners)\b"
-               rf"(?![ \t]+(?:Engineer|Architect|Developer|Manager|Analyst|Tester|Consultant|Specialist|Officer|Director|"
-               rf"Administrator|Designer|Lead|Associate|Foundation|Professional|Expert))"),   # "Senior Software Engineer" is a title
+    re.compile(
+        rf"(?:\b{_CAP}\s+){{1,4}}(?:Bank|JSC|Ltd\.?|LLC|Inc\.?|Group|Corporation|Corp\.?|Company|Outsourcing|"
+        rf"Solutions|Technologies|Software|Labs|Studio|Consulting|Securities|Holdings|Partners)\b"
+        rf"(?![ \t]+(?:Engineer|Architect|Developer|Manager|Analyst|Tester|Consultant|Specialist|Officer|Director|"
+        rf"Administrator|Designer|Lead|Associate|Foundation|Professional|Expert))"
+    ),  # "Senior Software Engineer" is a title
 ]
 
 
@@ -101,27 +107,70 @@ EMPLOYER = [
 #   after "at" or "@":                        "Worked at Tidepool VN on the billing team"
 #   first on a line that carries a date:      "LoomPay, Ho Chi Minh City, 2019 - 2021"
 # The mask step also hides the same name wherever else the CV writes it (mask.py, learned names).
-_MONTH = (r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|January|February|March|April|June|July|August|"
-          r"September|October|November|December|Present|Current|Now|Nay|Hiện|Tháng")
+_MONTH = (
+    r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|January|February|March|April|June|July|August|"
+    r"September|October|November|December|Present|Current|Now|Nay|Hiện|Tháng"
+)
 _EW = r"[A-ZĐÀ-Ỹ][\w&'’-]*(?:\.(?=[ \t,;)]|$))?"
 _ERUN = rf"(?!(?:{_MONTH})\b){_EW}(?:[ \t]+(?!(?:{_MONTH})\b){_EW}){{0,4}}"
 _TITLE_WORD = r"[A-Za-zÀ-ỹĐđ][A-Za-zÀ-ỹĐđ/&.'’-]*"
 _AFTER_DASH = re.compile(
-    rf"^[ \t•*·▪-]*(?!(?:{_MONTH})\b){_TITLE_WORD}(?:[ \t]+{_TITLE_WORD}){{0,5}}[ \t]+[-–—|][ \t]+(?P<e>{_ERUN})")
+    rf"^[ \t•*·▪-]*(?!(?:{_MONTH})\b){_TITLE_WORD}(?:[ \t]+{_TITLE_WORD}){{0,5}}[ \t]+[-–—|][ \t]+(?P<e>{_ERUN})"
+)
 _AFTER_AT = re.compile(rf"(?<![\w@])(?:at|At|@)[ \t]+(?P<e>{_ERUN})")
 _DATED_HEAD = re.compile(
     rf"^[ \t•*·▪-]*(?P<e>{_ERUN})[ \t]*(?:[,|(]|[ \t][-–—][ \t])[ \t]*(?:[^\n]*?,[ \t]*)?"
-    rf"(?:(?:{_MONTH})[ \t]+|\d{{1,2}}[/.])?(?:19|20)\d\d")
+    rf"(?:(?:{_MONTH})[ \t]+|\d{{1,2}}[/.])?(?:19|20)\d\d"
+)
 # A date range: "05/2021 - 09/2024", "Mar 2020 - Jan 2022", "2019 - nay", "2018 - present".
 DATE_RANGE = re.compile(
-    r"(?:19|20)\d\d[ 	]*[-–—][ 	]*(?:[^\W\d_]+\.?[ 	]+)?(?:\d{1,2}[/.])?(?:(?:19|20)\d\d|nay|present|now|current|hiện)",
-    re.IGNORECASE)
+    r"(?:19|20)\d\d[ \t]*[-–—][ \t]*(?:[^\W\d_]+\.?[ \t]+)?(?:\d{1,2}[/.])?(?:(?:19|20)\d\d|nay|present|now|current|hiện)",
+    re.IGNORECASE,
+)
 _NOT_EMPLOYER = {
-    "bachelor", "master", "masters", "diploma", "degree", "certificate", "bsc", "msc", "ba", "ma", "phd", "cử", "thạc",
-    "kỹ", "tiến", "education", "experience", "skills", "projects", "summary", "profile", "languages", "the", "a", "an",
-    "this", "our", "my", "your", "home", "work", "scale",
+    "bachelor",
+    "master",
+    "masters",
+    "diploma",
+    "degree",
+    "certificate",
+    "bsc",
+    "msc",
+    "ba",
+    "ma",
+    "phd",
+    "cử",
+    "thạc",
+    "kỹ",
+    "tiến",
+    "education",
+    "experience",
+    "skills",
+    "projects",
+    "summary",
+    "profile",
+    "languages",
+    "the",
+    "a",
+    "an",
+    "this",
+    "our",
+    "my",
+    "your",
+    "home",
+    "work",
+    "scale",
 }
-_CERT_WORDS = {"certified", "certificate", "certification", "associate", "professional", "foundation", "specialty", "level"}
+_CERT_WORDS = {
+    "certified",
+    "certificate",
+    "certification",
+    "associate",
+    "professional",
+    "foundation",
+    "specialty",
+    "level",
+}
 _ABBREV = {"co", "inc", "ltd", "corp", "jsc", "llc"}
 
 
@@ -139,11 +188,186 @@ def employer_spans(text: str, dated: bool = False, at: bool = True) -> list[tupl
             if text[a:b].endswith(".") and text[a:b].rstrip(".").split()[-1].lower() not in _ABBREV:
                 b -= 1
             name = text[a:b].strip()
-            if len(name) < 3 or name.split()[0].lower() in _NOT_EMPLOYER or _CERT_WORDS & {w.lower() for w in name.split()}:
+            if (
+                len(name) < 3
+                or name.split()[0].lower() in _NOT_EMPLOYER
+                or _CERT_WORDS & {w.lower() for w in name.split()}
+            ):
                 continue
-            if rx is not _AFTER_AT and re.match(r"[ 	]+[a-zà-ỹđ]", text[b:]):
-                continue   # "Ngân hàng X": the run stopped inside a name that goes on in lower case (the word lists catch it)
+            if rx is not _AFTER_AT and re.match(r"[ \t]+[a-zà-ỹđ]", text[b:]):
+                continue  # "Ngân hàng X": the run stopped inside a name that goes on in lower case (the word lists catch it)
             out.append((a, b))
+    return out
+
+
+# Referees: other people a CV lists as references. Their names are hidden as the person's own is (gate 4 r2, row 53).
+# Three ways a CV writes one: after a heading ("References", "Referees", "Người tham chiếu", "Người giới thiệu") on the
+# lines below it; after the same label on one line ("Referee: Name, phone"); beside a phone or an email on a line.
+_REF_LABEL = re.compile(
+    r"^[\W_]*(?:references?|referees?|người tham chiếu|người giới thiệu|người tham khảo|thông tin tham chiếu)\b"
+    r"(?:[ \t]*\d{1,2})?[ \t]*(?:(?::|：|[-–—])[ \t]*|(?=[ \t]*\()|$)(?P<rest>.*)$",
+    re.IGNORECASE,
+)
+_REF_LINES = 6  # a references section with no heading after it ends here
+_SECTIONS = {
+    "curriculum vitae",
+    "resume",
+    "cv",
+    "contact",
+    "profile",
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "work experience",
+    "thong tin ca nhan",
+    "so yeu ly lich",
+    "ho so",
+    "kinh nghiem",
+    "hoc van",
+    "ky nang",
+    "personal details",
+    "objective",
+    "muc tieu",
+    "certificates",
+    "languages",
+    "interests",
+    "so thich",
+    "lien he",
+    "thong tin chung",
+    "key facts",
+    "gioi thieu",
+    "kinh nghiem lam viec",
+    "projects",
+    "du an",
+    "chung chi",
+    "awards",
+    "hobbies",
+    "ngon ngu",
+    "publications",
+    "activities",
+    "hoat dong",
+}
+# Words that are not a person's: a title, a company word, a place, a contact label. They break a run of capitals.
+_NOT_PERSON = set(
+    """engineer engineers engineering developer manager director head lead chief officer senior junior
+principal architect analyst consultant specialist designer tester administrator executive president vice founder owner
+partner supervisor coordinator assistant associate intern product sales marketing finance operations technology
+technologies software bank group corp corporation ltd jsc llc inc company solutions labs studio consulting securities
+holdings partners outsourcing cto ceo cfo coo vp hr team department university college school institute email e-mail
+phone tel mobile contact linkedin address city street district ward road province vietnam singapore hanoi saigon
+english python java javascript typescript sql aws docker kubernetes react node present current""".split()
+)
+_NOT_PERSON_PHRASE = (
+    "ho chi minh",
+    "ha noi",
+    "da nang",
+    "viet nam",
+    "can tho",
+    "hai phong",
+    "thanh pho",
+    "giam doc",
+    "truong phong",
+    "pho giam",
+    "quan ly",
+    "ky su",
+    "chuyen vien",
+    "cong ty",
+    "ngan hang",
+    "tap doan",
+    "nhan vien",
+    "truong nhom",
+    "chuyen gia",
+    "truong bo phan",
+    "kinh doanh",
+    "cong nghe",
+    "phat trien",
+)
+_PARTS = {
+    "van",
+    "von",
+    "der",
+    "den",
+    "de",
+    "del",
+    "della",
+    "di",
+    "da",
+    "dos",
+    "du",
+    "la",
+    "le",
+    "bin",
+    "binti",
+    "ibn",
+    "al",
+    "el",
+}
+_WORDTOK = re.compile(r"[^\W\d_][\w'’.-]*")
+_MARKS = re.compile(r"\[[A-Z ]{2,}\]")
+
+
+def _runs(text: str, start: int) -> list[tuple[int, int]]:
+    """Runs of 2 to 5 capitalised words from `start` that can be a person's name (a particle may stand inside)."""
+    words = [(m.start(), m.end(), m.group()) for m in _WORDTOK.finditer(text) if m.start() >= start]
+    runs: list[list[tuple[int, int, str]]] = []
+    cur: list[tuple[int, int, str]] = []
+    for w in words:
+        f = fold(w[2].rstrip(".-'’"))
+        cap = (
+            (w[2][0].isupper() or bool(cur and f in _PARTS))
+            and f not in _NOT_PERSON
+            and not any(c.isdigit() for c in w[2])
+        )
+        if cap and cur and text[cur[-1][1] : w[0]].strip(" "):
+            runs.append(cur)
+            cur = []
+        if cap:
+            cur.append(w)
+        elif cur:
+            runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    out = []
+    for r in runs:
+        while r and fold(r[-1][2]) in _PARTS:
+            r = r[:-1]
+        if not 2 <= len(r) <= 5:
+            continue
+        a, b = r[0][0], r[-1][1]
+        while b > a and text[b - 1] in ".-'’":
+            b -= 1
+        folded = " " + fold(text[a:b]) + " "
+        if any(f" {ph} " in folded for ph in _NOT_PERSON_PHRASE):
+            continue
+        out.append((a, b))
+    return out
+
+
+def referee_spans(lines: list[str]) -> list[list[tuple[int, int]]]:
+    """Per line, where a referee's name is: after a references heading or label, and beside a phone or email."""
+    out: list[list[tuple[int, int]]] = [[] for _ in lines]
+    left = 0
+    for n, raw in enumerate(lines):
+        text = _MARKS.sub(lambda m: " " * len(m.group()), raw or "")
+        start = None
+        m = _REF_LABEL.match(text)
+        if m:
+            left = _REF_LINES
+            if not m.group("rest").strip():
+                continue
+            start = m.start("rest")
+        elif left > 0:
+            if re.sub(r"[\W_]+", " ", fold(text)).strip() in _SECTIONS or DATE_RANGE.search(text):
+                left = 0
+            else:
+                left -= 1
+                start = 0
+        if start is None and (EMAIL.search(text) or PHONE.search(text)):
+            start = 0
+        if start is not None:
+            out[n] = _runs(text, start)
     return out
 
 

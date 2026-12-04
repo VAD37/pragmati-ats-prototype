@@ -13,6 +13,7 @@ store_job_text(client, job_id, raw)    a job file's text, cleaned, then `ai_draf
 
 No name, email, phone or file name in a log line.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -59,8 +60,11 @@ def _merge(cur, cv: dict, client: str) -> tuple[str, str | None, dict]:
     me = cur.fetchone() or {}
     keys = [(k, _key_hash(salt, k, me[k])) for k in ("email", "phone") if me.get(k) and _tidy(k, me[k])]
     for kind, h in keys:
-        cur.execute("""select person_id from person_keys where kind = %s and key_hash = %s and not no_merge
-                       and person_id <> %s order by created_at limit 1""", (kind, h, pid))
+        cur.execute(
+            """select person_id from person_keys where kind = %s and key_hash = %s and not no_merge
+                       and person_id <> %s order by created_at limit 1""",
+            (kind, h, pid),
+        )
         row = cur.fetchone()
         if not row:
             continue
@@ -73,15 +77,20 @@ def _merge(cur, cv: dict, client: str) -> tuple[str, str | None, dict]:
             cur.execute("delete from persons where id = %s", (pid,))
         return target, kind, me
     for kind, h in keys:
-        cur.execute("""insert into person_keys (client_id, person_id, kind, key_hash) values (%s, %s, %s, %s)
-                       on conflict (person_id, kind, key_hash) do nothing""", (client, pid, kind, h))
+        cur.execute(
+            """insert into person_keys (client_id, person_id, kind, key_hash) values (%s, %s, %s, %s)
+                       on conflict (person_id, kind, key_hash) do nothing""",
+            (client, pid, kind, h),
+        )
     return pid, None, me
 
 
 def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
     with db.tx("r_jobs", client_id=client) as cur:
-        cur.execute("select c.*, r.job_id from cvs c left join runs r on r.id = c.run_id where c.id = %s for update"
-                    " of c", (cv_id,))
+        cur.execute(
+            "select c.*, r.job_id from cvs c left join runs r on r.id = c.run_id where c.id = %s for update of c",
+            (cv_id,),
+        )
         cv = cur.fetchone()
         if not cv or cv["state"] not in ("read", "failed", "identity_hidden"):
             return
@@ -95,8 +104,15 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
         person_id, matched, own = _merge(cur, cv, client)
         if matched:
             cur.execute("select count(*) as n from person_sources where person_id = %s", (person_id,))
-            event(cur, "person.merged", {"matched_on": matched, "sources": cur.fetchone()["n"]}, job_id=job_id,
-                  run_id=rid, item_no=item_no, stage="identity_hidden")
+            event(
+                cur,
+                "person.merged",
+                {"matched_on": matched, "sources": cur.fetchone()["n"]},
+                job_id=job_id,
+                run_id=rid,
+                item_no=item_no,
+                stage="identity_hidden",
+            )
         cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv_id,))
         pages = [{"page": r["page"], "status": r["status"], "lines": []} for r in cur.fetchall()]
         by_page = {pg["page"]: pg for pg in pages}
@@ -108,56 +124,121 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
         # The person's own stored email and phone (this CV's and, after a merge, the held person's) are hidden as
         # exact values, whatever their format, and the last scan fails if one is left (gate 3, fix now 1).
         values = {k: [v for v in (held.get(k), own.get(k)) if v] for k in ("email", "phone")}
-        m = M.mask_cv(sorted(by_page.values(), key=lambda x: x["page"]), [n for n in [held.get("name")] if n],
-                      known_values=values)
+        m = M.mask_cv(
+            sorted(by_page.values(), key=lambda x: x["page"]), [n for n in [held.get("name")] if n], known_values=values
+        )
         for t in ("mask_spans", "cv_masked_lines", "cv_masked"):
             cur.execute(f"delete from {t} where cv_id = %s", (cv_id,))
         if not m["name"]:
-            cur.execute("insert into cv_masked (cv_id, client_id, person_id, masking_version, scan_ok, counts)"
-                        " values (%s, %s, %s, %s, false, %s::jsonb)",
-                        (cv_id, client, person_id, M.VERSION, json.dumps(m["counts"])))
+            cur.execute(
+                "insert into cv_masked (cv_id, client_id, person_id, masking_version, scan_ok, counts)"
+                " values (%s, %s, %s, %s, false, %s::jsonb)",
+                (cv_id, client, person_id, M.VERSION, json.dumps(m["counts"])),
+            )
             cur.execute("update cvs set state = 'failed', fail_code = 'no_name_found' where id = %s", (cv_id,))
-            cur.execute("update run_items set outcome = 'failed', fail_code = 'no_name_found' where cv_id = %s"
-                        " and run_id = %s", (cv_id, rid))
-            event(cur, "cv.failed", {"fail_code": "no_name_found"}, job_id=job_id, run_id=rid, item_no=item_no,
-                  subject_key=str(cv["event_key"]), stage="identity_hidden")
+            cur.execute(
+                "update run_items set outcome = 'failed', fail_code = 'no_name_found' where cv_id = %s and run_id = %s",
+                (cv_id, rid),
+            )
+            event(
+                cur,
+                "cv.failed",
+                {"fail_code": "no_name_found"},
+                job_id=job_id,
+                run_id=rid,
+                item_no=item_no,
+                subject_key=str(cv["event_key"]),
+                stage="identity_hidden",
+            )
             if rid:
                 runstate.advance(cur, rid)
             return
-        cur.execute("update persons set name = coalesce(name, %s), provisional = false where id = %s",
-                    (m["name"][:200], person_id))
+        cur.execute(
+            "update persons set name = coalesce(name, %s), provisional = false where id = %s",
+            (m["name"][:200], person_id),
+        )
         for s in m["spans"]:
-            cur.execute("""insert into mask_spans (cv_id, page, line, start, len, client_id, person_id, kind, found_by,
-                               masking_version) values (%s, %s, %s, %s, %s, %s, %s, %s, 'pattern', %s)""",
-                        (cv_id, s["page"], s["line"], s["start"], s["len"], client, person_id, s["kind"], M.VERSION))
+            cur.execute(
+                """insert into mask_spans (cv_id, page, line, start, len, client_id, person_id, kind, found_by,
+                               masking_version) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (
+                    cv_id,
+                    s["page"],
+                    s["line"],
+                    s["start"],
+                    s["len"],
+                    client,
+                    person_id,
+                    s["kind"],
+                    s["found_by"],
+                    M.VERSION,
+                ),
+            )
         for ln in m["lines"]:
-            cur.execute("""insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text, held_back)
+            cur.execute(
+                """insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text, held_back)
                            values (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                        (cv_id, ln["page"], ln["line"], client, person_id, ln["line_id"], ln["text"], ln["held_back"]))
+                (cv_id, ln["page"], ln["line"], client, person_id, ln["line_id"], ln["text"], ln["held_back"]),
+            )
         text_hash = hashlib.sha256("\n".join(ln["text"] for ln in m["lines"]).encode()).hexdigest()
-        cur.execute("""insert into cv_masked (cv_id, client_id, person_id, masking_version, text_hash, scan_ok, counts)
+        cur.execute(
+            """insert into cv_masked (cv_id, client_id, person_id, masking_version, text_hash, scan_ok, counts)
                        values (%s, %s, %s, %s, %s, %s, %s::jsonb)""",
-                    (cv_id, client, person_id, M.VERSION, text_hash, m["scan_ok"], json.dumps(m["counts"])))
+            (cv_id, client, person_id, M.VERSION, text_hash, m["scan_ok"], json.dumps(m["counts"])),
+        )
         if not m["scan_ok"]:
             cur.execute("update cvs set state = 'failed', fail_code = 'identity_scan_failed' where id = %s", (cv_id,))
-            cur.execute("update run_items set outcome = 'failed', fail_code = 'identity_scan_failed' where cv_id = %s"
-                        " and run_id = %s", (cv_id, rid))
-            event(cur, "cv.failed", {"fail_code": "identity_scan_failed"}, job_id=job_id, run_id=rid,
-                  item_no=item_no, subject_key=str(cv["event_key"]), stage="identity_hidden")
+            cur.execute(
+                "update run_items set outcome = 'failed', fail_code = 'identity_scan_failed' where cv_id = %s"
+                " and run_id = %s",
+                (cv_id, rid),
+            )
+            event(
+                cur,
+                "cv.failed",
+                {"fail_code": "identity_scan_failed"},
+                job_id=job_id,
+                run_id=rid,
+                item_no=item_no,
+                subject_key=str(cv["event_key"]),
+                stage="identity_hidden",
+            )
             if rid:
                 runstate.advance(cur, rid)
             return
         cur.execute("update cvs set state = 'identity_hidden', fail_code = null where id = %s", (cv_id,))
-        cur.execute("update run_items set stage = 'identity_hidden', outcome = null, fail_code = null"
-                    " where cv_id = %s and run_id = %s", (cv_id, rid))
-        event(cur, "cv.identity_hidden", {**m["counts"], "held_back": m["held_back"], "masking_version": M.VERSION,
-                                          "scan_ok": True},
-              job_id=job_id, run_id=rid, item_no=item_no, subject_key=str(cv["event_key"]), stage="identity_hidden")
+        cur.execute(
+            "update run_items set stage = 'identity_hidden', outcome = null, fail_code = null"
+            " where cv_id = %s and run_id = %s",
+            (cv_id, rid),
+        )
+        event(
+            cur,
+            "cv.identity_hidden",
+            {**m["counts"], "held_back": m["held_back"], "masking_version": M.VERSION, "scan_ok": True},
+            job_id=job_id,
+            run_id=rid,
+            item_no=item_no,
+            subject_key=str(cv["event_key"]),
+            stage="identity_hidden",
+        )
         if m["held_back"]:
-            event(cur, "cv.instruction_flagged", {"lines": m["held_back"], "by": "pattern"}, job_id=job_id,
-                  run_id=rid, item_no=item_no, subject_key=str(cv["event_key"]), stage="identity_hidden")
-        payload = {"cv_id": str(cv_id), **({"run_id": str(rid)} if rid else {}),
-                   **({"job_id": str(job_id)} if job_id else {}), **({"item_no": item_no} if item_no else {})}
+            event(
+                cur,
+                "cv.instruction_flagged",
+                {"lines": m["held_back"], "by": "pattern"},
+                job_id=job_id,
+                run_id=rid,
+                item_no=item_no,
+                subject_key=str(cv["event_key"]),
+                stage="identity_hidden",
+            )
+        payload = {
+            "cv_id": str(cv_id),
+            **({"run_id": str(rid)} if rid else {}),
+            **({"job_id": str(job_id)} if job_id else {}),
+            **({"item_no": item_no} if item_no else {}),
+        }
         queue.add(cur, "ai_read", f"ai_read:{cv_id}", payload, str(rid) if rid else None)
         if rid:
             runstate.advance(cur, rid)
@@ -185,11 +266,15 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
         if job["status"] != "confirmed":
             raise Stop("criteria_not_confirmed")
         inp = scoring.load(cur, cv_id, job_id)
-        res = scoring.score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"],
-                            inp["nice_half"])
+        res = scoring.score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"], inp["nice_half"])
         if res["open"] and not judged:
-            queue.add(cur, "ai_judge", f"ai_judge:{job_id}:{cv_id}",
-                      {"cv_id": str(cv_id), "job_id": str(job_id), **({"run_id": str(rid)} if rid else {})}, rid)
+            queue.add(
+                cur,
+                "ai_judge",
+                f"ai_judge:{job_id}:{cv_id}",
+                {"cv_id": str(cv_id), "job_id": str(job_id), **({"run_id": str(rid)} if rid else {})},
+                rid,
+            )
             return
         cur.execute(
             """insert into applications (client_id, job_id, cv_id, person_id, status, band, order_key, missing_musts,
@@ -201,41 +286,75 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                    person_id = excluded.person_id,
                    status = case when applications.status = 'new' then 'screened' else applications.status end
                returning id""",
-            (client, job_id, cv_id, cv["person_id"], res["band"], [float(x) for x in res["order_key"] or []],
-             res["missing_musts"],
-             res["not_checked"], res["rule_version"]))
+            (
+                client,
+                job_id,
+                cv_id,
+                cv["person_id"],
+                res["band"],
+                [float(x) for x in res["order_key"] or []],
+                res["missing_musts"],
+                res["not_checked"],
+                res["rule_version"],
+            ),
+        )
         app_id = cur.fetchone()["id"]
         cur.execute("delete from verdicts where application_id = %s", (app_id,))
         for v in res["verdicts"]:
             if not v.get("id"):
                 continue
-            cur.execute("""insert into verdicts (application_id, criterion_id, client_id, job_id, cv_id, person_id,
+            cur.execute(
+                """insert into verdicts (application_id, criterion_id, client_id, job_id, cv_id, person_id,
                                result, lines, reason, fact_ids, rule_version)
                            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::uuid[], %s)""",
-                        (app_id, v["id"], client, job_id, cv_id, cv["person_id"], v["result"], v["lines"],
-                         v["reason"], [f for f in v.get("fact_ids") or [] if len(str(f)) == 36], res["rule_version"]))
+                (
+                    app_id,
+                    v["id"],
+                    client,
+                    job_id,
+                    cv_id,
+                    cv["person_id"],
+                    v["result"],
+                    v["lines"],
+                    v["reason"],
+                    [f for f in v.get("fact_ids") or [] if len(str(f)) == 36],
+                    res["rule_version"],
+                ),
+            )
         cur.execute("select model from cv_reads where cv_id = %s", (cv_id,))
         model = (cur.fetchone() or {}).get("model")
         cur.execute("update cvs set state = 'profiled' where id = %s and state = 'identity_hidden'", (cv_id,))
         item_no = None
         if rid:
-            cur.execute("update run_items set stage = 'done', outcome = coalesce(outcome, 'ok') where run_id = %s"
-                        " and cv_id = %s and (outcome is null or outcome = 'already_held') returning no", (rid, cv_id))
+            cur.execute(
+                "update run_items set stage = 'done', outcome = coalesce(outcome, 'ok') where run_id = %s"
+                " and cv_id = %s and (outcome is null or outcome = 'already_held') returning no",
+                (rid, cv_id),
+            )
             row = cur.fetchone()
             item_no = row["no"] if row else None
         # tokens and cost of this CV's AI calls in this run; reused: a stored reply or a stored read was used
         cur.execute("select * from ai_usage_sum(%s, %s)", (rid, cv_id))
         use = cur.fetchone() or {}
-        event(cur, "cv.scored", {"band": res["band"],
-                                 "model": re.sub(r"[^A-Za-z0-9_.:+-]", "", model or "")[:64] or None,
-                                 "input_tokens": int(use.get("input_tokens") or 0),
-                                 "output_tokens": int(use.get("output_tokens") or 0),
-                                 "cost_usd": round(float(use.get("cost_usd") or 0), 6),
-                                 "reused": (bool(p.get("rescreen")) or bool(use.get("reused"))
-                                            or not use.get("read_fresh")),
-                                 "judge_calls": 1 if judged and not p.get("rescreen") else 0,
-                                 "rule_version": res["rule_version"]},
-              job_id=job_id, run_id=rid, item_no=item_no, subject_key=str(cv["event_key"]), stage="screened")
+        event(
+            cur,
+            "cv.scored",
+            {
+                "band": res["band"],
+                "model": re.sub(r"[^A-Za-z0-9_.:+-]", "", model or "")[:64] or None,
+                "input_tokens": int(use.get("input_tokens") or 0),
+                "output_tokens": int(use.get("output_tokens") or 0),
+                "cost_usd": round(float(use.get("cost_usd") or 0), 6),
+                "reused": (bool(p.get("rescreen")) or bool(use.get("reused")) or not use.get("read_fresh")),
+                "judge_calls": 1 if judged and not p.get("rescreen") else 0,
+                "rule_version": res["rule_version"],
+            },
+            job_id=job_id,
+            run_id=rid,
+            item_no=item_no,
+            subject_key=str(cv["event_key"]),
+            stage="screened",
+        )
         if rid:
             runstate.advance(cur, rid)
 
@@ -246,10 +365,18 @@ def _fan_out(client: str, job_id: str, rid: str | None) -> None:
         cur.execute("select cv_id from applications where job_id = %s order by created_at", (job_id,))
         cvs = [str(r["cv_id"]) for r in cur.fetchall()]
         for n, cv_id in enumerate(cvs, 1):
-            cur.execute("""insert into run_items (run_id, client_id, no, cv_id, stage) values (%s, %s, %s, %s,
-                           'identity_hidden') on conflict (run_id, no) do nothing""", (rid, client, n, cv_id))
-            queue.add(cur, "score", f"score:{job_id}:{cv_id}:rescreen-{rid}",
-                      {"cv_id": cv_id, "job_id": str(job_id), "run_id": str(rid), "rescreen": True}, rid)
+            cur.execute(
+                """insert into run_items (run_id, client_id, no, cv_id, stage) values (%s, %s, %s, %s,
+                           'identity_hidden') on conflict (run_id, no) do nothing""",
+                (rid, client, n, cv_id),
+            )
+            queue.add(
+                cur,
+                "score",
+                f"score:{job_id}:{cv_id}:rescreen-{rid}",
+                {"cv_id": cv_id, "job_id": str(job_id), "run_id": str(rid), "rescreen": True},
+                rid,
+            )
         cur.execute("update runs set total = %s where id = %s", (len(cvs), rid))
         runstate.advance(cur, rid)
 
@@ -272,13 +399,16 @@ def store_job_text(client: str, job_id: str, raw: str | None) -> None:
         names = [r["name"] for r in cur.fetchall()]
         cur.execute("select name from units")
         names += [r["name"] for r in cur.fetchall()]
-        text, _ = jobtext.clean(raw[:jobtext.TEXT_MAX], names)
+        text, _ = jobtext.clean(raw[: jobtext.TEXT_MAX], names)
         if len(text.strip()) < 20:
             cur.execute("update job_texts set criteria_state = 'failed' where job_id = %s", (job_id,))
             return
         h = jobtext.text_hash(text)
-        cur.execute("update job_texts set source_text = %s, source_text_hash = %s, criteria_state = 'drafting'"
-                    " where job_id = %s", (text, h, job_id))
+        cur.execute(
+            "update job_texts set source_text = %s, source_text_hash = %s, criteria_state = 'drafting'"
+            " where job_id = %s",
+            (text, h, job_id),
+        )
         cur.execute("select title from jobs where id = %s", (job_id,))
         if (cur.fetchone() or {}).get("title") == "New job":
             pass  # r_jobs may not write jobs; the title stays as the recruiter gave it

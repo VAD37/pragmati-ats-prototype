@@ -97,7 +97,7 @@ def test_judge_holds_a_person_whose_employer_is_left(monkeypatch):
             self.q = sql
 
         def fetchone(self):
-            return {"masking_version": "mask.v4", "scan_ok": True}
+            return {"masking_version": "mask.v5", "scan_ok": True}
 
         def fetchall(self):
             if "from cv_text" in self.q:

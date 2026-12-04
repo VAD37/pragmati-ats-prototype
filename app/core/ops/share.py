@@ -132,11 +132,14 @@ def shortlisted(cur, job_id) -> list[dict]:
 # ---------------------------------------------------------------- the views a reviewer may see
 def _spans(cur, cv_id) -> dict:
     cur.execute(
-        "select page, line, start, len, kind from mask_spans where cv_id = %s order by page, line, start", (cv_id,)
+        "select page, line, start, len, kind, found_by from mask_spans where cv_id = %s order by page, line, start",
+        (cv_id,),
     )
     out: dict = {}
     for s in cur.fetchall():
-        out.setdefault((s["page"], s["line"]), []).append((s["start"], s["start"] + s["len"], s["kind"]))
+        out.setdefault((s["page"], s["line"]), []).append(
+            (s["start"], s["start"] + s["len"], "referee" if s["found_by"] == "referee" else s["kind"])
+        )
     return out
 
 
@@ -154,9 +157,10 @@ def lines_at(cur, cv_id, hidden: set[str]) -> tuple[list[dict], dict]:
         key = (t["page"], t["line"])
         if key in held:
             continue
-        sp = [s for s in spans.get(key, []) if s[2] in hidden]
+        sp = [s for s in spans.get(key, []) if s[2] in hidden or s[2] == "referee"]  # a referee: hidden at every level
         for s in sp:
-            counts[s[2]] += 1
+            if s[2] in counts:
+                counts[s[2]] += 1
         out.append({"id": M.line_id(t["page"], t["line"]), "page": t["page"], "text": M._apply(t["text"], sp)})
     return out, counts
 
