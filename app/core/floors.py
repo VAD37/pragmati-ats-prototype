@@ -10,7 +10,7 @@ from __future__ import annotations
 # anonymous level shows no one's identity. There is no `photo` kind in the mask: a CV's text carries none.
 LEVEL_FLOOR: dict[str, tuple[str, ...]] = {
     "masked": ("id_number", "phone", "pay"),
-    "anonymous": ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay"),
+    "anonymous": ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer"),
 }
 KIND_WORDS = {
     "name": "name",

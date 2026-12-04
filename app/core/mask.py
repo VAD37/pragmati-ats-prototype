@@ -165,7 +165,7 @@ def scan(text: str, tokens: list[str], values: Values | None = None) -> bool:
     return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
 
 
-def _learn_employers(pages: list[dict]) -> list[str]:
+def learned_employers(pages: list[dict]) -> list[str]:
     """The employer names this CV writes where only the position tells (after a dash, on a dated line).
     Only those: a name found by a suffix word ("Senior Software", "AWS Certified Solutions") or after a bare "at"
     ("Good at English") is not carried to other lines."""
@@ -186,7 +186,7 @@ def mask_cv(pages: list[dict], known_names: list[str] | None = None, extra_token
     values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
     all_text = []
-    learned = _learn_employers(pages)
+    learned = learned_employers(pages)
     for p in pages:
         plines = p.get("lines") or []
         for n, raw in enumerate(plines, start=1):

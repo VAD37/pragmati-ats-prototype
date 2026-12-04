@@ -161,8 +161,18 @@ def lines_at(cur, cv_id, hidden: set[str]) -> tuple[list[dict], dict]:
     return out, counts
 
 
-def left_over(lines: list[dict], person: dict, hidden: set[str]) -> list[str]:
-    """What of the hidden kinds is still in the lines: the kinds found. Empty: nothing of them is left."""
+def employer_names(cur, cv_id) -> list[str]:
+    """The employer names this CV writes where only the position tells: what the mask step hid on every line."""
+    cur.execute("select page, line, text from cv_text where cv_id = %s order by page, line", (cv_id,))
+    pages: dict = {}
+    for r in cur.fetchall():
+        pages.setdefault(r["page"], {"page": r["page"], "lines": []})["lines"].append(r["text"])
+    return M.learned_employers([pages[k] for k in sorted(pages)])
+
+
+def left_over(lines: list[dict], person: dict, hidden: set[str], employers: list[str] | None = None) -> list[str]:
+    """What of the hidden kinds is still in the lines: the kinds found. Empty: nothing of them is left. `employers`:
+    the learned employer names, looked for when the employer kind is hidden."""
     text = "\n".join(x["text"] for x in lines)
     found = P.layer1_hits(text, tuple(k for k in hidden if k in P.LAYER1))
     values = M.value_patterns(
@@ -176,6 +186,10 @@ def left_over(lines: list[dict], person: dict, hidden: set[str]) -> list[str]:
         folded = P.fold(text)
         if any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in M._name_tokens([person["name"]], [])):
             found.append("name")
+    if "employer" in hidden:
+        folded = P.fold(text)
+        if any(re.search(rf"(?<![\w]){re.escape(P.fold(e))}(?![\w])", folded) for e in employers or []):
+            found.append("employer")
     return sorted(set(found))
 
 
@@ -276,7 +290,7 @@ def judge(cur, p: dict, hidden: set[str]):
     if not masked or ("name" in hidden and not masked["scan_ok"]):
         return masked, "identity_step_missing", [], [], {}
     lines, counts = lines_at(cur, p["cv_id"], hidden)
-    kinds = left_over(lines, p, hidden)
+    kinds = left_over(lines, p, hidden, employer_names(cur, p["cv_id"]) if "employer" in hidden else None)
     return masked, ("identity_left" if kinds else None), kinds, lines, counts
 
 
