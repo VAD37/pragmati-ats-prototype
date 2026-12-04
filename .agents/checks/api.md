@@ -2,7 +2,7 @@
 
 Guidelines drafted by agents. They are not rules and they are expected to shift. This role rewrites them when the goals, the project or the data room change (`../GUIDE.md`, section 3).
 
-Last reviewed: round 0, at setup. Not yet tested against the real work.
+Last reviewed: round 002, by the platform builder. Check 2 measured locally on the thin slice (accept 8 to 11 ms); the rest wait for the backend wave.
 
 ## Checks
 
@@ -18,5 +18,8 @@ Last reviewed: round 0, at setup. Not yet tested against the real work.
 ## Watch for
 
 - Speed measured on an empty database.
+- A database role and a route parameter with the same name: `db.tx(db_role, /, **facts)` takes the role first, by position.
+- A fresh login (`app_login`, `jobs_login`) has no rights: read the catalog (`pg_catalog`) for health, never a table.
+- The users who can upload must see the job: a Silico recruiter sees no confirmed job in the seed today; test with `u_cb_recruiter_khanh`.
 - A mock that only ever succeeds.
 - Dropping a record, or a merge the recruiter cannot split.

@@ -188,10 +188,10 @@ def clear_spool() -> int:
 
 
 def reset(conn: psycopg.Connection, everything: bool) -> int:
-    if not SCHEMA.exists():
-        log.info("db/schema.sql is not there yet: nothing to reset")
-        return 0
-    build(conn, "reset --all" if everything else "reset", forget=everything)
+    if SCHEMA.exists():
+        build(conn, "reset --all" if everything else "reset", forget=everything)
+    else:
+        log.info("db/schema.sql is not there yet: no tables to reset; spool and mocks only")
     files = clear_spool()
     try:
         httpx.post(f"{config.MOCKS_URL}/mock/reset", timeout=5)
@@ -202,6 +202,8 @@ def reset(conn: psycopg.Connection, everything: bool) -> int:
     if conn.execute("select to_regclass('keep.ai_calls')").fetchone()[0]:
         kept = conn.execute("select count(*) from keep.ai_calls").fetchone()[0]
     try:  # one reset.done event per client (events belong to a client)
+        if not SCHEMA.exists():
+            raise psycopg.errors.UndefinedTable("no schema")
         seed = built_hash(conn)[1] or "none"
         with conn.transaction():
             for (cid,) in conn.execute("select id from clients").fetchall():
