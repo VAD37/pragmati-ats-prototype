@@ -1,11 +1,11 @@
 # Status
 
-Updated: 5 Dec 2026, 09:30, by the orchestrator. Rounds 004 to 006; round 003 below is as it ended.
+Updated: 5 Dec 2026, 09:50, by the orchestrator. Rounds 004 to 006; round 003 below is as it ended.
 
 ## Now
 
 **Where the latest code runs.** Owner, 5 Dec: the local build is the latest development; GitHub and the Pi keep the old deployment, to test the workflow. Local `main` is ahead of `origin/main` and not pushed (9f9da4d, 6f948dc, 2e178fc, 8f6aca4, 351f879, 70827a6 and what follows). `origin/main` holds the CI merge 7ee6924 that local `main` does not have: merge before any push.
-- http://localhost:8080: stack `pragmati-latest`, built from the clone `.agents/local/live/repo` (pulls local `main`), commit 351f879, **real AI** (`claude-haiku-5-5`), reseeded 09:24. Rebuild: `git pull` in the clone, then `docker compose --env-file .env --env-file ../../dev-real.env -p pragmati-latest up -d --build`; seed on `AI_MODE=mock`, then up again with `AI_MODE=real`.
+- http://localhost:8080: stack `pragmati-latest`, built from the clone `.agents/local/live/repo` (pulls local `main`), commit 62dc176 (CV pages and rule `score.v2`), **real AI** (`claude-haiku-5-5`), reseeded 09:43, then `node scripts/load-real-data.mjs http://localhost:8080` (6 "Real: " jobs, 22 real CVs on the 3 Silico ones). A schema change wipes it: reseed and reload. Rebuild: `git pull` in the clone, then `docker compose --env-file .env --env-file ../../dev-real.env -p pragmati-latest up -d --build`; seed on `AI_MODE=mock`, then up again with `AI_MODE=real`.
 - http://localhost:8090: stack `pages-server` (the builder's, mock AI, 8f6aca4), left running for the reviewer link in `pages-server-report.md`.
 - The Pi (https://pragmati-demo.vad37.com): 6512597 plus the CI merge; no CV pages on the server side.
 
@@ -18,15 +18,17 @@ Updated: 5 Dec 2026, 09:30, by the orchestrator. Rounds 004 to 006; round 003 be
 **Round 005, the AI judges fit** (`runs/005-ai-fit/plan.md`).
 - Stage 1 done (`ai-fit`, 2e178fc, report `ai-fit-report.md`): golden set of judgement, 33 cases in `fixtures/expected/golden/`, **labels agent-set, for the owner to confirm**; fit prompts v1 to v5; `evals/score_v2.py`; loop `evals/fit.py`. Real Haiku, v4: 32 of 33 same band; today's path 19 of 33; "not stated, likely" kept out of Low 8 of 8 against 1 of 8. $0.1837; ledger $0.1989 of $10. Weak: v1 to v4 carry examples that match golden cases; the clean v5 ran on the mock only; 9 cases changed band across the 4 runs, the owner's example among them; each prompt ran once.
 - Three notes (`ideas-criteria.md`, `ideas-judgement.md`, `ideas-numbers.md`): every seeded job lists its tools as hard must-haves, none of 109 criteria uses `any_of`, 18 of 65 must-haves are one tool or certificate; on the local seed 44 of 63 CVs are Low, 35 of them plainly another profession, 3 near misses.
-- Stage 2a running (`fit-rule`, Opus, due 09:55): tool families and `likely` decided in code, core against tool must-haves, the line the recruiter reads, `score.v2` in the product. No AI call.
+- Stage 2a done (`fit-rule`, cbf79ab, 8cc1ab6, 155356c, f8fbcf0, 62dc176; report `fit-rule-report.md`): `score.v2` in the product, no AI call; schema changed (`verdicts.result` allows `likely`). Families in `app/ai/families.json`; `likely` caps at Good; a missing `skill` must-have gives Partial; only years, field, certificate or language not found gives Low. si-014 on the React job: Low to Good, "React not stated, likely: Vue for 8.4 years. Confirm in an interview." React job, 49 fixture CVs: Low 44 to 41. Unit tests 269 pass. **Not run: the API tests, the story run, a browser walk.** `fixtures/expected/pairs.json` still encodes the old rule. No rescore by itself when the rule version changes (rescreen does it). Every `skill` counts as a tool, so a skill that is the core work gives Partial when missing.
+- Real data on 8080 (orchestrator, 09:45): old rule 66 of 66 Low; `score.v2` 63 Low, 3 Partial. Cause: the draft makes 6 to 8 must-haves from one ad, some as kind `field`.
+- `draft-v3` running (Opus, due 10:05): the criteria draft prompt v3 (at most 5 must-haves, named tools a must only when the ad makes them the core), proven by re-drafting the 6 real ads on real Haiku.
 - Not started: the AI fit call in the product, the draft prompt, the filter with "Judge anyway", one real run of the clean prompt v5, real AI on the Pi.
 
 **Round 006, real roles and real CVs** (`runs/006-real-data/plan.md`).
 - Stage 1 done (`real-data`, with the deep-research skill; report `sources.md`): fetched to `.agents/local/real-data/` (not in git) 20 Vietnamese bank job texts, 28 IT job texts, 22 anonymised IT CVs (Djinni, MIT). No lawful source of real bank CVs; no real Vietnamese-language CVs. VietJobs: licence unclear (scraped from TopCV), keep outside git.
-- `real-load` running (Sonnet, due 09:55): `scripts/load-real-data.mjs` makes 6 "Real: " jobs on 8080 and uploads the 22 CVs to the 3 Silico ones, on real AI.
+- `real-load` done (18192a5): `scripts/load-real-data.mjs <base>` makes 6 "Real: " jobs and uploads the 22 CVs to the 3 Silico ones through the product's routes; safe to run twice; about $0.04 a run on real AI. The anonymised CVs have no name, so the script types "Candidate <row id>".
 - Next: job templates rewritten from the real ads, the Silico pool from Djinni, about 30 judged pairs labelled by the owner.
 
-**CI** (`ci-speed`): PR 1 merged to `origin/main` by the orchestrator at 09:27 (7ee6924; workflow, `run-all.mjs --shard`, `deploy/CLAUDE.md` only). Measured on the branch: 9 to 10 min down to 4 min 27 s and 4 min 47 s; a docs-only push 8 s. The 4-minute target was not reached (seed 60 s and `step19-sources.mjs` 135 s per shard). The `live` job's new conditions first ran for real on this merge: see the run 47467630980.
+**CI** (`ci-speed`): PR 1 merged to `origin/main` by the orchestrator at 09:27 (7ee6924; workflow, `run-all.mjs --shard`, `deploy/CLAUDE.md` only). Measured on the branch: 9 to 10 min down to 4 min 27 s and 4 min 47 s; a docs-only push 8 s. The 4-minute target was not reached (seed 60 s and `step19-sources.mjs` 135 s per shard). First run on `main` (47467630980): green in 5 min 25 s on a cold cache; `live` moved to 7ee6924 and the Pi served it by 09:34. The docs-only path on `main` is not yet seen.
 
 Left on the machine from 4 Dec, not removed (a kill and a `down -v` were refused by the permission layer; the owner's call): orphaned Vite dev servers (5173 serves the fake mode), stopped stacks `sfix2`, `sfix3`, `sfix4`, `pragmati-c`, `pragmati-m`, `pragmati-data`, `pragmati-dev`, `pragmati-live`, three test databases still up (`pragmati-m-test`, `pragmati-core-test`, `pragmati-data-test`), the `stories` stack running.
 
