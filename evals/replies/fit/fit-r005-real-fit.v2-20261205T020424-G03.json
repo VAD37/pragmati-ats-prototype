@@ -1,0 +1,99 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G03",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2671,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1080,
+  "output_tokens_details": {
+   "thinking_tokens": 433
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.14",
+     "p1.11"
+    ],
+    "why": "11/2023 to present as Junior Frontend Developer is about 37 months, above the 3-year level."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Built single-page apps in React with hooks."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Wrote TypeScript for UI code and shared types."
+   },
+   {
+    "id": "c4",
+    "result": "likely",
+    "lines": [
+     "p1.16",
+     "p1.17"
+    ],
+    "why": "Not stated, likely: building React UI code for a year-plus role almost always involves styling work in CSS."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "English working proficiency, TOEIC 640, which meets the working level."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No unit or UI testing tools or work named."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Shipped server-rendered pages with Next.js."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work or WCAG mentioned."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "Only REST APIs are being learned; no GraphQL work shown."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Meets the 3-year frontend requirement, React, TypeScript, working English, and Next.js. Current role is a junior title with about three years of frontend work.",
+  "missing": "No stated CSS work, though it is likely given the UI role, not stated, likely. No UI testing, accessibility, or GraphQL shown. REST APIs are only an online course.",
+  "ask": "Ask which CSS approach they use and examples of styling work to confirm the likely CSS skill. Ask about testing practices, accessibility, and any GraphQL exposure."
+ }
+}

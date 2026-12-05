@@ -1,0 +1,112 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G22",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 8033,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1467,
+  "output_tokens_details": {
+   "thinking_tokens": 797
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "partly",
+    "lines": [
+     "p1.15",
+     "p1.16"
+    ],
+    "why": "Architect-type work is dated only to the Jun 2024 role, about 30 months; the summary's 11 years is not dated."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.15"
+    ],
+    "why": "Led system design reviews for large, multi-team platforms."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Split a monolith into microservices."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p3.48",
+     "p4.05"
+    ],
+    "why": "AWS SA Professional certificate and a course only; no AWS project named."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p3.48"
+    ],
+    "why": "States AWS Certified Solutions Architect - Professional, 2020."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p4.02"
+    ],
+    "why": "English fluent, IELTS 7.5."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.49"
+    ],
+    "why": "Built event streams with Kafka between services."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p4.06"
+    ],
+    "why": "Only an online course in security architecture, not used in a project."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p3.14"
+    ],
+    "why": "Cut cloud spend by redesigning workloads."
+   },
+   {
+    "id": "c10",
+    "result": "met",
+    "lines": [
+     "p1.49"
+    ],
+    "why": "Built event streams with Kafka between services."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Shows system design, microservices, a Kafka event-streaming role, cloud cost work, fluent English and an AWS Solutions Architect Professional certificate.",
+  "missing": "Architect-level years are not dated: only about 30 months of architecture-type roles are shown against 8 years. AWS is not used in any stated project, and security architecture is only a course.",
+  "ask": "Confirm the years spent in architect roles with dates and the AWS services used in production. Ask what security architecture work has been done beyond the course."
+ }
+}

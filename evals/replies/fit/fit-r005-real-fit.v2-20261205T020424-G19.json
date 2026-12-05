@@ -1,0 +1,112 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G19",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 12579,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1431,
+  "output_tokens_details": {
+   "thinking_tokens": 759
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p1.34",
+     "p2.03"
+    ],
+    "why": "Treasury and funding roles total about 245 months from their dates, well above 10 years."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p2.06",
+     "p6.24"
+    ],
+    "why": "Runs asset-liability management and interest rate gap reviews."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.17",
+     "p6.05"
+    ],
+    "why": "Manages daily liquidity and the LCR."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p3.19",
+     "p7.19"
+    ],
+    "why": "Leads the capital adequacy plan and ICAAP submission."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.18",
+     "p5.15"
+    ],
+    "why": "Presents treasury and risk results to the board each quarter."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.25",
+     "p5.14"
+    ],
+    "why": "Led and coached a team of 6 to 12 people."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p3.13",
+     "p7.13"
+    ],
+    "why": "English stated as fluent, IELTS 7.8."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p3.11",
+     "p7.11"
+    ],
+    "why": "CFA Level II passed in 2018; the charter is not stated."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p3.16",
+     "p7.16"
+    ],
+    "why": "Only an online course in P&L ownership; not used in a project yet."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Strong match on all six must-have skills: ALM, liquidity and LCR, ICAAP, board reporting, team leadership, and fluent English. Over 20 years of treasury work.",
+  "missing": "CFA is only Level II, not the charter. P&L ownership is only a course with no project use. No annual division budget work is stated.",
+  "ask": "Ask about hands-on P&L and annual budget ownership for a division, and the CFA charter timeline. Confirm the scale of the board reporting and ICAAP role."
+ }
+}

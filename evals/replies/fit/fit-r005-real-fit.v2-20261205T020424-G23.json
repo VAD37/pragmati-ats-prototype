@@ -1,0 +1,98 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G23",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2809,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1377,
+  "output_tokens_details": {
+   "thinking_tokens": 698
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "partly",
+    "lines": [
+     "p1.18",
+     "p1.20"
+    ],
+    "why": "Stated 1 year of credit and risk analysis; the current role since 05/2025 is about 19 months, below 3 years."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Summary states 1 year of experience in credit and risk analysis."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.30"
+    ],
+    "why": "Only an online course in Basel III, not used in a project; Basel II not named."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "Python and SQL are not named and no work describes them."
+   },
+   {
+    "id": "c5",
+    "result": "partly",
+    "lines": [
+     "p1.22"
+    ],
+    "why": "Works at a branch (Chi nhánh) of an employer whose bank type is not stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "Stress testing is not named and no work describes it."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Model validation is not named and no work describes it."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.11",
+     "p1.12"
+    ],
+    "why": "FRM exam booked for 2027; not held."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p1.14"
+    ],
+    "why": "English stated as basic, reading only; below working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Recent risk analyst with about 1 year in credit and risk analysis, in a bank branch setting, with a bachelor's in banking and finance.",
+  "missing": "Under 3 years of credit risk work (about 19 months in role). Python and SQL not stated. Basel II not stated; Basel III only a course. Stress testing and model validation not stated. FRM only booked. English below working level.",
+  "ask": "Ask which bank type the employer is and what the credit risk duties were in the Huế role. Ask for Python and SQL use and any Basel II or III project work. Ask for stress testing or model validation exposure, and FRM and English study timelines."
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G18",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 4125,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1171,
+  "output_tokens_details": {
+   "thinking_tokens": 506
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles are data engineering; no DevOps work or dated DevOps role shown."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Kubernetes, EKS or GKE mentioned."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Terraform or infrastructure-as-code mentioned."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "Airflow data pipelines are not CI/CD; no GitHub Actions, GitLab CI or Jenkins."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Operates systems on AWS using EC2, RDS, S3 and Lambda."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Linux distribution or server administration stated."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.22",
+     "p1.23"
+    ],
+    "why": "States English usable at work and TOEIC 608, which is working level."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Prometheus, Grafana or monitoring work shown."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Ansible mentioned."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA or any Kubernetes certificate stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Works with AWS services and Python, and has the required working English level. Five years in data engineering shows an engineering background.",
+  "missing": "No DevOps work, Kubernetes, Terraform, CI/CD or Linux stated. Not stated, likely: none of the must-have skills can be inferred from the listed duties.",
+  "ask": "Ask about hands-on Kubernetes, Terraform and CI/CD ownership, Linux server administration, and any DevOps-type production operations on the AWS systems."
+ }
+}

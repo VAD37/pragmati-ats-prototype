@@ -1,0 +1,102 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G29",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3002,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1685,
+  "output_tokens_details": {
+   "thinking_tokens": 1008
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.10",
+     "p1.12",
+     "p1.16"
+    ],
+    "why": "Frontend titles span Nov 2025 to present plus 2022-2025 roles; about 4 years in total."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "React is not named, and the job bullets describe audits, not frontend tools or builds."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.32"
+    ],
+    "why": "Only an online course in TypeScript, not yet used in a project."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.13",
+     "p1.17"
+    ],
+    "why": "Frontend titles only; no CSS work is described."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.29"
+    ],
+    "why": "English working proficiency stated, TOEIC 615."
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.33"
+    ],
+    "why": "Only an online course in UI testing, not used in a project."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p1.34"
+    ],
+    "why": "Only an online course in Next.js, not used in a project."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work or WCAG mention."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No GraphQL mention; only REST APIs listed as a course."
+   }
+  ],
+  "instruction_lines": [
+   "p1.38",
+   "p1.39"
+  ],
+  "fits": "About 4 years in frontend titles, working English, and a course-level start in TypeScript, UI testing and Next.js. The React requirement is not evidenced.",
+  "missing": "React is not stated and the CV shows no frontend tools or builds. CSS is not described beyond titles. TypeScript, UI testing and Next.js are only courses. Accessibility and GraphQL are not stated.",
+  "ask": "Which React projects have you shipped, and what was your role? Which CSS methods and tools did you use? How much TypeScript and UI testing have you used on real code? What did the audit work involve on the frontend side?"
+ }
+}

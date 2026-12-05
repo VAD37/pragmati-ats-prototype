@@ -1,0 +1,107 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G04",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2940,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1276,
+  "output_tokens_details": {
+   "thinking_tokens": 595
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.22"
+    ],
+    "why": "Two DevOps roles from 08/2022 to present total about 50 months, above the 48 required."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Ran production workloads on Kubernetes with Helm."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.26"
+    ],
+    "why": "Managed cloud infrastructure as code with Terraform."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CI/CD tool or pipeline work is named."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Ran workloads on AWS including EC2, RDS, S3 and Lambda."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Administered Linux servers; the distribution is not named."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.36"
+    ],
+    "why": "Working proficiency in English with TOEIC 667."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.39"
+    ],
+    "why": "Only an online course in monitoring, not yet used in a project; Prometheus not named."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "Automated server setup with Ansible."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate is stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Meets the core DevOps requirements: about four years including Kubernetes, Terraform, AWS, Linux and working-level English. Ansible is also present.",
+  "missing": "CI/CD pipeline tools (GitHub Actions, GitLab CI, Jenkins) are not stated. Prometheus and Grafana are only in a course, and CKA is not held.",
+  "ask": "Which CI/CD tools have you built pipelines in, and how did you use them? What monitoring work have you done beyond the course, and do you hold or plan to take CKA?"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G18",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 4436,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1244,
+  "output_tokens_details": {
+   "thinking_tokens": 560
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles shown are data engineering, not DevOps work; no DevOps months to count."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Kubernetes, EKS or GKE work shown."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Terraform or infrastructure-as-code work shown."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "Airflow pipelines are data scheduling, not CI/CD; no GitHub Actions, GitLab CI or Jenkins shown."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Operates systems on AWS: EC2, RDS, S3 and Lambda."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Linux distribution or server administration named or described."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.22",
+     "p1.23"
+    ],
+    "why": "English stated as usable at work, TOEIC 608, which meets working level."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Prometheus, Grafana or monitoring work shown."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Ansible or configuration management shown."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate held or booked."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Data engineering background with AWS operations experience (EC2, RDS, S3, Lambda) and working-level English (TOEIC 608).",
+  "missing": "No DevOps experience shown, so the 4-year requirement is not met. No Kubernetes, Terraform, CI/CD or Linux work is stated, and none of the optional skills appear.",
+  "ask": "Ask about any deployment, infrastructure-as-code or container work done in the AWS environment, any CI/CD pipelines owned, and hands-on Linux server administration."
+ }
+}

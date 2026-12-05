@@ -1,0 +1,174 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Frontend Lead",
+    "employer_kind": "employer not stated",
+    "start": "2024-12",
+    "end": "present",
+    "tags": [
+     "frontend",
+     "vue",
+     "typescript",
+     "css"
+    ],
+    "lines": [
+     "p1.30",
+     "p1.29",
+     "p1.31",
+     "p1.32"
+    ]
+   },
+   {
+    "title": "Senior Frontend Engineer",
+    "employer_kind": "employer not stated",
+    "start": "2022-03",
+    "end": "2024-09",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.34",
+     "p1.33",
+     "p1.35",
+     "p1.36"
+    ]
+   },
+   {
+    "title": "Frontend Developer",
+    "employer_kind": "employer not stated",
+    "start": "2019-12",
+    "end": "2022-01",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.38",
+     "p1.37",
+     "p1.39",
+     "p1.40",
+     "p1.41"
+    ]
+   },
+   {
+    "title": "Junior Frontend Developer",
+    "employer_kind": "employer not stated",
+    "start": "2018-05",
+    "end": "2019-12",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.43",
+     "p1.42",
+     "p1.44",
+     "p1.45"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "frontend",
+    "level": "",
+    "lines": [
+     "p1.27",
+     "p1.02"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "vue",
+    "level": "",
+    "lines": [
+     "p1.10"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "typescript",
+    "level": "",
+    "lines": [
+     "p1.13"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "css",
+    "level": "",
+    "lines": [
+     "p1.11"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "testing-js",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "graphql",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "rest-api",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "nextjs",
+    "level": "partial",
+    "lines": [
+     "p1.51"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "accessibility",
+    "level": "partial",
+    "lines": [
+     "p1.52"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.22"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Frontend Lead, 8 years; strongest in Vue, TypeScript, CSS, GraphQL and REST APIs"
+ },
+ "usage": {
+  "input_tokens": 958,
+  "cache_creation_input_tokens": 4707,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 4707,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1899,
+  "output_tokens_details": {
+   "thinking_tokens": 1166
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

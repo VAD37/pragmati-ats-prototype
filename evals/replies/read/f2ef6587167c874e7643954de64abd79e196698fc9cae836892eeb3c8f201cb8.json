@@ -1,0 +1,166 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Data Engineer",
+    "employer_kind": "retail and fintech analytics firm",
+    "start": "2023-01",
+    "end": "present",
+    "tags": [
+     "data",
+     "airflow",
+     "dbt",
+     "warehouse",
+     "python"
+    ],
+    "lines": [
+     "p1.08",
+     "p1.09",
+     "p1.10",
+     "p1.11",
+     "p1.12"
+    ]
+   },
+   {
+    "title": "Junior Data Engineer",
+    "employer_kind": "data analytics company",
+    "start": "2021-10",
+    "end": "2022-12",
+    "tags": [
+     "data",
+     "spark",
+     "python",
+     "qa"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.15",
+     "p1.16",
+     "p1.17"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "data",
+    "level": "",
+    "lines": [
+     "p1.05",
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "airflow",
+    "level": "",
+    "lines": [
+     "p1.09"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "dbt",
+    "level": "",
+    "lines": [
+     "p1.10"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "warehouse",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.11"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "python",
+    "level": "",
+    "lines": [
+     "p1.12",
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "spark",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "qa",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "fintech",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.22"
+    ]
+   },
+   {
+    "kind": "certificate",
+    "tag": "english",
+    "level": "",
+    "lines": [
+     "p1.22"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.23"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Data engineer, 5 years on batch pipelines; current role Airflow, dbt, Snowflake and Python."
+ },
+ "usage": {
+  "input_tokens": 498,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 648,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

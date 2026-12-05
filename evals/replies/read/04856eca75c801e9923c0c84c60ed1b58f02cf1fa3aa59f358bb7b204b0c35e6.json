@@ -1,0 +1,454 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Giám đốc Khối Nguồn vốn",
+    "employer_kind": "commercial bank",
+    "start": "2023-02",
+    "end": "present",
+    "tags": [
+     "treasury",
+     "liquidity-mgmt",
+     "branch-mgmt",
+     "board-reporting",
+     "reconciliation",
+     "commercial-banking",
+     "team-lead"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.15",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19",
+     "p1.20",
+     "p1.21",
+     "p1.22",
+     "p1.23",
+     "p1.24",
+     "p1.25",
+     "p1.26",
+     "p1.27",
+     "p1.28",
+     "p1.29",
+     "p1.30",
+     "p1.31",
+     "p1.32",
+     "p1.33"
+    ]
+   },
+   {
+    "title": "Phó Giám đốc Khối Nguồn vốn",
+    "employer_kind": "commercial bank",
+    "start": "2020-02",
+    "end": "2022-12",
+    "tags": [
+     "treasury",
+     "branch-mgmt",
+     "internal-control",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.35",
+     "p1.36",
+     "p1.37",
+     "p1.38",
+     "p1.39",
+     "p1.40",
+     "p1.41",
+     "p1.42",
+     "p1.43",
+     "p1.44",
+     "p1.45",
+     "p1.46",
+     "p1.47",
+     "p1.48",
+     "p1.49",
+     "p2.01",
+     "p2.02"
+    ]
+   },
+   {
+    "title": "Giám đốc Nguồn vốn",
+    "employer_kind": "commercial bank",
+    "start": "2014-08",
+    "end": "2019-12",
+    "tags": [
+     "treasury",
+     "alm",
+     "branch-mgmt",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.04",
+     "p2.05",
+     "p2.06",
+     "p2.07",
+     "p2.08",
+     "p2.09",
+     "p2.10",
+     "p2.11",
+     "p2.12",
+     "p2.13",
+     "p2.14",
+     "p2.15",
+     "p2.16",
+     "p2.17",
+     "p2.18",
+     "p2.19",
+     "p2.20",
+     "p2.21"
+    ]
+   },
+   {
+    "title": "Phó phòng Nguồn vốn",
+    "employer_kind": "commercial bank",
+    "start": "2011-08",
+    "end": "2014-07",
+    "tags": [
+     "treasury",
+     "team-lead",
+     "branch-mgmt",
+     "internal-control",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.23",
+     "p2.24",
+     "p2.25",
+     "p2.26",
+     "p2.27",
+     "p2.28",
+     "p2.29",
+     "p2.30",
+     "p2.31",
+     "p2.32",
+     "p2.33",
+     "p2.34",
+     "p2.35",
+     "p2.36",
+     "p2.37",
+     "p2.38",
+     "p2.39",
+     "p2.40"
+    ]
+   },
+   {
+    "title": "Phó phòng Nguồn vốn",
+    "employer_kind": "commercial bank",
+    "start": "2006-04",
+    "end": "2011-06",
+    "tags": [
+     "treasury",
+     "commercial-banking",
+     "internal-control"
+    ],
+    "lines": [
+     "p2.42",
+     "p2.43",
+     "p2.44",
+     "p2.45",
+     "p2.46",
+     "p2.47",
+     "p2.48",
+     "p2.49",
+     "p2.50",
+     "p2.51",
+     "p2.52"
+    ]
+   },
+   {
+    "title": "Director of Treasury",
+    "employer_kind": "commercial bank",
+    "start": "2023-02",
+    "end": "present",
+    "tags": [
+     "treasury",
+     "team-lead",
+     "board-reporting",
+     "risk-reporting",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p5.11",
+     "p5.12",
+     "p5.13",
+     "p5.14",
+     "p5.15",
+     "p5.16",
+     "p5.17",
+     "p5.18",
+     "p5.19",
+     "p5.20",
+     "p5.21",
+     "p5.22",
+     "p5.23",
+     "p5.24",
+     "p5.25",
+     "p5.26",
+     "p5.27",
+     "p5.28",
+     "p5.29",
+     "p5.30",
+     "p5.31"
+    ]
+   },
+   {
+    "title": "Deputy Director, Treasury",
+    "employer_kind": "commercial bank",
+    "start": "2020-02",
+    "end": "2022-12",
+    "tags": [
+     "treasury",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p5.33",
+     "p5.34",
+     "p5.35",
+     "p5.36",
+     "p5.37",
+     "p5.38",
+     "p5.39",
+     "p5.40",
+     "p5.41",
+     "p5.42",
+     "p5.43",
+     "p5.44",
+     "p5.45",
+     "p5.46",
+     "p5.47",
+     "p5.48",
+     "p5.49",
+     "p6.01"
+    ]
+   },
+   {
+    "title": "Head of Funding",
+    "employer_kind": "commercial bank",
+    "start": "2014-08",
+    "end": "2019-12",
+    "tags": [
+     "treasury",
+     "liquidity-mgmt",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p6.03",
+     "p6.04",
+     "p6.05",
+     "p6.06",
+     "p6.07",
+     "p6.08",
+     "p6.09",
+     "p6.10",
+     "p6.11",
+     "p6.12",
+     "p6.13",
+     "p6.14",
+     "p6.15",
+     "p6.16",
+     "p6.17",
+     "p6.18",
+     "p6.19",
+     "p6.20"
+    ]
+   },
+   {
+    "title": "Deputy Head of Funding",
+    "employer_kind": "commercial bank",
+    "start": "2011-08",
+    "end": "2014-07",
+    "tags": [
+     "treasury",
+     "alm",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p6.22",
+     "p6.23",
+     "p6.24",
+     "p6.25",
+     "p6.26",
+     "p6.27",
+     "p6.28",
+     "p6.29",
+     "p6.30",
+     "p6.31",
+     "p6.32",
+     "p6.33",
+     "p6.34",
+     "p6.35",
+     "p6.36",
+     "p6.37",
+     "p6.38",
+     "p6.39"
+    ]
+   },
+   {
+    "title": "Deputy Head of Funding",
+    "employer_kind": "commercial bank",
+    "start": "2006-04",
+    "end": "2011-06",
+    "tags": [
+     "treasury",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p6.41",
+     "p6.42",
+     "p6.43",
+     "p6.44",
+     "p6.45",
+     "p6.46",
+     "p6.47",
+     "p6.48",
+     "p6.49",
+     "p6.50",
+     "p6.51",
+     "p6.52",
+     "p7.01",
+     "p7.02",
+     "p7.03",
+     "p7.04",
+     "p7.05"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.12",
+     "p5.09"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "treasury",
+    "level": "",
+    "lines": [
+     "p1.11",
+     "p5.08",
+     "p1.02"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "alm",
+    "level": "",
+    "lines": [
+     "p2.06",
+     "p6.24"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "liquidity-mgmt",
+    "level": "",
+    "lines": [
+     "p1.17",
+     "p6.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p2.25",
+     "p5.14"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "board-reporting",
+    "level": "",
+    "lines": [
+     "p1.18",
+     "p5.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "regulatory-capital",
+    "level": "",
+    "lines": [
+     "p3.19",
+     "p7.19"
+    ]
+   },
+   {
+    "kind": "certificate",
+    "tag": "cfa",
+    "level": "2018",
+    "lines": [
+     "p3.11",
+     "p7.11"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "fluent",
+    "lines": [
+     "p3.13",
+     "p7.13"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p3.14",
+     "p7.14"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "pnl-ownership",
+    "level": "partial",
+    "lines": [
+     "p3.16",
+     "p7.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "market-risk",
+    "level": "partial",
+    "lines": [
+     "p3.17",
+     "p7.17"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Current Treasury Director, 20 years in treasury and balance-sheet management; ALM, liquidity, team lead; CFA L2"
+ },
+ "usage": {
+  "input_tokens": 10440,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 2254,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

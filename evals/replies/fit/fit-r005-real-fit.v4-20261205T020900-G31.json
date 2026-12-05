@@ -1,0 +1,116 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G31",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3074,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1454,
+  "output_tokens_details": {
+   "thinking_tokens": 696
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.13"
+    ],
+    "why": "Roles total about 117 months (9.7 years) of banking operations work, from 02/2017 to present.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.15",
+     "p1.05"
+    ],
+    "why": "Leads domestic and SWIFT payment processing and handled outgoing trade payments.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.10",
+     "p1.16"
+    ],
+    "why": "Owns daily nostro and suspense reconciliation and matches settlement files to the ledger.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.10"
+    ],
+    "why": "incidental: Excel is not named; reconciliation work implies routine spreadsheet use, but advanced pivots or macros are not shown.",
+    "incidental": true
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.05",
+     "p1.14"
+    ],
+    "why": "Ten years in commercial banking operations, with the current and prior roles at commercial banks.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Wrote SQL checks on the payment data mart for the daily exception list.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Redesigned the cut-off process and removed manual re-keying for bulk files.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.15"
+    ],
+    "why": "Processed import letters of credit in the prior role.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "English stated as fluent, IELTS 7.0, which exceeds working level.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Nearly 10 years in commercial bank payment operations, with SWIFT and domestic payments, nostro reconciliation, SQL, process redesign and letters of credit. Team leadership is shown at the current level.",
+  "missing": "Advanced Excel (pivot tables, macros) is not named and is not clearly shown.",
+  "ask": "Ask which Excel functions they use daily, including pivot tables and macros, and how they build reconciliation and exception reports."
+ }
+}

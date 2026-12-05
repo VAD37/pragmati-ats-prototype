@@ -1,0 +1,156 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Senior Compliance Specialist",
+    "employer_kind": "retail and SME bank branch",
+    "start": "2024-10",
+    "end": "present",
+    "tags": [
+     "compliance",
+     "aml",
+     "sanctions",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.15",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19"
+    ]
+   },
+   {
+    "title": "AML Specialist",
+    "employer_kind": "commercial bank branch",
+    "start": "2022-02",
+    "end": "2024-09",
+    "tags": [
+     "aml",
+     "regulatory-reporting",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.23",
+     "p1.24",
+     "p1.25",
+     "p1.26"
+    ]
+   },
+   {
+    "title": "Compliance Officer",
+    "employer_kind": "commercial bank branch",
+    "start": "2019-09",
+    "end": "2021-12",
+    "tags": [
+     "compliance",
+     "aml-kyc",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.29",
+     "p1.30",
+     "p1.31",
+     "p1.32",
+     "p1.33"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "certificate",
+    "tag": "cams",
+    "level": "2025",
+    "lines": [
+     "p1.39"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "fluent",
+    "lines": [
+     "p1.41"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.42"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aml",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sanctions",
+    "level": "",
+    "lines": [
+     "p1.18"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aml-kyc",
+    "level": "",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "regulatory-reporting",
+    "level": "",
+    "lines": [
+     "p1.25"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "compliance",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.29"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.12"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Senior Compliance Specialist, 7 years in compliance; AML, CAMS-certified, sanctions screening, KYC."
+ },
+ "usage": {
+  "input_tokens": 1004,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 678,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

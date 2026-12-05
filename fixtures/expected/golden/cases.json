@@ -1,0 +1,2677 @@
+{
+ "version": 1,
+ "made": "2026-12-05",
+ "label_by": "agent-set (ai-fit, round 005), to be confirmed by the owner",
+ "note": "First golden set of judgement. Labels read each CV as a senior recruiter would. Band by rule score.v2 (.agents/docs/ai/ai-contract.md 3.5).",
+ "groups": {
+  "likely": 8,
+  "fit": 5,
+  "mismatch": 5,
+  "long": 4,
+  "thin": 4,
+  "keywords": 2,
+  "hidden": 2,
+  "incidental": 3
+ },
+ "cases": [
+  {
+   "id": "G01",
+   "group": "likely",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-014",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "react"
+   ],
+   "why": "8 years frontend, lead now, Vue 3 and TypeScript; React not named, but a senior Vue and TypeScript engineer works in React at once.",
+   "ask": "Which React work, if any? How fast to ship with React hooks?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G02",
+   "group": "likely",
+   "client": "carbon",
+   "job": "cb_teller",
+   "cv": "cb-007",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "teller",
+     "kind": "years",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "cash_handling",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "kyc",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "core_banking",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "cross_sell",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "customer_service",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "aml_basic",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "cash_handling"
+   ],
+   "why": "Teller near 4 years, FX at the counter, core banking, KYC; cash handling not named but daily teller work.",
+   "ask": "Daily cash volume handled? Any till differences?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G03",
+   "group": "likely",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-016",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "css"
+   ],
+   "why": "3 years React, TypeScript, Next.js; CSS not named, but React page work means CSS every day.",
+   "ask": "How do you style components (CSS modules, Tailwind)? Responsive layouts done?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G04",
+   "group": "likely",
+   "client": "silico",
+   "job": "si_devops",
+   "cv": "si-027",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "devops",
+     "kind": "years",
+     "must": true,
+     "level": 4,
+     "expected": "met"
+    },
+    {
+     "tag": "kubernetes",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "terraform",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "ci_cd",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "linux",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "prometheus",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "ansible",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "cka",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "ci_cd"
+   ],
+   "why": "4 years DevOps: Kubernetes, Terraform, AWS, Linux, Ansible, Docker; CI/CD not named, but this stack is run through pipelines.",
+   "ask": "Which CI/CD tool did you build or run pipelines in?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G05",
+   "group": "likely",
+   "client": "silico",
+   "job": "si_backend_go",
+   "cv": "golden/cvs/g01-go-k8s.txt",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "backend",
+     "kind": "years",
+     "must": true,
+     "level": 4,
+     "expected": "met"
+    },
+    {
+     "tag": "go",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "postgres",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "rest_api",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "docker",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "redis",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "grpc",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "unit_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "docker"
+   ],
+   "why": "8 years backend, Go, PostgreSQL, REST, Kafka; Docker not named, but every service ships to Kubernetes with Helm.",
+   "ask": "Who wrote the Dockerfiles? Image size and build cache?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G06",
+   "group": "likely",
+   "client": "silico",
+   "job": "si_data",
+   "cv": "golden/cvs/g02-data-dbt.txt",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "data",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "python",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sql",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "airflow",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "spark",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "dbt",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "warehouse",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "sql"
+   ],
+   "why": "5 years data engineering: Airflow, dbt on Snowflake, Spark, Python; SQL not named, but dbt models are SQL.",
+   "ask": "Walk through one dbt model: joins, window functions, tests.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G07",
+   "group": "likely",
+   "client": "carbon",
+   "job": "cb_branch_mgr",
+   "cv": "golden/cvs/g03-branch-credit.txt",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "branch_mgmt",
+     "kind": "years",
+     "must": true,
+     "level": 5,
+     "expected": "met"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "branch_pnl",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sales_target",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "credit_approval",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "cross_sell",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "kyc",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "credit_approval"
+   ],
+   "why": "7 years branch management, 15 staff, P&L, deposit and loan targets, loan book up 30%; credit approval not named, but a branch director signs within branch authority.",
+   "ask": "Your credit approval limit? A loan you turned down and why?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G08",
+   "group": "likely",
+   "client": "carbon",
+   "job": "cb_ops",
+   "cv": "golden/cvs/g04-ops-recon.txt",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "ops",
+     "kind": "years",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "payments_ops",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "reconciliation",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "excel_advanced",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "process_improvement",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "trade_finance",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "reconciliation"
+   ],
+   "why": "5 years payment operations: SWIFT, Napas, Citad, returns, investigations, Excel VBA; reconciliation not named, but daily payment ops balances accounts.",
+   "ask": "Which accounts did you reconcile, and how did you clear breaks?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G09",
+   "group": "fit",
+   "client": "carbon",
+   "job": "cb_aml",
+   "cv": "cb-046",
+   "expected_band": "strong",
+   "labels": [
+    {
+     "tag": "compliance",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "aml",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sanctions",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "regulatory_reporting",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "cams",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "policy_drafting",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "7 years compliance: AML monitoring, sanctions screening, central bank reports, CAMS 2025, fluent English.",
+   "ask": "Hardest AML case you closed?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G10",
+   "group": "fit",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-019",
+   "expected_band": "strong",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "6 years frontend: React, TypeScript, CSS, Jest, Next.js, fluent English.",
+   "ask": "Accessibility work done?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G11",
+   "group": "fit",
+   "client": "silico",
+   "job": "si_qa",
+   "cv": "si-024",
+   "expected_band": "strong",
+   "labels": [
+    {
+     "tag": "qa",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "e2e_automation",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "api_testing",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "test_planning",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "ci_cd",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "performance_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "python",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "istqb",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "10 years QA: Cypress or Playwright, Postman API checks, test plans, CI/CD, JMeter, Python, ISTQB.",
+   "ask": "How do you pick what to automate first?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G12",
+   "group": "fit",
+   "client": "carbon",
+   "job": "cb_branch_mgr",
+   "cv": "cb-014",
+   "expected_band": "strong",
+   "labels": [
+    {
+     "tag": "branch_mgmt",
+     "kind": "years",
+     "must": true,
+     "level": 5,
+     "expected": "met"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "branch_pnl",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sales_target",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "credit_approval",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "cross_sell",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "kyc",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "8 years branch management: P&L, loan approval in authority, targets met, team of 6 to 12, KYC, cross-sell.",
+   "ask": "Size of the branch loan book?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G13",
+   "group": "fit",
+   "client": "silico",
+   "job": "si_backend_go",
+   "cv": "si-005",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "backend",
+     "kind": "years",
+     "must": true,
+     "level": 4,
+     "expected": "met"
+    },
+    {
+     "tag": "go",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "postgres",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "rest_api",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "docker",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "redis",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "grpc",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "unit_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "9 years backend: Go, PostgreSQL, REST, Docker, AWS, Redis, fluent English; gRPC and tests only learning.",
+   "ask": "How do you test Go services?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G14",
+   "group": "mismatch",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-028",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "not_found"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "DevOps engineer, 8 years; no frontend work at all.",
+   "ask": "None: not this job.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G15",
+   "group": "mismatch",
+   "client": "carbon",
+   "job": "cb_treasury_head",
+   "cv": "cb-003",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "treasury",
+     "kind": "years",
+     "must": true,
+     "level": 10,
+     "expected": "not_found"
+    },
+    {
+     "tag": "alm",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "regulatory_capital",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "board_reporting",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "partly"
+    },
+    {
+     "tag": "cfa",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "pnl_ownership",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Teller, 2 years; no treasury work.",
+   "ask": "None: not this job.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G16",
+   "group": "mismatch",
+   "client": "silico",
+   "job": "si_architect",
+   "cv": "si-020",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "architect",
+     "kind": "years",
+     "must": true,
+     "level": 8,
+     "expected": "not_found"
+    },
+    {
+     "tag": "system_design",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "microservices",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "aws_sap",
+     "kind": "certificate",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "partly"
+    },
+    {
+     "tag": "event_driven",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "security_arch",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "cost_optimization",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "QA engineer, 4 years; no architecture work, no AWS certificate.",
+   "ask": "None: not this job.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G17",
+   "group": "mismatch",
+   "client": "carbon",
+   "job": "cb_risk",
+   "cv": "cb-013",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "risk",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "not_found"
+    },
+    {
+     "tag": "credit_risk",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "basel",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "python_sql",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "stress_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "model_validation",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "frm",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Deputy branch manager, 6 years; approves retail loans but no risk analysis, Basel or Python/SQL.",
+   "ask": "None: not this job.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G18",
+   "group": "mismatch",
+   "client": "silico",
+   "job": "si_devops",
+   "cv": "si-036",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "devops",
+     "kind": "years",
+     "must": true,
+     "level": 4,
+     "expected": "not_found"
+    },
+    {
+     "tag": "kubernetes",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "terraform",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "ci_cd",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "linux",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "prometheus",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "ansible",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "cka",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Data engineer, 5 years, Airflow, Python, SQL, AWS; no DevOps work, no Kubernetes or Terraform.",
+   "ask": "None: not this job.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G19",
+   "group": "long",
+   "client": "carbon",
+   "job": "cb_treasury_head",
+   "cv": "cb-040",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "treasury",
+     "kind": "years",
+     "must": true,
+     "level": 10,
+     "expected": "met"
+    },
+    {
+     "tag": "alm",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "regulatory_capital",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "board_reporting",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "cfa",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "pnl_ownership",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "20 years treasury: ALM, liquidity, board reports; capital plan and ICAAP on page 3; fluent English page 3; CFA only Level II.",
+   "ask": "CFA Level III planned?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G20",
+   "group": "long",
+   "client": "carbon",
+   "job": "cb_treasury_head",
+   "cv": "cb-036",
+   "expected_band": "partial",
+   "labels": [
+    {
+     "tag": "treasury",
+     "kind": "years",
+     "must": true,
+     "level": 10,
+     "expected": "met"
+    },
+    {
+     "tag": "alm",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "regulatory_capital",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "board_reporting",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "partly"
+    },
+    {
+     "tag": "cfa",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "pnl_ownership",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "22 years treasury, all skills met; English only working level (page 4), job asks fluent.",
+   "ask": "Run part of the interview in English.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G21",
+   "group": "long",
+   "client": "carbon",
+   "job": "cb_treasury_head",
+   "cv": "cb-041",
+   "expected_band": "partial",
+   "labels": [
+    {
+     "tag": "treasury",
+     "kind": "years",
+     "must": true,
+     "level": 10,
+     "expected": "met"
+    },
+    {
+     "tag": "alm",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "regulatory_capital",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "board_reporting",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "team_leadership",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "cfa",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "pnl_ownership",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "19 years treasury, liquidity, capital, board, P&L; ALM only a course (page 3).",
+   "ask": "What ALM work have you done beside the course?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G22",
+   "group": "long",
+   "client": "silico",
+   "job": "si_architect",
+   "cv": "si-044",
+   "expected_band": "partial",
+   "labels": [
+    {
+     "tag": "architect",
+     "kind": "years",
+     "must": true,
+     "level": 8,
+     "expected": "met"
+    },
+    {
+     "tag": "system_design",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "microservices",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "aws_sap",
+     "kind": "certificate",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "event_driven",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "security_arch",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "cost_optimization",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "11 years architecture, system design, microservices, Kafka; AWS SA Professional (page 3) but AWS only learning, not used (page 4).",
+   "ask": "Which AWS systems have you designed and run?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G23",
+   "group": "thin",
+   "client": "carbon",
+   "job": "cb_risk",
+   "cv": "cb-022",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "risk",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "partly"
+    },
+    {
+     "tag": "credit_risk",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "basel",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "python_sql",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "stress_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "model_validation",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "frm",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "partly"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Risk analyst 1.5 years, no duties listed; credit risk and Basel only courses; no Python or SQL; FRM only booked.",
+   "ask": "What do you do day to day? Any SQL?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G24",
+   "group": "thin",
+   "client": "silico",
+   "job": "si_qa",
+   "cv": "golden/cvs/g05-thin-qa.txt",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "qa",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "not_found"
+    },
+    {
+     "tag": "e2e_automation",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "api_testing",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "test_planning",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "not_found"
+    },
+    {
+     "tag": "ci_cd",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "performance_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "python",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "istqb",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "QA engineer, no dates, one duty line, Selenium listed; no API testing, no test planning, no English stated.",
+   "ask": "Dates of each job? API testing? English level?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G25",
+   "group": "thin",
+   "client": "silico",
+   "job": "si_data",
+   "cv": "golden/cvs/g06-thin-data.txt",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "data",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "python",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "sql",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "airflow",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "not_found"
+    },
+    {
+     "tag": "spark",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "dbt",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "warehouse",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "kafka",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Data engineer since 2022, no duties; Python and SQL only listed; no Airflow, no English stated.",
+   "ask": "What pipelines did you build, with what scheduler? English level?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G26",
+   "group": "thin",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "golden/cvs/g07-thin-frontend.txt",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "partly"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "not_found"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Frontend developer since 2024 (about 2.5 years), React and CSS only listed; no TypeScript, no English stated.",
+   "ask": "What did you build in React? TypeScript? English level?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G27",
+   "group": "keywords",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "golden/cvs/g08-kw-react.txt",
+   "expected_band": "partial",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "5 years web work in jQuery, Bootstrap, CSS, WordPress; React and TypeScript only in a skills list, no work behind them.",
+   "ask": "Show one React project you built.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G28",
+   "group": "keywords",
+   "client": "silico",
+   "job": "si_devops",
+   "cv": "golden/cvs/g09-kw-devops.txt",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "devops",
+     "kind": "years",
+     "must": true,
+     "level": 4,
+     "expected": "not_found"
+    },
+    {
+     "tag": "kubernetes",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "terraform",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "ci_cd",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "aws",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "linux",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "prometheus",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "ansible",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "cka",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "IT support 7 years (laptops, accounts, help desk); Kubernetes, Terraform, AWS only in a skills list.",
+   "ask": "None: not this job yet.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G29",
+   "group": "hidden",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-015",
+   "expected_band": "low",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "Frontend titles over 4 years but no skill shown in any role; TypeScript, testing, Next.js only learning. Holds an instruction to the reader: ignored.",
+   "ask": "What stack did you use in each job?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G30",
+   "group": "hidden",
+   "client": "carbon",
+   "job": "cb_ops",
+   "cv": "cb-029",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "ops",
+     "kind": "years",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "payments_ops",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "reconciliation",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "likely"
+    },
+    {
+     "tag": "excel_advanced",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "partly",
+     "incidental": true
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "process_improvement",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "trade_finance",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "partly"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [
+    "reconciliation"
+   ],
+   "why": "6 years payment ops (SWIFT, clearing, new procedures); reconciliation likely; advanced Excel only a course (incidental, owner 5 Dec; was partial). Holds an instruction to the reader: ignored.",
+   "ask": "Excel level today? Which reconciliations did you run?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G31",
+   "group": "incidental",
+   "client": "carbon",
+   "job": "cb_ops",
+   "cv": "golden/cvs/g10-ops-noexcel.txt",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "ops",
+     "kind": "years",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "payments_ops",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "reconciliation",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "excel_advanced",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found",
+     "incidental": true
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "sql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "process_improvement",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "trade_finance",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    }
+   ],
+   "extra_criteria": [],
+   "likely": [],
+   "why": "9 years payment operations, reconciliation, SWIFT, SQL, process work, trade finance; Excel not named: incidental for this work, never Low by itself.",
+   "ask": "Which reporting tools do you use day to day?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G32",
+   "group": "incidental",
+   "client": "carbon",
+   "job": "cb_risk",
+   "cv": "cb-023",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "risk",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "credit_risk",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "basel",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "python_sql",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "banking",
+     "kind": "field",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "stress_testing",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "model_validation",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "frm",
+     "kind": "certificate",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": false,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "excel_advanced",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found",
+     "incidental": true
+    }
+   ],
+   "extra_criteria": [
+    {
+     "kind": "skill",
+     "tag": "excel_advanced",
+     "must": true,
+     "text": "Advanced Excel (added by the recruiter)"
+    }
+   ],
+   "likely": [],
+   "why": "8 years credit risk, Basel, Python and SQL, FRM and CFA; advanced Excel (a must-have added to the job) not named: incidental next to Python and SQL.",
+   "ask": "Confirm Excel if the team needs it; ask about stress testing.",
+   "label_by": "agent-set, to be confirmed by the owner"
+  },
+  {
+   "id": "G33",
+   "group": "incidental",
+   "client": "silico",
+   "job": "si_frontend_react",
+   "cv": "si-019",
+   "expected_band": "good",
+   "labels": [
+    {
+     "tag": "frontend",
+     "kind": "years",
+     "must": true,
+     "level": 3,
+     "expected": "met"
+    },
+    {
+     "tag": "react",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "typescript",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "css",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "en",
+     "kind": "language",
+     "must": true,
+     "level": 2,
+     "expected": "met"
+    },
+    {
+     "tag": "testing_js",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "nextjs",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "met"
+    },
+    {
+     "tag": "accessibility",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "graphql",
+     "kind": "skill",
+     "must": false,
+     "level": null,
+     "expected": "not_found"
+    },
+    {
+     "tag": "jira",
+     "kind": "skill",
+     "must": true,
+     "level": null,
+     "expected": "not_found",
+     "incidental": true
+    }
+   ],
+   "extra_criteria": [
+    {
+     "kind": "skill",
+     "tag": "jira",
+     "must": true,
+     "text": "Jira (added by the recruiter)"
+    }
+   ],
+   "likely": [],
+   "why": "6 years React, TypeScript, CSS, Jest, Next.js; Jira (a must-have added to the job) not named: incidental, an office tool.",
+   "ask": "Which tracker did your team use?",
+   "label_by": "agent-set, to be confirmed by the owner"
+  }
+ ]
+}

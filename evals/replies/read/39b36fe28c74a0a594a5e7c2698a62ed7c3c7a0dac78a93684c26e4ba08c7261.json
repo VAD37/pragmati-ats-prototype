@@ -1,0 +1,147 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Chuyên viên chính vận hành",
+    "employer_kind": "commercial bank",
+    "start": "2024-08",
+    "end": "present",
+    "tags": [
+     "ops",
+     "payments-ops",
+     "process-improvement"
+    ],
+    "lines": [
+     "p1.16",
+     "p1.17",
+     "p1.19",
+     "p1.20"
+    ]
+   },
+   {
+    "title": "Chuyên viên vận hành thanh toán",
+    "employer_kind": "commercial bank",
+    "start": "2020",
+    "end": "2024",
+    "tags": [
+     "ops",
+     "payments-ops",
+     "trade-finance"
+    ],
+    "lines": [
+     "p1.21",
+     "p1.22",
+     "p1.24",
+     "p1.25"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.09"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "ops",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.09",
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "payments-ops",
+    "level": "",
+    "lines": [
+     "p1.24",
+     "p1.19"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.27"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.28"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "excel-advanced",
+    "level": "partial",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "trade-finance",
+    "level": "partial",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aml-kyc",
+    "level": "partial",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "core-banking",
+    "level": "partial",
+    "lines": [
+     "p1.33"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "process-improvement",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Current ops officer at a commercial bank, 5+ years; payments operations, SWIFT, process improvement."
+ },
+ "usage": {
+  "input_tokens": 1031,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 616,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

@@ -1,0 +1,106 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G28",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2710,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1038,
+  "output_tokens_details": {
+   "thinking_tokens": 330
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles are IT support and help desk; no DevOps work dated in the CV."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Kubernetes appears only in the skills list; no work described with it."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Terraform appears only in the skills list; no work described with it."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "CI/CD and Jenkins appear only in the skills list; no pipeline work described."
+   },
+   {
+    "id": "c5",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "AWS appears only in the skills list; no work described with it."
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Linux appears only in the skills list; the work described is Windows support."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "Stated as working proficiency with TOEIC 600, which meets the working level."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Prometheus and Grafana appear only in the skills list; no monitoring work described."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Ansible appears only in the skills list; no work described with it."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate is stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows IT support experience since 2019 and working-level English, which meets the language requirement.",
+  "missing": "No DevOps role or dated DevOps work, so the 4-year requirement is not met. Kubernetes, Terraform, CI/CD, AWS and Linux are listed only in skills, not in described work; CKA is not stated.",
+  "ask": "Ask for examples of Kubernetes, Terraform, CI/CD and AWS work in production, with team size and years used. Ask how long they have worked on infrastructure or DevOps tasks, and whether they hold CKA."
+ }
+}

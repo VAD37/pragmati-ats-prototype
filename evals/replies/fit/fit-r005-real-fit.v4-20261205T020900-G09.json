@@ -1,0 +1,93 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G09",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3457,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1031,
+  "output_tokens_details": {
+   "thinking_tokens": 489
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p1.22",
+     "p1.28"
+    ],
+    "why": "About 86 months of compliance roles across three dated positions, above the 36-month level.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Ran AML and counter-terrorist-financing monitoring and case reviews.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Screened customers and payments against sanctions lists.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "Filed periodic reports to the central bank on time.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.39"
+    ],
+    "why": "States ACAMS CAMS certificate held, 2025.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No policy drafting or compliance policy writing is shown in the work described.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.41"
+    ],
+    "why": "English stated as fluent, IELTS 7.5, above working level.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Seven years of compliance work with AML, sanctions screening and central bank periodic reporting all shown in the roles. The CAMS certificate and fluent English exceed the job's asks.",
+  "missing": "No policy drafting is shown. Nothing else required is missing.",
+  "ask": "Ask about experience writing or updating compliance policies, and walk through a recent central bank report they prepared end to end."
+ }
+}

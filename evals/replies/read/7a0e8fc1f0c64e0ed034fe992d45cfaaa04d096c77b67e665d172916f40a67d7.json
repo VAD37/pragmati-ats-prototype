@@ -1,0 +1,220 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Director of Treasury (Giám đốc Khối Nguồn vốn)",
+    "employer_kind": "commercial bank",
+    "start": "2023-07",
+    "end": "present",
+    "tags": [
+     "treasury",
+     "board-reporting",
+     "pnl-ownership",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.16",
+     "p1.17",
+     "p1.18"
+    ]
+   },
+   {
+    "title": "Deputy Director of Treasury (Phó Giám đốc Khối Nguồn vốn)",
+    "employer_kind": "commercial bank",
+    "start": "2020-10",
+    "end": "2023-04",
+    "tags": [
+     "treasury",
+     "internal-control",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.36",
+     "p1.38",
+     "p1.43"
+    ]
+   },
+   {
+    "title": "Head of Funding (Giám đốc Nguồn vốn)",
+    "employer_kind": "commercial bank",
+    "start": "2016-06",
+    "end": "2020-08",
+    "tags": [
+     "treasury",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.06",
+     "p2.08",
+     "p2.11"
+    ]
+   },
+   {
+    "title": "Deputy Head of Funding (Phó phòng Nguồn vốn)",
+    "employer_kind": "commercial bank",
+    "start": "2012-09",
+    "end": "2016-05",
+    "tags": [
+     "treasury",
+     "regulatory-capital",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.24",
+     "p2.26",
+     "p2.29"
+    ]
+   },
+   {
+    "title": "Deputy Head of Funding (Phó phòng Nguồn vốn)",
+    "employer_kind": "commercial bank",
+    "start": "2007-04",
+    "end": "2012-08",
+    "tags": [
+     "treasury",
+     "liquidity-mgmt",
+     "pnl-ownership",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p2.43",
+     "p2.45"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.11"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "treasury",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p5.07"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "liquidity-mgmt",
+    "level": "",
+    "lines": [
+     "p2.45",
+     "p5.13"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "regulatory-capital",
+    "level": "",
+    "lines": [
+     "p2.26",
+     "p5.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "board-reporting",
+    "level": "",
+    "lines": [
+     "p1.16",
+     "p5.14"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p1.17",
+     "p6.04"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "pnl-ownership",
+    "level": "",
+    "lines": [
+     "p1.18",
+     "p6.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "internal-control",
+    "level": "",
+    "lines": [
+     "p1.38"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "fluent",
+    "lines": [
+     "p3.14",
+     "p6.30"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p3.15",
+     "p6.31"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "alm",
+    "level": "partial",
+    "lines": [
+     "p3.17",
+     "p6.33"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "market-risk",
+    "level": "partial",
+    "lines": [
+     "p3.18",
+     "p6.34"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Treasury director since 2023; 19 years in treasury, liquidity and regulatory capital"
+ },
+ "usage": {
+  "input_tokens": 8969,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 2339,
+  "output_tokens_details": {
+   "thinking_tokens": 1256
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

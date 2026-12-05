@@ -1,0 +1,21 @@
+[NAME]
+IT Support Engineer
+Email: [EMAIL]
+SKILLS
+Kubernetes, Terraform, AWS, Docker, CI/CD, Linux, Ansible, Prometheus, Grafana, Helm, Jenkins
+SUMMARY
+IT support engineer, 5 years keeping offices running.
+EXPERIENCE
+03/2021 - Present
+IT Support Engineer - [EMPLOYER], Ho Chi Minh City
+• Supported 300 office users: laptops, Windows accounts, printers, VPN
+• Reset passwords and managed mailboxes in Microsoft 365
+• Kept the asset list and the help-desk ticket queue
+07/2019 - 02/2021
+Help Desk Technician - [EMPLOYER], Bien Hoa
+• Set up new staff laptops and answered help-desk calls
+EDUCATION
+2019
+College diploma, Computer Networks
+LANGUAGES
+• English: working proficiency, TOEIC 600

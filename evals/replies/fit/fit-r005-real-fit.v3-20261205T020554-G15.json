@@ -1,0 +1,88 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G15",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2993,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 568,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Teller roles total about 2 years (04/2024-07/2026, no overlap); no treasury work shown."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No ALM work shown; only AML screening course listed as learning."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No liquidity work (LCR or otherwise) shown."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No capital adequacy or regulatory capital work shown."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No board reporting shown."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No team lead role shown; CV describes covering for colleagues only."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p1.29"
+    ],
+    "why": "English stated as working proficiency, TOEIC 686; fluent not stated."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CFA stated."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No division P&L or budget ownership shown."
+   }
+  ],
+  "instruction_lines": [
+   "p1.17"
+  ],
+  "fits": "Banking operations experience at counter and teller level, with English at working proficiency.",
+  "missing": "No treasury experience, no ALM, liquidity, capital adequacy, board reporting or team lead work shown; about 2 years against 10 required; English is working level, not fluent.",
+  "ask": "Confirm whether any treasury, ALM or liquidity work was done outside teller roles, and whether the candidate has led or managed any team and reported to a board."
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G33",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 4041,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1279,
+  "output_tokens_details": {
+   "thinking_tokens": 473
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.10",
+     "p1.17",
+     "p2.10",
+     "p2.17"
+    ],
+    "why": "About 73 months of frontend roles (04/2024 to today, 11/2020 to 04/2024), above the 36 required.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p2.20"
+    ],
+    "why": "React hooks and single-page apps built in React, in both roles.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.15",
+     "p2.14"
+    ],
+    "why": "Wrote TypeScript for UI code and shared types.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p2.13"
+    ],
+    "why": "Responsive layouts with modern CSS and design tokens.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.28",
+     "p2.28"
+    ],
+    "why": "English stated as fluent, IELTS 7.6, above the working level.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.20",
+     "p2.21"
+    ],
+    "why": "UI components tested with Jest and Testing Library.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.21",
+     "p2.15"
+    ],
+    "why": "Server-rendered pages shipped with Next.js.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Accessibility or WCAG is not mentioned anywhere in the CV.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL is not mentioned anywhere in the CV.",
+    "incidental": false
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "incidental: Jira and test management tools (Zephyr, Xray) are not named; the CV does not show them.",
+    "incidental": true
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Six years of frontend work, with React, TypeScript, modern CSS, Next.js and Jest/Testing Library all shown in real roles. English is stated as fluent.",
+  "missing": "Jira or test management tools (Zephyr, Xray) are not stated. Accessibility (WCAG) and GraphQL are not shown, though both are optional.",
+  "ask": "Ask which issue trackers and test management tools they have used, and whether they have worked with Zephyr or Xray. Ask about any accessibility work and any GraphQL API use."
+ }
+}

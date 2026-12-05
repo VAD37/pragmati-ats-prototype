@@ -1,0 +1,100 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G27",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2536,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1130,
+  "output_tokens_details": {
+   "thinking_tokens": 476
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.10",
+     "p1.11"
+    ],
+    "why": "About 5 years in web/frontend roles from 05/2022 to present, plus a 2021-22 intern role with HTML/CSS work."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "React appears only in the skills list; the stated work uses jQuery and Bootstrap."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "TypeScript appears only in the skills list, with no work that uses it."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Wrote CSS and SCSS for marketing campaign pages."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "Working proficiency in English, TOEIC 650."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No UI testing work or tools stated."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Next.js appears only in the skills list, with no project work."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work stated; the mobile-friendly check is not accessibility."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "GraphQL appears only in the skills list, with no work that uses it."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Several years of web development with solid CSS and working English meet the must-have requirements for experience, styling and language.",
+  "missing": "React and TypeScript are listed but not shown in any role; the CV's work is jQuery, Bootstrap and WordPress. Next.js, GraphQL, testing and accessibility are not shown in work.",
+  "ask": "Ask for a React or TypeScript project: what was built, the team size, and how long it was used in production. Ask whether they have tested or made pages accessible."
+ }
+}

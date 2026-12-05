@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G14",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 5836,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 546,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "No frontend roles; all work is DevOps and infrastructure, so no frontend years counted."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "React is not named and no frontend work is described."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "TypeScript is not named; only Python and shell scripting appear."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CSS or styling work is described."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p2.28"
+    ],
+    "why": "States English fluent, IELTS 7.8, which is above working level."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No UI testing or component testing is described."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Next.js is not named and no related work is described."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work is described."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL is not named and no related work is described."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Strong DevOps background of about 8 years with Kubernetes, Docker, AWS, Terraform and CI/CD, and English at fluent level.",
+  "missing": "No frontend experience, React, TypeScript, or modern CSS is shown. The CV is for a DevOps role and does not match a frontend React position.",
+  "ask": "Ask whether the candidate has built any React or TypeScript user interfaces, and for how long, and what CSS work they have done."
+ }
+}

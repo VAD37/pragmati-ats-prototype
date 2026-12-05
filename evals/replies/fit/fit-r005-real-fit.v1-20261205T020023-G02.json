@@ -1,0 +1,106 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G02",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3054,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1507,
+  "output_tokens_details": {
+   "thinking_tokens": 783
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p1.21",
+     "p1.26"
+    ],
+    "why": "Teller roles total about 45 months (3.75 years) from their dates, above the 2-year minimum."
+   },
+   {
+    "id": "c2",
+    "result": "likely",
+    "lines": [
+     "p1.17",
+     "p1.23"
+    ],
+    "why": "Counter FX buy/sell and customer transactions as a teller imply handling cash; cash is not named."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.28"
+    ],
+    "why": "Performs KYC and identity checks when opening new accounts."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.23"
+    ],
+    "why": "Processes customer transactions on a core banking system; the specific product (T24, Temenos, Flexcube) is not named."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "States the field is commercial banking."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Cross-sells cards, savings and insurance to counter customers."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11",
+     "p1.18"
+    ],
+    "why": "Counter service experience and selling to walk-in customers; complaint handling is not named."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.38"
+    ],
+    "why": "AML screening is only an online course in progress, not used on a project."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.35"
+    ],
+    "why": "States English is usable at work and TOEIC 814, above the working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Three years of teller work with KYC, core banking, commercial bank experience, cross-selling and working English at TOEIC 814 match the core of the role. Teller work at counter level suggests the cash duties required.",
+  "missing": "Specific core banking product (T24, Temenos, Flexcube) is not named. Cash handling is not stated, likely from teller and FX counter work. AML screening is only a course in progress, not practiced.",
+  "ask": "Ask which core banking system they used and how long, and confirm daily cash handling and till balancing (cân quỹ). Ask about AML screening experience beyond the course, and about customer complaint handling."
+ }
+}

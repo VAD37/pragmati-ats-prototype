@@ -147,6 +147,22 @@ A nice-to-have that is not_checked counts as not met and is listed.
 
 Order inside a band, in code: more nice-to-haves met; then fewer must-haves partly met; then more years over the level (sum over years criteria of min(Y minus level, 5)); then fewer not_checked; then earlier upload. The screen says one line: "Ordered by nice-to-haves met, then years."
 
+### 3.5 Scoring rule `score.v2`: the fit call and `likely` (round 005, agent-set, evals only)
+
+Owner, 5 Dec: the AI must judge a long CV as a recruiter would. A frontend lead of 7 years with Vue, for a React job, should not sit in Low beside a DevOps engineer. So a fit call (`evals/prompts/fit.v*.md`; v4 measured best; v5 is v4 with examples outside the golden set, not run real) reads the whole masked CV with the confirmed criteria, and per criterion returns `met`, `likely`, `partly` or `not_found`, up to 3 line ids and one plain line of why. It also returns three short parts: what fits, what is missing or unstated, and what to ask.
+
+`likely`: the CV does not state the must-have, but its stated work makes it near certain. It is never used for years, language or certificate; code turns a `likely` on those into `not_found` (`score_v2.guard`). A job title alone never makes a skill likely.
+
+Band, in this order (`evals/score_v2.py`, `RULE_VERSION = "score.v2"`):
+
+1. Any must-have not_found: **Low**.
+2. Else any must-have partly: **Partial**.
+3. Else any must-have not_checked: no band yet.
+4. Else any must-have likely, or one must-have the fit call marks `incidental` (not shown, but incidental to the work: an office tool on a senior job; owner, 5 Dec): **Good** at best. The card names them ("Not stated, likely", "Incidental") and says "confirm in an interview". Incidental is honoured for skill and field only, and for one must-have at most; two or more count as their result.
+5. Else nice-to-haves met >= ceil(`nice_half` x count): **Strong**, else **Good**. A nice-to-have judged likely does not count toward Strong.
+
+Measured against the golden set of judgement (`fixtures/expected/golden/`, 30 cases, agent-set labels) by `evals/fit.py`. Results: `.agents/runs/005-ai-fit/ai-fit-report.md`. It is not in the product yet (stage 2: a fit work kind, `likely` in the schema, the card line).
+
 Example: job 2 (bank risk) against CV 3 (spike): "5+ years credit risk" uses roles 2021-04 to present and 2018-07 to 2021-03 (loan-appraisal implies credit-risk), Y = 8.4 at 2026-12: met. "FRM or CFA" (nice): fact frm on p4.02: met. All must-haves met; nice 3 of 3: Strong.
 
 ## 4. The three AI calls

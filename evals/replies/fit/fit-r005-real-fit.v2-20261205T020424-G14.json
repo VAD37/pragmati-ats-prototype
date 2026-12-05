@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G14",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 5718,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 949,
+  "output_tokens_details": {
+   "thinking_tokens": 332
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "All listed roles are DevOps or infrastructure work; no frontend roles or dates."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "React is not named, and no UI work in the stated duties needs it."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "TypeScript is not named, and no stated work uses it."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "CSS is not named, and no stated work involves styling or front-end layout."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p2.28"
+    ],
+    "why": "States English is fluent with IELTS 7.8, above the working level required."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No UI testing is named or described."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Next.js is not named, and no stated work uses it."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Accessibility or WCAG is not named or described."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL is not named, and no stated work uses it."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows strong English (IELTS 7.8) and about eight years of DevOps, cloud and Kubernetes work, which suits a team that works closely with other departments.",
+  "missing": "No frontend experience, React, TypeScript, modern CSS, UI testing, Next.js, accessibility or GraphQL is shown. All the must-have technical criteria are unmet.",
+  "ask": "Ask whether the candidate has built any user interfaces in React or TypeScript, and for how long. Ask whether they have worked on CSS, UI testing or accessibility, and what their closest frontend project was."
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G21",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 10915,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1598,
+  "output_tokens_details": {
+   "thinking_tokens": 913
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.35",
+     "p2.05",
+     "p2.23",
+     "p2.42"
+    ],
+    "why": "Treasury and funding roles from 2007 to now total about 19 years of months."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.10",
+     "p3.17"
+    ],
+    "why": "Balance-sheet management is stated, but ALM is only an online course, not used in a project."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p5.13",
+     "p2.45"
+    ],
+    "why": "Daily liquidity management and LCR are described in named roles."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p5.15",
+     "p2.26"
+    ],
+    "why": "Led the capital adequacy plan and ICAAP submission."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p5.14",
+     "p1.16"
+    ],
+    "why": "Presented treasury and risk results to the board each quarter."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.17",
+     "p6.04"
+    ],
+    "why": "Led and coached a team of 6 to 12 people."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p3.14",
+     "p6.30"
+    ],
+    "why": "English stated as fluent, IELTS 7.9."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CFA or other CFA-level study appears in the CV."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p6.16",
+     "p1.18"
+    ],
+    "why": "Owned the division P&L and its annual budget."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Twenty-plus years in treasury and funding, with LCR, ICAAP, board reporting, team leadership, fluent English and division P&L ownership all shown in named roles.",
+  "missing": "No CFA. ALM is only in an online course and not yet used in a project, so the candidate is only partly qualified on that must-have.",
+  "ask": "Ask how they have applied ALM in practice, such as gap or repricing analysis, and what their balance-sheet work covered. Confirm plans for the ALM course and whether they hold or plan to sit CFA."
+ }
+}

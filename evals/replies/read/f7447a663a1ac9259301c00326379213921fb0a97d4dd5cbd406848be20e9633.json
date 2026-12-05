@@ -1,0 +1,180 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "QA Engineer",
+    "employer_kind": "software company",
+    "start": "2024-01",
+    "end": "present",
+    "tags": [
+     "qa",
+     "test-automation",
+     "python",
+     "performance-testing",
+     "e2e-automation",
+     "cypress",
+     "playwright",
+     "selenium",
+     "test-planning"
+    ],
+    "lines": [
+     "p1.16",
+     "p1.17",
+     "p1.19",
+     "p1.20",
+     "p1.21",
+     "p1.22"
+    ]
+   },
+   {
+    "title": "QA Tester",
+    "employer_kind": "software company",
+    "start": "2022",
+    "end": "2024",
+    "tags": [
+     "qa",
+     "ci-cd",
+     "sql",
+     "api-testing",
+     "rest-api"
+    ],
+    "lines": [
+     "p1.27",
+     "p1.28",
+     "p1.30",
+     "p1.31",
+     "p1.32"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "qa",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "test-automation",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.22"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "python",
+    "level": "",
+    "lines": [
+     "p1.20"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "performance-testing",
+    "level": "",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "e2e-automation",
+    "level": "",
+    "lines": [
+     "p1.22"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "test-planning",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "ci-cd",
+    "level": "",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sql",
+    "level": "",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "api-testing",
+    "level": "",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "rest-api",
+    "level": "",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "kind": "certificate",
+    "tag": "istqb-fl",
+    "level": "2024",
+    "lines": [
+     "p1.41"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.38"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.39"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "QA engineer, 4 years in QA and test automation; Cypress, Playwright, Python, JMeter, SQL."
+ },
+ "usage": {
+  "input_tokens": 1011,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 720,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

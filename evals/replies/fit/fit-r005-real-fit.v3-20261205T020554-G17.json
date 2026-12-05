@@ -1,0 +1,91 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G17",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3993,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1152,
+  "output_tokens_details": {
+   "thinking_tokens": 545
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "partly",
+    "lines": [
+     "p1.18",
+     "p1.14"
+    ],
+    "why": "Loan approval within authority, 01/2024-09/2026 (about 33 months); not explicitly credit risk work and under 3 years."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Retail loan approval within authority is credit work; no credit risk analysis or management is named."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Basel II or III reference in the CV."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Python or SQL in the CV."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "States commercial banking as the field, and roles are at a bank branch."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No stress testing work or mention."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No model validation work or mention."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No FRM certificate stated."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No English language level stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Six years of commercial banking management, including retail loan approval within authority and a bank branch role. This gives a basic link to credit work.",
+  "missing": "No verified credit risk analysis, Basel, Python or SQL, stress testing, model validation, FRM or English level. Credit risk experience is under 3 years on the CV, and the loan approval work is not described as risk analysis.",
+  "ask": "Ask how many years they have done credit risk analysis or credit assessment, and what tools they use for risk data. Ask about Basel, Python/SQL, stress testing, model validation and English level."
+ }
+}

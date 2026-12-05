@@ -1,0 +1,116 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G28",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3003,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1301,
+  "output_tokens_details": {
+   "thinking_tokens": 518
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles shown are IT support and help desk, not DevOps work.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Kubernetes is listed in skills only; no role shows work with it.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Terraform is listed in skills only; no role shows its use.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "CI/CD and Jenkins are listed in skills only; no role shows pipeline work.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "AWS is listed in skills only; no role shows cloud work.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Linux is listed in skills only; roles show Windows and laptop support.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "Stated as English working proficiency, TOEIC 600.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Prometheus and Grafana are listed in skills only; no role uses them.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Ansible is listed in skills only; no role uses it.",
+    "incidental": false
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate is stated.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five years of IT support and help desk work in offices, with English at working level stated. Some general IT background applies to platform operations.",
+  "missing": "No DevOps role is shown, so the 4-year requirement is not met. Kubernetes, Terraform, CI/CD, AWS and Linux appear only in a skills list with no described work. Prometheus, Ansible and CKA are also unsupported.",
+  "ask": "Ask for DevOps or platform projects with real production use of Kubernetes, Terraform, CI/CD pipelines and AWS, with dates and scale. Ask how long they have run Linux servers and whether they hold CKA or plan to take it."
+ }
+}

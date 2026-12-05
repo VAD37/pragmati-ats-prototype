@@ -1,0 +1,102 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G18",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 4318,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1304,
+  "output_tokens_details": {
+   "thinking_tokens": 612
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles are data engineering, not DevOps; no DevOps work dated in the CV."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Kubernetes, EKS or GKE named or described."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Terraform or infrastructure-as-code work shown."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.13",
+     "p1.14"
+    ],
+    "why": "Airflow data pipeline scheduling is related, but not CI/CD tooling."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Operates systems on AWS: EC2, RDS, S3, Lambda."
+   },
+   {
+    "id": "c6",
+    "result": "likely",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Runs EC2 workloads; Linux server operation is not stated but is near certain for this work."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.22",
+     "p1.23"
+    ],
+    "why": "States TOEIC 608 and use in work, which is working level."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Prometheus, Grafana or monitoring work shown."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Ansible or configuration management shown."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Strong AWS operations experience and working-level English. Data pipeline and Python work is adjacent to platform engineering.",
+  "missing": "No DevOps experience, Kubernetes, Terraform or CI/CD tooling shown. Linux is not stated, likely from EC2 work.",
+  "ask": "Ask whether they have run Kubernetes clusters, written Terraform, or built CI/CD pipelines beyond Airflow, and how many years of DevOps work they have. Confirm Linux administration on the EC2 hosts."
+ }
+}

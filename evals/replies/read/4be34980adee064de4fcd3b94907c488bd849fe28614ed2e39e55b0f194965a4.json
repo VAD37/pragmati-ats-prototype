@@ -1,0 +1,158 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Web Developer",
+    "employer_kind": "web development firm",
+    "start": "2022-05",
+    "end": "present",
+    "tags": [
+     "frontend",
+     "css"
+    ],
+    "lines": [
+     "p1.10",
+     "p1.11",
+     "p1.12",
+     "p1.13"
+    ]
+   },
+   {
+    "title": "Web Developer Intern",
+    "employer_kind": "web development firm",
+    "start": "2021-11",
+    "end": "2022-04",
+    "tags": [
+     "frontend",
+     "css"
+    ],
+    "lines": [
+     "p1.15",
+     "p1.16"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "frontend",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.07",
+     "p1.10"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "css",
+    "level": "",
+    "lines": [
+     "p1.12",
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "react",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "typescript",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "nextjs",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "graphql",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "testing-js",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "vue",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "nodejs",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "docker",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aws",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Web developer, 4 years since 2021; current frontend role; React, TypeScript, CSS."
+ },
+ "usage": {
+  "input_tokens": 465,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 601,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

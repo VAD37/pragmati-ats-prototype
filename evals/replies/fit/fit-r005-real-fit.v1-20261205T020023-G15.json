@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G15",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2682,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1025,
+  "output_tokens_details": {
+   "thinking_tokens": 428
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Both roles are teller work, not treasury; teller time totals about 26 months."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No ALM work shown; only AML screening and FX courses, not used in a project."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No liquidity work shown; till balancing is not liquidity management."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No capital adequacy or ICAAP work shown."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No board reporting shown."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No team leadership shown; only covering for colleagues on leave."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p1.29"
+    ],
+    "why": "Stated as working proficiency (TOEIC 686), below the fluent level required."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CFA stated."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No division P&L or budget ownership shown."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Commercial banking background with teller, cash handling, KYC and core banking system experience. Some English at working level.",
+  "missing": "No treasury work, so no years toward the 10-year requirement. No ALM, liquidity, capital adequacy, board reporting, team lead or P&L. English is working level, not fluent. CFA not stated.",
+  "ask": "Ask about any treasury, ALM or liquidity work and the years in it. Ask whether they have led a team, reported to a board or owned a budget. Ask for a fluent English check and whether they hold the CFA."
+ }
+}

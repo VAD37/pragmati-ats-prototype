@@ -1,0 +1,99 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G03",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2789,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1222,
+  "output_tokens_details": {
+   "thinking_tokens": 577
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.14"
+    ],
+    "why": "Frontend role from 11/2023 to present, about 37 months, which meets the 3-year minimum."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Built single-page apps in React with hooks."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Wrote TypeScript for UI code and shared types."
+   },
+   {
+    "id": "c4",
+    "result": "likely",
+    "lines": [
+     "p1.16",
+     "p1.17",
+     "p1.18"
+    ],
+    "why": "Not stated, likely: shipping React and Next.js UI pages in production usually involves CSS styling."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "English at working proficiency, TOEIC 640."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No UI testing tools or test work shown."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Shipped server-rendered pages with Next.js."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work shown."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL not named; only a REST APIs course is listed."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Meets the required React, TypeScript, frontend years and English criteria, and has Next.js experience. The 3-year experience and React work are stated on the CV.",
+  "missing": "Modern CSS is not stated, likely from the UI work. No UI testing, accessibility or GraphQL work is shown. The CV presents a junior title with no senior-level work described.",
+  "ask": "Ask them to describe their CSS approach and recent styling work to confirm the likely skill. Ask about testing practice, accessibility work, GraphQL exposure, and the scope of their senior-level responsibilities."
+ }
+}

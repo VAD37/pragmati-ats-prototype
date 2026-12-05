@@ -1,0 +1,77 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Frontend Developer",
+    "employer_kind": "software company",
+    "start": "2024",
+    "end": "present",
+    "tags": [
+     "frontend",
+     "react",
+     "javascript",
+     "css"
+    ],
+    "lines": [
+     "p1.06",
+     "p1.05"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "react",
+    "level": "",
+    "lines": [
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "javascript",
+    "level": "",
+    "lines": [
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "css",
+    "level": "",
+    "lines": [
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "frontend",
+    "level": "",
+    "lines": [
+     "p1.02"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Frontend Developer since 2024, skilled in React, JavaScript and CSS."
+ },
+ "usage": {
+  "input_tokens": 136,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 251,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

@@ -1,0 +1,113 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G11",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 8533,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1306,
+  "output_tokens_details": {
+   "thinking_tokens": 619
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.12",
+     "p1.37",
+     "p2.12"
+    ],
+    "why": "QA roles from 2016 to present total well over 3 years, about 8 years in all.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Builds end-to-end test suites in Cypress, Playwright or Selenium.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.15"
+    ],
+    "why": "Tests REST APIs with Postman and automated API checks.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.40"
+    ],
+    "why": "Writes test plans and traces test cases to requirements.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p3.14"
+    ],
+    "why": "States English at fluent level with IELTS 7.0, above working level.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.38"
+    ],
+    "why": "Sets up CI/CD pipelines that build and release automatically; tool not named.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p2.15"
+    ],
+    "why": "Runs load testing with JMeter and k6.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Writes Python code used in live services and automation.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p3.12"
+    ],
+    "why": "Holds ISTQB Certified Tester Foundation Level, obtained 2022.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Eight years of QA and automation work covers every must-have: end-to-end and API testing, test plans, and English at fluent level. Optional CI/CD, load testing and Python are also shown.",
+  "missing": "No must-have is missing. SQL is only in an online course and not used at work, which the job does not require.",
+  "ask": "Ask which of Cypress, Playwright or Selenium they use day to day, which API tools they run in CI, and which CI/CD tools the pipelines used."
+ }
+}

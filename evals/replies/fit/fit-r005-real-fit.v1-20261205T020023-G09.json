@@ -1,0 +1,88 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G09",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2853,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1094,
+  "output_tokens_details": {
+   "thinking_tokens": 585
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p1.22",
+     "p1.28"
+    ],
+    "why": "Three compliance roles from 2019 to present, about 87 months in total, above the 36-month minimum."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17",
+     "p1.23",
+     "p1.25"
+    ],
+    "why": "Ran AML and counter-terrorist-financing monitoring and case reviews as the AML role."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Screened customers and payments against sanctions lists."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "Filed periodic reports to the central bank on time."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.39"
+    ],
+    "why": "States it holds ACAMS CAMS, 2025."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No policy drafting or compliance policy writing is described in the CV."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.41"
+    ],
+    "why": "States English fluent, IELTS 7.5, above working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Seven years of compliance work including AML monitoring, sanctions screening and central bank periodic reporting, plus a CAMS certificate and fluent English.",
+  "missing": "Policy drafting is not found in the CV.",
+  "ask": "Ask about experience drafting or updating compliance policies and procedures, and which sanctions screening tools and reporting systems they have used."
+ }
+}

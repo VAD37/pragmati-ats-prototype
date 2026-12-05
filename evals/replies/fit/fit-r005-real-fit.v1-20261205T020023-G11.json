@@ -1,0 +1,104 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G11",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 7929,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1318,
+  "output_tokens_details": {
+   "thinking_tokens": 665
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.12",
+     "p1.37",
+     "p2.12"
+    ],
+    "why": "About 9 years of QA roles from dated positions, well above the 3-year minimum."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Builds end-to-end suites in Cypress, Playwright or Selenium."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.15"
+    ],
+    "why": "Tests REST APIs with Postman and automated API checks."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.40"
+    ],
+    "why": "Writes test plans and traces test cases to requirements."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p3.14"
+    ],
+    "why": "States English as fluent, IELTS 7.0."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.38"
+    ],
+    "why": "Set up a CI/CD pipeline for automated build and release; the tool is not named."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p2.15"
+    ],
+    "why": "Ran load tests with JMeter and k6."
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Writes Python code used in real services and automation."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p3.12"
+    ],
+    "why": "Holds ISTQB Certified Tester Foundation Level, 2022."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Meets all must-have criteria: over 3 years of QA, end-to-end and API testing, test planning, and fluent English. Also shows CI/CD, load testing, Python and ISTQB.",
+  "missing": "No must-have gaps. SQL is only in an online course with no project use (p3.17), which is not a listed criterion. The CI/CD tool is not named.",
+  "ask": "Ask which CI/CD tool they used in the pipeline (p2.38) and how long they ran it. Ask for a recent example of an end-to-end suite and an API test suite."
+ }
+}

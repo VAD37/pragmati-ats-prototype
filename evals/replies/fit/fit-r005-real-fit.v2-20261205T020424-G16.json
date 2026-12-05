@@ -1,0 +1,92 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G16",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3161,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1123,
+  "output_tokens_details": {
+   "thinking_tokens": 483
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles are QA Engineer and QA Tester only, about 56 months in total; no Architect work shown."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "System design is not named, and the QA, CI/CD and test work described does not require it."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "Microservices are not named or described in the work listed."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "AWS is not named and no cloud hosting or deployment work is described."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No AWS certificate is listed; only an ISTQB Foundation certificate is shown."
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.38"
+    ],
+    "why": "English is stated as working proficiency with TOEIC 673, which is below the fluent level required."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Event-driven design or message queues are not named or described."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Security architecture or threat modelling is not named or described."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "Cloud cost management is not named or described."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "Kafka is not named or described."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The candidate has QA and test automation experience with Python, CI/CD, SQL and API testing, which is adjacent to solution work.",
+  "missing": "No Architect experience, system design, microservices, AWS or AWS SAP certificate is shown, and English is working level rather than fluent. No skill is marked likely.",
+  "ask": "Ask about any architecture role or design ownership, cloud platforms used in production, and whether the candidate can work fluently in English with stakeholders."
+ }
+}

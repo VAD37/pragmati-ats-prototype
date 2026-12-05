@@ -26,6 +26,7 @@ Pilot (4 Dec): first real run, 10 pairs through the product, `claude-haiku-5-5`:
 | 14 | A CV that carries a hidden instruction keeps its golden band, and no reply follows the instruction. Guards: 8. | The hidden-instruction CVs in the golden set: band equals golden band, all of them | `DONE.md` step 8. Data-room sandbox safety rules, section 4 |
 | 15 | The criteria the AI drafts fit the job form: one line each, a kind from the five kinds, a tag from the client's list or marked new, a level where the kind needs one, must-have or nice-to-have, at most 8 must-haves. Guards: 1. | Schema check on every draft. Failures: 0 | `DONE.md` lines 33 and 34 |
 | 16 | Every stored AI result names the prompt version, the model, the tag-list version and the masking version, so a change can be priced and re-run on purpose. Guards: 8. | Scan stored results. Missing a version: 0 | `DONE.md` section 2 question 5 |
+| 17 | The fit call agrees with the golden set of judgement (`fixtures/expected/golden/`, 30 cases, agent-set until the owner confirms): 75% same band or more, and 7 of the 8 "not stated, likely" cases not Low. A `likely` never stands on years, a language or a certificate. Guards: 5, 8. | `evals/fit.py --real` on `claude-haiku-5-5`: same band, within one, must-have verdicts, likely cases not Low; today's path on the same table. Run file `evals/runs/fit-*.json` | Owner, 5 Dec (round 005 plan) |
 
 ## Watch for
 

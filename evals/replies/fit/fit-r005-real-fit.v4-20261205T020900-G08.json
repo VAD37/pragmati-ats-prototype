@@ -1,0 +1,111 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G08",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3054,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 712,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.08",
+     "p1.13",
+     "p1.14"
+    ],
+    "why": "Roles 02/2023 to present (46 months) and 08/2021 to 01/2023 (18 months) in banking operations: about 5 years.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.10",
+     "p1.15"
+    ],
+    "why": "Processed SWIFT, domestic interbank, Napas and Citad payments; handled correspondent bank investigations.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [],
+    "why": "No reconciliation work is stated; payment checking and investigations are related but not reconciliation.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Built Excel tools with pivot tables, Power Query and VBA macros.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.05",
+     "p1.08"
+    ],
+    "why": "Summary states commercial banking sector; work at a commercial bank.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No SQL or database query work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Cut manual steps in the outgoing payment checklist and reduced rework.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No letters of credit or trade finance work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "English working proficiency stated; TOEIC 720.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five years of payment operations at a commercial bank, covering SWIFT and domestic payments, with strong Excel automation and process improvement.",
+  "missing": "No reconciliation work is stated, which is a must-have. No SQL or trade finance work is shown.",
+  "ask": "Ask about their experience matching settlements to nostro accounts and clearing differences, and how often they did it. Ask about any database or query work for reports."
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Deputy Transaction Office Manager",
+    "employer_kind": "commercial bank",
+    "start": "2024-01",
+    "end": "2026-09",
+    "tags": [
+     "branch-mgmt",
+     "branch-pnl",
+     "credit-approval",
+     "team-lead",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.15",
+     "p1.14",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19",
+     "p1.20",
+     "p1.21",
+     "p1.22",
+     "p1.23",
+     "p1.24",
+     "p1.25"
+    ]
+   },
+   {
+    "title": "Deputy Transaction Office Manager",
+    "employer_kind": "commercial bank",
+    "start": "2019-12",
+    "end": "2023-10",
+    "tags": [
+     "branch-mgmt",
+     "cross-sell",
+     "sales-target",
+     "internal-control",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.27",
+     "p1.26",
+     "p1.28",
+     "p1.29",
+     "p1.30",
+     "p1.31",
+     "p1.32",
+     "p1.33",
+     "p1.34",
+     "p1.35"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.12",
+     "p1.11"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "branch-mgmt",
+    "level": "",
+    "lines": [
+     "p1.11",
+     "p1.02",
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "branch-pnl",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "credit-approval",
+    "level": "",
+    "lines": [
+     "p1.18"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "cross-sell",
+    "level": "",
+    "lines": [
+     "p1.29"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sales-target",
+    "level": "",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "internal-control",
+    "level": "",
+    "lines": [
+     "p1.20"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aml-kyc",
+    "level": "partial",
+    "lines": [
+     "p1.41"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "customer-service",
+    "level": "partial",
+    "lines": [
+     "p1.42"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Deputy branch manager, 6 yrs retail banking; branch P&L, credit approval, team leading"
+ },
+ "usage": {
+  "input_tokens": 1708,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1762,
+  "output_tokens_details": {
+   "thinking_tokens": 1042
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

@@ -1,0 +1,134 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Head of Payment Operations",
+    "employer_kind": "commercial bank",
+    "start": "2022-06",
+    "end": "present",
+    "tags": [
+     "payments-ops",
+     "team-lead",
+     "reconciliation",
+     "sql",
+     "commercial-banking",
+     "ops"
+    ],
+    "lines": [
+     "p1.08",
+     "p1.09",
+     "p1.10",
+     "p1.11",
+     "p1.12"
+    ]
+   },
+   {
+    "title": "Senior Payment Operations Officer",
+    "employer_kind": "commercial bank",
+    "start": "2017-02",
+    "end": "2022-05",
+    "tags": [
+     "payments-ops",
+     "trade-finance",
+     "reconciliation",
+     "ops",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.15",
+     "p1.16"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "payments-ops",
+    "level": "",
+    "lines": [
+     "p1.09",
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "reconciliation",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p1.09"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sql",
+    "level": "",
+    "lines": [
+     "p1.12"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "trade-finance",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "fluent",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.22"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Head of Payment Operations since 2022, 9 years in commercial banking; payments, reconciliation, SQL"
+ },
+ "usage": {
+  "input_tokens": 503,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 556,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

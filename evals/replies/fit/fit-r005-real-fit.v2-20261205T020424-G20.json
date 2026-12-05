@@ -1,0 +1,110 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G20",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 15207,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1423,
+  "output_tokens_details": {
+   "thinking_tokens": 747
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.15",
+     "p2.19",
+     "p2.44",
+     "p3.20"
+    ],
+    "why": "About 22 years of treasury and funding roles from the dated positions, well above 10 years."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.18",
+     "p7.45"
+    ],
+    "why": "Runs asset-liability management and interest rate gap reviews."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p3.23",
+     "p6.16"
+    ],
+    "why": "Manages daily liquidity and the liquidity coverage ratio (LCR)."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.20",
+     "p6.14"
+    ],
+    "why": "Leads the capital adequacy plan and the ICAAP submission."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p6.15"
+    ],
+    "why": "Presents treasury and risk results to the board each quarter."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.47",
+     "p7.26"
+    ],
+    "why": "Led and coached a team of 6 to 12 people."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p8.14",
+     "p4.02"
+    ],
+    "why": "CV states working proficiency with TOEIC 801, below the fluent level required."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CFA or other CFA-related certificate is stated."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p8.17",
+     "p4.05"
+    ],
+    "why": "Only an online course in P&L ownership, not yet used in any project."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Twenty-plus years in treasury with ALM, LCR, ICAAP, board reporting and team leadership all shown in the work.",
+  "missing": "English is stated as working proficiency, not fluent. P&L ownership is only a course, not practice. CFA is not stated.",
+  "ask": "Ask how often they run English meetings or write in English, to test fluency. Ask for hands-on division P&L and budget ownership examples. Ask whether they hold or are studying for the CFA."
+ }
+}

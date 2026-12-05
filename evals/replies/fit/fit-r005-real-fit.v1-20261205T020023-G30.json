@@ -1,0 +1,105 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G30",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3096,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1512,
+  "output_tokens_details": {
+   "thinking_tokens": 786
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.16",
+     "p1.21"
+    ],
+    "why": "Aug 2024 to Jun 2026 (23 months) plus 2020-2024 payment operations role; well over 24 months."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.24"
+    ],
+    "why": "Processed domestic and international payments via SWIFT before cut-off."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.19",
+     "p1.24"
+    ],
+    "why": "Clearing and payment processing shown; no reconciliation, nostro or matching work named."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.30"
+    ],
+    "why": "Advanced Excel is only an online course in progress, not used in projects."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.10"
+    ],
+    "why": "Field stated as commercial banking."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No SQL mentioned."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Reduced manual steps and wrote new procedures; small improvements to save team time."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.31"
+    ],
+    "why": "Trade finance is only an online course in progress, not used on the job."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.27"
+    ],
+    "why": "Working-level English stated, TOEIC 623 which meets the working level."
+   }
+  ],
+  "instruction_lines": [
+   "p1.38"
+  ],
+  "fits": "Five years of Vietnamese commercial bank operations, including SWIFT and domestic payments, with a stated working level of English and process improvement experience. Meets all must-have banking, payment and commercial bank requirements.",
+  "missing": "Reconciliation (nostro or matching) is not explicitly shown, only clearing work. Advanced Excel and trade finance are only in courses, not used at work. SQL is not mentioned. No likely-only items.",
+  "ask": "Ask for a concrete example of reconciliation or nostro work and the volumes handled. Ask how they use Excel (pivots, macros) at work and when the course will finish. Ask about trade finance exposure and any SQL or database queries used."
+ }
+}

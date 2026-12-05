@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G24",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2263,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 563,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Role dates are not given, so QA years cannot be counted."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "Selenium is listed in skills only, with no project showing its use."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No API testing tool or work is mentioned."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No test planning or test case work is described."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No language level is stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CI/CD tool or work is mentioned."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No performance testing tool or work is mentioned."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Python is not mentioned."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No certificate is stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows a QA Engineer role testing web and mobile apps, with Selenium listed. It touches the end-to-end criterion only lightly.",
+  "missing": "Dates for the QA role, API testing, test planning, English level, CI/CD, performance testing, Python and ISTQB are not stated. Test planning and API testing are likely part of web app QA work but are not stated.",
+  "ask": "Ask for role dates and the length of QA experience. Ask how they used Selenium, whether they did API testing and test plans, their English level, and whether they have CI/CD, Python or ISTQB."
+ }
+}

@@ -1,0 +1,22 @@
+[NAME]
+Payment Operations Officer
+Email: [EMAIL]
+SUMMARY
+5 years in payment operations at a commercial bank. Sector: commercial banking.
+EXPERIENCE
+02/2023 - Present
+Senior Payment Operations Officer - [EMPLOYER], Ha Noi
+• Processed outgoing SWIFT and domestic interbank transfers before the daily cut-off
+• Handled returned payments, amendments and investigations with correspondent banks
+• Cut manual steps in the outgoing payment checklist; rework fell by a quarter
+• Built Excel tools with pivot tables, Power Query and VBA macros for the daily payment report
+08/2021 - 01/2023
+Payment Operations Officer - [EMPLOYER], Ha Noi
+• Processed Napas and Citad payments for branches
+• Checked payment instructions against limits and signatures
+EDUCATION
+2021
+Bachelor, Banking and Finance
+LANGUAGES
+• English: working proficiency, TOEIC 720
+• Vietnamese: native

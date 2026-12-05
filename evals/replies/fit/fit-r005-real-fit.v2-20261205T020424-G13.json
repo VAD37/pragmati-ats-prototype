@@ -1,0 +1,118 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G13",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 5896,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1348,
+  "output_tokens_details": {
+   "thinking_tokens": 673
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.02",
+     "p1.13",
+     "p2.09"
+    ],
+    "why": "About 9.4 years of backend roles from the dated entries, counting to today."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Builds backend services in Go for payment and order flows."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p2.12"
+    ],
+    "why": "Designed PostgreSQL schemas and tuned slow queries."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.19"
+    ],
+    "why": "Designs and documents REST APIs with OpenAPI."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "Packages services in Docker and runs them on staging."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.27"
+    ],
+    "why": "Lists English as fluent with IELTS 8.0."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Kafka is not named and no message-streaming work is described."
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.20"
+    ],
+    "why": "Uses Redis for caching and a work queue."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.35"
+    ],
+    "why": "Runs systems on AWS (EC2, RDS, S3, Lambda)."
+   },
+   {
+    "id": "c10",
+    "result": "partly",
+    "lines": [
+     "p2.32"
+    ],
+    "why": "Only an online gRPC course, not used on a project."
+   },
+   {
+    "id": "c11",
+    "result": "partly",
+    "lines": [
+     "p2.30"
+    ],
+    "why": "Only an online course in test automation, not used on a project."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Long backend record with Go, PostgreSQL, REST, Docker, AWS and Redis all shown in real work, and fluent English.",
+  "missing": "Kafka is not found. gRPC and test automation appear only as courses, not project work.",
+  "ask": "Ask about any message-streaming or event-queue work to cover Kafka, and about gRPC or test automation projects beyond the courses."
+ }
+}

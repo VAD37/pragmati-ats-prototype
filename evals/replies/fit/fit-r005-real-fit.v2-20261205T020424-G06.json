@@ -1,0 +1,104 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G06",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2558,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1170,
+  "output_tokens_details": {
+   "thinking_tokens": 512
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.13"
+    ],
+    "why": "About 62 months across two data engineering roles (Oct 2021 to Dec 2022, Jan 2023 to present)."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.12",
+     "p1.16"
+    ],
+    "why": "Python jobs for SFTP/S3 file pulls and data quality checks."
+   },
+   {
+    "id": "c3",
+    "result": "likely",
+    "lines": [
+     "p1.10",
+     "p1.11"
+    ],
+    "why": "Snowflake dbt models for finance and sales marts; SQL is the routine language of that work, not named."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.09"
+    ],
+    "why": "Built and scheduled 60+ pipelines as Airflow DAGs."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.22"
+    ],
+    "why": "English working proficiency, IELTS 6.5."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.15"
+    ],
+    "why": "Ported nightly batch jobs to Spark on EMR."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.10"
+    ],
+    "why": "Wrote and tested dbt models for finance and sales marts."
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.10",
+     "p1.11"
+    ],
+    "why": "Owns the Snowflake warehouse layout with staging, marts and access roles."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Kafka or streaming work appears in the CV."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five years of batch pipeline work with Python, Airflow, dbt, Spark and Snowflake covers most of the role, and English meets the working level.",
+  "missing": "Kafka is not found. SQL is not named, but is likely, given the dbt and Snowflake modelling work.",
+  "ask": "Ask them to name their SQL work (query tuning, PL/SQL or T-SQL) and to describe any streaming or Kafka experience."
+ }
+}

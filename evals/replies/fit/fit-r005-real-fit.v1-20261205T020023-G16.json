@@ -1,0 +1,92 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G16",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2968,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1108,
+  "output_tokens_details": {
+   "thinking_tokens": 471
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Architect role; all listed roles are QA or QA Tester, so 0 months of architect work."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "System design is not stated, and the listed work is testing, CI/CD and API checks."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "Microservices are not mentioned anywhere in the CV."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "AWS is not mentioned anywhere in the CV."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No AWS certificate is stated; the only certificate is ISTQB Foundation."
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.38"
+    ],
+    "why": "English is stated as working proficiency (TOEIC 673), which is below the fluent level required."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No event-driven or message queue work is stated."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No security architecture work is stated."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No cloud cost work is stated."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "Kafka is not mentioned anywhere in the CV."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The candidate has 4 years of QA and test automation work, including CI/CD pipelines, REST API testing and some Python for services. Vietnamese is native.",
+  "missing": "No architect experience, system design, microservices, AWS or AWS SAP certificate is stated. English is working level, below fluent. Architect work is missing entirely.",
+  "ask": "Ask whether they have ever owned architecture or system design decisions, any AWS or microservices work, and their level of spoken and written English."
+ }
+}

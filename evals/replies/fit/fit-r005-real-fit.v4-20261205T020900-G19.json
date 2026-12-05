@@ -1,0 +1,122 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G19",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 12990,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1506,
+  "output_tokens_details": {
+   "thinking_tokens": 802
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p2.04",
+     "p2.23",
+     "p2.42"
+    ],
+    "why": "Treasury and funding roles from 2006 to now total well over 10 years, with no overlaps.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p2.06",
+     "p6.24"
+    ],
+    "why": "Names asset-liability management (ALM) directly in two roles.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.17",
+     "p6.05"
+    ],
+    "why": "Manages daily liquidity and the LCR ratio.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p3.19",
+     "p7.19"
+    ],
+    "why": "Led the ICAAP submission and the capital adequacy plan.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.18",
+     "p5.15"
+    ],
+    "why": "Reports treasury and risk results to the board each quarter.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p2.25",
+     "p5.14"
+    ],
+    "why": "Led and coached teams of 6 to 12 people.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p3.13",
+     "p7.13"
+    ],
+    "why": "States English fluent, IELTS 7.8.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p3.11",
+     "p7.11"
+    ],
+    "why": "Holds CFA Level II (2018) only, not the full charter.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p7.16",
+     "p3.16"
+    ],
+    "why": "Only an online course in P&L ownership, not yet used in a project.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Twenty years in funding and treasury, with ALM, LCR, ICAAP, board reporting and team leadership all clearly shown. English is fluent.",
+  "missing": "CFA is only at Level II, not the full charter. Division P&L ownership is only a course, not practised work.",
+  "ask": "Ask when they expect to complete the CFA and how they would take on division P&L and annual budget ownership, given the current course only."
+ }
+}

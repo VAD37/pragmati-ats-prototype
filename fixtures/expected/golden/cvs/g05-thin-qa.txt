@@ -1,0 +1,10 @@
+[NAME]
+QA Engineer
+Email: [EMAIL]
+EXPERIENCE
+QA Engineer - [EMPLOYER]
+• Testing web and mobile apps
+SKILLS
+Selenium, Jira
+EDUCATION
+Bachelor, Software Engineering

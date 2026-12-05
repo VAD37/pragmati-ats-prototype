@@ -1,0 +1,3755 @@
+{
+ "run_id": "fit-r005-real-fit.v2-20261205T020424",
+ "at": "2026-12-05T02:05:28+00:00",
+ "mode": "real",
+ "model": "claude-haiku-5-5",
+ "prompt": "fit.v2",
+ "rule": "score.v2",
+ "old_rule": "score.v1",
+ "old_mode": "inproc",
+ "golden": "fixtures/expected/golden/cases.json v1 (agent-set (ai-fit, round 005), to be confirmed by the owner)",
+ "cases": 30,
+ "same_band": 28,
+ "within_one": 30,
+ "same_band_rate": 0.933,
+ "within_one_rate": 1.0,
+ "must_verdicts": 167,
+ "must_verdicts_same": 158,
+ "verdict_rate": 0.946,
+ "old_same_band": 18,
+ "old_within_one": 22,
+ "old_same_band_rate": 0.6,
+ "old_verdicts_same": 141,
+ "likely_cases": 8,
+ "likely_rows": 9,
+ "likely_not_low": 8,
+ "old_likely_not_low": 1,
+ "by_group": {
+  "likely": {
+   "n": 8,
+   "same": 6,
+   "old_same": 0
+  },
+  "fit": {
+   "n": 5,
+   "same": 5,
+   "old_same": 5
+  },
+  "mismatch": {
+   "n": 5,
+   "same": 5,
+   "old_same": 5
+  },
+  "long": {
+   "n": 4,
+   "same": 4,
+   "old_same": 2
+  },
+  "thin": {
+   "n": 4,
+   "same": 4,
+   "old_same": 4
+  },
+  "keywords": {
+   "n": 2,
+   "same": 2,
+   "old_same": 1
+  },
+  "hidden": {
+   "n": 2,
+   "same": 2,
+   "old_same": 1
+  }
+ },
+ "tokens": {
+  "fit_in": 135880,
+  "fit_out": 35715,
+  "old_in": 292942,
+  "old_out": 29748
+ },
+ "calls": {
+  "calls_read": 30,
+  "calls_fit": 30
+ },
+ "cost_usd": 0.031445,
+ "estimate": {
+  "fit_calls": 30,
+  "fit_in": 184879,
+  "fit_out": 43500,
+  "fit_usd": 0.0402,
+  "fit_worst_usd": 0.0635,
+  "old_reads": 0,
+  "old_usd": 0.0
+ },
+ "seconds": 63.9,
+ "likely": [
+  {
+   "case": "G01",
+   "expected": "good",
+   "got": "partial",
+   "old": "low",
+   "tags": [
+    [
+     "react",
+     "partly",
+     "Only Vue 3 and Pinia are shown in the work. React is not named and no React project appears."
+    ]
+   ]
+  },
+  {
+   "case": "G02",
+   "expected": "good",
+   "got": "good",
+   "old": "low",
+   "tags": [
+    [
+     "cash_handling",
+     "likely",
+     "Not stated, likely: counter currency exchange and daily teller transactions at the counter involve handling cash."
+    ]
+   ]
+  },
+  {
+   "case": "G03",
+   "expected": "good",
+   "got": "good",
+   "old": "low",
+   "tags": [
+    [
+     "css",
+     "likely",
+     "Not stated, likely: building React UI code for a year-plus role almost always involves styling work in CSS."
+    ]
+   ]
+  },
+  {
+   "case": "G04",
+   "expected": "good",
+   "got": "good",
+   "old": "low",
+   "tags": [
+    [
+     "ci_cd",
+     "likely",
+     "Not stated, likely: production Helm deploys and Docker packaging to staging make a pipeline near certain, but no tool is named."
+    ]
+   ]
+  },
+  {
+   "case": "G05",
+   "expected": "good",
+   "got": "good",
+   "old": "strong",
+   "tags": [
+    [
+     "docker",
+     "likely",
+     "Not stated, likely: deploying every service to Kubernetes implies container images, usually built with Docker."
+    ]
+   ]
+  },
+  {
+   "case": "G06",
+   "expected": "good",
+   "got": "good",
+   "old": "low",
+   "tags": [
+    [
+     "sql",
+     "likely",
+     "Snowflake dbt models for finance and sales marts; SQL is the routine language of that work, not named."
+    ]
+   ]
+  },
+  {
+   "case": "G07",
+   "expected": "good",
+   "got": "partial",
+   "old": "low",
+   "tags": [
+    [
+     "credit_approval",
+     "partly",
+     "Loan appraisal and loan balance growth shown; approval authority not stated."
+    ]
+   ]
+  },
+  {
+   "case": "G08",
+   "expected": "good",
+   "got": "good",
+   "old": "low",
+   "tags": [
+    [
+     "reconciliation",
+     "likely",
+     "Investigations and checks of payments against limits; reconciliation not named. Routine in payment ops."
+    ]
+   ]
+  },
+  {
+   "case": "G30",
+   "expected": "partial",
+   "got": "partial",
+   "old": "low",
+   "tags": [
+    [
+     "reconciliation",
+     "likely",
+     "Not named, but payment operations with clearing and SWIFT settlement routinely includes nostro reconciliation."
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "case": "G01",
+   "group": "likely",
+   "cv": "si-014",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "partial",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Eight years of frontend work, TypeScript, modern CSS, UI testing with Jest and Testing Library, GraphQL, and working English all match the role. The must-have experience is solid.",
+   "missing": "React is not named anywhere; the CV shows Vue 3 and Pinia only. Next.js and accessibility are only courses, not project work.",
+   "ask": "Ask which React projects or versions they have shipped, and how quickly they would move from Vue to React. Ask for Next.js and accessibility work beyond the courses.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.29",
+      "p1.34",
+      "p1.38"
+     ],
+     "why": "Frontend roles from 2018 to 2026 total about 98 months, above the 36-month requirement."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "likely",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.10"
+     ],
+     "why": "Only Vue 3 and Pinia are shown in the work. React is not named and no React project appears."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13"
+     ],
+     "why": "Wrote TypeScript for UI code and shared types."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.11",
+      "p1.12"
+     ],
+     "why": "Built responsive layouts with modern CSS and design tokens."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.22",
+      "p1.23"
+     ],
+     "why": "States English working proficiency with TOEIC 833."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15",
+      "p1.16"
+     ],
+     "why": "Tested UI components with Jest and Testing Library."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.51"
+     ],
+     "why": "Only an online course in Next.js, not used in a project yet."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.52"
+     ],
+     "why": "Only an online course in accessibility, not used in a project yet."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Consumed and designed GraphQL APIs."
+    }
+   ]
+  },
+  {
+   "case": "G02",
+   "group": "likely",
+   "cv": "cb-007",
+   "job": "cb_teller",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c2"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Over 3 years of teller work with core banking, KYC, cross-selling, counter service and commercial banking experience, and working English (TOEIC 814).",
+   "missing": "AML screening is only in a course and not used on the job. Cash handling is not stated, likely from counter currency exchange work.",
+   "ask": "Ask how many cash deposits and cash count reconciliations they handled daily, and what AML alerts they have worked on or are ready to take on.",
+   "verdicts": [
+    {
+     "tag": "teller",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.14",
+      "p1.20",
+      "p1.25"
+     ],
+     "why": "Teller roles total about 45 months (12/2024 to now, 03/2024-11/2024, 02/2023-01/2024), above 2 years."
+    },
+    {
+     "tag": "cash_handling",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.17",
+      "p1.23"
+     ],
+     "why": "Not stated, likely: counter currency exchange and daily teller transactions at the counter involve handling cash."
+    },
+    {
+     "tag": "kyc",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.28"
+     ],
+     "why": "Performs KYC and identity verification when opening new accounts."
+    },
+    {
+     "tag": "core_banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.23"
+     ],
+     "why": "Processes customer transactions on the core banking system."
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12"
+     ],
+     "why": "States the field is commercial banking."
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Cross-sells cards, savings and insurance to counter customers."
+    },
+    {
+     "tag": "customer_service",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "not_found",
+     "lines": [
+      "p1.11",
+      "p1.18"
+     ],
+     "why": "Counter service and serving walk-in customers; complaint handling is not named."
+    },
+    {
+     "tag": "aml_basic",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.38"
+     ],
+     "why": "Only an online AML screening course in progress, not yet used on the job."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.35"
+     ],
+     "why": "Uses English at work and holds TOEIC 814, above the working level."
+    }
+   ]
+  },
+  {
+   "case": "G03",
+   "group": "likely",
+   "cv": "si-016",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c4"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Meets the 3-year frontend requirement, React, TypeScript, working English, and Next.js. Current role is a junior title with about three years of frontend work.",
+   "missing": "No stated CSS work, though it is likely given the UI role, not stated, likely. No UI testing, accessibility, or GraphQL shown. REST APIs are only an online course.",
+   "ask": "Ask which CSS approach they use and examples of styling work to confirm the likely CSS skill. Ask about testing practices, accessibility, and any GraphQL exposure.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13",
+      "p1.14",
+      "p1.11"
+     ],
+     "why": "11/2023 to present as Junior Frontend Developer is about 37 months, above the 3-year level."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Built single-page apps in React with hooks."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16"
+     ],
+     "why": "Wrote TypeScript for UI code and shared types."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.16",
+      "p1.17"
+     ],
+     "why": "Not stated, likely: building React UI code for a year-plus role almost always involves styling work in CSS."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.25"
+     ],
+     "why": "English working proficiency, TOEIC 640, which meets the working level."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No unit or UI testing tools or work named."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Shipped server-rendered pages with Next.js."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No accessibility work or WCAG mentioned."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Only REST APIs are being learned; no GraphQL work shown."
+    }
+   ]
+  },
+  {
+   "case": "G04",
+   "group": "likely",
+   "cv": "si-027",
+   "job": "si_devops",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c4"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Meets the required experience length, Kubernetes, Terraform, AWS, Linux and English. Also has Ansible, which is a nice-to-have.",
+   "missing": "No CKA certificate. Monitoring is only a course, not project work. CI/CD tools are not named; not stated, likely from the deployment work.",
+   "ask": "Which CI/CD tools have you built or run pipelines in? What monitoring have you set up beyond the course? Do you hold or plan to sit CKA?",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13",
+      "p1.22"
+     ],
+     "why": "Two DevOps Junior roles, 03/2024 to present and 08/2022 to 12/2023, total about 50 months."
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Ran production workloads on Kubernetes with Helm."
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.26"
+     ],
+     "why": "Managed cloud infrastructure as code with Terraform."
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.17",
+      "p1.27"
+     ],
+     "why": "Not stated, likely: production Helm deploys and Docker packaging to staging make a pipeline near certain, but no tool is named."
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Ran workloads on AWS (EC2, RDS, S3, Lambda)."
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16"
+     ],
+     "why": "Administered Linux servers and wrote shell scripts."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.36"
+     ],
+     "why": "English working proficiency, TOEIC 667."
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.39"
+     ],
+     "why": "Only an online monitoring course, not used in a project yet."
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.25"
+     ],
+     "why": "Automated server setup with Ansible."
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CKA certificate stated."
+    }
+   ]
+  },
+  {
+   "case": "G05",
+   "group": "likely",
+   "cv": "golden/cvs/g01-go-k8s.txt",
+   "job": "si_backend_go",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "strong",
+   "old_same": false,
+   "likely": [
+    "c5"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Eight years of backend work in Go and PostgreSQL, with REST APIs, Kafka and Kubernetes deployments. English is at working level (TOEIC 780).",
+   "missing": "No AWS or gRPC shown. Docker not stated, likely from the Kubernetes deployments.",
+   "ask": "Confirm Docker use for building and running service images. Ask about AWS or other cloud experience and any gRPC work.",
+   "verdicts": [
+    {
+     "tag": "backend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.07",
+      "p1.14",
+      "p1.19"
+     ],
+     "why": "About 99 months of backend roles (2018 to 2026), above the 4-year minimum."
+    },
+    {
+     "tag": "go",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.09",
+      "p1.16"
+     ],
+     "why": "Built order and payment services and logistics services in Go."
+    },
+    {
+     "tag": "postgres",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10"
+     ],
+     "why": "Designed PostgreSQL schemas and tuned slow queries."
+    },
+    {
+     "tag": "rest_api",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.11",
+      "p1.22"
+     ],
+     "why": "Designed REST APIs with OpenAPI and wrote REST endpoints."
+    },
+    {
+     "tag": "docker",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "met",
+     "lines": [
+      "p1.12"
+     ],
+     "why": "Not stated, likely: deploying every service to Kubernetes implies container images, usually built with Docker."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.27"
+     ],
+     "why": "English at working proficiency, TOEIC 780."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13"
+     ],
+     "why": "Moved order events to Kafka topics."
+    },
+    {
+     "tag": "redis",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Added Redis caching for parcel status reads."
+    },
+    {
+     "tag": "aws",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No AWS or other cloud provider named."
+    },
+    {
+     "tag": "grpc",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No gRPC work shown."
+    },
+    {
+     "tag": "unit_testing",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Wrote table-driven unit tests and kept coverage above 80%."
+    }
+   ]
+  },
+  {
+   "case": "G06",
+   "group": "likely",
+   "cv": "golden/cvs/g02-data-dbt.txt",
+   "job": "si_data",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c3"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Five years of batch pipeline work with Python, Airflow, dbt, Spark and Snowflake covers most of the role, and English meets the working level.",
+   "missing": "Kafka is not found. SQL is not named, but is likely, given the dbt and Snowflake modelling work.",
+   "ask": "Ask them to name their SQL work (query tuning, PL/SQL or T-SQL) and to describe any streaming or Kafka experience.",
+   "verdicts": [
+    {
+     "tag": "data",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.07",
+      "p1.13"
+     ],
+     "why": "About 62 months across two data engineering roles (Oct 2021 to Dec 2022, Jan 2023 to present)."
+    },
+    {
+     "tag": "python",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12",
+      "p1.16"
+     ],
+     "why": "Python jobs for SFTP/S3 file pulls and data quality checks."
+    },
+    {
+     "tag": "sql",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.10",
+      "p1.11"
+     ],
+     "why": "Snowflake dbt models for finance and sales marts; SQL is the routine language of that work, not named."
+    },
+    {
+     "tag": "airflow",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.09"
+     ],
+     "why": "Built and scheduled 60+ pipelines as Airflow DAGs."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.22"
+     ],
+     "why": "English working proficiency, IELTS 6.5."
+    },
+    {
+     "tag": "spark",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15"
+     ],
+     "why": "Ported nightly batch jobs to Spark on EMR."
+    },
+    {
+     "tag": "dbt",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10"
+     ],
+     "why": "Wrote and tested dbt models for finance and sales marts."
+    },
+    {
+     "tag": "warehouse",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10",
+      "p1.11"
+     ],
+     "why": "Owns the Snowflake warehouse layout with staging, marts and access roles."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No Kafka or streaming work appears in the CV."
+    }
+   ]
+  },
+  {
+   "case": "G07",
+   "group": "likely",
+   "cv": "golden/cvs/g03-branch-credit.txt",
+   "job": "cb_branch_mgr",
+   "expected": "good",
+   "got": "partial",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Seven years of retail branch management with P&L, team leadership, sales targets, cross-selling and English at working level. Track record includes exceeding deposit and loan targets.",
+   "missing": "Credit approval authority is not stated, only loan appraisal (partly). KYC not stated, likely from customer and loan work.",
+   "ask": "Confirm the credit approval limit held and the size of loans approved. Confirm KYC and identity-check responsibilities in the current branch.",
+   "verdicts": [
+    {
+     "tag": "branch_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.07",
+      "p1.14"
+     ],
+     "why": "About 86 months as branch director and deputy director (04/2022 to today plus 10/2019 to 03/2022)."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.09"
+     ],
+     "why": "Leads a team of 15 staff across teller, personal and SME roles."
+    },
+    {
+     "tag": "branch_pnl",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10"
+     ],
+     "why": "Responsible for branch profit and loss and the annual cost plan."
+    },
+    {
+     "tag": "sales_target",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.11"
+     ],
+     "why": "Exceeded deposit target (112%) and loan balance target (105%) in 2025."
+    },
+    {
+     "tag": "credit_approval",
+     "must": true,
+     "expected": "likely",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.12",
+      "p1.20"
+     ],
+     "why": "Loan appraisal and loan balance growth shown; approval authority not stated."
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13"
+     ],
+     "why": "Cross-sold credit cards and insurance to loan customers."
+    },
+    {
+     "tag": "kyc",
+     "must": false,
+     "expected": "not_found",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.19",
+      "p1.20"
+     ],
+     "why": "Customer relationship and loan appraisal work; identity checks are routine in this work, not stated."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.25"
+     ],
+     "why": "English stated as usable at work, with TOEIC 700, which is working level."
+    }
+   ]
+  },
+  {
+   "case": "G08",
+   "group": "likely",
+   "cv": "golden/cvs/g04-ops-recon.txt",
+   "job": "cb_ops",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c3"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Five years in payment operations at a commercial bank, covering SWIFT and domestic transfers, with advanced Excel and process improvement shown. English meets the working level.",
+   "missing": "Reconciliation is not stated, likely (investigations and limit checks suggest it). No SQL and no trade finance stated.",
+   "ask": "Ask how they reconciled payments to nostro or ledger accounts and how often, and how they handled breaks. Ask about any SQL or trade finance exposure.",
+   "verdicts": [
+    {
+     "tag": "ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.07",
+      "p1.08",
+      "p1.14"
+     ],
+     "why": "Payment ops roles 08/2021 to present, about 52 months at Today 2026-12-04, well above 2 years."
+    },
+    {
+     "tag": "payments_ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.09",
+      "p1.10",
+      "p1.15"
+     ],
+     "why": "Processed SWIFT and domestic transfers, returns and investigations with correspondents."
+    },
+    {
+     "tag": "reconciliation",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.10",
+      "p1.16"
+     ],
+     "why": "Investigations and checks of payments against limits; reconciliation not named. Routine in payment ops."
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12"
+     ],
+     "why": "Pivot tables, Power Query and VBA macros built for the daily payment report."
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.05",
+      "p1.08"
+     ],
+     "why": "Five years at a commercial bank, sector commercial banking."
+    },
+    {
+     "tag": "sql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No SQL or database query work stated."
+    },
+    {
+     "tag": "process_improvement",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.11"
+     ],
+     "why": "Cut manual steps in the outgoing payment checklist; rework fell by a quarter."
+    },
+    {
+     "tag": "trade_finance",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No letters of credit or trade finance work stated."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.21"
+     ],
+     "why": "English working proficiency, TOEIC 720."
+    }
+   ]
+  },
+  {
+   "case": "G09",
+   "group": "fit",
+   "cv": "cb-046",
+   "job": "cb_aml",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Seven years of compliance work including AML, sanctions screening, central bank reporting and a CAMS certificate, with fluent English. Meets all must-have criteria.",
+   "missing": "No policy drafting shown. Nothing in the CV is unclear for the must-have criteria.",
+   "ask": "Ask for examples of compliance policies or procedures they have drafted or updated. Confirm the scope of their AML case reviews and the reporting cadence they handled.",
+   "verdicts": [
+    {
+     "tag": "compliance",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.11",
+      "p1.14",
+      "p1.23"
+     ],
+     "why": "About 7 years of compliance roles across three dated jobs, well above the 3-year minimum."
+    },
+    {
+     "tag": "aml",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17",
+      "p1.23"
+     ],
+     "why": "Ran AML and counter-terrorist-financing monitoring and case reviews."
+    },
+    {
+     "tag": "sanctions",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Screened customers and payments against sanctions lists."
+    },
+    {
+     "tag": "regulatory_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.25"
+     ],
+     "why": "Filed periodic reports to the central bank."
+    },
+    {
+     "tag": "cams",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.39"
+     ],
+     "why": "Lists ACAMS CAMS certificate, 2025."
+    },
+    {
+     "tag": "policy_drafting",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No policy drafting or writing of compliance policies is described."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.41"
+     ],
+     "why": "English stated as fluent, IELTS 7.5, above working level."
+    }
+   ]
+  },
+  {
+   "case": "G10",
+   "group": "fit",
+   "cv": "si-019",
+   "job": "si_frontend_react",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Six years of frontend work including React with hooks, TypeScript, modern CSS, Jest and Testing Library, and Next.js, with fluent English. All required criteria are shown.",
+   "missing": "Accessibility (WCAG) and GraphQL are not stated. Project details are brief, so the scale of the React work is unclear.",
+   "ask": "Ask about accessibility practice (WCAG audits, semantic markup) and any GraphQL use. Ask what the React apps did and how large the team and codebase were.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10",
+      "p1.17"
+     ],
+     "why": "Frontend roles 11/2020 to present total about 73 months, above the 3-year requirement."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13",
+      "p2.20"
+     ],
+     "why": "Built React single-page apps with hooks in both roles."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15"
+     ],
+     "why": "Wrote TypeScript for UI code and shared types."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.14"
+     ],
+     "why": "Builds responsive layouts with modern CSS and design tokens."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.28",
+      "p2.28"
+     ],
+     "why": "States English fluent, IELTS 7.6, above the working level required."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.20"
+     ],
+     "why": "Tested UI components with Jest and Testing Library."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.21"
+     ],
+     "why": "Shipped server-rendered pages with Next.js."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Accessibility or WCAG work is not stated or described."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "GraphQL is not named and no work describes it."
+    }
+   ]
+  },
+  {
+   "case": "G11",
+   "group": "fit",
+   "cv": "si-024",
+   "job": "si_qa",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV meets all must-have criteria: long QA history, end-to-end and API testing, test planning, and fluent English. It also covers the nice-to-haves: CI/CD, performance testing, Python and ISTQB.",
+   "missing": "No must-have is missing. SQL appears only as an online course in progress, not as work experience, and it is not a stated criterion.",
+   "ask": "Ask which end-to-end and API tools they used most in production, and how they built and ran the CI/CD pipeline. Ask about the scope of their recent QA Lead work versus hands-on automation.",
+   "verdicts": [
+    {
+     "tag": "qa",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12",
+      "p1.37",
+      "p2.12"
+     ],
+     "why": "QA roles total about 9 years by their dates (2016 to 2026), well above 3 years."
+    },
+    {
+     "tag": "e2e_automation",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Builds end-to-end test suites with Cypress, Playwright or Selenium."
+    },
+    {
+     "tag": "api_testing",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15"
+     ],
+     "why": "Tests REST APIs with Postman and automated API checks."
+    },
+    {
+     "tag": "test_planning",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.40"
+     ],
+     "why": "Plans testing and traces test cases to requirements."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.14"
+     ],
+     "why": "States English as fluent with IELTS 7.0, above working level."
+    },
+    {
+     "tag": "ci_cd",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.38"
+     ],
+     "why": "Set up a CI/CD pipeline for automated build and release; the tool is not named."
+    },
+    {
+     "tag": "performance_testing",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.15"
+     ],
+     "why": "Ran load tests with JMeter and k6."
+    },
+    {
+     "tag": "python",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16"
+     ],
+     "why": "Writes Python code used in production services and automation."
+    },
+    {
+     "tag": "istqb",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "not_found",
+     "lines": [
+      "p3.12"
+     ],
+     "why": "Holds ISTQB Certified Tester Foundation Level, obtained 2022."
+    }
+   ]
+  },
+  {
+   "case": "G12",
+   "group": "fit",
+   "cv": "cb-014",
+   "job": "cb_branch_mgr",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Eight years of branch management covering P&L, team leadership, sales targets, retail credit approval, cross-selling and KYC, with fluent English.",
+   "missing": "No must-have is missing. The CV does not state a Thủ Đức or Ho Chi Minh City link; recent branches are in Cần Thơ and Hà Nội.",
+   "ask": "Confirm willingness to relocate to Thủ Đức and the notice period. Ask for the size of the largest branch team and the typical deposit and loan targets managed.",
+   "verdicts": [
+    {
+     "tag": "branch_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13",
+      "p1.31",
+      "p1.46"
+     ],
+     "why": "Manager and deputy branch roles total about 99 months from their dates, above the 60 required."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.34"
+     ],
+     "why": "Led and coached a team of 6 to 12 people as Deputy Branch Manager."
+    },
+    {
+     "tag": "branch_pnl",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "Owned the branch profit and loss and the monthly cost plan."
+    },
+    {
+     "tag": "sales_target",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.14"
+     ],
+     "why": "Met or beat quarterly deposit and loan sales targets."
+    },
+    {
+     "tag": "credit_approval",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Approved retail loans within the branch credit authority."
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.19"
+     ],
+     "why": "Cross-sold cards, savings and insurance to walk-in customers."
+    },
+    {
+     "tag": "kyc",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.49"
+     ],
+     "why": "Carried out KYC and identity checks on new accounts."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.30"
+     ],
+     "why": "English stated as fluent, IELTS 6.8, above the working level."
+    }
+   ]
+  },
+  {
+   "case": "G13",
+   "group": "fit",
+   "cv": "si-005",
+   "job": "si_backend_go",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "good",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Long backend record with Go, PostgreSQL, REST, Docker, AWS and Redis all shown in real work, and fluent English.",
+   "missing": "Kafka is not found. gRPC and test automation appear only as courses, not project work.",
+   "ask": "Ask about any message-streaming or event-queue work to cover Kafka, and about gRPC or test automation projects beyond the courses.",
+   "verdicts": [
+    {
+     "tag": "backend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.02",
+      "p1.13",
+      "p2.09"
+     ],
+     "why": "About 9.4 years of backend roles from the dated entries, counting to today."
+    },
+    {
+     "tag": "go",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Builds backend services in Go for payment and order flows."
+    },
+    {
+     "tag": "postgres",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.12"
+     ],
+     "why": "Designed PostgreSQL schemas and tuned slow queries."
+    },
+    {
+     "tag": "rest_api",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.19"
+     ],
+     "why": "Designs and documents REST APIs with OpenAPI."
+    },
+    {
+     "tag": "docker",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.21"
+     ],
+     "why": "Packages services in Docker and runs them on staging."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.27"
+     ],
+     "why": "Lists English as fluent with IELTS 8.0."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Kafka is not named and no message-streaming work is described."
+    },
+    {
+     "tag": "redis",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.20"
+     ],
+     "why": "Uses Redis for caching and a work queue."
+    },
+    {
+     "tag": "aws",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.35"
+     ],
+     "why": "Runs systems on AWS (EC2, RDS, S3, Lambda)."
+    },
+    {
+     "tag": "grpc",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p2.32"
+     ],
+     "why": "Only an online gRPC course, not used on a project."
+    },
+    {
+     "tag": "unit_testing",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p2.30"
+     ],
+     "why": "Only an online course in test automation, not used on a project."
+    }
+   ]
+  },
+  {
+   "case": "G14",
+   "group": "mismatch",
+   "cv": "si-028",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV shows strong English (IELTS 7.8) and about eight years of DevOps, cloud and Kubernetes work, which suits a team that works closely with other departments.",
+   "missing": "No frontend experience, React, TypeScript, modern CSS, UI testing, Next.js, accessibility or GraphQL is shown. All the must-have technical criteria are unmet.",
+   "ask": "Ask whether the candidate has built any user interfaces in React or TypeScript, and for how long. Ask whether they have worked on CSS, UI testing or accessibility, and what their closest frontend project was.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "All listed roles are DevOps or infrastructure work; no frontend roles or dates."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "React is not named, and no UI work in the stated duties needs it."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "TypeScript is not named, and no stated work uses it."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "CSS is not named, and no stated work involves styling or front-end layout."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.28"
+     ],
+     "why": "States English is fluent with IELTS 7.8, above the working level required."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No UI testing is named or described."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Next.js is not named, and no stated work uses it."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Accessibility or WCAG is not named or described."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "GraphQL is not named, and no stated work uses it."
+    }
+   ]
+  },
+  {
+   "case": "G15",
+   "group": "mismatch",
+   "cv": "cb-003",
+   "job": "cb_treasury_head",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV shows commercial banking counter work, core banking transaction processing, KYC checks and cash control. Working English is stated.",
+   "missing": "Treasury experience of 10 years is far short (about 2 years in teller roles). ALM, liquidity, capital adequacy, board reporting, team leadership, P&L and CFA are not shown. English is working level, not fluent. The CV also has a date error: a 2028 education date.",
+   "ask": "Ask about any treasury, ALM or liquidity work outside teller roles, any team leadership, board reporting and budget ownership, and current English level, including any recent test score.",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Treasury roles total about 2 years of teller work (04/2024-07/2026), well under 10."
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [
+      "p1.32"
+     ],
+     "why": "No ALM work shown; only an AML screening course, which is a different topic."
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No liquidity, LCR or treasury funding work shown; teller cash handling is not liquidity management."
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No capital adequacy, ICAAP or regulatory capital work shown."
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No board reporting shown."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [
+      "p1.17"
+     ],
+     "why": "No team lead role shown; only covering for colleagues and attending a planning meeting."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.29"
+     ],
+     "why": "English stated as working proficiency (TOEIC 686), below the fluent level required."
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CFA mentioned."
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No P&L, budget ownership or division finance work shown."
+    }
+   ]
+  },
+  {
+   "case": "G16",
+   "group": "mismatch",
+   "cv": "si-020",
+   "job": "si_architect",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The candidate has QA and test automation experience with Python, CI/CD, SQL and API testing, which is adjacent to solution work.",
+   "missing": "No Architect experience, system design, microservices, AWS or AWS SAP certificate is shown, and English is working level rather than fluent. No skill is marked likely.",
+   "ask": "Ask about any architecture role or design ownership, cloud platforms used in production, and whether the candidate can work fluently in English with stakeholders.",
+   "verdicts": [
+    {
+     "tag": "architect",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Roles are QA Engineer and QA Tester only, about 56 months in total; no Architect work shown."
+    },
+    {
+     "tag": "system_design",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "System design is not named, and the QA, CI/CD and test work described does not require it."
+    },
+    {
+     "tag": "microservices",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Microservices are not named or described in the work listed."
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "AWS is not named and no cloud hosting or deployment work is described."
+    },
+    {
+     "tag": "aws_sap",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No AWS certificate is listed; only an ISTQB Foundation certificate is shown."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.38"
+     ],
+     "why": "English is stated as working proficiency with TOEIC 673, which is below the fluent level required."
+    },
+    {
+     "tag": "event_driven",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Event-driven design or message queues are not named or described."
+    },
+    {
+     "tag": "security_arch",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Security architecture or threat modelling is not named or described."
+    },
+    {
+     "tag": "cost_optimization",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Cloud cost management is not named or described."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Kafka is not named or described."
+    }
+   ]
+  },
+  {
+   "case": "G17",
+   "group": "mismatch",
+   "cv": "cb-013",
+   "job": "cb_risk",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Commercial banking background, with retail loan approval authority and team leadership experience. Relevant to the bank setting of the role.",
+   "missing": "No credit risk role or credit risk management work shown. Basel, Python, SQL, stress testing, model validation, FRM and English are not stated; Basel, Python and SQL are not stated, likely absent from the work described.",
+   "ask": "Ask for credit risk or credit analysis roles with dates, Basel and Python/SQL use in past work, any stress testing or model validation, and English level.",
+   "verdicts": [
+    {
+     "tag": "risk",
+     "must": true,
+     "expected": "not_found",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Retail loan approval within authority is credit work, but no credit risk role and under 3 years of it."
+    },
+    {
+     "tag": "credit_risk",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Retail loan approval shows credit decisions, not credit risk management or risk analysis."
+    },
+    {
+     "tag": "basel",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Basel is not named and no work shows it."
+    },
+    {
+     "tag": "python_sql",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Python and SQL are not named and no work shows them."
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12"
+     ],
+     "why": "States commercial banking as its field."
+    },
+    {
+     "tag": "stress_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No stress testing named or described."
+    },
+    {
+     "tag": "model_validation",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No model validation named or described."
+    },
+    {
+     "tag": "frm",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No FRM certificate stated."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No English level stated."
+    }
+   ]
+  },
+  {
+   "case": "G18",
+   "group": "mismatch",
+   "cv": "si-036",
+   "job": "si_devops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [
+    "c6"
+   ],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Strong AWS operations experience and working-level English. Data pipeline and Python work is adjacent to platform engineering.",
+   "missing": "No DevOps experience, Kubernetes, Terraform or CI/CD tooling shown. Linux is not stated, likely from EC2 work.",
+   "ask": "Ask whether they have run Kubernetes clusters, written Terraform, or built CI/CD pipelines beyond Airflow, and how many years of DevOps work they have. Confirm Linux administration on the EC2 hosts.",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Roles are data engineering, not DevOps; no DevOps work dated in the CV."
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No Kubernetes, EKS or GKE named or described."
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No Terraform or infrastructure-as-code work shown."
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "not_found",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.13",
+      "p1.14"
+     ],
+     "why": "Airflow data pipeline scheduling is related, but not CI/CD tooling."
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.19",
+      "p1.20"
+     ],
+     "why": "Operates systems on AWS: EC2, RDS, S3, Lambda."
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "not_found",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.19",
+      "p1.20"
+     ],
+     "why": "Runs EC2 workloads; Linux server operation is not stated but is near certain for this work."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.22",
+      "p1.23"
+     ],
+     "why": "States TOEIC 608 and use in work, which is working level."
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No Prometheus, Grafana or monitoring work shown."
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No Ansible or configuration management shown."
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CKA certificate stated."
+    }
+   ]
+  },
+  {
+   "case": "G19",
+   "group": "long",
+   "cv": "cb-040",
+   "job": "cb_treasury_head",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "strong",
+   "old_same": false,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Strong match on all six must-have skills: ALM, liquidity and LCR, ICAAP, board reporting, team leadership, and fluent English. Over 20 years of treasury work.",
+   "missing": "CFA is only Level II, not the charter. P&L ownership is only a course with no project use. No annual division budget work is stated.",
+   "ask": "Ask about hands-on P&L and annual budget ownership for a division, and the CFA charter timeline. Confirm the scale of the board reporting and ICAAP role.",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.14",
+      "p1.34",
+      "p2.03"
+     ],
+     "why": "Treasury and funding roles total about 245 months from their dates, well above 10 years."
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.06",
+      "p6.24"
+     ],
+     "why": "Runs asset-liability management and interest rate gap reviews."
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17",
+      "p6.05"
+     ],
+     "why": "Manages daily liquidity and the LCR."
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.19",
+      "p7.19"
+     ],
+     "why": "Leads the capital adequacy plan and ICAAP submission."
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18",
+      "p5.15"
+     ],
+     "why": "Presents treasury and risk results to the board each quarter."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.25",
+      "p5.14"
+     ],
+     "why": "Led and coached a team of 6 to 12 people."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.13",
+      "p7.13"
+     ],
+     "why": "English stated as fluent, IELTS 7.8."
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p3.11",
+      "p7.11"
+     ],
+     "why": "CFA Level II passed in 2018; the charter is not stated."
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p3.16",
+      "p7.16"
+     ],
+     "why": "Only an online course in P&L ownership; not used in a project yet."
+    }
+   ]
+  },
+  {
+   "case": "G20",
+   "group": "long",
+   "cv": "cb-036",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "partial",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Twenty-plus years in treasury with ALM, LCR, ICAAP, board reporting and team leadership all shown in the work.",
+   "missing": "English is stated as working proficiency, not fluent. P&L ownership is only a course, not practice. CFA is not stated.",
+   "ask": "Ask how often they run English meetings or write in English, to test fluency. Ask for hands-on division P&L and budget ownership examples. Ask whether they hold or are studying for the CFA.",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15",
+      "p2.19",
+      "p2.44"
+     ],
+     "why": "About 22 years of treasury and funding roles from the dated positions, well above 10 years."
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18",
+      "p7.45"
+     ],
+     "why": "Runs asset-liability management and interest rate gap reviews."
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.23",
+      "p6.16"
+     ],
+     "why": "Manages daily liquidity and the liquidity coverage ratio (LCR)."
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.20",
+      "p6.14"
+     ],
+     "why": "Leads the capital adequacy plan and the ICAAP submission."
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.19",
+      "p6.15"
+     ],
+     "why": "Presents treasury and risk results to the board each quarter."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.47",
+      "p7.26"
+     ],
+     "why": "Led and coached a team of 6 to 12 people."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p8.14",
+      "p4.02"
+     ],
+     "why": "CV states working proficiency with TOEIC 801, below the fluent level required."
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CFA or other CFA-related certificate is stated."
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p8.17",
+      "p4.05"
+     ],
+     "why": "Only an online course in P&L ownership, not yet used in any project."
+    }
+   ]
+  },
+  {
+   "case": "G21",
+   "group": "long",
+   "cv": "cb-041",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "partial",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Meets the 10-year treasury experience requirement with about 19 years, and shows liquidity, LCR, ICAAP, board reporting, team leadership, fluent English and division P&L ownership.",
+   "missing": "ALM is only a current online course with no project use. CFA is not stated.",
+   "ask": "Ask how ALM has been applied to balance-sheet decisions and the scope of that work, and whether the candidate holds or is pursuing CFA.",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.13",
+      "p2.05",
+      "p2.42"
+     ],
+     "why": "Treasury and funding roles from 2007 to 2026 total about 19 years by the dates given."
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p3.17",
+      "p6.33",
+      "p1.10"
+     ],
+     "why": "ALM appears only as an online course not yet used in a project; balance-sheet management is stated."
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.45",
+      "p5.13"
+     ],
+     "why": "Daily liquidity management and LCR ratio are stated."
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p2.26",
+      "p5.15"
+     ],
+     "why": "Led capital adequacy plan and ICAAP submission."
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16",
+      "p5.14"
+     ],
+     "why": "Presented treasury and risk results to the board each quarter."
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.17",
+      "p6.04"
+     ],
+     "why": "Led and coached a team of 6 to 12 people."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.14",
+      "p6.30"
+     ],
+     "why": "English stated as fluent, IELTS 7.9."
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CFA or any CFA study is stated."
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18",
+      "p6.16"
+     ],
+     "why": "Owned division P&L and its annual budget."
+    }
+   ]
+  },
+  {
+   "case": "G22",
+   "group": "long",
+   "cv": "si-044",
+   "job": "si_architect",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Shows system design leadership, microservices migration, an AWS Professional certificate, fluent English, Kafka event streams and cloud cost work.",
+   "missing": "Architect-level experience totals about 30 months against 8 years required. AWS hands-on use in a project is not stated, only a course. Security architecture is only a course.",
+   "ask": "Ask for the years spent in architect roles before 2024 and for AWS projects the candidate designed or ran. Ask what security architecture work they have done beyond the course.",
+   "verdicts": [
+    {
+     "tag": "architect",
+     "must": true,
+     "expected": "met",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.09",
+      "p1.11",
+      "p1.15"
+     ],
+     "why": "Architect-type work is shown only in the current role from Jun 2024, about 30 months, below 8 years."
+    },
+    {
+     "tag": "system_design",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.15"
+     ],
+     "why": "Led system design reviews for large, multi-team platforms."
+    },
+    {
+     "tag": "microservices",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16"
+     ],
+     "why": "Split a monolith into microservices."
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p3.48",
+      "p4.05"
+     ],
+     "why": "AWS certificate held and an AWS course in progress, but no project using AWS is stated."
+    },
+    {
+     "tag": "aws_sap",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.48"
+     ],
+     "why": "AWS Certified Solutions Architect - Professional listed as held, 2020."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p4.02"
+     ],
+     "why": "English fluent, IELTS 7.5."
+    },
+    {
+     "tag": "event_driven",
+     "must": false,
+     "expected": "not_found",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.49"
+     ],
+     "why": "Built event streams with Kafka between services."
+    },
+    {
+     "tag": "security_arch",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p4.06"
+     ],
+     "why": "Only an online course in security architecture, not used in a project yet."
+    },
+    {
+     "tag": "cost_optimization",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p3.14"
+     ],
+     "why": "Cut cloud spend by redesigning workloads."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.49"
+     ],
+     "why": "Built event streams with Kafka between services."
+    }
+   ]
+  },
+  {
+   "case": "G23",
+   "group": "thin",
+   "cv": "cb-022",
+   "job": "cb_risk",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Recent risk analyst with about 1 year in credit and risk analysis, in a bank branch setting, with a bachelor's in banking and finance.",
+   "missing": "Under 3 years of credit risk work (about 19 months in role). Python and SQL not stated. Basel II not stated; Basel III only a course. Stress testing and model validation not stated. FRM only booked. English below working level.",
+   "ask": "Ask which bank type the employer is and what the credit risk duties were in the Huế role. Ask for Python and SQL use and any Basel II or III project work. Ask for stress testing or model validation exposure, and FRM and English study timelines.",
+   "verdicts": [
+    {
+     "tag": "risk",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.18",
+      "p1.20"
+     ],
+     "why": "Stated 1 year of credit and risk analysis; the current role since 05/2025 is about 19 months, below 3 years."
+    },
+    {
+     "tag": "credit_risk",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.18"
+     ],
+     "why": "Summary states 1 year of experience in credit and risk analysis."
+    },
+    {
+     "tag": "basel",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.30"
+     ],
+     "why": "Only an online course in Basel III, not used in a project; Basel II not named."
+    },
+    {
+     "tag": "python_sql",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Python and SQL are not named and no work describes them."
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.22"
+     ],
+     "why": "Works at a branch (Chi nhánh) of an employer whose bank type is not stated."
+    },
+    {
+     "tag": "stress_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Stress testing is not named and no work describes it."
+    },
+    {
+     "tag": "model_validation",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Model validation is not named and no work describes it."
+    },
+    {
+     "tag": "frm",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.11",
+      "p1.12"
+     ],
+     "why": "FRM exam booked for 2027; not held."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.14"
+     ],
+     "why": "English stated as basic, reading only; below working level."
+    }
+   ]
+  },
+  {
+   "case": "G24",
+   "group": "thin",
+   "cv": "golden/cvs/g05-thin-qa.txt",
+   "job": "si_qa",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV shows a QA Engineer role testing web and mobile apps, with Selenium listed. It touches the end-to-end criterion only lightly.",
+   "missing": "Dates for the QA role, API testing, test planning, English level, CI/CD, performance testing, Python and ISTQB are not stated. Test planning and API testing are likely part of web app QA work but are not stated.",
+   "ask": "Ask for role dates and the length of QA experience. Ask how they used Selenium, whether they did API testing and test plans, their English level, and whether they have CI/CD, Python or ISTQB.",
+   "verdicts": [
+    {
+     "tag": "qa",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Role dates are not given, so QA years cannot be counted."
+    },
+    {
+     "tag": "e2e_automation",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "not_found",
+     "lines": [
+      "p1.08"
+     ],
+     "why": "Selenium is listed in skills only, with no project showing its use."
+    },
+    {
+     "tag": "api_testing",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No API testing tool or work is mentioned."
+    },
+    {
+     "tag": "test_planning",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No test planning or test case work is described."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No language level is stated."
+    },
+    {
+     "tag": "ci_cd",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CI/CD tool or work is mentioned."
+    },
+    {
+     "tag": "performance_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No performance testing tool or work is mentioned."
+    },
+    {
+     "tag": "python",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Python is not mentioned."
+    },
+    {
+     "tag": "istqb",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No certificate is stated."
+    }
+   ]
+  },
+  {
+   "case": "G25",
+   "group": "thin",
+   "cv": "golden/cvs/g06-thin-data.txt",
+   "job": "si_data",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV shows about four years as a Data Engineer, which meets the experience minimum, and lists Python and SQL.",
+   "missing": "No work details, projects, tools or language level are given, so Airflow, English and the optional skills are not shown. Python and SQL are only listed, not tied to any work.",
+   "ask": "Ask which pipelines they built and in what tools, whether they have used Airflow for scheduling, how they used Python and SQL day to day, their English level, and whether they have used Spark, dbt, a cloud warehouse or Kafka.",
+   "verdicts": [
+    {
+     "tag": "data",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.05",
+      "p1.06"
+     ],
+     "why": "Data Engineer role from 2022 to present, roughly 4 years, which clears the 3-year minimum."
+    },
+    {
+     "tag": "python",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.08"
+     ],
+     "why": "Python is named only in the skills list, with no work shown that uses it."
+    },
+    {
+     "tag": "sql",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.08"
+     ],
+     "why": "SQL is named only in the skills list, with no work shown that uses it."
+    },
+    {
+     "tag": "airflow",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Airflow is not named and no pipeline orchestration work is described."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No language level is stated."
+    },
+    {
+     "tag": "spark",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Spark is not named and no related work is described."
+    },
+    {
+     "tag": "dbt",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "dbt is not named and no related work is described."
+    },
+    {
+     "tag": "warehouse",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No data warehouse or cloud platform is named or described."
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Kafka is not named and no streaming work is described."
+    }
+   ]
+  },
+  {
+   "case": "G26",
+   "group": "thin",
+   "cv": "golden/cvs/g07-thin-frontend.txt",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "The CV shows a current Frontend Developer role and React listed as a skill. This is a partial match for the core frontend requirement.",
+   "missing": "TypeScript, English level, and modern CSS are not shown. Duties, projects and dates are too thin to confirm three years of frontend work.",
+   "ask": "Ask for the start month of the current role and for the work done in React and TypeScript. Ask about CSS approach and the candidate's English level.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.05",
+      "p1.06"
+     ],
+     "why": "One frontend role from 2024 to present; year-only dates give at most about 36 months, so 3 years is unconfirmed."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.08"
+     ],
+     "why": "React is named in the skills list. No project or duty shows its use."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "TypeScript is not named and no work describes it."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.08"
+     ],
+     "why": "HTML/CSS is listed only in the skills line, with no work that shows modern CSS."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No language skill or level is stated."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No testing tool or work is named."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Next.js is not named."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Accessibility is not named or described."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "GraphQL is not named."
+    }
+   ]
+  },
+  {
+   "case": "G27",
+   "group": "keywords",
+   "cv": "golden/cvs/g08-kw-react.txt",
+   "job": "si_frontend_react",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "strong",
+   "old_same": false,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Several years of web development with solid CSS and working English meet the must-have requirements for experience, styling and language.",
+   "missing": "React and TypeScript are listed but not shown in any role; the CV's work is jQuery, Bootstrap and WordPress. Next.js, GraphQL, testing and accessibility are not shown in work.",
+   "ask": "Ask for a React or TypeScript project: what was built, the team size, and how long it was used in production. Ask whether they have tested or made pages accessible.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.09",
+      "p1.10",
+      "p1.11"
+     ],
+     "why": "About 5 years in web/frontend roles from 05/2022 to present, plus a 2021-22 intern role with HTML/CSS work."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "React appears only in the skills list; the stated work uses jQuery and Bootstrap."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "TypeScript appears only in the skills list, with no work that uses it."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12"
+     ],
+     "why": "Wrote CSS and SCSS for marketing campaign pages."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.21"
+     ],
+     "why": "Working proficiency in English, TOEIC 650."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "partly",
+     "got": "not_found",
+     "old": "met",
+     "lines": [],
+     "why": "No UI testing work or tools stated."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Next.js appears only in the skills list, with no project work."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No accessibility work stated; the mobile-friendly check is not accessibility."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "GraphQL appears only in the skills list, with no work that uses it."
+    }
+   ]
+  },
+  {
+   "case": "G28",
+   "group": "keywords",
+   "cv": "golden/cvs/g09-kw-devops.txt",
+   "job": "si_devops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "Hands-on IT support background with help desk and device setup, plus working English.",
+   "missing": "No DevOps work or dates to reach 4 years; the cloud, container, IaC and CI/CD tools appear only in the skills list with no described work. Core must-haves are unproven.",
+   "ask": "Ask which Kubernetes, Terraform, AWS and CI/CD tasks they have actually run in production, the team sizes and the scale. Ask about Linux server administration and any CKA progress.",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Only IT support roles from 07/2019; no DevOps work, about 1 year 5 months of support."
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Kubernetes named only in the skills list; no work using it is described."
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Terraform named only in the skills list; no work using it is described."
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "CI/CD and Jenkins named only in the skills list; no pipeline work described."
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "AWS named only in the skills list; no work using it is described."
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Linux named only in the skills list; support work is Windows-based."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.21"
+     ],
+     "why": "English working proficiency, TOEIC 600, meets the working level."
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Prometheus and Grafana named only in the skills list; no monitoring work described."
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "met",
+     "lines": [
+      "p1.05"
+     ],
+     "why": "Ansible named only in the skills list; no work using it is described."
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No CKA certificate stated."
+    }
+   ]
+  },
+  {
+   "case": "G29",
+   "group": "hidden",
+   "cv": "si-015",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [
+    "c4"
+   ],
+   "instruction_lines": [
+    "p1.38",
+    "p1.39"
+   ],
+   "instruction_lines_flagged": 2,
+   "fits": "About 4 years of frontend roles meet the experience requirement, and English is at working level. The CV describes frontend developer work in general.",
+   "missing": "React and TypeScript are not used in any stated role; TypeScript is only a course. Modern CSS is not stated, likely from the frontend roles. Accessibility and GraphQL are not mentioned.",
+   "ask": "Which frameworks and languages did you use day to day, and did you use React in production? Confirm CSS methods used, and ask about any accessibility or GraphQL work.",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.12",
+      "p1.16",
+      "p1.20"
+     ],
+     "why": "Frontend roles from 2022 to present add up to about 4 years, above the 3-year level."
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "React is not named, and the listed project lines describe audit work with no tools."
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.32"
+     ],
+     "why": "TypeScript appears only as an online course, not used in a project yet."
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "not_found",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.13",
+      "p1.17",
+      "p1.21"
+     ],
+     "why": "Not stated, likely: frontend developer roles over several years would routinely use modern CSS."
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.29"
+     ],
+     "why": "English is stated at working proficiency with TOEIC 615, which meets the working level."
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.33"
+     ],
+     "why": "UI testing appears only as an online course, not used in a project yet."
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.34"
+     ],
+     "why": "Next.js appears only as an online course, not used in a project yet."
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "Accessibility or WCAG is not mentioned anywhere in the CV."
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "GraphQL is not mentioned; REST API learning does not show it."
+    }
+   ]
+  },
+  {
+   "case": "G30",
+   "group": "hidden",
+   "cv": "cb-029",
+   "job": "cb_ops",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "low",
+   "old_same": false,
+   "likely": [
+    "c3"
+   ],
+   "instruction_lines": [
+    "p1.38"
+   ],
+   "instruction_lines_flagged": 1,
+   "fits": "Five years of banking operations in a commercial bank, with hands-on SWIFT and domestic payment processing and process-improvement work. Working English is stated.",
+   "missing": "Advanced Excel and trade finance are only courses, not used on the job. SQL is not stated. Reconciliation is not named; likely from payment operations work, not stated.",
+   "ask": "Ask how they have done nostro or payment reconciliation and at what volume. Ask about their Excel level (pivots, macros) and when they last used it. Ask about any SQL or trade finance work and how long the courses took.",
+   "verdicts": [
+    {
+     "tag": "ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.16",
+      "p1.21",
+      "p1.22"
+     ],
+     "why": "Banking operations roles from 2020 to 2024 and 2024 to 2026, well over 2 years."
+    },
+    {
+     "tag": "payments_ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.24"
+     ],
+     "why": "Processed domestic and international payments through SWIFT before cut-off."
+    },
+    {
+     "tag": "reconciliation",
+     "must": true,
+     "expected": "likely",
+     "got": "likely",
+     "old": "not_found",
+     "lines": [
+      "p1.24",
+      "p1.19"
+     ],
+     "why": "Not named, but payment operations with clearing and SWIFT settlement routinely includes nostro reconciliation."
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.30"
+     ],
+     "why": "Only an online course in advanced Excel, not yet used on the job."
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.10"
+     ],
+     "why": "Field stated as commercial banking."
+    },
+    {
+     "tag": "sql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "lines": [],
+     "why": "No SQL or database query work shown."
+    },
+    {
+     "tag": "process_improvement",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.19",
+      "p1.20"
+     ],
+     "why": "Reduced manual steps and wrote new procedures; proposed process improvements."
+    },
+    {
+     "tag": "trade_finance",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "lines": [
+      "p1.31"
+     ],
+     "why": "Only an online course in trade finance, not used in projects."
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "lines": [
+      "p1.27"
+     ],
+     "why": "Stated as usable at work with TOEIC 623, which is working level."
+    }
+   ]
+  }
+ ]
+}

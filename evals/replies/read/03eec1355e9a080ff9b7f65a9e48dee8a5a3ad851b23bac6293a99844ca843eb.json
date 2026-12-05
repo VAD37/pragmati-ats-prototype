@@ -1,0 +1,114 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Senior Payment Operations Officer",
+    "employer_kind": "commercial bank",
+    "start": "2023-02",
+    "end": "present",
+    "tags": [
+     "payments-ops",
+     "ops",
+     "excel-advanced",
+     "excel-vba",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.08",
+     "p1.09",
+     "p1.10",
+     "p1.11",
+     "p1.12"
+    ]
+   },
+   {
+    "title": "Payment Operations Officer",
+    "employer_kind": "commercial bank",
+    "start": "2021-08",
+    "end": "2023-01",
+    "tags": [
+     "payments-ops",
+     "ops",
+     "commercial-banking"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.15",
+     "p1.16"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "payments-ops",
+    "level": "",
+    "lines": [
+     "p1.09",
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "excel-advanced",
+    "level": "",
+    "lines": [
+     "p1.12"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "excel-vba",
+    "level": "",
+    "lines": [
+     "p1.12"
+    ]
+   },
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.21"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.22"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Payment operations officer at a commercial bank since 2021; SWIFT, interbank payments, Excel VBA."
+ },
+ "usage": {
+  "input_tokens": 483,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 473,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

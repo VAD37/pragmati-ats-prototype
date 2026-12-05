@@ -1,0 +1,246 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "QA Lead",
+    "employer_kind": "software company",
+    "start": "2023-12",
+    "end": "present",
+    "tags": [
+     "qa",
+     "rest-api",
+     "api-testing",
+     "python",
+     "e2e-automation",
+     "cypress",
+     "playwright",
+     "selenium",
+     "test-management",
+     "team-lead"
+    ],
+    "lines": [
+     "p1.13",
+     "p1.15",
+     "p1.16",
+     "p1.17",
+     "p1.22",
+     "p1.21",
+     "p1.28"
+    ]
+   },
+   {
+    "title": "Senior QA Automation Engineer",
+    "employer_kind": "software company",
+    "start": "2021-02",
+    "end": "2023-10",
+    "tags": [
+     "qa",
+     "test-automation",
+     "test-planning",
+     "team-lead"
+    ],
+    "lines": [
+     "p1.38",
+     "p1.40",
+     "p1.46",
+     "p1.48"
+    ]
+   },
+   {
+    "title": "QA Engineer",
+    "employer_kind": "software company",
+    "start": "2019-07",
+    "end": "2021-02",
+    "tags": [
+     "qa",
+     "performance-testing",
+     "jmeter",
+     "manual-testing"
+    ],
+    "lines": [
+     "p2.13",
+     "p2.15",
+     "p2.16",
+     "p2.19"
+    ]
+   },
+   {
+    "title": "QA Tester",
+    "employer_kind": "software company",
+    "start": "2016-12",
+    "end": "2019-04",
+    "tags": [
+     "qa",
+     "manual-testing",
+     "ci-cd"
+    ],
+    "lines": [
+     "p2.36",
+     "p2.38",
+     "p2.39"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "certificate",
+    "tag": "istqb-fl",
+    "level": "2022",
+    "lines": [
+     "p3.12"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "fluent",
+    "lines": [
+     "p3.14"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p3.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sql",
+    "level": "partial",
+    "lines": [
+     "p3.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "qa",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.10"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "rest-api",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "api-testing",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "python",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "e2e-automation",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "cypress",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "playwright",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "selenium",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "test-automation",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "test-planning",
+    "level": "",
+    "lines": [
+     "p1.40"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "performance-testing",
+    "level": "",
+    "lines": [
+     "p2.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "ci-cd",
+    "level": "",
+    "lines": [
+     "p2.38"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p1.21"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "QA Lead, 9 years in QA and test automation; strongest in REST API testing, Cypress, Python."
+ },
+ "usage": {
+  "input_tokens": 6021,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1027,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

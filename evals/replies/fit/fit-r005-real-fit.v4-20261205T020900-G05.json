@@ -1,0 +1,129 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G05",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3178,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1349,
+  "output_tokens_details": {
+   "thinking_tokens": 554
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.14",
+     "p1.19"
+    ],
+    "why": "About 8 years of backend roles (45 + 32 + 22 months), including the current one.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.16"
+    ],
+    "why": "Built order and payment services in Go.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.10"
+    ],
+    "why": "Designed PostgreSQL schemas and tuned slow queries.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.11",
+     "p1.22"
+    ],
+    "why": "Designed REST APIs with OpenAPI; wrote REST endpoints for a partner.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "likely",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Not stated, likely: services deployed to Kubernetes with Helm, which runs container images; Docker is not named.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.27"
+    ],
+    "why": "English working proficiency, TOEIC 780.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.13"
+    ],
+    "why": "Moved order events from polling to Kafka topics.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Added Redis caching for parcel status reads.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No AWS work or mention.",
+    "incidental": false
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No gRPC work or mention.",
+    "incidental": false
+   },
+   {
+    "id": "c11",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Wrote table-driven unit tests and kept coverage above 80%.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "About 8 years of backend work in Go with PostgreSQL, REST APIs, Kafka and Redis, at high request volume, with working English. Strong match on all must-haves except Docker, which is likely through Kubernetes.",
+  "missing": "Docker is not named (not stated, likely). No AWS or gRPC experience shown, both optional.",
+  "ask": "Ask how services were containerised and built into images for Kubernetes, and what Docker work they did directly. Ask whether they have used AWS or gRPC."
+ }
+}

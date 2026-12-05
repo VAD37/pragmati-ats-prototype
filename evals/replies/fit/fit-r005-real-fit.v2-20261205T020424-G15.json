@@ -1,0 +1,90 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G15",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2875,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 659,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Treasury roles total about 2 years of teller work (04/2024-07/2026), well under 10."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [
+     "p1.32"
+    ],
+    "why": "No ALM work shown; only an AML screening course, which is a different topic."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No liquidity, LCR or treasury funding work shown; teller cash handling is not liquidity management."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No capital adequacy, ICAAP or regulatory capital work shown."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No board reporting shown."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "No team lead role shown; only covering for colleagues and attending a planning meeting."
+   },
+   {
+    "id": "c7",
+    "result": "partly",
+    "lines": [
+     "p1.29"
+    ],
+    "why": "English stated as working proficiency (TOEIC 686), below the fluent level required."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CFA mentioned."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No P&L, budget ownership or division finance work shown."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows commercial banking counter work, core banking transaction processing, KYC checks and cash control. Working English is stated.",
+  "missing": "Treasury experience of 10 years is far short (about 2 years in teller roles). ALM, liquidity, capital adequacy, board reporting, team leadership, P&L and CFA are not shown. English is working level, not fluent. The CV also has a date error: a 2028 education date.",
+  "ask": "Ask about any treasury, ALM or liquidity work outside teller roles, any team leadership, board reporting and budget ownership, and current English level, including any recent test score."
+ }
+}

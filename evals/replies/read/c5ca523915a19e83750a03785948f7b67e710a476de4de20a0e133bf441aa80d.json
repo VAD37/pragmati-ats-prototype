@@ -1,0 +1,132 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Frontend Developer",
+    "employer_kind": "not stated",
+    "start": "2025-11",
+    "end": "present",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.13",
+     "p1.12",
+     "p1.14",
+     "p1.15"
+    ]
+   },
+   {
+    "title": "Junior Frontend Developer",
+    "employer_kind": "not stated",
+    "start": "2023",
+    "end": "2025",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.17",
+     "p1.16",
+     "p1.18",
+     "p1.19"
+    ]
+   },
+   {
+    "title": "Junior Frontend Developer",
+    "employer_kind": "not stated",
+    "start": "2022",
+    "end": "2023",
+    "tags": [
+     "frontend"
+    ],
+    "lines": [
+     "p1.21",
+     "p1.20",
+     "p1.22",
+     "p1.23"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "frontend",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.13",
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.29"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "typescript",
+    "level": "partial",
+    "lines": [
+     "p1.32"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "testing-js",
+    "level": "partial",
+    "lines": [
+     "p1.33"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "nextjs",
+    "level": "partial",
+    "lines": [
+     "p1.34"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "rest-api",
+    "level": "partial",
+    "lines": [
+     "p1.35"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Current Frontend Developer, 4 years frontend experience; learning TypeScript and Next.js"
+ },
+ "usage": {
+  "input_tokens": 751,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1319,
+  "output_tokens_details": {
+   "thinking_tokens": 786
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

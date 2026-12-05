@@ -1,0 +1,99 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G23",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2616,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1468,
+  "output_tokens_details": {
+   "thinking_tokens": 789
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "partly",
+    "lines": [
+     "p1.18",
+     "p1.20"
+    ],
+    "why": "Summary claims 1 year; dates show about 19 months in a risk analyst role, below 3 years."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Summary states 1 year of experience in credit and risk analysis."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.30"
+    ],
+    "why": "Basel III only as an online course, not used in a project."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Python or SQL shown."
+   },
+   {
+    "id": "c5",
+    "result": "likely",
+    "lines": [
+     "p1.21",
+     "p1.22"
+    ],
+    "why": "Risk analyst role at a bank branch (Chi nhánh); employer name hidden, bank not stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No stress testing work shown."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No model validation work shown."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.11",
+     "p1.12"
+    ],
+    "why": "FRM exam booked for 2027, not held."
+   },
+   {
+    "id": "c9",
+    "result": "partly",
+    "lines": [
+     "p1.14"
+    ],
+    "why": "English stated as basic, reading only; below working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Candidate has a credit and risk analyst background in a branch role, with credit risk stated in the summary. A bank setting is likely from the branch role.",
+  "missing": "Experience is about 19 months against 3 years required. Python and SQL not stated. Basel II not stated; Basel III only a course. Stress testing and model validation not stated. Commercial bank work not stated, likely from branch role. FRM booked, not held. English basic only.",
+  "ask": "Confirm the months of credit risk work and what the analyst role did day to day. Ask about Python and SQL use, Basel II or III in a live project, and any stress testing or model validation. Ask whether the employer is a commercial bank and when the FRM exam is due."
+ }
+}

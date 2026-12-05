@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G14",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 5525,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 961,
+  "output_tokens_details": {
+   "thinking_tokens": 390
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "All listed roles are DevOps work; no frontend role or dates for frontend work."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "React is not named and no work describes it."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "TypeScript is not named and no work describes it."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "CSS work is not named or described."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p2.28"
+    ],
+    "why": "States English as fluent with IELTS 7.8, above working level."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No UI testing tools or work mentioned."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Next.js is not mentioned."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Accessibility or WCAG is not mentioned."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL is not mentioned."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Strong English level and about 8 years of DevOps, cloud and Kubernetes work, which is relevant to the team's delivery environment. Experience with Docker, Terraform and CI/CD is also shown.",
+  "missing": "No frontend work, React, TypeScript, modern CSS, UI testing, Next.js, accessibility or GraphQL is shown anywhere in the CV. The frontend years requirement is not met.",
+  "ask": "Ask whether the candidate has any frontend development experience, including React or TypeScript projects, and what UI work they have shipped."
+ }
+}

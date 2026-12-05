@@ -1,0 +1,91 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G26",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2207,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1093,
+  "output_tokens_details": {
+   "thinking_tokens": 537
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "partly",
+    "lines": [
+     "p1.05",
+     "p1.06"
+    ],
+    "why": "One frontend role from 2024 to present; year-only dates give at most about 36 months, so 3 years is unconfirmed."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "React is named in the skills list. No project or duty shows its use."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "TypeScript is not named and no work describes it."
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "HTML/CSS is listed only in the skills line, with no work that shows modern CSS."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No language skill or level is stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No testing tool or work is named."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Next.js is not named."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Accessibility is not named or described."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "GraphQL is not named."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows a current Frontend Developer role and React listed as a skill. This is a partial match for the core frontend requirement.",
+  "missing": "TypeScript, English level, and modern CSS are not shown. Duties, projects and dates are too thin to confirm three years of frontend work.",
+  "ask": "Ask for the start month of the current role and for the work done in React and TypeScript. Ask about CSS approach and the candidate's English level."
+ }
+}

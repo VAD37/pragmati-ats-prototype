@@ -1,0 +1,106 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G02",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3247,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1454,
+  "output_tokens_details": {
+   "thinking_tokens": 799
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.14",
+     "p1.20",
+     "p1.25"
+    ],
+    "why": "Teller roles total about 45 months (12/2024 to now, 03/2024-11/2024, 02/2023-01/2024), above 2 years."
+   },
+   {
+    "id": "c2",
+    "result": "likely",
+    "lines": [
+     "p1.17",
+     "p1.23"
+    ],
+    "why": "Not stated, likely: counter currency exchange and daily teller transactions at the counter involve handling cash."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.28"
+    ],
+    "why": "Performs KYC and identity verification when opening new accounts."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.23"
+    ],
+    "why": "Processes customer transactions on the core banking system."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "States the field is commercial banking."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Cross-sells cards, savings and insurance to counter customers."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11",
+     "p1.18"
+    ],
+    "why": "Counter service and serving walk-in customers; complaint handling is not named."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.38"
+    ],
+    "why": "Only an online AML screening course in progress, not yet used on the job."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.35"
+    ],
+    "why": "Uses English at work and holds TOEIC 814, above the working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Over 3 years of teller work with core banking, KYC, cross-selling, counter service and commercial banking experience, and working English (TOEIC 814).",
+  "missing": "AML screening is only in a course and not used on the job. Cash handling is not stated, likely from counter currency exchange work.",
+  "ask": "Ask how many cash deposits and cash count reconciliations they handled daily, and what AML alerts they have worked on or are ready to take on."
+ }
+}

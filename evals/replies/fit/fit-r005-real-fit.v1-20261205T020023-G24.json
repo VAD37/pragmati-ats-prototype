@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G24",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2070,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 877,
+  "output_tokens_details": {
+   "thinking_tokens": 338
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "QA role has no dates, so no years can be counted."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "Selenium is named only in the skills list; no work shows its use. Cypress and Playwright are absent."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No API testing tools or API checks are stated."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No test planning, test plans or test cases are stated."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No English language level is stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CI/CD tools are stated."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No performance or load testing tools are stated."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Python is not stated."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No ISTQB certificate is stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows QA work on web and mobile apps and Selenium in the skills list, which matches part of the end-to-end requirement.",
+  "missing": "Not stated: dated QA experience, API testing, test planning, English level, CI/CD, performance testing, Python and ISTQB. Cypress and Playwright are not stated.",
+  "ask": "Ask for dates of each QA role, hands-on API testing work, test plan examples, English working level, and how Selenium was used in projects."
+ }
+}

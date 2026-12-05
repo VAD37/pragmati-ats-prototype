@@ -1,0 +1,98 @@
+{
+ "run": "fit-r005-real-fit.v1-20261205T020023",
+ "case": "G08",
+ "prompt_version": "fit.v1",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2450,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1111,
+  "output_tokens_details": {
+   "thinking_tokens": 464
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.13"
+    ],
+    "why": "About 63 months of payment operations roles across two dated positions, above the 24-month requirement."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.10"
+    ],
+    "why": "Processed SWIFT and domestic interbank transfers and handled correspondent bank payment investigations."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No reconciliation, nostro or account matching work is described."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Built pivot tables, Power Query and VBA macros for the daily payment report."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.05"
+    ],
+    "why": "Works at a commercial bank in commercial banking."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No SQL or database query work is stated."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Cut manual steps in the outgoing payment checklist, reducing rework by a quarter."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No letters of credit or trade finance work is stated."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "States English working proficiency and TOEIC 720, which meets the working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five-plus years of payment operations at a commercial bank, covering SWIFT and domestic transfers, advanced Excel tooling, and process improvement. Meets all must-have criteria.",
+  "missing": "Reconciliation is not stated and no evidence of it appears in the CV. SQL and trade finance are also not stated.",
+  "ask": "Ask about hands-on reconciliation work (nostro or settlement matching) and the scope of correspondent investigations. Ask about any SQL use and letters of credit experience."
+ }
+}

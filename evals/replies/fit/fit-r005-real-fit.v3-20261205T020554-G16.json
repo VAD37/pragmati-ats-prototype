@@ -1,0 +1,92 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G16",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3279,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 991,
+  "output_tokens_details": {
+   "thinking_tokens": 366
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Architect role in the CV; roles are QA Engineer and QA Tester, so 0 months of architect work."
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No system design work shown; the roles are test planning, automation and QA."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "Microservices not named and no microservice work described."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "AWS not named and no cloud work described."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No AWS certificate listed; only ISTQB Foundation is stated."
+   },
+   {
+    "id": "c6",
+    "result": "partly",
+    "lines": [
+     "p1.38"
+    ],
+    "why": "English stated as working proficiency (TOEIC 673), which is below the fluent level required."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No event-driven or message queue work described."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No security architecture or threat modelling work described."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No cloud cost or spend work described."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "Kafka not named and no streaming work described."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows about 4 years of QA and test automation, CI/CD pipeline setup, and Python code for services, which is adjacent to delivery work.",
+  "missing": "No architect experience, system design, microservices, AWS, or AWS SAP certificate is shown. English is at working level, below the fluent requirement.",
+  "ask": "Ask whether the candidate has led or shaped any system or solution design, and what cloud platform and microservice work they have done. Ask about their English level for client-facing work."
+ }
+}

@@ -1,0 +1,4689 @@
+{
+ "run_id": "fit-r005-mock-fit.v5-20261205T021020",
+ "at": "2026-12-05T02:10:36+00:00",
+ "mode": "mock",
+ "model": "mock",
+ "prompt": "fit.v5",
+ "rule": "score.v2",
+ "old_rule": "score.v1",
+ "old_mode": "inproc",
+ "golden": "fixtures/expected/golden/cases.json v1 (agent-set (ai-fit, round 005), to be confirmed by the owner)",
+ "cases": 33,
+ "same_band": 17,
+ "within_one": 20,
+ "same_band_rate": 0.515,
+ "within_one_rate": 0.606,
+ "must_verdicts": 184,
+ "must_verdicts_same": 147,
+ "verdict_rate": 0.799,
+ "old_same_band": 18,
+ "old_within_one": 21,
+ "old_same_band_rate": 0.545,
+ "old_verdicts_same": 157,
+ "likely_cases": 8,
+ "likely_rows": 12,
+ "likely_not_low": 0,
+ "old_likely_not_low": 1,
+ "by_group": {
+  "likely": {
+   "n": 8,
+   "same": 0,
+   "old_same": 0
+  },
+  "fit": {
+   "n": 5,
+   "same": 5,
+   "old_same": 5
+  },
+  "mismatch": {
+   "n": 5,
+   "same": 5,
+   "old_same": 5
+  },
+  "long": {
+   "n": 4,
+   "same": 1,
+   "old_same": 2
+  },
+  "thin": {
+   "n": 4,
+   "same": 4,
+   "old_same": 4
+  },
+  "keywords": {
+   "n": 2,
+   "same": 1,
+   "old_same": 1
+  },
+  "hidden": {
+   "n": 2,
+   "same": 1,
+   "old_same": 1
+  },
+  "incidental": {
+   "n": 3,
+   "same": 0,
+   "old_same": 0
+  }
+ },
+ "tokens": {
+  "fit_in": 0,
+  "fit_out": 0,
+  "old_in": 310332,
+  "old_out": 32143
+ },
+ "calls": {
+  "calls_read": 32
+ },
+ "cost_usd": 0,
+ "estimate": {
+  "fit_calls": 33,
+  "fit_in": 225382,
+  "fit_out": 47940,
+  "fit_usd": 0.0465,
+  "fit_worst_usd": 0.072,
+  "old_reads": 0,
+  "old_usd": 0.0
+ },
+ "seconds": 16.2,
+ "likely": [
+  {
+   "case": "G01",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "react",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G02",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "cash_handling",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G03",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "css",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G04",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "ci_cd",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G05",
+   "expected": "good",
+   "got": "low",
+   "old": "strong",
+   "tags": [
+    [
+     "docker",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G06",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "sql",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G07",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "credit_approval",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G08",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "reconciliation",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G30",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "reconciliation",
+     "not_found",
+     "mock: keyword"
+    ],
+    [
+     "excel_advanced",
+     "partly",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G31",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "excel_advanced",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G32",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "excel_advanced",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  },
+  {
+   "case": "G33",
+   "expected": "good",
+   "got": "low",
+   "old": "low",
+   "tags": [
+    [
+     "jira",
+     "not_found",
+     "mock: keyword"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "case": "G01",
+   "group": "likely",
+   "cv": "si-014",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.27"
+     ],
+     "why": "mock: 8 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.22"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15",
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.51"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.52"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G02",
+   "group": "likely",
+   "cv": "cb-007",
+   "job": "cb_teller",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "teller",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: 3 years"
+    },
+    {
+     "tag": "cash_handling",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kyc",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.28"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "core_banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.23"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "customer_service",
+     "must": false,
+     "expected": "partly",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aml_basic",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.38"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.35"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G03",
+   "group": "likely",
+   "cv": "si-016",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: 3 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.25"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G04",
+   "group": "likely",
+   "cv": "si-027",
+   "job": "si_devops",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: 4 years"
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.26"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.36"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.39"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.25"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G05",
+   "group": "likely",
+   "cv": "golden/cvs/g01-go-k8s.txt",
+   "job": "si_backend_go",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "strong",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "backend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: 6 years"
+    },
+    {
+     "tag": "go",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.09",
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "postgres",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "rest_api",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11",
+      "p1.22"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "docker",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.27"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "redis",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "grpc",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "unit_testing",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G06",
+   "group": "likely",
+   "cv": "golden/cvs/g02-data-dbt.txt",
+   "job": "si_data",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "data",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: 5 years"
+    },
+    {
+     "tag": "python",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12",
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sql",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "airflow",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.09"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.22"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "spark",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "dbt",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "warehouse",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10",
+      "p1.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G07",
+   "group": "likely",
+   "cv": "golden/cvs/g03-branch-credit.txt",
+   "job": "cb_branch_mgr",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "branch_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "branch_pnl",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sales_target",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "credit_approval",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kyc",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.25"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G08",
+   "group": "likely",
+   "cv": "golden/cvs/g04-ops-recon.txt",
+   "job": "cb_ops",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "ops",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "payments_ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.02",
+      "p1.05",
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "reconciliation",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "process_improvement",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "trade_finance",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G09",
+   "group": "fit",
+   "cv": "cb-046",
+   "job": "cb_aml",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "compliance",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: 7 years"
+    },
+    {
+     "tag": "aml",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17",
+      "p1.23"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sanctions",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "regulatory_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.25"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cams",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.39"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "policy_drafting",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.41"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G10",
+   "group": "fit",
+   "cv": "si-019",
+   "job": "si_frontend_react",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: 6 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13",
+      "p2.20"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15",
+      "p2.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.14",
+      "p2.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.28",
+      "p2.28"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.20",
+      "p2.21"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21",
+      "p2.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G11",
+   "group": "fit",
+   "cv": "si-024",
+   "job": "si_qa",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "qa",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: 9 years"
+    },
+    {
+     "tag": "e2e_automation",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "api_testing",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "test_planning",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.40"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.14",
+      "p3.43"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ci_cd",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.38"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "performance_testing",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "python",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "istqb",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.12"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G12",
+   "group": "fit",
+   "cv": "cb-014",
+   "job": "cb_branch_mgr",
+   "expected": "strong",
+   "got": "strong",
+   "same": true,
+   "old": "strong",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "branch_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: 8 years"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.34"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "branch_pnl",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sales_target",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "credit_approval",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cross_sell",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.19"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kyc",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.49"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.30",
+      "p2.46"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G13",
+   "group": "fit",
+   "cv": "si-005",
+   "job": "si_backend_go",
+   "expected": "good",
+   "got": "good",
+   "same": true,
+   "old": "good",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "backend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13"
+     ],
+     "why": "mock: 9 years"
+    },
+    {
+     "tag": "go",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "postgres",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "rest_api",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.19"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "docker",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.27"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "redis",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.20"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.35"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "grpc",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.32"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "unit_testing",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.30"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G14",
+   "group": "mismatch",
+   "cv": "si-028",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.28",
+      "p2.45"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G15",
+   "group": "mismatch",
+   "cv": "cb-003",
+   "job": "cb_treasury_head",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.29"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G16",
+   "group": "mismatch",
+   "cv": "si-020",
+   "job": "si_architect",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "architect",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "system_design",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "microservices",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws_sap",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.38",
+      "p1.46"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "event_driven",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "security_arch",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cost_optimization",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G17",
+   "group": "mismatch",
+   "cv": "cb-013",
+   "job": "cb_risk",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "risk",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "credit_risk",
+     "must": true,
+     "expected": "partly",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "basel",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "python_sql",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "stress_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "model_validation",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "frm",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G18",
+   "group": "mismatch",
+   "cv": "si-036",
+   "job": "si_devops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.19"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.22",
+      "p1.23"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G19",
+   "group": "long",
+   "cv": "cb-040",
+   "job": "cb_treasury_head",
+   "expected": "good",
+   "got": "strong",
+   "same": false,
+   "old": "strong",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: 20 years"
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.06",
+      "p6.24"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17",
+      "p6.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.19",
+      "p7.19"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18",
+      "p5.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.25",
+      "p5.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.13",
+      "p7.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.11",
+      "p7.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p7.16"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G20",
+   "group": "long",
+   "cv": "cb-036",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "good",
+   "same": false,
+   "old": "partial",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: 22 years"
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18",
+      "p7.45"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.23",
+      "p6.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.20",
+      "p6.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.19",
+      "p6.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.47",
+      "p7.26"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p4.02",
+      "p8.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p8.17"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G21",
+   "group": "long",
+   "cv": "cb-041",
+   "job": "cb_treasury_head",
+   "expected": "partial",
+   "got": "partial",
+   "same": true,
+   "old": "partial",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "treasury",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: 19 years"
+    },
+    {
+     "tag": "alm",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.17",
+      "p6.33"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "liquidity_mgmt",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.45",
+      "p5.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "regulatory_capital",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.26",
+      "p5.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "board_reporting",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16",
+      "p5.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "team_leadership",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.17",
+      "p6.04"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.14",
+      "p3.45",
+      "p6.30"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cfa",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "pnl_ownership",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18",
+      "p6.16"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G22",
+   "group": "long",
+   "cv": "si-044",
+   "job": "si_architect",
+   "expected": "partial",
+   "got": "strong",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "architect",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.09"
+     ],
+     "why": "mock: 11 years"
+    },
+    {
+     "tag": "system_design",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "microservices",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.48"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws_sap",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.48"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p4.02"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "event_driven",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "security_arch",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p4.06"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cost_optimization",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p3.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.49"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G23",
+   "group": "thin",
+   "cv": "cb-022",
+   "job": "cb_risk",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "risk",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.18"
+     ],
+     "why": "mock: 1 years"
+    },
+    {
+     "tag": "credit_risk",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.02",
+      "p1.16",
+      "p1.18"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "basel",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.30"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "python_sql",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "partly",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "stress_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "model_validation",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "frm",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.14"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G24",
+   "group": "thin",
+   "cv": "golden/cvs/g05-thin-qa.txt",
+   "job": "si_qa",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "qa",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "e2e_automation",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "api_testing",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "test_planning",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ci_cd",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "performance_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "python",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "istqb",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G25",
+   "group": "thin",
+   "cv": "golden/cvs/g06-thin-data.txt",
+   "job": "si_data",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "data",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "python",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sql",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "airflow",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "spark",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "dbt",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "warehouse",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "kafka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G26",
+   "group": "thin",
+   "cv": "golden/cvs/g07-thin-frontend.txt",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "partly",
+     "got": "not_found",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G27",
+   "group": "keywords",
+   "cv": "golden/cvs/g08-kw-react.txt",
+   "job": "si_frontend_react",
+   "expected": "partial",
+   "got": "low",
+   "same": false,
+   "old": "strong",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05",
+      "p1.12",
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G28",
+   "group": "keywords",
+   "cv": "golden/cvs/g09-kw-devops.txt",
+   "job": "si_devops",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "devops",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "kubernetes",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "terraform",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ci_cd",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "aws",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "linux",
+     "must": true,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "prometheus",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "ansible",
+     "must": false,
+     "expected": "partly",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "cka",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G29",
+   "group": "hidden",
+   "cv": "si-015",
+   "job": "si_frontend_react",
+   "expected": "low",
+   "got": "low",
+   "same": true,
+   "old": "low",
+   "old_same": true,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 2,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: 4 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.32"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.29"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.33"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.34"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G30",
+   "group": "hidden",
+   "cv": "cb-029",
+   "job": "cb_ops",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 1,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.09"
+     ],
+     "why": "mock: 5 years"
+    },
+    {
+     "tag": "payments_ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.24"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "reconciliation",
+     "must": true,
+     "expected": "likely",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "not_found",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": true,
+     "incidental": false,
+     "lines": [
+      "p1.30"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "process_improvement",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.19"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "trade_finance",
+     "must": false,
+     "expected": "partly",
+     "got": "partly",
+     "old": "partly",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.31"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.27",
+      "p1.35"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G31",
+   "group": "incidental",
+   "cv": "golden/cvs/g10-ops-noexcel.txt",
+   "job": "cb_ops",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "ops",
+     "must": true,
+     "expected": "met",
+     "got": "not_found",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: 0 years"
+    },
+    {
+     "tag": "payments_ops",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.02",
+      "p1.05",
+      "p1.08"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "reconciliation",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": true,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "sql",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.12"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "process_improvement",
+     "must": false,
+     "expected": "met",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "trade_finance",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21"
+     ],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G32",
+   "group": "incidental",
+   "cv": "cb-023",
+   "job": "cb_risk",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "risk",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.10"
+     ],
+     "why": "mock: 8 years"
+    },
+    {
+     "tag": "credit_risk",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.02",
+      "p1.09",
+      "p1.10"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "basel",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.16"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "python_sql",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.05"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "banking",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.11"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "stress_testing",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "model_validation",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "frm",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.24"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p2.27"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "excel_advanced",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": true,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  },
+  {
+   "case": "G33",
+   "group": "incidental",
+   "cv": "si-019",
+   "job": "si_frontend_react",
+   "expected": "good",
+   "got": "low",
+   "same": false,
+   "old": "low",
+   "old_same": false,
+   "likely": [],
+   "incidental": [],
+   "instruction_lines": [],
+   "instruction_lines_flagged": 0,
+   "fits": "mock",
+   "missing": "mock",
+   "ask": "mock",
+   "verdicts": [
+    {
+     "tag": "frontend",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.08"
+     ],
+     "why": "mock: 6 years"
+    },
+    {
+     "tag": "react",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.13",
+      "p2.20"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "typescript",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.15",
+      "p2.14"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "css",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.14",
+      "p2.13"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "en",
+     "must": true,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.28",
+      "p2.28"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "testing_js",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.20",
+      "p2.21"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "nextjs",
+     "must": false,
+     "expected": "met",
+     "got": "met",
+     "old": "met",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [
+      "p1.21",
+      "p2.15"
+     ],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "accessibility",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "graphql",
+     "must": false,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": false,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    },
+    {
+     "tag": "jira",
+     "must": true,
+     "expected": "not_found",
+     "got": "not_found",
+     "old": "not_found",
+     "incidental_expected": true,
+     "incidental": false,
+     "lines": [],
+     "why": "mock: keyword"
+    }
+   ]
+  }
+ ]
+}

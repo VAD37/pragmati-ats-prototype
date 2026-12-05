@@ -1,0 +1,23 @@
+[NAME]
+Data Engineer
+Email: [EMAIL]
+SUMMARY
+Data engineer, 5 years on batch pipelines for retail and fintech analytics.
+EXPERIENCE
+01/2023 - Present
+Data Engineer - [EMPLOYER], Ha Noi
+• Built and scheduled 60+ pipelines as Airflow DAGs
+• Wrote and tested dbt models for the finance and sales marts on Snowflake
+• Owned the Snowflake warehouse layout: staging, marts, access roles
+• Wrote Python jobs to pull partner files from SFTP and S3
+10/2021 - 12/2022
+Junior Data Engineer - [EMPLOYER], Ho Chi Minh City
+• Ported nightly batch jobs to Spark on EMR
+• Wrote Python data quality checks that block a bad load
+• Built the daily revenue dashboard feed for the BI team
+EDUCATION
+2021
+Bachelor, Information Systems
+LANGUAGES
+• English: working proficiency, IELTS 6.5
+• Vietnamese: native

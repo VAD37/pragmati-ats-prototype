@@ -1,0 +1,95 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Risk Analyst",
+    "employer_kind": "bank branch",
+    "start": "2025-05",
+    "end": "present",
+    "tags": [
+     "credit-risk"
+    ],
+    "lines": [
+     "p1.21",
+     "p1.20",
+     "p1.22",
+     "p1.23"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "certificate",
+    "tag": "frm",
+    "level": "partial",
+    "lines": [
+     "p1.11",
+     "p1.12"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "basic",
+    "lines": [
+     "p1.14"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "credit-risk",
+    "level": "",
+    "lines": [
+     "p1.18",
+     "p1.21",
+     "p1.29"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "basel",
+    "level": "partial",
+    "lines": [
+     "p1.30"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "operational-risk",
+    "level": "partial",
+    "lines": [
+     "p1.31"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "risk-reporting",
+    "level": "partial",
+    "lines": [
+     "p1.32"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Current Risk Analyst, 1 year credit and risk analysis; FRM exam booked for 2027."
+ },
+ "usage": {
+  "input_tokens": 642,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1353,
+  "output_tokens_details": {
+   "thinking_tokens": 990
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

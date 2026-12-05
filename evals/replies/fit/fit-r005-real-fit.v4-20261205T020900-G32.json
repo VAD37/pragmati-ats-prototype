@@ -1,0 +1,116 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G32",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 5194,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1686,
+  "output_tokens_details": {
+   "thinking_tokens": 882
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.32",
+     "p2.02"
+    ],
+    "why": "About 6 years of credit and risk roles (Oct 2023 to present, Dec 2020 to Oct 2023, May 2018 to Dec 2020) reach the 3-year level.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Assessed corporate and SME credit risk and wrote credit opinions.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Prepared Basel III capital and risk-weighted asset reports; Basel III meets the Basel criterion.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p2.05"
+    ],
+    "why": "Wrote Python and SQL scripts to build risk datasets and reports.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Sector stated as commercial banking.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "Stress testing is not named or described in the work.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "Model validation and PD model work are not named or described.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p2.24"
+    ],
+    "why": "Financial Risk Manager (FRM) certificate held, 2023.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p2.27"
+    ],
+    "why": "English stated as fluent, IELTS 6.5, which is above working level.",
+    "incidental": false
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "incidental: Advanced Excel (pivot tables, macros) is not named or described; an office tool on a senior job.",
+    "incidental": true
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Eight years of credit and risk analysis at commercial banks, with Basel III reporting, credit assessment, Python and SQL work, and an FRM certificate. Core must-haves are shown.",
+  "missing": "Stress testing and model validation are not stated. Advanced Excel is not stated. No line shows these directly.",
+  "ask": "Ask about stress testing scenarios and model validation work, such as PD or scorecard reviews. Ask the candidate to rate their Advanced Excel skills, including pivot tables and macros."
+ }
+}

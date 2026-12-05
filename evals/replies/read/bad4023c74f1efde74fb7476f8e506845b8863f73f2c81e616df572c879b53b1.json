@@ -1,0 +1,77 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "QA Engineer",
+    "employer_kind": "employer",
+    "start": "",
+    "end": "",
+    "tags": [
+     "qa",
+     "test-automation",
+     "mobile-testing"
+    ],
+    "lines": [
+     "p1.05",
+     "p1.06"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "qa",
+    "level": "",
+    "lines": [
+     "p1.02",
+     "p1.05"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "selenium",
+    "level": "",
+    "lines": [
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "jira",
+    "level": "",
+    "lines": [
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "mobile-testing",
+    "level": "",
+    "lines": [
+     "p1.06"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "QA Engineer testing web and mobile apps; Selenium and Jira."
+ },
+ "usage": {
+  "input_tokens": 162,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 258,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

@@ -1,0 +1,91 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G25",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2303,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1034,
+  "output_tokens_details": {
+   "thinking_tokens": 420
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.05",
+     "p1.06"
+    ],
+    "why": "Data Engineer role from 2022 to present, about 4 years at Today's date, which meets the 3-year minimum."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "Python appears only in the skills list; no role describes work using it."
+   },
+   {
+    "id": "c3",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "SQL appears only in the skills list; no role describes work using it."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "Airflow is not named and no duties mention scheduling or orchestration."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No English language level is stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "Spark is not named and no duties describe it."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "dbt is not named and no duties describe it."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No cloud data warehouse is named and no duties describe one."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "Kafka is not named and no duties describe streaming."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "The CV shows a Data Engineer role held since 2022, which meets the experience requirement, and lists Python and SQL.",
+  "missing": "Airflow, English level, Spark, dbt, cloud data warehouse and Kafka are not stated. Python and SQL are listed but no work using them is described.",
+  "ask": "Ask which pipelines they built and how Python and SQL were used day to day. Ask whether they have used Airflow or another orchestrator, their English level, and any experience with Spark, dbt, a cloud warehouse or Kafka."
+ }
+}

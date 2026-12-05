@@ -1,0 +1,110 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G04",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3133,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1447,
+  "output_tokens_details": {
+   "thinking_tokens": 754
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.22"
+    ],
+    "why": "Two DevOps Junior roles, 03/2024 to present and 08/2022 to 12/2023, total about 50 months."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Ran production workloads on Kubernetes with Helm."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.26"
+    ],
+    "why": "Managed cloud infrastructure as code with Terraform."
+   },
+   {
+    "id": "c4",
+    "result": "likely",
+    "lines": [
+     "p1.17",
+     "p1.27"
+    ],
+    "why": "Not stated, likely: production Helm deploys and Docker packaging to staging make a pipeline near certain, but no tool is named."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Ran workloads on AWS (EC2, RDS, S3, Lambda)."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Administered Linux servers and wrote shell scripts."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.36"
+    ],
+    "why": "English working proficiency, TOEIC 667."
+   },
+   {
+    "id": "c8",
+    "result": "partly",
+    "lines": [
+     "p1.39"
+    ],
+    "why": "Only an online monitoring course, not used in a project yet."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "Automated server setup with Ansible."
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Meets the required experience length, Kubernetes, Terraform, AWS, Linux and English. Also has Ansible, which is a nice-to-have.",
+  "missing": "No CKA certificate. Monitoring is only a course, not project work. CI/CD tools are not named; not stated, likely from the deployment work.",
+  "ask": "Which CI/CD tools have you built or run pipelines in? What monitoring have you set up beyond the course? Do you hold or plan to sit CKA?"
+ }
+}

@@ -1,0 +1,22 @@
+[NAME]
+Head of Payment Operations
+Email: [EMAIL]
+SUMMARY
+9 years in payment operations at commercial banks. Sector: commercial banking.
+EXPERIENCE
+06/2022 - Present
+Head of Payment Operations - [EMPLOYER], Ho Chi Minh City
+• Lead a team of 14 that clears 25,000 domestic and SWIFT payments a day
+• Own the daily nostro and suspense account reconciliation; open breaks down 60% in a year
+• Redesigned the cut-off process with IT; manual re-keying removed for bulk files
+• Wrote SQL checks on the payment data mart for the daily exception list
+02/2017 - 05/2022
+Senior Payment Operations Officer - [EMPLOYER], Ho Chi Minh City
+• Processed import letters of credit and outgoing trade payments
+• Matched settlement files to the ledger and cleared breaks with correspondent banks
+EDUCATION
+2016
+Bachelor, Banking and Finance
+LANGUAGES
+• English: fluent, IELTS 7.0
+• Vietnamese: native

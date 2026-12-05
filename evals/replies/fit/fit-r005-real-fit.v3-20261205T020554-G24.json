@@ -1,0 +1,86 @@
+{
+ "run": "fit-r005-real-fit.v3-20261205T020554",
+ "case": "G24",
+ "prompt_version": "fit.v3",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2381,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 499,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "One role listed with no dates; no months can be counted."
+   },
+   {
+    "id": "c2",
+    "result": "partly",
+    "lines": [
+     "p1.08"
+    ],
+    "why": "Selenium named only in skills list, with no work shown using it."
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No API testing shown or named."
+   },
+   {
+    "id": "c4",
+    "result": "not_found",
+    "lines": [],
+    "why": "No test planning or test case work shown."
+   },
+   {
+    "id": "c5",
+    "result": "not_found",
+    "lines": [],
+    "why": "No language level stated."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CI/CD tools or work shown."
+   },
+   {
+    "id": "c7",
+    "result": "not_found",
+    "lines": [],
+    "why": "No performance testing shown or named."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "Python not named and no work shown using it."
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No certificate stated."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Has QA Engineer experience testing web and mobile apps, with Selenium listed.",
+  "missing": "No dates for the role, so years cannot be confirmed. No API testing, test planning, English level, CI/CD, performance testing, Python or ISTQB stated.",
+  "ask": "How many years of QA work have you done, and with which dates? Have you written API tests and test plans, and what is your English level? Have you used Selenium in real test suites?"
+ }
+}

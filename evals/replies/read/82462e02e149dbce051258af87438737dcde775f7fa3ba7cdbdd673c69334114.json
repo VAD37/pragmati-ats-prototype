@@ -1,0 +1,153 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Data Engineer",
+    "employer_kind": "unspecified employer",
+    "start": "2024",
+    "end": "present",
+    "tags": [
+     "data",
+     "airflow",
+     "python",
+     "sql",
+     "aws"
+    ],
+    "lines": [
+     "p1.28",
+     "p1.27",
+     "p1.30",
+     "p1.31",
+     "p1.32",
+     "p1.33",
+     "p1.34",
+     "p1.35",
+     "p1.36",
+     "p1.37",
+     "p1.38",
+     "p1.39"
+    ]
+   },
+   {
+    "title": "Junior Data Engineer",
+    "employer_kind": "unspecified employer",
+    "start": "2021",
+    "end": "2024",
+    "tags": [
+     "data"
+    ],
+    "lines": [
+     "p1.41",
+     "p1.40",
+     "p1.43",
+     "p1.44",
+     "p1.46",
+     "p1.47",
+     "p1.48",
+     "p1.49",
+     "p1.50",
+     "p1.51",
+     "p1.52",
+     "p1.53"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "airflow",
+    "level": "",
+    "lines": [
+     "p1.14",
+     "p1.13"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "python",
+    "level": "",
+    "lines": [
+     "p1.15"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sql",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "aws",
+    "level": "",
+    "lines": [
+     "p1.19"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "data",
+    "level": "",
+    "lines": [
+     "p1.25"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.22",
+     "p1.23"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "warehouse",
+    "level": "partial",
+    "lines": [
+     "p1.59"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "kafka",
+    "level": "partial",
+    "lines": [
+     "p1.60"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "ml-basic",
+    "level": "partial",
+    "lines": [
+     "p1.61"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Data Engineer, 5 years in data work; current role since 2024; Airflow, Python, SQL, AWS"
+ },
+ "usage": {
+  "input_tokens": 2196,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1422,
+  "output_tokens_details": {
+   "thinking_tokens": 815
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

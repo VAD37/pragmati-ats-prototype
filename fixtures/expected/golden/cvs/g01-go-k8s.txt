@@ -1,0 +1,28 @@
+[NAME]
+Senior Backend Engineer
+Email: [EMAIL] | Phone: [PHONE]
+SUMMARY
+Backend engineer with 6 years building payment and order services for e-commerce platforms.
+EXPERIENCE
+03/2023 - Present
+Senior Backend Engineer - [EMPLOYER], Ho Chi Minh City
+• Built order and payment services in Go, about 40k requests a minute at peak
+• Designed PostgreSQL schemas and tuned slow queries; cut p95 latency by a third
+• Designed REST APIs with OpenAPI for the mobile and web teams
+• Deployed every service to Kubernetes with Helm charts and GitLab pipelines
+• Moved the order events from polling to Kafka topics
+06/2020 - 02/2023
+Backend Engineer - [EMPLOYER], Da Nang
+• Wrote Go services for a logistics tracking platform
+• Added Redis caching for parcel status reads
+• Wrote table-driven unit tests; kept coverage above 80%
+07/2018 - 05/2020
+Junior Backend Developer - [EMPLOYER], Hue
+• Maintained a PHP and MySQL booking system
+• Wrote REST endpoints for a partner integration
+EDUCATION
+2018
+Bachelor, Software Engineering
+LANGUAGES
+• English: working proficiency, TOEIC 780
+• Vietnamese: native

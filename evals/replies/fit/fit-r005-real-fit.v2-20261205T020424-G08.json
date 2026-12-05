@@ -1,0 +1,104 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G08",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2643,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 671,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.08",
+     "p1.14"
+    ],
+    "why": "Payment ops roles 08/2021 to present, about 52 months at Today 2026-12-04, well above 2 years."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09",
+     "p1.10",
+     "p1.15"
+    ],
+    "why": "Processed SWIFT and domestic transfers, returns and investigations with correspondents."
+   },
+   {
+    "id": "c3",
+    "result": "likely",
+    "lines": [
+     "p1.10",
+     "p1.16"
+    ],
+    "why": "Investigations and checks of payments against limits; reconciliation not named. Routine in payment ops."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.12"
+    ],
+    "why": "Pivot tables, Power Query and VBA macros built for the daily payment report."
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.05",
+     "p1.08"
+    ],
+    "why": "Five years at a commercial bank, sector commercial banking."
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No SQL or database query work stated."
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Cut manual steps in the outgoing payment checklist; rework fell by a quarter."
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No letters of credit or trade finance work stated."
+   },
+   {
+    "id": "c9",
+    "result": "met",
+    "lines": [
+     "p1.21"
+    ],
+    "why": "English working proficiency, TOEIC 720."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five years in payment operations at a commercial bank, covering SWIFT and domestic transfers, with advanced Excel and process improvement shown. English meets the working level.",
+  "missing": "Reconciliation is not stated, likely (investigations and limit checks suggest it). No SQL and no trade finance stated.",
+  "ask": "Ask how they reconciled payments to nostro or ledger accounts and how often, and how they handled breaks. Ask about any SQL or trade finance exposure."
+ }
+}

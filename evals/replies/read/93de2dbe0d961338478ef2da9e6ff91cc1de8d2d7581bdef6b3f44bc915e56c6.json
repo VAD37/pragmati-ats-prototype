@@ -1,0 +1,105 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Junior Frontend Developer",
+    "employer_kind": "software company",
+    "start": "2023-11",
+    "end": "present",
+    "tags": [
+     "frontend",
+     "typescript",
+     "react",
+     "nextjs"
+    ],
+    "lines": [
+     "p1.14",
+     "p1.16",
+     "p1.17",
+     "p1.18",
+     "p1.19"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "skill",
+    "tag": "frontend",
+    "level": "",
+    "lines": [
+     "p1.10",
+     "p1.11"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "typescript",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "react",
+    "level": "",
+    "lines": [
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "nextjs",
+    "level": "",
+    "lines": [
+     "p1.18"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "rest-api",
+    "level": "partial",
+    "lines": [
+     "p1.28"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.25"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "vietnamese",
+    "level": "native",
+    "lines": [
+     "p1.26"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Junior frontend developer, 3 years; TypeScript, React, Next.js; currently learning REST APIs"
+ },
+ "usage": {
+  "input_tokens": 600,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4707,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 391,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

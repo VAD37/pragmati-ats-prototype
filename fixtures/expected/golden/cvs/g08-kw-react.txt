@@ -1,0 +1,21 @@
+[NAME]
+Web Developer
+Email: [EMAIL]
+SKILLS
+React, Redux, TypeScript, Next.js, GraphQL, Jest, Vue, Angular, Svelte, CSS, Tailwind, Webpack, Node.js, Docker, AWS
+SUMMARY
+Web developer with 4 years on company websites and landing pages.
+EXPERIENCE
+05/2022 - Present
+Web Developer - [EMPLOYER], Da Nang
+• Built landing pages with jQuery and Bootstrap from designer mock-ups
+• Wrote CSS and SCSS for marketing campaigns; pages pass the mobile-friendly check
+• Kept the WordPress themes and plugins up to date
+11/2021 - 04/2022
+Web Developer Intern - [EMPLOYER], Da Nang
+• Edited HTML and CSS of email templates
+EDUCATION
+2022
+Bachelor, Information Technology
+LANGUAGES
+• English: working proficiency, TOEIC 650

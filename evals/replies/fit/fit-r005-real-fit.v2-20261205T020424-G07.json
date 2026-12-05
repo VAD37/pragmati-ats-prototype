@@ -1,0 +1,97 @@
+{
+ "run": "fit-r005-real-fit.v2-20261205T020424",
+ "case": "G07",
+ "prompt_version": "fit.v2",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 2925,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1363,
+  "output_tokens_details": {
+   "thinking_tokens": 740
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.07",
+     "p1.14"
+    ],
+    "why": "About 86 months as branch director and deputy director (04/2022 to today plus 10/2019 to 03/2022)."
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.09"
+    ],
+    "why": "Leads a team of 15 staff across teller, personal and SME roles."
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.10"
+    ],
+    "why": "Responsible for branch profit and loss and the annual cost plan."
+   },
+   {
+    "id": "c4",
+    "result": "met",
+    "lines": [
+     "p1.11"
+    ],
+    "why": "Exceeded deposit target (112%) and loan balance target (105%) in 2025."
+   },
+   {
+    "id": "c5",
+    "result": "partly",
+    "lines": [
+     "p1.12",
+     "p1.20"
+    ],
+    "why": "Loan appraisal and loan balance growth shown; approval authority not stated."
+   },
+   {
+    "id": "c6",
+    "result": "met",
+    "lines": [
+     "p1.13"
+    ],
+    "why": "Cross-sold credit cards and insurance to loan customers."
+   },
+   {
+    "id": "c7",
+    "result": "likely",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Customer relationship and loan appraisal work; identity checks are routine in this work, not stated."
+   },
+   {
+    "id": "c8",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "English stated as usable at work, with TOEIC 700, which is working level."
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Seven years of retail branch management with P&L, team leadership, sales targets, cross-selling and English at working level. Track record includes exceeding deposit and loan targets.",
+  "missing": "Credit approval authority is not stated, only loan appraisal (partly). KYC not stated, likely from customer and loan work.",
+  "ask": "Confirm the credit approval limit held and the size of loans approved. Confirm KYC and identity-check responsibilities in the current branch."
+ }
+}

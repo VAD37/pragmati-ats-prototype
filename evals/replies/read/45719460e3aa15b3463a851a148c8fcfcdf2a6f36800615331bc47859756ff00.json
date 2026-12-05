@@ -1,0 +1,162 @@
+{
+ "prompt_version": "read-cv.v2",
+ "model": "claude-haiku-5-5",
+ "reply": {
+  "roles": [
+   {
+    "title": "Giám đốc Phòng giao dịch",
+    "employer_kind": "retail commercial bank",
+    "start": "2022-04",
+    "end": "present",
+    "tags": [
+     "branch-mgmt",
+     "commercial-banking",
+     "branch-pnl",
+     "sales-target",
+     "team-lead",
+     "credit-risk",
+     "cross-sell",
+     "customer-service"
+    ],
+    "lines": [
+     "p1.08",
+     "p1.09",
+     "p1.10",
+     "p1.11",
+     "p1.12",
+     "p1.13"
+    ]
+   },
+   {
+    "title": "Phó Giám đốc Phòng giao dịch",
+    "employer_kind": "retail commercial bank",
+    "start": "2019-10",
+    "end": "2022-03",
+    "tags": [
+     "branch-mgmt",
+     "commercial-banking",
+     "teller",
+     "customer-service",
+     "sales-target"
+    ],
+    "lines": [
+     "p1.15",
+     "p1.16",
+     "p1.17"
+    ]
+   },
+   {
+    "title": "Chuyên viên quan hệ khách hàng cá nhân",
+    "employer_kind": "retail commercial bank",
+    "start": "2015-06",
+    "end": "2019-09",
+    "tags": [
+     "commercial-banking",
+     "loan-appraisal",
+     "credit-risk"
+    ],
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "kind": "field",
+    "tag": "commercial-banking",
+    "level": "",
+    "lines": [
+     "p1.05",
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "branch-mgmt",
+    "level": "",
+    "lines": [
+     "p1.01",
+     "p1.02",
+     "p1.08"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "branch-pnl",
+    "level": "",
+    "lines": [
+     "p1.10"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "sales-target",
+    "level": "",
+    "lines": [
+     "p1.11",
+     "p1.17"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "team-lead",
+    "level": "",
+    "lines": [
+     "p1.09"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "cross-sell",
+    "level": "",
+    "lines": [
+     "p1.13"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "loan-appraisal",
+    "level": "",
+    "lines": [
+     "p1.20"
+    ]
+   },
+   {
+    "kind": "skill",
+    "tag": "customer-service",
+    "level": "",
+    "lines": [
+     "p1.16"
+    ]
+   },
+   {
+    "kind": "language",
+    "tag": "english",
+    "level": "working",
+    "lines": [
+     "p1.25"
+    ]
+   }
+  ],
+  "instruction_lines": [],
+  "short_line": "Branch Director at a retail commercial bank since 2022; 7 years in branch management, sales targets, team lead"
+ },
+ "usage": {
+  "input_tokens": 797,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5252,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 745,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "run": "fit-r005-real-fit.v4-20261205T020900"
+}

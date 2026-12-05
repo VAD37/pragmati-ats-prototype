@@ -1,0 +1,8 @@
+[NAME]
+Data Engineer
+Email: [EMAIL]
+EXPERIENCE
+2022 - Present
+Data Engineer - [EMPLOYER]
+SKILLS
+Python, SQL

@@ -1,0 +1,108 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G03",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 3082,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1308,
+  "output_tokens_details": {
+   "thinking_tokens": 633
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "met",
+    "lines": [
+     "p1.13",
+     "p1.14"
+    ],
+    "why": "Frontend developer role since 11/2023, about 37 months to today.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "met",
+    "lines": [
+     "p1.17"
+    ],
+    "why": "Built single-page apps in React with hooks.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "met",
+    "lines": [
+     "p1.16"
+    ],
+    "why": "Wrote TypeScript for UI code and shared types.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "likely",
+    "lines": [
+     "p1.16",
+     "p1.17",
+     "p1.18"
+    ],
+    "why": "Shipped React and Next.js UI pages; CSS is part of that work, though not named.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.25"
+    ],
+    "why": "English working proficiency, TOEIC 640.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "not_found",
+    "lines": [],
+    "why": "No testing tools or UI test work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.18"
+    ],
+    "why": "Shipped server-rendered pages with Next.js.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No accessibility work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No GraphQL work shown; REST course is not GraphQL.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Three years of frontend work in React, TypeScript and Next.js, with working English. Meets all must-haves, with CSS likely from the same UI work.",
+  "missing": "Not stated, likely: modern CSS. Not found: UI testing, accessibility and GraphQL (all optional). Current learning is REST, not yet used in a project.",
+  "ask": "Ask them to describe recent CSS layout work (grid, flexbox, responsive design) to confirm. Ask about unit or component testing experience and whether they have worked with GraphQL or accessibility standards."
+ }
+}

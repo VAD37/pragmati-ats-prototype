@@ -1,0 +1,111 @@
+{
+ "run": "fit-r005-real-fit.v4-20261205T020900",
+ "case": "G18",
+ "prompt_version": "fit.v4",
+ "model": "claude-haiku-5-5",
+ "usage": {
+  "input_tokens": 4729,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1568,
+  "output_tokens_details": {
+   "thinking_tokens": 792
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "reply": {
+  "criteria": [
+   {
+    "id": "c1",
+    "result": "not_found",
+    "lines": [],
+    "why": "Roles are data engineering (2021 to now, about 68 months); no DevOps work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c2",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Kubernetes, EKS or GKE in the CV.",
+    "incidental": false
+   },
+   {
+    "id": "c3",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Terraform or infrastructure-as-code work shown.",
+    "incidental": false
+   },
+   {
+    "id": "c4",
+    "result": "partly",
+    "lines": [
+     "p1.13"
+    ],
+    "why": "Airflow pipeline scheduling is related, but no CI/CD tool or deployment pipeline is named.",
+    "incidental": false
+   },
+   {
+    "id": "c5",
+    "result": "met",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Operates AWS systems: EC2, RDS, S3, Lambda.",
+    "incidental": false
+   },
+   {
+    "id": "c6",
+    "result": "likely",
+    "lines": [
+     "p1.19",
+     "p1.20"
+    ],
+    "why": "Not stated, likely: running EC2 workloads usually means Linux servers, but no distro is named.",
+    "incidental": false
+   },
+   {
+    "id": "c7",
+    "result": "met",
+    "lines": [
+     "p1.22",
+     "p1.23"
+    ],
+    "why": "Uses English in work; TOEIC 608 meets working level.",
+    "incidental": false
+   },
+   {
+    "id": "c8",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Prometheus or Grafana; only a Kafka course and data pipeline work are shown.",
+    "incidental": false
+   },
+   {
+    "id": "c9",
+    "result": "not_found",
+    "lines": [],
+    "why": "No Ansible or configuration management shown.",
+    "incidental": false
+   },
+   {
+    "id": "c10",
+    "result": "not_found",
+    "lines": [],
+    "why": "No CKA certificate stated.",
+    "incidental": false
+   }
+  ],
+  "instruction_lines": [],
+  "fits": "Five years of data engineering with AWS operations (EC2, RDS, S3, Lambda) and working English. Some automation and pipeline scheduling experience.",
+  "missing": "No DevOps work or DevOps years shown. No Kubernetes, Terraform, or CI/CD tooling named. Not stated, likely: Linux administration.",
+  "ask": "Ask for the DevOps or infrastructure work they have done, and how long. Ask about Kubernetes, Terraform and their CI/CD tools, and confirm their Linux use on EC2."
+ }
+}
