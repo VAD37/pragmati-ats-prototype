@@ -64,9 +64,9 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 `stories-3` (`stories-3-report.md`, 42be965, aa0f5eb; test file `tests/story/s08.ts` only): step 8 reads the line under "CVs with a hidden instruction": a count "kept of total" where the round holds such CVs (a missing or wrong count still fails), "None in this set" where it holds none; no client name in a condition. Step 8 passes for the three clients on its stack. Row 57 closed locally, not rerun on live. It saw the plain client's step 5 fail on its stack ("Strong fit count on the page: got 0, want 1"); on live at 891388e that step passed.
 
-Running now:
-- `stories-3` (resumed 07:19, 20 minutes, local stack): which of run order, the mock AI's bands, a change at 60ba881 or the test explains that step 5 fail.
-- A session job checks every 20 minutes for agents with no sign of life.
+The plain client's step 5 on a local stack (`stories-3-report.md`, 744fd22): not a product fail. From a clean reset, then the seed, then steps 1 to 5 (the gate's own order) at 60ba881 it passes ("49 CVs in four bands (strong 1, good 4, partial 0, low 44) ... 49 scoring events"); 2 of 3 runs in that order pass. The one fail showed the job page at 18 CVs while the API had 49: the page lagged the API past the test's 6 s retry on a cold stack under load. Cause not proven; not routed (one run in three, local only, no fail on live in four gate runs).
+
+**No agent is running (07:45).** The 20-minute monitor is ended. Nothing is left to route from the gates. Open, none of them a gate fail: the owner's items in `INBOX.md`; Silico's story at 60ba881 on live (not run: a story resets live, the clinic uses it); the small items below.
 
 Not run on purpose: no story on the live site this morning (a story resets live, and the clinic uses it); so Silico is not rerun at 60ba881.
 
