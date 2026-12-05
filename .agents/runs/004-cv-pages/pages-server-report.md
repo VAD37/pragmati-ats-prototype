@@ -5,7 +5,7 @@
 
 ## What the owner can click (stack `pages-server`, http://localhost:8090, AI mock, left running)
 - Sign in: "Open Carbon" (u_cb_recruiter). Jobs > Payment Operations Specialist > any CV > "Read the CV": Original file / Identity hidden / Text as read.
-- Reviewer: the link and password are in the hand-back (made last, anonymous level). Open it in a private window, type the password, open a person: the CV pages with identity hidden.
+- Reviewer: http://localhost:8090/r/#6a399zugc7 , password rv4fyBh4eyv9 (anonymous level, Payment Operations Specialist, 5 people, ends 8 Dec 09:21). Open it in a private window, type the password, open a person: the CV pages with identity hidden.
 
 ## Built
 - `GET /api/cvs/{id}/pages/{n}?view=original|masked` (PNG, rendered on request in a child process). `page_view` in `GET /api/cvs/{id}`.
@@ -35,15 +35,16 @@
 ## Tests (8090 build of the review fixes)
 - pytest: 254 pass (test_pageview.py 13).
 - SQL tests (throwaway `pages-server-dbtest`): 463 pass, 0 fail.
-- API: step05-cv-pages PASS (carbon 11 pages ready, silico 8, 0 withheld; ready = PNG, withheld = 403). run-all: see hand-back.
+- API: run-all against 8090: all 38 passed (step05-cv-pages: carbon 11 pages ready, silico 8, 0 withheld; ready = PNG, withheld = 403).
 - health.ts --fast --staged (pre-commit): pass. Full health.ts rows 2, 4, 5, 6 were FAIL before the fixes, partly from other builders' open work in the same tree; my files: ruff format clean, my suppressions removed; pyright still reports 2 errors in screening.py that are in HEAD already (type_name, make_tag).
-- Seeded guest pages on 8090: anonymous 10 ready, masked 22 ready, 0 withheld.
+- Guest pages on 8090 after the seed, run-all and the walk: anonymous 36 ready, masked 39 ready, 0 withheld; guest_pages work 662 done, 0 failed.
 
 ## Browser walk (headless Chromium on 8090)
 - `.agents/local/pages/real-1-recruiter-original.png`: Read the CV > Original file, page 1 of 3, name, phone, email, ID shown.
 - `real-2-recruiter-identity-hidden.png`: Identity hidden: [NAME], [PHONE], [EMAIL], [ADDRESS], [ID], [BIRTH DATE] grey boxes; employers stay (AI level).
 - `real-3-recruiter-links.png`: the anonymous link sent, Waiting.
-- `real-4-reviewer-pages.png`: the reviewer's person page with the CV pages at the anonymous level.
+- `real-4a-reviewer-list.png`: the reviewer's list, "You see: Anonymous".
+- `real-4-reviewer-pages.png`: Person 1, "CV, identity hidden", page 1 of 2: [NAME], [PHONE], [EMAIL], [ADDRESS], [ID], [BIRTH DATE], [PAY], [EMPLOYER] grey boxes; no photo.
 
 ## Decisions
 - r_jobs has no right on `shared_views` or `guest_pages`: SECURITY DEFINER functions check the view's `created_at`.
