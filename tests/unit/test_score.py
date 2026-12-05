@@ -36,13 +36,22 @@ def results(res: dict) -> list[str]:
 def test_every_must_met_and_no_nice_to_have_is_strong() -> None:
     res = scoring.score([crit("c1", "java"), crit("c2", "aws")], [], [fact("java"), fact("aws")], TL, ALL, today=TODAY)
     assert res["band"] == "strong" and results(res) == ["met", "met"]
-    assert res["missing_musts"] == 0 and res["open"] == [] and res["rule_version"] == "score.v1"
+    assert res["missing_musts"] == 0 and res["open"] == [] and res["rule_version"] == "score.v2"
 
 
-def test_a_must_not_found_is_low_whatever_else_is_met() -> None:
-    cs = [crit("c1", "java"), crit("c2", "aws"), crit("c3", "docker", must=False)]
+def test_a_core_must_not_found_is_low_whatever_else_is_met() -> None:
+    # score.v2: only a core must-have (years, field, licence, language) not found gives Low
+    cs = [crit("c1", "java"), crit("c2", "backend", kind="field"), crit("c3", "docker", must=False)]
     res = scoring.score(cs, [], [fact("java"), fact("docker")], TL, ALL, today=TODAY)
     assert res["band"] == "low" and results(res) == ["met", "not_found", "met"]
+    assert res["missing_musts"] == 1
+
+
+def test_a_tool_must_not_found_is_partial() -> None:
+    # score.v2 (was Low under score.v1): a tool must-have not found and not likely
+    cs = [crit("c1", "java"), crit("c2", "aws"), crit("c3", "docker", must=False)]
+    res = scoring.score(cs, [], [fact("java"), fact("docker")], TL, ALL, today=TODAY)
+    assert res["band"] == "partial" and results(res) == ["met", "not_found", "met"]
     assert res["missing_musts"] == 1
 
 
@@ -53,8 +62,8 @@ def test_a_must_partly_met_is_partial() -> None:
 
 
 def test_not_found_wins_over_partly() -> None:
-    res = scoring.score([crit("c1", "java"), crit("c2", "aws")], [], [fact("java", level="partial")], TL, ALL,
-                        today=TODAY)
+    res = scoring.score([crit("c1", "java"), crit("c2", "backend", kind="field")], [], [fact("java", level="partial")],
+                        TL, ALL, today=TODAY)
     assert res["band"] == "low"
 
 
@@ -95,7 +104,7 @@ def test_a_judge_answer_is_used_when_the_read_found_nothing() -> None:
     assert results(res) == ["met"] and res["verdicts"][0]["reason"] == "judge"
     assert res["verdicts"][0]["lines"] == ["p2.03"]
     no = scoring.score([crit("c1", "aws")], [], [{**judged, "judged": "not_found"}], TL, set(), today=TODAY)
-    assert results(no) == ["not_found"] and no["band"] == "low"
+    assert results(no) == ["not_found"] and no["band"] == "partial"  # a tool must-have: Partial under score.v2
 
 
 def test_years_are_counted_from_the_roles_not_asked_of_the_ai() -> None:

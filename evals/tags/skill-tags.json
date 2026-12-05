@@ -1149,7 +1149,9 @@
      "counter service",
      "dịch vụ quầy"
     ],
-    "implies": []
+    "implies": [
+     "cash-handling"
+    ]
    },
    {
     "id": "terraform",

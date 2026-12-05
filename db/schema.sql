@@ -505,7 +505,7 @@ CREATE TABLE verdicts (
   job_id          uuid NOT NULL,
   cv_id           uuid NOT NULL,
   person_id       uuid NOT NULL,
-  result          text NOT NULL CHECK (result IN ('met','partly','not_found','not_checked')),
+  result          text NOT NULL CHECK (result IN ('met','likely','partly','not_found','not_checked')),
   lines           text[] NOT NULL DEFAULT '{}',
   reason          text,
   fact_ids        uuid[] NOT NULL DEFAULT '{}',

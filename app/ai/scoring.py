@@ -5,7 +5,8 @@ Pure: the same facts, roles, criteria and tag list always give the same results,
     result = score(criteria, roles, facts, tl, read_tags, nice_half=0.5, today=date(2026, 12, 4))
     result["band"]          strong | good | partial | low | None (None: a must-have is not checked yet)
     result["order_key"]     numbers; sort descending inside a band, then by upload time
-    result["verdicts"]      per criterion: id, result (met, partly, not_found, not_checked), lines, reason, fact_ids
+    result["verdicts"]      per criterion: id, result (met, likely, partly, not_found, not_checked), lines, reason, fact_ids
+                            (likely: reason "likely:<family tag>:<years>", plus "via" and "years"; rule score.v2)
     result["open"]          criterion ids with no stored answer: what an ai_judge call would ask
 
 `load(cur, cv_id, job_id)` reads the inputs as r_jobs or r_ai (both may read criteria, facts, cv_roles, cv_reads,
@@ -13,13 +14,40 @@ skill_tags; nice_half comes from job_nice_half(), 0.5 when the job sets none).
 """
 from __future__ import annotations
 
+import json
 import math
 from datetime import date
+from pathlib import Path
 
 from app.ai import dates
 from app.ai.tags import TagList
 
-RULE_VERSION = "score.v1"
+RULE_VERSION = "score.v2"
+TOOL_KINDS = ("skill",)          # a tool must-have not found gives Partial; core (years, field, licence, language) gives Low
+NEED_YEARS_DEFAULT = 2.0         # years of a family tool behind `likely` when the job sets no years must-have
+
+
+def _families() -> list[set[str]]:
+    data = json.loads((Path(__file__).with_name("families.json")).read_text(encoding="utf-8"))
+    return [set(f) for f in data.get("families") or []]
+
+
+FAMILIES = _families()
+
+
+def family(tags: set[str]) -> set[str]:
+    """Tags of the same family as any of these (families.json), the tags themselves left out."""
+    out: set[str] = set()
+    for f in FAMILIES:
+        if f & tags:
+            out |= f
+    return out - tags
+
+
+def need_years(criteria: list[dict]) -> float:
+    ys = [_num(c.get("level")) for c in criteria if c.get("must") and c.get("kind") == "years"]
+    ys = [y for y in ys if y > 0]
+    return max(ys) if ys else NEED_YEARS_DEFAULT
 LANG_RANK = {"basic": 1, "working": 2, "fluent": 3, "native": 4}
 BANDS = ("strong", "good", "partial", "low")
 
@@ -31,7 +59,8 @@ def _num(level) -> float:
         return 0.0
 
 
-def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str], today: date) -> dict:
+def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str], today: date,
+            years_needed: float = NEED_YEARS_DEFAULT) -> dict:
     S = {c["tag"], *(c.get("any_of") or [])}
     S.discard("")
 
@@ -102,18 +131,49 @@ def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tag
         return out("partly", "fact_partial" if partial else "judge", partial or jp)
     if judged:
         return out("not_found", "judge", judged)
+    if kind in TOOL_KINDS and c.get("must"):
+        lk = _likely(c, S, roles, today, years_needed, out)
+        if lk:
+            return lk
     return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
 
 
-def band_of(criteria: list[dict], verdicts: list[dict], nice_half: float) -> str | None:
-    musts = [v for c, v in zip(criteria, verdicts) if c.get("must")]
-    nices = [v for c, v in zip(criteria, verdicts) if not c.get("must")]
-    if any(v["result"] == "not_found" for v in musts):
-        return "low"
-    if any(v["result"] == "partly" for v in musts):
-        return "partial"
-    if any(v["result"] == "not_checked" for v in musts):
+def _likely(c: dict, S: set[str], roles: list[dict], today: date, years_needed: float, out) -> dict | None:
+    """`likely`: the tool is not named, but roles of the CV used a tool of its family for the years needed.
+    Only roles count (work done), never a skills list. Reason: likely:<family tag>:<years>."""
+    fam = family(S)
+    if not fam:
         return None
+    spans, used, via = [], [], []
+    for r in roles:
+        hit = [t for t in r.get("tags") or [] if t in fam]
+        if hit:
+            spans.append((r.get("start") or r.get("start_ym"), r.get("end") or r.get("end_ym")))
+            used.append({"id": r.get("id"), "lines": (r.get("lines") or [])[:1]})
+            via += [t for t in hit if t not in via]
+    y = dates.months(spans, today) / 12 if spans else 0.0
+    if not via or y < years_needed:
+        return None
+    res = out("likely", f"likely:{via[0]}:{y:.1f}", used)
+    res["fact_ids"] = []
+    res["years"] = round(y, 2)
+    res["via"] = via[0]
+    return res
+
+
+def band_of(criteria: list[dict], verdicts: list[dict], nice_half: float) -> str | None:
+    """score.v2: a core must-have not found: Low. A must-have partly met, or a tool must-have not found: Partial.
+    A must-have not checked: None. A must-have `likely`: Good at best (confirm in an interview)."""
+    musts = [(c, v) for c, v in zip(criteria, verdicts) if c.get("must")]
+    nices = [v for c, v in zip(criteria, verdicts) if not c.get("must")]
+    if any(v["result"] == "not_found" and c.get("kind") not in TOOL_KINDS for c, v in musts):
+        return "low"
+    if any(v["result"] == "partly" or (v["result"] == "not_found" and c.get("kind") in TOOL_KINDS) for c, v in musts):
+        return "partial"
+    if any(v["result"] == "not_checked" for _, v in musts):
+        return None
+    if any(v["result"] == "likely" for _, v in musts):
+        return "good"
     if not nices:
         return "strong"
     met = sum(1 for v in nices if v["result"] == "met")
@@ -123,10 +183,12 @@ def band_of(criteria: list[dict], verdicts: list[dict], nice_half: float) -> str
 def score(criteria: list[dict], roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str],
           nice_half: float = 0.5, today: date | None = None) -> dict:
     today = today or date.today()
-    vs = [verdict(c, roles, facts, tl, read_tags, today) for c in criteria]
+    yn = need_years(criteria)
+    vs = [verdict(c, roles, facts, tl, read_tags, today, yn) for c in criteria]
     band = band_of(criteria, vs, nice_half)
     nice_met = sum(1 for c, v in zip(criteria, vs) if not c.get("must") and v["result"] == "met")
-    musts_partly = sum(1 for c, v in zip(criteria, vs) if c.get("must") and v["result"] == "partly")
+    musts_partly = sum(1 for c, v in zip(criteria, vs) if c.get("must") and (
+        v["result"] in ("partly", "likely") or (v["result"] == "not_found" and c.get("kind") in TOOL_KINDS)))
     over = sum(min(max(v.get("years", 0) - _num(c.get("level")), 0), 5)
                for c, v in zip(criteria, vs) if c["kind"] == "years")
     not_checked = sum(1 for v in vs if v["result"] == "not_checked")

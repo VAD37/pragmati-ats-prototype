@@ -53,6 +53,9 @@
     "giao dịch viên",
     "counter service",
     "dịch vụ quầy"
+   ],
+   "implies": [
+    "cash-handling"
    ]
   },
   "cash-handling": {

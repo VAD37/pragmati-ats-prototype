@@ -111,7 +111,7 @@ INSERT INTO skill_tags (client_id, list_version, tag_id, kind, names, implies) V
   (md5('client:carbon')::uuid, 1, 'stress-testing', 'skill', ARRAY['Stress testing','kiểm tra sức chịu đựng','stress tests','sức chịu đựng']::text[], '{}'::text[]),
   (md5('client:carbon')::uuid, 1, 'tableau', 'skill', ARRAY['Tableau']::text[], '{}'::text[]),
   (md5('client:carbon')::uuid, 1, 'team-lead', 'skill', ARRAY['Team lead','led a team','trưởng nhóm','managed a team','Led and coached','coached a team','dẫn dắt','huấn luyện nhóm','led a team of']::text[], '{}'::text[]),
-  (md5('client:carbon')::uuid, 1, 'teller', 'skill', ARRAY['teller','giao dịch viên','counter service','dịch vụ quầy']::text[], '{}'::text[]),
+  (md5('client:carbon')::uuid, 1, 'teller', 'skill', ARRAY['teller','giao dịch viên','counter service','dịch vụ quầy']::text[], ARRAY['cash-handling']::text[]),
   (md5('client:carbon')::uuid, 1, 'terraform', 'skill', ARRAY['Terraform']::text[], '{}'::text[]),
   (md5('client:carbon')::uuid, 1, 'test-automation', 'skill', ARRAY['Test automation','automated testing','kiểm thử tự động','automation test']::text[], '{}'::text[]),
   (md5('client:carbon')::uuid, 1, 'test-management', 'skill', ARRAY['Test management','test planning','quản lý kiểm thử','test strategy']::text[], '{}'::text[]),

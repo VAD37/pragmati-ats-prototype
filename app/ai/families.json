@@ -1,0 +1,15 @@
+{
+ "note": "Tool families for rule score.v2 (round 005, stage 2a): tags that do the same job. A must-have tool the CV does not name is `likely` when a role of the CV used a tag of the same family for the job's required years (2 when the job sets none). Tag ids of any client's list; an id a list lacks is ignored. Agent-set, from .agents/runs/005-ai-fit/ideas-criteria.md; edit freely.",
+ "families": [
+  ["react", "vue", "angular", "svelte"],
+  ["golang", "java", "kotlin", "csharp", "python", "nodejs"],
+  ["postgresql", "mysql", "oracle-db", "sql-server", "sql"],
+  ["terraform", "tf", "pulumi", "cloudformation"],
+  ["aws", "gcp", "azure"],
+  ["airflow", "dagster", "prefect"],
+  ["playwright", "cypress", "selenium"],
+  ["power-bi", "tableau"],
+  ["kafka", "rabbitmq"],
+  ["fastapi", "django", "spring"]
+ ]
+}
