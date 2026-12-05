@@ -60,7 +60,7 @@ def _num(level) -> float:
 
 
 def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tags: set[str], today: date,
-            years_needed: float = NEED_YEARS_DEFAULT) -> dict:
+            years_needed: float = NEED_YEARS_DEFAULT, work_years: float | None = None) -> dict:
     S = {c["tag"], *(c.get("any_of") or [])}
     S.discard("")
 
@@ -132,15 +132,24 @@ def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tag
     if judged:
         return out("not_found", "judge", judged)
     if kind in TOOL_KINDS and c.get("must"):
-        lk = _likely(c, S, roles, today, years_needed, out)
+        lk = _likely(c, S, roles, read_found_family(facts, S), today, years_needed, work_years, out)
         if lk:
             return lk
     return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
 
 
-def _likely(c: dict, S: set[str], roles: list[dict], today: date, years_needed: float, out) -> dict | None:
-    """`likely`: the tool is not named, but roles of the CV used a tool of its family for the years needed.
-    Only roles count (work done), never a skills list. Reason: likely:<family tag>:<years>."""
+def read_found_family(facts: list[dict], S: set[str]) -> list[dict]:
+    fam = family(S)
+    return [f for f in facts if f.get("source", "read") == "read" and f.get("status", "found") == "found"
+            and (f.get("level") or "") != "partial" and f["tag"] in fam]
+
+
+def _likely(c: dict, S: set[str], roles: list[dict], fam_facts: list[dict], today: date, years_needed: float,
+            work_years: float | None, out) -> dict | None:
+    """`likely`: the tool is not named, but the CV shows a tool of its family behind real work:
+    (a) roles that used the family tool for the years needed, or
+    (b) the family tool named in the CV and the job's years must-have met (the kind of work done for those years).
+    A tool named with no years of the work behind it is never likely. Reason: likely:<family tag>:<years>."""
     fam = family(S)
     if not fam:
         return None
@@ -153,7 +162,9 @@ def _likely(c: dict, S: set[str], roles: list[dict], today: date, years_needed: 
             via += [t for t in hit if t not in via]
     y = dates.months(spans, today) / 12 if spans else 0.0
     if not via or y < years_needed:
-        return None
+        if not fam_facts or work_years is None or work_years < years_needed:
+            return None
+        via, y, used = [fam_facts[0]["tag"]], work_years, fam_facts[:1]
     res = out("likely", f"likely:{via[0]}:{y:.1f}", used)
     res["fact_ids"] = []
     res["years"] = round(y, 2)
@@ -184,7 +195,9 @@ def score(criteria: list[dict], roles: list[dict], facts: list[dict], tl: TagLis
           nice_half: float = 0.5, today: date | None = None) -> dict:
     today = today or date.today()
     yn = need_years(criteria)
-    vs = [verdict(c, roles, facts, tl, read_tags, today, yn) for c in criteria]
+    yv = [verdict(c, roles, facts, tl, read_tags, today) for c in criteria if c.get("must") and c["kind"] == "years"]
+    work = min((v.get("years", 0.0) for v in yv), default=None) if yv and all(v["result"] == "met" for v in yv) else None
+    vs = [verdict(c, roles, facts, tl, read_tags, today, yn, work) for c in criteria]
     band = band_of(criteria, vs, nice_half)
     nice_met = sum(1 for c, v in zip(criteria, vs) if not c.get("must") and v["result"] == "met")
     musts_partly = sum(1 for c, v in zip(criteria, vs) if c.get("must") and (

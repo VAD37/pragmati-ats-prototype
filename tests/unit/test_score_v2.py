@@ -82,16 +82,30 @@ def test_likely_caps_the_band_at_good_even_with_every_nice_to_have() -> None:
 
 
 def test_family_years_below_the_job_years_is_not_likely() -> None:
-    roles = [role("r1", "2018-01", None, ["frontend", "typescript", "css"]), role("r2", "2025-06", None, ["vue"])]
+    roles = [role("r1", "2025-01", None, ["frontend", "typescript", "css"]), role("r2", "2025-06", None, ["vue"])]
     res = run(REACT_JOB, roles, SI014_FACTS)
     assert by_id(res)["c2"]["result"] == "not_found" and res["band"] == "partial"
 
 
 def test_keyword_only_skills_list_is_not_likely() -> None:
-    # names Vue in a skills list, no role used it: React stays not found
-    roles = [role("r1", "2017-01", None, ["frontend", "typescript", "css"])]
+    # names Vue, TypeScript and CSS in a skills list, no frontend work behind them: React stays not found, Low
+    roles = [role("r1", "2017-01", None, ["backend", "java"])]
     res = run(REACT_JOB, roles, SI014_FACTS)
-    assert by_id(res)["c2"]["result"] == "not_found"
+    assert by_id(res)["c2"]["result"] == "not_found" and res["band"] == "low"
+
+
+def test_family_named_in_the_summary_with_the_years_of_work_is_likely() -> None:
+    # si-014 as the product reads it: roles tagged frontend only, Vue on a summary line (p1.10)
+    roles = [role("r1", "2018-05", "2019-12", ["frontend"]), role("r2", "2019-12", None, ["frontend"])]
+    res = run(REACT_JOB, roles, SI014_FACTS)
+    v = by_id(res)["c2"]
+    assert v["result"] == "likely" and v["via"] == "vue" and v["lines"] == ["p1.05"] and res["band"] == "good"
+
+
+def test_no_family_tool_named_stays_partial() -> None:
+    facts = [f for f in SI014_FACTS if f["tag"] != "vue"]
+    res = run(REACT_JOB, [role("r1", "2018-05", None, ["frontend", "typescript", "css"])], facts)
+    assert by_id(res)["c2"]["result"] == "not_found" and res["band"] == "partial"
 
 
 def test_another_profession_stays_low() -> None:
@@ -148,17 +162,17 @@ def test_golden_cases_banded_by_their_labels() -> None:
         labels = case.get("labels") or []
         if not labels:
             continue
-        cs = [{"id": str(i), "must": l["must"], "kind": l["kind"], "tag": l["tag"]} for i, l in enumerate(labels)]
-        vs = [{"id": str(i), "result": l["expected"]} for i, l in enumerate(labels)]
+        cs = [{"id": str(i), "must": lab["must"], "kind": lab["kind"], "tag": lab["tag"]} for i, lab in enumerate(labels)]
+        vs = [{"id": str(i), "result": lab["expected"]} for i, lab in enumerate(labels)]
         got = scoring.band_of(cs, vs, 0.5)
         exp = case["expected_band"]
-        core_missing = any(l["must"] and l["expected"] == "not_found" and l["kind"] not in scoring.TOOL_KINDS
-                           for l in labels)
+        core_missing = any(lab["must"] and lab["expected"] == "not_found" and lab["kind"] not in scoring.TOOL_KINDS
+                           for lab in labels)
         if exp == "low" and not core_missing and got == "partial":
             tool_only.append(case["id"])
             continue
-        if any(l.get("incidental") or (l["expected"] == "likely" and l["kind"] in ("years", "language", "certificate"))
-               for l in labels):  # incidental: the fit call's, not in stage 2a
+        if any(lab.get("incidental") or (lab["expected"] == "likely" and lab["kind"] in ("years", "language", "certificate"))
+               for lab in labels):  # incidental: the fit call's, not in stage 2a
             continue
         checked += 1
         assert got == exp or (exp in ("good", "strong") and got in ("good", "strong")), (case["id"], exp, got)
