@@ -66,7 +66,7 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 The plain client's step 5 on a local stack (`stories-3-report.md`, 744fd22): not a product fail. From a clean reset, then the seed, then steps 1 to 5 (the gate's own order) at 60ba881 it passes ("49 CVs in four bands (strong 1, good 4, partial 0, low 44) ... 49 scoring events"); 2 of 3 runs in that order pass. The one fail showed the job page at 18 CVs while the API had 49: the page lagged the API past the test's 6 s retry on a cold stack under load. Cause not proven; not routed (one run in three, local only, no fail on live in four gate runs).
 
-**No agent is running (07:45).** The 20-minute monitor is ended. Nothing is left to route from the gates. Open, none of them a gate fail: the owner's items in `INBOX.md`; Silico's story at 60ba881 on live (not run: a story resets live, the clinic uses it); the small items below.
+**No agent is running (07:26).** The 20-minute monitor is ended. Nothing is left to route from the gates. Open, none of them a gate fail: the owner's items in `INBOX.md`; Silico's story at 60ba881 on live (not run: a story resets live, the clinic uses it); the small items below.
 
 Not run on purpose: no story on the live site this morning (a story resets live, and the clinic uses it); so Silico is not rerun at 60ba881.
 
