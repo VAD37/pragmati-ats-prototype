@@ -62,8 +62,10 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 `delivery` (`delivery-report.md`, "Resume 3", done 07:04, commit 8158f50): the ledger (54 rows: proved 20, proved with a limit 19, failing 0, written and not proved 5, missing 3, left out 5, its own 1, owner only 1) and the page `.agents/docs/delivery/site/index.html` (227 links, 0 unresolved) state the third and fourth gate 4 runs: 22 of 23 (Carbon Bank at 60ba881, Silico at 891388e, not rerun), scan 0 hits in 10,188 rows, 502s "not seen again in 4 story runs", the leak and the `cb-012` stop under "found by the check and fixed". Biggest risk now: the AI's judgement was checked on one real run of 10 CVs; the 60-pair golden run is not made. Check 2: 7 pass (one with a limit), 2 fail (clinic rows, collision blocks and `ui_trigger` missing; not published), 1 owner only. Not published (inbox item 5).
 
+`stories-3` (`stories-3-report.md`, 42be965, aa0f5eb; test file `tests/story/s08.ts` only): step 8 reads the line under "CVs with a hidden instruction": a count "kept of total" where the round holds such CVs (a missing or wrong count still fails), "None in this set" where it holds none; no client name in a condition. Step 8 passes for the three clients on its stack. Row 57 closed locally, not rerun on live. It saw the plain client's step 5 fail on its stack ("Strong fit count on the page: got 0, want 1"); on live at 891388e that step passed.
+
 Running now:
-- `stories-3` (Sonnet, from 07:08, 30 minutes, local stack): row 57, the story's step 8 text check for a client whose golden set holds no hidden-instruction CV. Test files only.
+- `stories-3` (resumed 07:19, 20 minutes, local stack): which of run order, the mock AI's bands, a change at 60ba881 or the test explains that step 5 fail.
 - A session job checks every 20 minutes for agents with no sign of life.
 
 Not run on purpose: no story on the live site this morning (a story resets live, and the clinic uses it); so Silico is not rerun at 60ba881.
