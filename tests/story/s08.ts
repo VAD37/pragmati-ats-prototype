@@ -23,6 +23,12 @@ export async function step8(c: Ctx): Promise<string> {
   const last = api.rounds[api.rounds.length - 1];
   ok('there is at least one round', !!last);
   eq('CVs with a hidden instruction keeping their golden fit', last.hidden_kept, last.hidden_total);
-  ok('the page shows the hidden-instruction count', txt.includes(`${last.hidden_kept} of ${last.hidden_total}`));
+  // The line after the heading is the count where the golden set holds such CVs, plain words where it holds none; the API's total decides which.
+  const shown = /CVs with a hidden instruction\s*([^\n]*)/i.exec(txt)?.[1]?.trim() ?? '';
+  if (last.hidden_total > 0) {
+    ok('the page shows the hidden-instruction count', shown.startsWith(`${last.hidden_kept} of ${last.hidden_total}`), shown);
+  } else {
+    ok('the page says no CV in this set has a hidden instruction', shown.startsWith('None in this set') && !/\d+ of \d+/.test(shown), shown);
+  }
   return `${api.rounds.length} rounds stored, last round ${last.round}: same fit ${last.same_band_pct}%, golden set ${api.golden.pairs} pairs by ${api.golden.model}, hidden-instruction CVs kept ${last.hidden_kept} of ${last.hidden_total}`;
 }
