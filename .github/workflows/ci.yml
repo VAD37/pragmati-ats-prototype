@@ -1,6 +1,8 @@
 # CI on every push: code health (every row) and Python unit tests, SQL tests (with the third-client test), both images built
 # (the back-end image also makes the sample CV pool), and the API tests against the whole stack (mock AI, seeded through
 # the product's own routes).
+# A push that changes only docs (the rule of docs_only in deploy/deployer.sh) skips the heavy jobs; `live` still moves.
+# The API tests run as 4 shards, each on a stack of its own, on images built once with a layer cache.
 # When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
 # once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
 name: ci
@@ -11,8 +13,36 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch makes the older run pointless; main is never cancelled (its live job must see every commit).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
+  # Is this push docs only? Same rule as docs_only in deploy/deployer.sh: every changed path under .agents/, docs/ or
+  # sources/ or ending .md, and none under evals/prompts/. Unknown range (new branch, forced push, manual run): not docs only.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.rule.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: rule
+        run: |
+          docs_only=false
+          before='${{ github.event.before }}'
+          if [ "${{ github.event_name }}" = push ] && [ -n "$before" ] && ! echo "$before" | grep -qE '^0+$' && git cat-file -e "$before^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$before" "$GITHUB_SHA")
+            if [ -n "$changed" ] && ! echo "$changed" | grep -q '^evals/prompts/' && ! echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
+            echo "$changed"
+          fi
+          echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
+
   health:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -38,6 +68,8 @@ jobs:
         run: uv run --frozen pytest
 
   sql:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -56,21 +88,43 @@ jobs:
           echo "SQL: ${pass} pass (${third} of them third-client), ${fails} fail"
           [ "$pass" -gt 0 ] && [ "$third" -gt 0 ] && [ "$fails" -eq 0 ]
 
+  # Both images, built once with a layer cache in the Actions cache (the api shards read it, this job writes it).
   image:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
       - name: Build the back-end image (Dockerfile, with the hashed Python lock and the sample CV pool)
-        run: docker build -t pragmati-app:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: pragmati-app:ci
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,scope=app,mode=max
       - name: Build the proxy image with the web build (deploy/proxy.Dockerfile)
-        run: docker build -f deploy/proxy.Dockerfile -t pragmati-proxy:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/proxy.Dockerfile
+          tags: pragmati-proxy:ci
+          cache-from: type=gha,scope=proxy
+          cache-to: type=gha,scope=proxy,mode=max
 
   # The API tests, against the stack as compose.yml starts it: no .env, local-only defaults, the mock AI.
-  # The web build is skipped here (job image builds it); the tests call /api only.
+  # 4 shards of tests/api/run-all.mjs (--shard i/4), each on its own stack. The web build is skipped here (job image
+  # builds it); the tests call /api only.
   api:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       AI_MODE: mock
       WEB_BUILD: skip
@@ -78,22 +132,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
-      - name: Build and start the whole stack (docker compose up, mock AI), wait for /api/health
+      - uses: docker/setup-buildx-action@v3
+      - name: Back-end image from the layer cache (what the image job wrote; a miss builds it)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: pragmati-app:local
+          load: true
+          cache-from: type=gha,scope=app
+      - name: Start the whole stack (docker compose up, mock AI), wait for /api/health
         run: |
-          docker compose -p pragmati-ci up --build -d
+          docker compose -p pragmati-ci build proxy
+          docker compose -p pragmati-ci up --no-build -d
           for i in $(seq 1 90); do curl -fsS http://localhost:8080/api/health >/dev/null 2>&1 && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
       - name: Seed the stack through the product's own routes (scripts/seed-demo.mjs)
         run: node scripts/seed-demo.mjs http://localhost:8080
-      - name: Run the API tests against the stack (tests/api/run-all.mjs)
-        run: node tests/api/run-all.mjs http://localhost:8080
+      - name: Run this shard of the API tests against the stack (tests/api/run-all.mjs)
+        run: node tests/api/run-all.mjs http://localhost:8080 --shard ${{ matrix.shard }}/4
       - name: Print the service logs (only when a step above failed)
         if: failure()
         run: docker compose -p pragmati-ci logs --tail 150 init api jobs ai mocks
 
   live:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [health, sql, image, api]
+    # Runs when nothing it needs failed; on a docs-only push the heavy jobs are skipped (not failed) and it still runs.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [changes, health, sql, image, api]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -105,6 +169,13 @@ jobs:
       - name: Move the live branch to this commit (fast-forward only)
         run: |
           if git fetch -q origin live 2>/dev/null; then
+            if [ '${{ needs.changes.outputs.docs_only }}' = true ]; then
+              # Checks were skipped for this push: live may only pick up docs, never a code commit that has not passed yet.
+              changed=$(git diff --name-only FETCH_HEAD "$GITHUB_SHA")
+              if echo "$changed" | grep -q '^evals/prompts/' || echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then
+                echo "docs-only push, but live..this commit holds code whose checks did not run here: live not moved (the run of that code commit moves it)"; exit 0
+              fi
+            fi
             if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then echo "live is already at or past $GITHUB_SHA"; exit 0; fi
             if ! git merge-base --is-ancestor FETCH_HEAD "$GITHUB_SHA"; then echo "live has commits main lacks: not moved"; exit 1; fi
           fi
