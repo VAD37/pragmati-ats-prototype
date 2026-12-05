@@ -1,34 +1,51 @@
-# pages-server report (stopped at 08:48 by the orchestrator's deadline; nothing pushed)
+# pages-server report (5 Dec, resumed; local commits only, nothing pushed)
 
-## State of git
-- Local commit 31e8702 "api.md: round 004 contract, CV pages routes" (only `.agents/docs/architecture/api.md`, section 8). Made before the stop order. NOT pushed: main is ahead of origin by 1. Any later push from this tree carries it.
-- Everything else uncommitted in the working tree. Backup: `.agents/local/pages/pages-server.patch` (diff of app, db, tests, scripts, .agents/docs), plus copies of the new files `pageview.py`, `render.py`, and `pages-server-api-md-commit.patch`.
-- No `pages-server` Docker stack was ever started (nothing to remove).
+## Git
+- 31e8702 api.md section 8 (contract). 6f948dc the whole server change ("schema changed"): render.py, pageview.py, screening.py, guest.py, share.py, intake.py, schema.sql, SQL tests, unit tests, API test step05-cv-pages.mjs, api.md, tables.md, events.md, index lines. Pre-commit hook passed. Not pushed.
 
-## Written (uncommitted)
-- `app/jobs/render.py` (new): child-only entry, `python -m app.jobs.render`; JSON spec line + PDF on stdin, JSON line + PNG on stdout. 110 dpi, width <= 1240 px. Redaction: images removed first (own pass, text kept), then held lines whole, then each span searched inside its PDF line box (fallback whole page), grey box with the mark; reports `missing`, `images_left`, re-read text.
-- `app/core/pageview.py` (new): `render` (child with empty env, 256 MB, 20 s, 2 at once per process), `spec`, `referee_names`, `withheld` (fail closed: not text, render failed, span not found, image left, U+FFFD, `share.left_over`, referee names), `pages_key`, `make_guest_pages` (the `guest_pages` work kind).
-- `app/core/ops/share.py`: `build_views` returns `created_at` and queues one `guest_pages` work row per view (payload cv_id, application_id, level, view_at, hidden).
-- `app/jobs/intake.py`: kind `guest_pages` registered.
-- `app/api/screening.py`: `page_view` in `GET /api/cvs/{id}`; `GET /api/cvs/{id}/pages/{n}` (original/masked, event on n=1 original, 403 page_withheld, 409, 422, 503 busy).
-- `db/schema.sql` (schema changed): table `guest_pages` (FK cascade to shared_views, cvs, persons; no grant, no policy), functions `_guest_view`, `guest_pages(token)`, `guest_page(token, n)` (r_guest), `guest_pages_start`, `guest_page_put` (r_jobs); event keys `share.pages_made`; `guest_pages` allowed in `work_add` for r_user.
+## What the owner can click (stack `pages-server`, http://localhost:8090, AI mock, left running)
+- Sign in: "Open Carbon" (u_cb_recruiter). Jobs > Payment Operations Specialist > any CV > "Read the CV": Original file / Identity hidden / Text as read.
+- Reviewer: the link and password are in the hand-back (made last, anonymous level). Open it in a private window, type the password, open a person: the CV pages with identity hidden.
 
-## Run and result
-- Fixture experiment (in-process, uv, no DB, `C:/Users/vad/AppData/Local/Temp/claude/s/213020623143/scratchpad/exp2.py`): 90 readable fixture PDFs, 256 pages, at anonymous, masked and AI levels: 255 ready, 1 withheld each (cb-020 page 2, not text). 0 withheld for a leak or a span not found.
-- Sample: `.agents/local/pages/exp-original.png`, `.agents/local/pages/exp-anon.png` (cb-003 page 1; name, phone, email, address, link, employers, referee replaced by marks).
-- `compileall` of the touched Python files: passes.
+## Built
+- `GET /api/cvs/{id}/pages/{n}?view=original|masked` (PNG, rendered on request in a child process). `page_view` in `GET /api/cvs/{id}`.
+- Guest pages: made by the jobs part when a view is made (work kind `guest_pages`), stored in `guest_pages` (no grant, no policy; r_guest reads them only through `guest_pages(token)` and `guest_page(token, n)`; r_jobs writes them only through `guest_view_cv`, `guest_pages_start`, `guest_page_put`). `GET /api/guest/people/{token}` adds `pages`; `GET /api/guest/people/{token}/pages/{n}`.
+- r_guest has no right on `cv_files` (SQL test 89).
 
-## Never run
-- pytest, SQL tests, `node tests/api/run-all.mjs`, `node tests/checks/health.ts`, the pre-commit hook on code, any Docker build. Schema not loaded once: the SQL may have errors.
+## Review 004: closed, by number
+- 1 (line over 1,000 chars): the re-read check reads whole lines; `long_lines` > 0 withholds (`long_line`). Test: crafted PDF, 1,000 invisible chars then an email.
+- 2 (text layer differs from the glyphs): at a level that hides the name, every page is withheld when the mask step has no `name`/`pattern` span (`name_not_in_text`); pages with `.Vn*`/`VNI-*` fonts withheld (`legacy_font`). Signed-in masked view checks the same. Tests: a CV whose stored name the text never shows; font names.
+- 3 (vector drawings): every masked or guest page first gets one full-page redaction (text NONE, images REMOVE, graphics REMOVE_IF_TOUCHED); `drawings_left` > 0 withholds. Pixel test: a black vector box is gone and the name's box is the grey fill.
+- 5: an empty span counts as missing (test).
+- 6: the CV comes from the view (`guest_view_cv`), never the payload.
+- 7: on the work row's last try a failure stores every page `withheld` (`not_made`); one view stops rendering at 120 s (rest `not_made`), inside the 180 s lease.
+- 8 in part: the signed-in route answers 503 busy at once (no 25 s wait). No per-user limit.
+- 9: `preexec_fn` dropped; render.py sets RLIMIT_AS itself in `main()` before PyMuPDF loads.
+- 11: `no_page` gives 404; no file bytes gives 409 no_page_view; "no file" has its own reason `no_file`.
+- 12: `pages_key` holds a hash of patterns.py, mask.py and pageview.py.
+- guest.py list: pages only through `guest_page` as r_guest; bytes only when ready and the PNG signature checks; `pages` in the same transaction as guest_person; n checked (1..1000) before the database.
 
-## Left
-- `app/api/guest.py`: `pages` in `GET /api/guest/people/{token}` and `GET /api/guest/people/{token}/pages/{n}` (409 page_pending, 403 page_withheld, 404).
-- Tests: `tests/unit/test_pageview.py`, `tests/api/stepNN-cv-pages.mjs` (+ run-all picks it up by name), SQL: r_guest refused on `guest_pages` and `cv_files`, `guest_pages` in the erase walk (`db/tests/40_erase.sql`, `00_setup.sql` row).
-- `tables.md`, `events.md` (`share.pages_made`), `app/jobs/CLAUDE.md` and `app/core/CLAUDE.md` index lines.
-- Own stack proof, the two PNGs from the real stack, then commit with "schema changed" and push when allowed.
+## Review 004: left
+- 4 (pattern-filled photo): narrowed by item 3's full-page redaction (images REMOVE); no pattern-fill test.
+- 8 rest: no per-user limit on the signed-in route.
+- 10: guest pages share the jobs part's 2 threads (no own thread or priority).
+- 13 in part: crafted tests for 1, 2, 3, 5 added; no shifted-ToUnicode PDF built (tested through the mask outcome instead), no outlined-name PDF, no rotated-page regression.
+- 14-17: web (pages-web's).
+
+## Tests (8090 build of the review fixes)
+- pytest: 254 pass (test_pageview.py 13).
+- SQL tests (throwaway `pages-server-dbtest`): 463 pass, 0 fail.
+- API: step05-cv-pages PASS (carbon 11 pages ready, silico 8, 0 withheld; ready = PNG, withheld = 403). run-all: see hand-back.
+- health.ts --fast --staged (pre-commit): pass. Full health.ts rows 2, 4, 5, 6 were FAIL before the fixes, partly from other builders' open work in the same tree; my files: ruff format clean, my suppressions removed; pyright still reports 2 errors in screening.py that are in HEAD already (type_name, make_tag).
+- Seeded guest pages on 8090: anonymous 10 ready, masked 22 ready, 0 withheld.
+
+## Browser walk (headless Chromium on 8090)
+- `.agents/local/pages/real-1-recruiter-original.png`: Read the CV > Original file, page 1 of 3, name, phone, email, ID shown.
+- `real-2-recruiter-identity-hidden.png`: Identity hidden: [NAME], [PHONE], [EMAIL], [ADDRESS], [ID], [BIRTH DATE] grey boxes; employers stay (AI level).
+- `real-3-recruiter-links.png`: the anonymous link sent, Waiting.
+- `real-4-reviewer-pages.png`: the reviewer's person page with the CV pages at the anonymous level.
 
 ## Decisions
-- r_jobs gets no right on `shared_views` or `guest_pages` (an existing SQL test refuses r_jobs on shared_views): it writes pages through two SECURITY DEFINER functions that check the view's `created_at`.
-- Signed-in `view=masked` runs the same leak check as the guest and answers 403 `page_withheld` when it fails (contract addition, written in api.md section 8).
-- 503 `busy` when renders stay full 25 s (written in api.md section 8).
-- Known limit: text drawn as vector outlines (no text layer) is not seen by the check; a page with no text at all is withheld.
+- r_jobs has no right on `shared_views` or `guest_pages`: SECURITY DEFINER functions check the view's `created_at`.
+- The server middleware sets `Cache-Control: no-store` on every answer and drops "private"; api.md says so (server.py not mine).
+- Withhold reasons are stored, never sent to the guest; the guest sees one plain line.
