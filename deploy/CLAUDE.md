@@ -14,10 +14,10 @@ How it all fits together: [../docs/deploy.md](../docs/deploy.md). The app stack 
 
 ## Deploy only when green
 
-CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only when code health, the unit tests, the SQL tests, both image builds and the API tests (job `api`: the stack with the mock AI, seeded, `tests/api/run-all.mjs`) pass. The node follows `live` since 4 Dec (`DEPLOY_BRANCH=live` in its `.env`). The one command that set it, from VADPC (Windows `ssh.exe`; the alias is `home-pi5`):
+CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only when code health, the unit tests, the SQL tests, both image builds and the API tests (job `api`: 4 shards, each its own stack with the mock AI, seeded, `tests/api/run-all.mjs --shard i/4`, files dealt out by the seconds in `WEIGHT` there; images from a layer cache in the Actions cache). A push that changes only docs (the `docs_only` rule of `deploy/deployer.sh`) skips the heavy jobs and `live` still moves, but only over docs pass. The node follows `live` since 4 Dec (`DEPLOY_BRANCH=live` in its `.env`). The one command that set it, from VADPC (Windows `ssh.exe`; the alias is `home-pi5`):
 
     ssh home-pi5 "cd ~/pragmati-ats-prototype && (grep -q '^DEPLOY_BRANCH=' .env && sed -i 's/^DEPLOY_BRANCH=.*/DEPLOY_BRANCH=live/' .env || echo DEPLOY_BRANCH=live >> .env) && docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d deployer"
 
 A dump of the node's database before a push that changes `db/schema.sql` (such a push rebuilds it): `ssh home-pi5 "docker compose -p pragmati exec -T db sh -c 'pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Fc'" > pragmati-$(date +%F).dump` (back in with `pg_restore --clean -d`; CI also runs the API tests against the whole stack before `live` moves).
 
-Back: the same with `main`. A push to `main` reaches the site only after CI is green (CI takes about 1 minute, measured 47 to 61 s on 4 Dec; the build on the node about 8 minutes).
+Back: the same with `main`. A push to `main` reaches the site only after CI is green (CI takes about 5 minutes, 4 min 47 s on 5 Dec with the cache warm, down from 9 to 10; a docs-only push under 1 minute; the build on the node about 8 minutes).
