@@ -1,8 +1,21 @@
 # Status
 
-Updated: 5 Dec 2026, about 00:40, by the orchestrator. Round: 003 (`runs/003-build-all/plan.md`): build wave done, gates 1 to 3 in, fix wave landed, gate 4 (new) running.
+Updated: 5 Dec 2026, about 09:00, by the orchestrator. Rounds 004 and 005 are running; round 003 below is as it ended.
 
 ## Now
+
+**Round 004, the CV itself as pages** (`runs/004-cv-pages/plan.md`; owner in session, 5 Dec; `DONE.md` default 93, feedback row 38). A signed-in user reads the uploaded PDF as page images; a reviewer on a link sees the same pages with identity hidden in place.
+- `pages-web` (done, 6512597, report `pages-web-report.md`): the reader with "Original file", "Identity hidden", "Text as read"; the reviewer's "CV, identity hidden" section with ready, pending and withheld. Fake mode only: typecheck and build pass, the fake walk has 0 errors; the orchestrator looked at `recruiter-original.png` and `guest-ready.png`. Not walked on a real server; dark theme and Vietnamese not screenshotted.
+- `pages-server` (Opus, running): the two routes, redaction with PyMuPDF, the page table and guest functions (schema changes: live is wiped on deploy, reseed after). Nothing pushed yet.
+- Then: review of the server diff (leak paths), the web walk on a real stack, deploy, reseed, a look on live.
+
+**Round 005, the AI judges fit** (`runs/005-ai-fit/plan.md`; owner in session, 5 Dec). Today the AI only reads tags and a code rule gives the band: on live, Silico's React job has 148 of 170 CVs in Low, frontend leads with Vue among them. No golden set of judgement exists: the 60 "expected" pairs come from the generator's planted facts through the same rule.
+- `ai-fit` (Opus, running, stage 1, `evals/` and `fixtures/expected/golden/` only): 30 golden cases labelled as a recruiter would (8 "not stated, likely"), a fit prompt that may answer `likely` with a reason, rule `score.v2`, a loop on the mock then on real Haiku (cap $1.00), old path against new on one table.
+- Stage 2 (not started, after round 004 lands): into the product, and real AI on live (inbox item 4).
+
+Left on the machine from 4 Dec, not removed (a kill was refused by the permission layer; the owner's call): six orphaned Vite dev servers (ports 5173, 5199, 5180, 5195, 5181, 5290; only 5181 still listens), stopped stacks `sfix2`, `sfix3`, `sfix4`, `pragmati-c`, `pragmati-m`, `pragmati-data`, three test databases still up (`pragmati-m-test`, `pragmati-core-test`, `pragmati-data-test`), and the `stories` and `pragmati-dev` stacks running.
+
+### Round 003, as it ended
 
 Mode (owner, 4 Dec): build everything left, all builders at once on Sonnet, gates after the wave (Sonnet for gates 1, 2 and 4, Opus for gate 3). The usage pause line is lifted for this run (global 90% holds). Builders write in caveman mode (rule 11 of the plan). No generated PDF in git.
 
