@@ -1,20 +1,34 @@
 # Status
 
-Updated: 5 Dec 2026, about 09:00, by the orchestrator. Rounds 004 and 005 are running; round 003 below is as it ended.
+Updated: 5 Dec 2026, 09:30, by the orchestrator. Rounds 004 to 006; round 003 below is as it ended.
 
 ## Now
 
-**Round 004, the CV itself as pages** (`runs/004-cv-pages/plan.md`; owner in session, 5 Dec; `DONE.md` default 93, feedback row 38). A signed-in user reads the uploaded PDF as page images; a reviewer on a link sees the same pages with identity hidden in place.
-- `pages-web` (done, 6512597, report `pages-web-report.md`): the reader with "Original file", "Identity hidden", "Text as read"; the reviewer's "CV, identity hidden" section with ready, pending and withheld. Fake mode only: typecheck and build pass, the fake walk has 0 errors; the orchestrator looked at `recruiter-original.png` and `guest-ready.png`. Not walked on a real server; dark theme and Vietnamese not screenshotted.
-- `pages-server` (Opus, **stopped at the owner's 15-minute limit of 08:47, unfinished, nothing pushed**; report `pages-server-report.md`). In the working tree, uncommitted: `app/jobs/render.py`, `app/core/pageview.py`, the signed-in route in `screening.py`, the queue step in `share.build_views`, the kind in `intake.py`, `db/schema.sql` (a `guest_pages` table, 5 functions, a `share.pages_made` event). Backup: `.agents/local/pages/pages-server.patch`. One local commit, 31e8702 (`api.md` section 8, not pushed). Run so far, in process, no database: 90 fixture PDFs, 256 pages, at three levels: 255 ready, 1 withheld (a page with no text), none for a detail left. Never run: pytest, SQL tests, the API tests, health, a Docker build; the schema was never loaded. Left: the guest route and `pages` list in `app/api/guest.py`, every test, `tables.md`, `events.md`, proof on a stack.
-- Live: the screens commit reaches live alone (the server answers no `page_view`, so the reader shows the text with one line "This kind of file is shown in text"; the reviewer page is unchanged). **No push to `main` after 08:47** (owner: keep the latest deployment).
-- Then, on the owner's word: finish `pages-server` from the patch, review of the server diff (leak paths), the web walk on a real stack, deploy, reseed, a look on live.
+**Where the latest code runs.** Owner, 5 Dec: the local build is the latest development; GitHub and the Pi keep the old deployment, to test the workflow. Local `main` is ahead of `origin/main` and not pushed (9f9da4d, 6f948dc, 2e178fc, 8f6aca4, 351f879, 70827a6 and what follows). `origin/main` holds the CI merge 7ee6924 that local `main` does not have: merge before any push.
+- http://localhost:8080: stack `pragmati-latest`, built from the clone `.agents/local/live/repo` (pulls local `main`), commit 351f879, **real AI** (`claude-haiku-5-5`), reseeded 09:24. Rebuild: `git pull` in the clone, then `docker compose --env-file .env --env-file ../../dev-real.env -p pragmati-latest up -d --build`; seed on `AI_MODE=mock`, then up again with `AI_MODE=real`.
+- http://localhost:8090: stack `pages-server` (the builder's, mock AI, 8f6aca4), left running for the reviewer link in `pages-server-report.md`.
+- The Pi (https://pragmati-demo.vad37.com): 6512597 plus the CI merge; no CV pages on the server side.
 
-**Round 005, the AI judges fit** (`runs/005-ai-fit/plan.md`; owner in session, 5 Dec). Today the AI only reads tags and a code rule gives the band: on live, Silico's React job has 148 of 170 CVs in Low, frontend leads with Vue among them. No golden set of judgement exists: the 60 "expected" pairs come from the generator's planted facts through the same rule.
-- `ai-fit` (Opus, stage 1, **stopped at the same limit, nothing built**; report `ai-fit-report.md`, local commit 738e301, not pushed): 0 of 30 cases labelled, no prompt, no rule, no loop, 0 AI calls, $0. Done: the 30 cases are picked (listed in the report); the owner's example is fixture `si-014` (8 years of frontend with Vue, Low on the React job today). The plan stands: 30 golden cases labelled as a recruiter would (8 "not stated, likely"), a fit prompt that may answer `likely` with a reason, rule `score.v2`, a loop on the mock then on real Haiku (cap $1.00), old path against new on one table.
-- Stage 2 (not started, after round 004 lands): into the product, and real AI on live (inbox item 4).
+**Round 004, the CV itself as pages: built, local only** (`runs/004-cv-pages/plan.md`; `DONE.md` default 93, feedback row 38).
+- `pages-server` (6f948dc, 8f6aca4, 351f879; report `pages-server-report.md`): the page routes for the signed-in user and the reviewer, identity hidden in place, fail closed; schema changed (`guest_pages`, functions). Review (`review.md`): the three FIX NOW leak paths fixed, each with a crafted PDF that comes out withheld; FIX SOON 5, 6, 7, 9, 11, 12 closed, 8 in part. Builder's run on 8090: pytest 254 pass, `run-all` 38 of 38, SQL 463 pass (run before the last function was added; not rerun).
+- `pages-web` (9f9da4d): images read with fetch; withheld, busy and not-ready lines; "Check again"; wording per level. Fake walk only.
+- Orchestrator on 8080: `page_view` true; `pages/1` 200 `image/png` for `original` and `masked`; 32 guest pages ready. Looked at `real-1-recruiter-original.png` and `real-4-reviewer-pages.png`.
+- Open: `health.ts` not rerun (pyright row fails on 2 errors in `app/api/screening.py`); no SQL test for `guest_view_cv`; review items 4, rest of 8, 10, part of 13; no web walk on a real server by `pages-web`; dark theme and Vietnamese not screenshotted.
 
-Left on the machine from 4 Dec, not removed (a kill was refused by the permission layer; the owner's call): six orphaned Vite dev servers (ports 5173, 5199, 5180, 5195, 5181, 5290; only 5181 still listens), stopped stacks `sfix2`, `sfix3`, `sfix4`, `pragmati-c`, `pragmati-m`, `pragmati-data`, three test databases still up (`pragmati-m-test`, `pragmati-core-test`, `pragmati-data-test`), and the `stories` and `pragmati-dev` stacks running.
+**Round 005, the AI judges fit** (`runs/005-ai-fit/plan.md`).
+- Stage 1 done (`ai-fit`, 2e178fc, report `ai-fit-report.md`): golden set of judgement, 33 cases in `fixtures/expected/golden/`, **labels agent-set, for the owner to confirm**; fit prompts v1 to v5; `evals/score_v2.py`; loop `evals/fit.py`. Real Haiku, v4: 32 of 33 same band; today's path 19 of 33; "not stated, likely" kept out of Low 8 of 8 against 1 of 8. $0.1837; ledger $0.1989 of $10. Weak: v1 to v4 carry examples that match golden cases; the clean v5 ran on the mock only; 9 cases changed band across the 4 runs, the owner's example among them; each prompt ran once.
+- Three notes (`ideas-criteria.md`, `ideas-judgement.md`, `ideas-numbers.md`): every seeded job lists its tools as hard must-haves, none of 109 criteria uses `any_of`, 18 of 65 must-haves are one tool or certificate; on the local seed 44 of 63 CVs are Low, 35 of them plainly another profession, 3 near misses.
+- Stage 2a running (`fit-rule`, Opus, due 09:55): tool families and `likely` decided in code, core against tool must-haves, the line the recruiter reads, `score.v2` in the product. No AI call.
+- Not started: the AI fit call in the product, the draft prompt, the filter with "Judge anyway", one real run of the clean prompt v5, real AI on the Pi.
+
+**Round 006, real roles and real CVs** (`runs/006-real-data/plan.md`).
+- Stage 1 done (`real-data`, with the deep-research skill; report `sources.md`): fetched to `.agents/local/real-data/` (not in git) 20 Vietnamese bank job texts, 28 IT job texts, 22 anonymised IT CVs (Djinni, MIT). No lawful source of real bank CVs; no real Vietnamese-language CVs. VietJobs: licence unclear (scraped from TopCV), keep outside git.
+- `real-load` running (Sonnet, due 09:55): `scripts/load-real-data.mjs` makes 6 "Real: " jobs on 8080 and uploads the 22 CVs to the 3 Silico ones, on real AI.
+- Next: job templates rewritten from the real ads, the Silico pool from Djinni, about 30 judged pairs labelled by the owner.
+
+**CI** (`ci-speed`): PR 1 merged to `origin/main` by the orchestrator at 09:27 (7ee6924; workflow, `run-all.mjs --shard`, `deploy/CLAUDE.md` only). Measured on the branch: 9 to 10 min down to 4 min 27 s and 4 min 47 s; a docs-only push 8 s. The 4-minute target was not reached (seed 60 s and `step19-sources.mjs` 135 s per shard). The `live` job's new conditions first ran for real on this merge: see the run 47467630980.
+
+Left on the machine from 4 Dec, not removed (a kill and a `down -v` were refused by the permission layer; the owner's call): orphaned Vite dev servers (5173 serves the fake mode), stopped stacks `sfix2`, `sfix3`, `sfix4`, `pragmati-c`, `pragmati-m`, `pragmati-data`, `pragmati-dev`, `pragmati-live`, three test databases still up (`pragmati-m-test`, `pragmati-core-test`, `pragmati-data-test`), the `stories` stack running.
 
 ### Round 003, as it ended
 
