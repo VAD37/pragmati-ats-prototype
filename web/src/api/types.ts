@@ -230,6 +230,8 @@ export interface QuickLook {
   facts: { kind: string; tag: string; tag_name?: string; level: string; status: string; quotes: Quote[] }[];
   on_jobs: { application_id: string; job: { id: string; title: string }; band: Band | null; status: string }[];
   file: { name: string; kind: string; bytes_size: number };
+  /** Round 004: true when the file is a PDF whose bytes are stored, so `/api/cvs/{id}/pages/{n}` answers. */
+  page_view?: boolean;
 }
 
 export interface Cost {

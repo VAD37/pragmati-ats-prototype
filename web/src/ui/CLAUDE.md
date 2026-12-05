@@ -15,3 +15,4 @@
 - `sameName.ts`: `tellApart` (a second line for people listed with the same name), `ref` (short CV reference).
 - `motion.tsx`: `Num` (counts up), `GlowGroup` (pointer glow on `.glow` cards), `stagger`, `useChanged`, `reduced`. Patterns: `.agents/docs/ui-style.md`.
 - `Notes.tsx`: the notes dialog for a CV or a job (read, write; asks for the unit only when the user has more than one and the thing has none). `Tags.tsx`: the tags dialog for a CV or a job.
+- `PageImage.tsx`: one CV page as an image (round 004): lazy, skeleton, plain failure line with retry, not draggable, no link. Used by the recruiter reader and the reviewer page.

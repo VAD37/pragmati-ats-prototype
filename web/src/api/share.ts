@@ -169,9 +169,15 @@ export interface GuestResult {
 }
 /** What a link shows of one person: at the masked level the CV text with details hidden, at the anonymous level a short CV. */
 export type GuestBody = { kind: 'text'; pages: { page: number; lines: string[] }[] } | { kind: 'short'; roles: string[] } | null;
+/** Round 004: one page of the CV with identity hidden. `pending` is being made, `withheld` cannot be shown safely. */
+export interface GuestPage {
+  page: number;
+  state: 'ready' | 'pending' | 'withheld';
+}
 export interface GuestPerson extends GuestCard {
   results: GuestResult[];
   body: GuestBody;
+  pages: GuestPage[];
 }
 
 // ---------- reading a reply without trusting it ----------
@@ -366,6 +372,13 @@ const guestBody = (v: unknown): GuestBody => {
   return null;
 };
 
+const guestPages = (v: unknown): GuestPage[] =>
+  arr(v).flatMap((p) => {
+    const b = bag(p);
+    const state = b.state === 'ready' || b.state === 'pending' || b.state === 'withheld' ? b.state : null;
+    return state && typeof b.page === 'number' ? [{ page: b.page, state }] : [];
+  });
+
 // ---------- sending ----------
 async function send(method: string, path: string, body: unknown, guest: boolean) {
   if (FAKE) {
@@ -507,7 +520,7 @@ export const guest = {
   },
   person: async (token: string): Promise<GuestPerson> => {
     const b = bag(await call('GET', `/api/guest/people/${enc(token)}`, undefined, true));
-    return { ...guestCard({ ...b, token: str(b.token) || token }), results: results(b.results), body: guestBody(b.body) };
+    return { ...guestCard({ ...b, token: str(b.token) || token }), results: results(b.results), body: guestBody(b.body), pages: guestPages(b.pages) };
   },
   answer: (token: string, v: 'yes' | 'hold' | 'no', comment: string) => call('POST', `/api/guest/people/${enc(token)}/answer`, { value: v, comment }, true),
 };

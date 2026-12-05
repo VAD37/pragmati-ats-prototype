@@ -7,6 +7,7 @@ import { shareEn } from './share.en';
 import { namesEn } from './names.en';
 import { aiCallsEn } from './aicalls.en';
 import { notesEn } from './notes.en';
+import { pageviewEn } from './pageview.en';
 
 export const en = {
   'common.loading': 'Loading',
@@ -418,6 +419,7 @@ export const en = {
   ...namesEn,
   ...aiCallsEn,
   ...notesEn,
+  ...pageviewEn,
 } as const;
 
 export type Key = keyof typeof en;

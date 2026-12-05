@@ -1,6 +1,7 @@
 // Fake routes for steps 12 to 16 (sharing a shortlist). Fake mode only. `server.ts` calls into this file at three places:
 // `guestRoute` (no sign-in), `shareRoute` (signed in) and `shareHome` (two numbers on the home page).
 // Same shapes and the same refusals as `.agents/docs/architecture/api.md`, slice B, with data for both clients.
+import { guestPage, guestPages } from './pages';
 type Reply = { status: number; body: unknown; retryAfter?: number };
 const ok = (body: unknown, status = 200): Reply => ({ status, body });
 const err = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): Reply => ({ status, body: { error: { code, message, ...extra } } });
@@ -175,7 +176,7 @@ export function shareHome(D: any, user: any) {
   return { links_waiting: visibleLinks(D, user).filter((l) => ['waiting', 'answered'].includes(stateOf(l)) && !l.confirmed_at).length, answers_waiting: needs(D, user).filter((n: any) => n.kind === 'answer').length };
 }
 
-// The words and codes of app/api/guest.py, as the real server sends them (no `reason`: the page reads the words).
+// The words and codes of app/api/guest.py, the way the real server sends them (no `reason`: the page reads the words).
 const REFUSED: Record<string, string> = {
   wrong: 'The link or the password is wrong. Check both and try again.',
   locked: 'This link is locked after too many wrong passwords. Ask the sender for a new one.',
@@ -234,12 +235,14 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
     const items = live().map(card).map(({ results, comment, ...x }: any) => x);
     return ok({ job: { title: job.title }, level: l.level, ends_at: l.ends_at, client: { name: c.name, accent: c.accent, logo: c.logo }, reviewer: { label: l.reviewer.label }, items, total: items.length, answered: items.filter((x: any) => x.answer).length });
   }
-  const m = p.match(/^\/guest\/people\/([^/]+)(\/answer|\/original)?$/);
+  const m = p.match(/^\/guest\/people\/([^/]+)(\/answer|\/original|\/pages\/\d+)?$/);
   if (m) {
     const rows = live();
     const i = rows.findIndex((r: any) => token(l, r.id) === decodeURIComponent(m[1]));
     if (i < 0) return notFound();
     const r = rows[i];
+    const pg = m[2]?.match(/^\/pages\/(\d+)$/);
+    if (pg) return guestPage(D.quick[r.card.cv_id], token(l, r.id), i, Number(pg[1]), l.level);
     if (m[2] === '/original') return err(403, 'level_not_offered', 'This link does not show the original CV.');
     if (m[2] === '/answer' && method === 'POST') {
       if (!['yes', 'hold', 'no'].includes(body?.value)) return err(422, 'bad_request', 'Pick yes, hold or no.', { field: 'value' });
@@ -249,7 +252,7 @@ export function guestRoute(D: any, method: string, p: string, body: any): Reply 
       event(D, null, l, 'review.answered', { value: body.value, comment_chars: String(body.comment || '').length }, true);
       return ok({ token: token(l, r.id), answer: body.value }, 201);
     }
-    return ok({ ...card(r, i), body: guestBody(D, l, r) });
+    return ok({ ...card(r, i), body: guestBody(D, l, r), pages: guestPages(D.quick[r.card.cv_id], token(l, r.id), i) });
   }
   return notFound();
 }

@@ -4,6 +4,7 @@ import raw from './data.json';
 import type { ApplicationRow, Band, Criterion, Job, Run, RunItem, Session } from '../api/types';
 import { adminRoute, ageFilter } from './admin';
 import { guestRoute, shareHome, shareRoute } from './share';
+import { cvPage } from './pages';
 import { installModules, modulesRoute } from './modules';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -543,6 +544,12 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     for (const card of [c.card, ...D.library.filter((x: any) => x.cv_id === mm![1]), ...Object.values<any>(D.applications).flat().filter((r: any) => r.card.cv_id === mm![1]).map((r: any) => r.card)]) card.tags = tags;
     return ok({ items: tags, total: tags.length });
   }
+  mm = m(/^\/cvs\/([^/]+)\/pages\/(\d+)$/);
+  if (mm && method === 'GET') {
+    const c = D.quick[mm[1]];
+    if (!c || !cvVisible(user, c)) return notFound();
+    return cvPage(c, Number(mm[2]), q.get('view') || 'original');
+  }
   mm = m(/^\/cvs\/([^/]+)\/text$/);
   if (mm) {
     const c = D.quick[mm[1]];
@@ -554,7 +561,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     const c = D.quick[mm[1]];
     if (!c || !cvVisible(user, c)) return notFound();
     // As live: each source says where its consent time came from.
-    return ok(strip({ ...c, person: { ...c.person, sources: c.person.sources.map((s: any, i: number) => ({ ...s, consent_basis: s.consent_at ? (i ? 'source_default' : 'stated') : 'not_stated' })) } }));
+    return ok(strip({ ...c, page_view: c.file?.kind === 'pdf', person: { ...c.person, sources: c.person.sources.map((s: any, i: number) => ({ ...s, consent_basis: s.consent_at ? (i ? 'source_default' : 'stated') : 'not_stated' })) } }));
   }
 
   // ---------- numbers ----------

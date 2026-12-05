@@ -8,6 +8,7 @@ import { pagesVi } from './pages.vi';
 import { namesVi } from './names.vi';
 import { aiCallsVi } from './aicalls.vi';
 import { notesVi } from './notes.vi';
+import { pageviewVi } from './pageview.vi';
 
 export const vi: Dict = {
   'common.loading': 'Đang tải',
@@ -419,4 +420,5 @@ export const vi: Dict = {
   ...namesVi,
   ...aiCallsVi,
   ...notesVi,
+  ...pageviewVi,
 };

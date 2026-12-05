@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPerson } from '../../api/share';
+import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPage, type GuestPerson } from '../../api/share';
+import { guestPagePath } from '../../api/pageimg';
+import { PageImage } from '../../ui/PageImage';
 import { t, tn } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
 import { Prefs } from '../../ui/prefs';
@@ -213,6 +215,38 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
   );
 }
 
+const POLLS = 20;
+
+/** The CV in pages with identity hidden, at the link's level. Each page is ready, being prepared, or withheld. */
+function CvPages({ token, pages, gaveUp }: { token: string; pages: GuestPage[]; gaveUp: boolean }) {
+  return (
+    <section className="g-pages" aria-labelledby={`pg-${token}`}>
+      <h3 id={`pg-${token}`}>{t('pv.guestH')}</h3>
+      {pages.map((p) => (
+        <figure key={p.page} className="pv-sheet g-page" aria-label={t('reader.page', { n: p.page, total: pages.length })}>
+          <figcaption className="sheet-h">
+            <span>{t('reader.page', { n: p.page, total: pages.length })}</span>
+            {p.state === 'pending' && <span className="chip warn">{t('pv.pending')}</span>}
+            {p.state === 'withheld' && <span className="chip warn">{t('pv.withheldChip')}</span>}
+          </figcaption>
+          {p.state === 'ready' && <PageImage path={guestPagePath(token, p.page)} alt={t('pv.guestAlt', { n: p.page, total: pages.length })} />}
+          {p.state === 'pending' && (
+            <div className="pg-wait" role="status">
+              <div className="skel pg-skel" aria-hidden="true" />
+              <p>{gaveUp ? t('pv.stillPending') : t('pv.pendingLong')}</p>
+            </div>
+          )}
+          {p.state === 'withheld' && (
+            <p className="pg-held" role="note">
+              {t('pv.withheld')}
+            </p>
+          )}
+        </figure>
+      ))}
+    </section>
+  );
+}
+
 const VALUES = ['yes', 'hold', 'no'] as const;
 const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
 
@@ -231,6 +265,23 @@ function Person({ card, n, onSaved, lost }: { card: GuestCard; n: number; onSave
       if (w !== 'other') lost(w);
     });
   }, [more, detail, card.token, lost]);
+
+  // A page still being made is asked for again every 3 seconds, 20 times at most.
+  const [polls, setPolls] = useState(0);
+  useEffect(() => {
+    if (!detail || polls >= POLLS || !detail.pages.some((x) => x.state === 'pending')) return;
+    const id = setTimeout(() => {
+      guest.person(card.token).then(
+        (d) => (setDetail(d), setPolls((x) => x + 1)),
+        (e) => {
+          const w = whyOf(e);
+          if (w !== 'other') lost(w);
+          else setPolls((x) => x + 1);
+        },
+      );
+    }, 3000);
+    return () => clearTimeout(id);
+  }, [detail, polls, card.token, lost]);
 
   const send = async () => {
     if (!v) return setError(t('g.pick'));
@@ -288,6 +339,7 @@ function Person({ card, n, onSaved, lost }: { card: GuestCard; n: number; onSave
             <p className="hint">{t('common.loading')}</p>
           ) : (
             <>
+              {detail.pages.length > 0 && <CvPages token={card.token} pages={detail.pages} gaveUp={polls >= POLLS} />}
               {detail.results.length > 0 && (
                 <>
                   <h3>{t('g.checks')}</h3>

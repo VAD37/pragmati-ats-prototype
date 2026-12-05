@@ -904,3 +904,26 @@ table.t td.actions { white-space: nowrap; }
 .aimode .chip { font-weight: 600; }
 .aimode-mock { background: var(--partial-soft); color: var(--partial-ink); box-shadow: inset 0 0 0 1px var(--partial-line); }
 .aimode-real { background: var(--strong-soft); color: var(--strong-ink); box-shadow: inset 0 0 0 1px var(--good-line); }
+
+/* ---------- round 004: the CV as pages (recruiter reader, reviewer page) ---------- */
+.pv-switch { position: sticky; top: 0; z-index: 2; margin: 0 0 12px; max-width: 100%; }
+.pv-switch button { min-height: 40px; white-space: normal; }
+.pv-kind { margin: 0 0 8px; }
+.pv-sheet { padding: 10px 12px 12px; margin: 0; min-width: 0; }
+.pv-sheet .sheet-h { margin: 0 0 8px; }
+.pg-img { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1 / 1.414; background: var(--surface-2, var(--line-soft)); border-radius: 4px; overflow: hidden; }
+.pg-img.is-ready { aspect-ratio: auto; background: none; overflow: visible; }
+.pg-img img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 2px; background: #fff; opacity: 0; position: absolute; inset: 0; -webkit-user-drag: none; user-select: none; }
+.pg-img.is-ready img { opacity: 1; position: static; }
+.pg-skel { position: absolute; inset: 0; height: 100%; border-radius: 4px; }
+.pg-fail { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; }
+.pg-fail p { margin: 0; }
+.g-pages { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.g-pages h3 { margin: 8px 0 0; }
+.g-page.pv-sheet { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
+.pg-wait { position: relative; padding: 14px; }
+.pg-wait .pg-skel { position: static; height: 120px; margin-bottom: 10px; }
+.pg-wait p, .pg-held { margin: 0; }
+.pg-held { padding: 14px; border-radius: var(--r-m); background: var(--partial-soft); color: var(--partial-ink); }
+@media (min-width: 900px) { .g-page .pg-img, .pv-sheet .pg-img { margin: 0 auto; } }
+[data-theme='dark'] .pg-img img { border-color: var(--line-strong); }
