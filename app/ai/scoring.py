@@ -271,7 +271,7 @@ def apply(cur, cv_id: str, job_id: str, today: date | None = None) -> dict:
                        rule_version = excluded.rule_version, scored_at = excluded.scored_at,
                        status = case when applications.status = 'new' then 'screened' else applications.status end
                    returning id::text""",
-                (cv["client_id"], job_id, cv_id, cv["person_id"], res["band"], res["order_key"], res["missing_musts"],
+                (cv["client_id"], job_id, cv_id, cv["person_id"], res["band"], [float(x) for x in res["order_key"]], res["missing_musts"],
                  res["not_checked"], res["rule_version"]))
     app_id = cur.fetchone()["id"]
     cur.execute("delete from verdicts where application_id = %s", (app_id,))
