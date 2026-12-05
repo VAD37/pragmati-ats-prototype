@@ -130,3 +130,42 @@ Every verdict pinned at efead90; a fix after it is "fixed by its builder, not ye
 - Erase with shared names not checked on live: test.
 - Clinic rows; publishing: owner, then orchestrator.
 
+
+## Resume 3: gate 4 third and fourth runs on live (gate4-r3.md at 891388e; gate4-r4.md at 60ba881)
+
+Read: `gate4-r3.md`, `gate4-r4.md`, `server-fix-7-report.md`, `server-fix-8-report.md`, issue rows 53 to 58.
+
+**Ledger** (54 rows): Proved 20; Proved, limited 19; Failing 0; Written, not proved 5; Missing 3; Left out 5; Delivery's own 1; Owner only 1.
+- 12.1, P.5, P.9 left Failing. P.9 Proved (referee line "Referee: [NAME], [PHONE]" at 891388e; scan 10,188 rows 0 hits at 60ba881). P.5 Proved, limited (the scan finds only planted manifest values). 12.1 Proved, limited on `ui_trigger` alone: the PII-free part the check tests passes; one named field is absent, and the page marks it Missing. I chose limited, not failing, by the ledger's own state rule ("holds only in part").
+- 10.1, P.3: 22 of 23 for both pilots, Carbon Bank at 60ba881, Silico at 891388e (not rerun at 60ba881), P4 skipped on live by rule. W.3 at 60ba881, W.4 and P.1 at 891388e/60ba881.
+- H.1: plain client 20 PASS 1 FAIL 2 SKIP at 891388e; the fail is the story's own text check (issue 57), held until after the clinic. P.8: the plain client has a golden set and round 1.
+- 502s (issue 55): "not seen again in 4 story runs", not "fixed": the cause on the node was not reproduced on a PC.
+- New rows G4.1 (referee leak, fixed 22dda51, proved on live) and G4.2 (`cb-012` stopped by the referee rule across a page break, 28 of 29; fixed 60ba881, proved 224 of 224; fails closed).
+
+**Page:** Overview: the biggest risk is now the AI's judgement (one real run of 10 CVs; the 60-pair golden run not made). Why: the leak is closed on live, the clinic tests recruiter use on Saturday, and nothing tests ranking quality past 10 CVs. The proof line keeps the 04:00 full run and adds the two narrow reruns. Case against: "What still fails or is unproved" (plain client 1 step, 502 not seen again, AI-down, Silico panel, `ui_trigger`); "Found by the assignment check and fixed" (referee leak, then the page-break stop that failed closed); "Found by the production review and fixed" (N1, N2 as before). Employer count is now 48 AI call rows. Tab 10: plain-client line, proof table (both pilots, plain client, vetoes now pass), and a new example, the referee line as the AI receives it. Tab 11: D5 reading (the live check page holds rounds on the mock). Tab 12: the scan of 10,188 rows with 0 hits and its limit; the second run's one hit kept as before. Source: SR-68 (third run), SR-69 (fourth run), SR-70 (0 answers 502 in 4 runs), SR-71 (28 of 29), SR-72 (60 pairs, set). No commit ids in the page prose.
+
+Build: 5 pages, 14 internal tabs, 796 KB; 227 #links, 0 unresolved, 0 prose warnings. Render: 0 script errors at desktop and phone width. Folder 1.5 MB.
+
+### Check 2, fourth run
+1. One reader, one question: pass.
+2. Every part in the ledger with a state: pass.
+3. Every number links to its Source row: pass, limited (screenshots and code blocks are not linked; the data-room match was not re-verified by me).
+4. Kinds stated (measured, projected, quoted, set): pass.
+5. Failing and missing shown as such: pass.
+6. Prose lint: pass (0).
+7. No sliders or simulated feedback: pass.
+8. Every asked-for part present: fail (clinic rows, collision blocks, `ui_trigger`).
+9. Opens from the public link on a phone: fail until published.
+10. The owner can explain every number: owner only.
+
+### Gaps after the fourth run
+- 502 cause on the node (issue 55): infra.
+- Plain client step 8 text check (issue 57): stories, after the clinic.
+- `ui_trigger` not stored: server or owner.
+- AI-down screen not re-proved on live: test.
+- Silico not rerun at 60ba881: test (optional).
+- Reviewer halves of the clinic tasks and Silico task 3 untimed: demo and validation.
+- Silico panel basis not stated: telemetry and screens.
+- Erase with shared names not checked on live: test.
+- 60-pair golden run: AI owner.
+- Clinic rows: owner. Publishing: owner, then orchestrator.

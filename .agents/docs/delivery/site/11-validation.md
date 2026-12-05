@@ -46,7 +46,7 @@ A pass line marked "guess" has no source; the owner may move it. Clicks and seco
 | D2 | The AI costs far under the line | At or under [$0.08 an evaluation](#ref-SR-12) on a real run | Above | [$0.000788](#ref-SR-19), 10 CVs, reads only | The model, the cache, the number of calls |
 | D3 | Each number can be traced | 3 numbers picked at random, each traced to step, events and route in 1 minute (guess) | Fewer than 3 of 3 | Not measured | The trace table or the log filters |
 | D4 | Projections are never shown as measured | 0 numbers on screen labelled measured that the trace marks projected | 1 or more | The numbers screen labels each figure quoted, target, measured or projection | The label on the page |
-| D5 | The cheap model agrees with the best model often enough | Same band as the golden set in [60% or more](#ref-SR-33) of pairs | Under 60% | [10 of 10](#ref-SR-21) on the real run; the live check page has no round | The prompt, the tags, the criteria design |
+| D5 | The cheap model agrees with the best model often enough | Same band as the golden set in [60% or more](#ref-SR-33) of pairs | Under 60% | [10 of 10](#ref-SR-21) on the real run; the live check page holds a small golden set with rounds on the mock AI, not a real-model round | The prompt, the tags, the criteria design |
 | D6 | The buyer wants the next step | At least one request that costs them something (a pilot date, a sample of their data, an introduction) | Only compliments | None | The pitch and the ask |
 
 ## The clinic script

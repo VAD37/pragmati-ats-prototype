@@ -190,7 +190,7 @@ Each mock has fail switches (down, slow, and for the AI, budget and malformed re
 |---|---|---|
 | Jobs and criteria, upload queue, reading, identity hiding, scoring and bands, stored results, budget guard, decisions, notes and tags, shortlist, protected link, guest page, "Needs you" and "Waiting", erase, activity log | A job is tied to a budgeted HR position. Pay-band fence. Link level: masked. Reviewer: bank manager. Next stage: "Ready for HR" | No HR system. Pod fence. Link level: anonymous only, employers hidden. Reviewer: client manager. Next stage: "Interview". Module hides an accepted person from other pods |
 
-Share of the back-end code outside client modules: [95.9% (411 of 10,139 lines in modules)](#ref-SR-58), against a line of [80%](#ref-SR-56), and no client name in the core. The plain third client, with no module, now makes a job and passes [14 of its 23 steps on live; 7 fail, 2 skip](#ref-SR-57), some of the fails on the proxy's 502s.
+Share of the back-end code outside client modules: [95.9% (411 of 10,139 lines in modules)](#ref-SR-58), against a line of [80%](#ref-SR-56), and no client name in the core. The plain third client, with no module, makes a job, has a golden set and a round on its AI check page, and passes [20 of its 23 steps on live; 1 fails, 2 skip](#ref-SR-68). The one fail is the story's own text check on that page, held until after the clinic.
 
 **The screens.** Taken from the live site on 5 Dec at about 01:28 Vietnam time, read only, right after a reset and seed; synthetic data and a mock AI.
 
@@ -208,16 +208,16 @@ Share of the back-end code outside client modules: [95.9% (411 of 10,139 lines i
 
 ## End-to-end proof
 
-The assignment check ran the whole story cold **on the live site**, at 04:00 on 5 Dec, after a clean reset and the documented seed, with a mock AI. A first run on an earlier version, before the evening's fixes, passed [14 of 23](#ref-SR-57).
+The assignment check ran the whole story cold **on the live site**, at 04:00 on 5 Dec, after a clean reset and the documented seed, with a mock AI. Two narrow reruns followed on live after the morning's fixes: the story for all three clients and the data scan [on one version](#ref-SR-68), then Carbon Bank's story and the scan again [on the next](#ref-SR-69); Silico was not rerun on the last. A first run on an earlier version, before the evening's fixes, passed [14 of 23](#ref-SR-57).
 
 | What was checked | Result on live |
 |---|---|
-| The 23 must steps, both pilot clients | **Pass, 22 of 23.** Carbon Bank and Silico each pass every must step that runs on live; the 23rd, the 1,000-CV volume run, is skipped on live by rule ([22 of 23](#ref-SR-57)) |
-| The plain third client | **Fail, in part.** It makes a job and passes [14 steps; 7 fail, 2 skip](#ref-SR-57): three answered 502 from the proxy, one upload count, one filter count, no golden set, one reset count |
+| The 23 must steps, both pilot clients | **Pass, 22 of 23.** Carbon Bank [on the last version](#ref-SR-69) and Silico [on the one before](#ref-SR-68) pass every must step that runs on live; the 23rd, the 1,000-CV volume run, is skipped on live by rule. 502 answers from the proxy: [not seen again in 4 story runs](#ref-SR-70); the cause is not found, so not called fixed |
+| The plain third client | **Pass, but for one step.** It makes a job and passes [20 steps; 1 fails, 2 skip](#ref-SR-68). The fail is the story's own text check: the AI check page shows the golden set and round 1, and the story looks for wording the page does not use. Before the fixes: [14 pass, 7 fail](#ref-SR-57) |
 | Mocks, the 202 queue, the guest link | **Pass.** Upload accepted in [10 ms](#ref-SR-59); the HR mock and the message box answered. The fail switches are internal only and were not flipped on live |
 | Seeded data | **Pass.** 20 CVs per client after the seed, 56 bank units, 18 Silico pods; the executive-pay and fenced-person probes pass |
 | The AI never rejects; a recruiter overrides | **Pass.** AI rejects 0; the override event names the user and stores the [reason's length](#ref-SR-60), not its text |
-| The vetoes | **Fail, on one hit.** The pod wall and the pay-band wall hold; Silico runs with no HR module; names, emails, phones and ID numbers are masked. [One stored AI request kept a referee's name](#ref-SR-61) (made up, from the test data); a fix is in progress |
+| The vetoes | **Pass.** The pod wall and the pay-band wall hold; Silico runs with no HR module; names, emails, phones, ID numbers and referees are masked. The scan of [10,188 stored rows finds 0 hits](#ref-SR-69). In the second run [one stored AI request kept a referee's name](#ref-SR-61) (made up, from the test data); fixed and re-proved, example below |
 | The recovery path | **Pass, with limits.** An empty file is refused with a plain line; an unreadable file fails with a plain line and a "Save the name" control; a part-image PDF reads; at the AI budget limit the CV says "The AI budget is used up. Screen this CV by hand." The AI really down was not forced on live; on the earlier version the screen said only "Running" |
 
 **One CV followed per client, by its id, on live.**
@@ -242,6 +242,20 @@ p1.11 Python, SQL, English
 ```
 
 Name, email and phone are hidden; the skills stay, and the criterion is met with the quoted line. The employer stays in the AI text by a logged decision; the anonymous view a client sees hides it, with [0 hits across the 100 test CVs](#ref-SR-67). A Carbon Bank CV also hides its address, ID number and birth date.
+
+**A referee, as the AI receives it.** One CV with a references section, as stored after the mask on live ([third run](#ref-SR-68)), lines picked from the CV:
+
+```
+p1.01 [NAME]
+p1.03 Phone: [PHONE]
+p1.04 Email: [EMAIL]
+p1.13 Teller - Ngan hang TMCP Tay Ho
+p1.29 - English: working proficiency, TOEIC 686
+p1.36 REFERENCES
+p1.37 Referee: [NAME], [PHONE]
+```
+
+The referee's name and phone are hidden; the employer and the language score stay. The fix first stopped one Carbon Bank CV: a references heading at the foot of a page made the last scan take the next page's job title for a referee, and the CV was stopped before the AI, not sent ([28 of 29](#ref-SR-71)). The scan now runs page by page, and the next run read [224 of 224](#ref-SR-69).
 
 **The guest link, opened.** On live, a Silico link at the anonymous level opened with no account and showed [2 people](#ref-SR-67), title and years only. On the earlier version the Carbon Bank sequence was checked in full ([12-character password, 72 hours](#ref-SR-48)): a wrong password refused, the right one opened, the original CV refused, a taken-back link refused.
 
