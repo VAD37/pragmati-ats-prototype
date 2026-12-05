@@ -2,7 +2,7 @@
 # (the back-end image also makes the sample CV pool), and the API tests against the whole stack (mock AI, seeded through
 # the product's own routes).
 # A push that changes only docs (the rule of docs_only in deploy/deployer.sh) skips the heavy jobs; `live` still moves.
-# The API tests run as 4 shards, each on a stack of its own, on images built once with a layer cache.
+# The API tests run as 4 shards (files dealt out by seconds, see WEIGHT in tests/api/run-all.mjs), each on its own stack, on images built once with a layer cache.
 # When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
 # once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
 name: ci
