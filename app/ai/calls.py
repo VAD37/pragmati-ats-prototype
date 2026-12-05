@@ -13,7 +13,7 @@ MODEL = "claude-haiku-5-5"  # one constant, never an env setting (docs/ai-model-
 BENCH_MODELS = ("claude-sonnet-5-5", "claude-opus-5-5")  # flagged golden-set or benchmark runs only
 EFFORT = "low"
 
-PROMPT = {"read": "read-cv.v2", "draft": "draft-criteria.v2", "judge": "judge.v2"}
+PROMPT = {"read": "read-cv.v2", "draft": "draft-criteria.v3", "judge": "judge.v2"}
 MAX_TOKENS = {"read": 4000, "draft": 2000, "judge": 1500}
 PURPOSE = {"read": "read_cv", "draft": "draft_criteria", "judge": "judge"}
 MASKING_VERSION_UNKNOWN = "unknown"

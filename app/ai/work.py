@@ -327,30 +327,40 @@ def handle_draft(work: dict) -> None:
             with tx(c) as cur:
                 cur.execute("update job_texts set criteria_state = 'failed' where job_id = %s", (job_id,))
         raise
+    _write_criteria(c, job_id, parse_draft(res.reply.get("criteria") or [], tl), reused=False,
+                    usage_id=res.usage_id)
+
+
+def parse_draft(criteria: list[dict], tl) -> list[dict]:
+    """The draft reply's criteria as rows: tags mapped, levels cleaned, at most 8 must-haves (code's cap; the
+    prompt asks for 5 at most). A years must-have under 1 year (a number of months) becomes a nice-to-have."""
     out = []
-    for cr in res.reply.get("criteria") or []:
+    for cr in criteria:
         tag = tl.map_tag(cr.get("tag", ""))
         if not tag:
             continue
         kind = cr.get("kind") if cr.get("kind") in ("skill", "years", "certificate", "language", "field") else "skill"
         level = str(cr.get("level") or "").strip()
+        must = bool(cr.get("must"))
         if kind == "years":
             m = re.search(r"\d+", level)
             level = m.group(0) if m else "1"
+            if int(level) < 1:  # months, not years: never a years must-have
+                level, must = "1", False
         elif kind == "language":
             level = level.lower() if level.lower() in LANG else "working"
         else:
             level = ""
         any_of = [t for t in (tl.map_tag(x) for x in cr.get("any_of") or []) if t and t != tag][:5]
         line = re.sub(r"\s+", " ", cr.get("text") or "").strip()[:90] or tag
-        out.append({"must": bool(cr.get("must")), "kind": kind, "tag": tag, "any_of": any_of, "level": level,
+        out.append({"must": must, "kind": kind, "tag": tag, "any_of": any_of, "level": level,
                     "text": line, "ai_draft": cr})
     musts = 0
     for o in out:  # code enforces at most 8 must-haves: the extra become nice-to-haves
         if o["must"]:
             musts += 1
             o["must"] = musts <= 8
-    _write_criteria(c, job_id, out, reused=False, usage_id=res.usage_id)
+    return out
 
 
 def _write_criteria(c: str, job_id: str, rows: list[dict], reused: bool, usage_id: str | None) -> None:
