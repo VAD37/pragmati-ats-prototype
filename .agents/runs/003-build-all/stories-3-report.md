@@ -11,3 +11,9 @@ Proof: local stack `stories3` (scratchpad compose copy, port 8097, AI_MODE=mock,
 - PASS northwind 8: 1 rounds stored, last round 1: same fit 66.7%, golden set 6 pairs by expected_bands, hidden-instruction CVs kept 0 of 0
 
 Left: Northwind step 5 failed in the 1-8 run here ("Strong fit count on the page: got 0, want 1"); not this task, the stack had been seeded by seed-demo before the story ran. Stack removed with `down -v`.
+
+## Follow-up: Northwind step 5 (got 0 strong, want 1)
+
+Answer: (a), my run order. In the first run I ran `scripts/seed-demo.mjs` (the P5 demo seed: uploads, scoring, shortlist) on the stack before the story; the story expects the stack as the reset leaves it. Step 2 showed it: 29 CVs counted (some already held), step 5 then saw a different band mix.
+
+Proof: clean `reset` (`init reset`), no seed-demo, `node tests/story/run.ts http://localhost:8097 --client northwind --step 1-5`: steps 1 to 5 all PASS; step 5: "49 CVs in four bands (strong 1, good 4, partial 0, low 44), 96 quotes all found in the CV text ... AI-rejected 0, 49 scoring events". Not the product (b, c), not the test (d). Stack removed with `down -v`.
