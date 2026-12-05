@@ -194,6 +194,11 @@ INSERT INTO shared_views (application_id, level, client_id, job_id, cv_id, perso
 SELECT a.id, l.level, a.client_id, a.job_id, a.cv_id, a.person_id, 'Candidate ' || substr(a.id::text, 1, 4),
        '{"title":"Teller"}', '{"lines":["[NAME]"]}', '{"band":"strong"}', '{"name":1}', 'm1'
 FROM applications a JOIN links l ON l.job_id = a.job_id AND l.id IN (pg_temp.id('t:link_cb'), pg_temp.id('t:link_si'));
+-- round 004: one stored page of p1's CV at the masked level (the erase walk)
+INSERT INTO guest_pages (application_id, level, page, client_id, cv_id, person_id, view_at, pages_key, state, png)
+SELECT sv.application_id, sv.level, 1, sv.client_id, sv.cv_id, sv.person_id, sv.created_at, 'k1', 'ready',
+       '\x89504e470d0a1a0a'::bytea || convert_to('p1 page', 'UTF8')
+FROM shared_views sv WHERE sv.application_id = pg_temp.id('t:a1') AND sv.level = 'masked';
 INSERT INTO link_answers (link_id, application_id, client_id, job_id, cv_id, person_id, value, comment, reviewer_role)
 SELECT pg_temp.id('t:link_cb'), a.id, a.client_id, a.job_id, a.cv_id, a.person_id, 'yes', 'Good fit for Thu Duc', 'bank_manager'
 FROM applications a WHERE a.id = pg_temp.id('t:a1');

@@ -11,6 +11,8 @@ from pydantic import BaseModel
 from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
+from app.core import mask as M
+from app.core import pageview
 from app.core.ops import aicheck as aicheck_ops
 from app.core.ops import budget as budget_ops
 from app.core.ops import library as library_ops
@@ -350,7 +352,10 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
                        order by a.created_at""", (cv["id"],))
         on_jobs = [{"application_id": r["application_id"], "job": {"id": r["job_id"], "title": r["title"]},
                     "band": r["band"], "status": r["status"]} for r in cur.fetchall()]
-    return {"card": card, "person": {**dict(p), "name": p["name"] or "Name not found", "sources": srcs},
+        cur.execute("select exists (select 1 from cv_files where cv_id = %s) as f", (cv["id"],))
+        page_view = bool(cur.fetchone()["f"]) and cv["file_kind"] == "pdf"
+    # page_view, round 004: the file can be shown as pages (GET /api/cvs/{id}/pages/{n})
+    return {"page_view": page_view, "card": card, "person": {**dict(p), "name": p["name"] or "Name not found", "sources": srcs},
             "pages_total": cv["pages_total"] or len(pages), "pages": pages, "roles": roles, "facts": fs,
             "on_jobs": on_jobs, "file": {"name": cv["file_name"] or "", "kind": cv["file_kind"],
                                          "bytes_size": cv["bytes_size"] or 0},
@@ -411,6 +416,49 @@ def cv_file(cv_id: str, facts: dict = Depends(current)):
         "Content-Disposition": f'inline; filename="cv-{str(cv["id"])[:8]}.{ext}"',
         "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store, private", "Pragma": "no-cache",
         "Referrer-Policy": "no-referrer"})
+
+
+@router.get("/api/cvs/{cv_id}/pages/{n}")
+def cv_page(cv_id: str, n: int, view: str = "original", facts: dict = Depends(current)):
+    """Round 004: one page of the uploaded PDF as a PNG, read in the page (not a download, so not tied to
+    `cv_download`). view=masked: identity hidden as the AI is sent it, checked as a guest's page is. Rendered on
+    request in a child process, from the file the caller may read (the row filters of cv_files hold)."""
+    if view not in ("original", "masked"):
+        raise ApiError(422, "bad_request", "View is original or masked.", "view")
+    with user_tx(facts) as cur:
+        cv = _cv(cur, cv_id)
+        cur.execute("select status from cv_pages where cv_id = %s and page = %s", (cv["id"], n))
+        page = cur.fetchone()
+        cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
+        row = cur.fetchone()
+        if not row or cv["file_kind"] != "pdf":
+            raise ApiError(409, "no_page_view", "This file type is shown as text.")
+        if not page:
+            raise NOT_FOUND
+        hidden = set(M.AI_KINDS) if view == "masked" else None
+        spec = pageview.spec(cur, cv["id"], n, hidden)
+        if hidden is not None:
+            cur.execute("select p.name, p.email, p.phone, m.scan_ok from persons p"
+                        " left join cv_masked m on m.cv_id = %s where p.id = %s", (cv["id"], cv["person_id"]))
+            person = cur.fetchone()
+            refs = pageview.referee_names(cur, cv["id"])
+            found = pageview.name_found(cur, cv["id"])
+        pdf = bytes(row["bytes"])
+    out, png = pageview.render(pdf, spec, wait=0)  # never hold an api thread waiting for a slot
+    if out.get("error") == "busy":
+        raise ApiError(503, "busy", "Too many pages are being prepared. Try again in a moment.",
+                       headers={"Retry-After": "5"})
+    if out.get("error") == "no_page":
+        raise NOT_FOUND
+    if "error" in out:
+        raise ApiError(422, "page_unreadable", "This page could not be shown. Read the text below.")
+    if hidden is not None and (not person["scan_ok"] or pageview.withheld(out, page["status"], person, hidden, None,
+                                                                            refs, found)):
+        raise ApiError(403, "page_withheld", "This page cannot be shown with identity hidden. Read the text below.")
+    if view == "original" and n == 1:
+        with user_tx(facts) as cur:
+            event(cur, "cv.original_opened", {}, subject_key=str(cv["event_key"]))
+    return Response(png, media_type="image/png", headers=pageview.PNG_HEADERS)
 
 
 @router.get("/api/persons/{person_id}")

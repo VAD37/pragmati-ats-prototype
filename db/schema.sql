@@ -658,6 +658,33 @@ CREATE TABLE shared_views (
 );
 CREATE INDEX shared_views_person ON shared_views (person_id);
 
+-- The CV's pages as a reviewer on a link sees them (round 004): each page of the PDF with identity hidden in place at
+-- the view's level, made by the jobs part when the view is made, never when the guest asks. `view_at` is the view's
+-- created_at: a view made again makes its pages again (or keeps them when `pages_key` is the same). A page that did
+-- not pass the leak check is `withheld` and holds no PNG. No role reads this table: r_jobs writes it and r_guest reads
+-- it through functions only.
+CREATE TABLE guest_pages (
+  application_id  uuid NOT NULL,
+  level           text NOT NULL,
+  page            int  NOT NULL CHECK (page >= 1),
+  client_id       uuid NOT NULL,
+  cv_id           uuid NOT NULL,
+  person_id       uuid NOT NULL,
+  view_at         timestamptz NOT NULL,
+  pages_key       text NOT NULL,
+  state           text NOT NULL CHECK (state IN ('ready','withheld')),
+  reason          text,
+  png             bytea,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  CHECK ((state = 'ready') = (png IS NOT NULL)),
+  PRIMARY KEY (application_id, level, page),
+  FOREIGN KEY (application_id, level)    REFERENCES shared_views(application_id, level) ON DELETE CASCADE,
+  FOREIGN KEY (cv_id, client_id)         REFERENCES cvs(id, client_id)                  ON DELETE CASCADE,
+  FOREIGN KEY (person_id, client_id)     REFERENCES persons(id, client_id)              ON DELETE CASCADE
+);
+CREATE INDEX guest_pages_person ON guest_pages (person_id);
+CREATE INDEX guest_pages_cv ON guest_pages (cv_id);
+
 CREATE TABLE link_answers (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   link_id         uuid NOT NULL,
@@ -987,6 +1014,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('access.blocked','reason','code'),('access.blocked','target_kind','code'),
  ('shortlist.changed','on','bool'),('shortlist.changed','count','num'),
  ('share.held','level','code'),('share.held','reason','code'),('share.held','count','num'),
+ ('share.pages_made','level','code'),('share.pages_made','ready','num'),('share.pages_made','withheld','num'),
  ('share.view_made','level','code'),('share.view_made','name','num'),('share.view_made','email','num'),('share.view_made','phone','num'),('share.view_made','id_number','num'),('share.view_made','link','num'),('share.view_made','address','num'),('share.view_made','birth_date','num'),('share.view_made','pay','num'),('share.view_made','employer','num'),
  ('link.made','level','code'),('link.made','ends_at','code'),('link.made','reviewer_role','code'),('link.made','people','num'),
  ('message.sent','kind','code'),
@@ -1356,7 +1384,7 @@ CREATE POLICY u ON erasure_receipts TO r_user USING (client_id = ctx_client());
 -- Modules
 CREATE POLICY c ON module_data TO r_module USING (client_id = ctx_client());
 
--- sessions, guest_sessions, work, event_keys, meta: no policy, no grant. Functions only.
+-- sessions, guest_sessions, work, event_keys, meta, guest_pages: no policy, no grant. Functions only.
 
 -- ---------------------------------------------------------------------------
 -- 9. Table rights
@@ -1823,6 +1851,104 @@ BEGIN
     WHERE j.id = l.job_id;
 END $$;
 
+-- The CV's pages on a link (round 004). The view of one person at the link's level, by token, with the same link,
+-- level and token checks as guest_person. Raises person_not_found.
+CREATE FUNCTION _guest_view(p_token text) RETURNS shared_views
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE l links := _guest_link(); v shared_views;
+BEGIN
+  SELECT sv.* INTO v FROM _guest_list(l) g
+    JOIN shared_views sv ON sv.application_id = g.application_id AND sv.level = l.level
+    WHERE g.token = p_token;
+  IF NOT FOUND THEN RAISE EXCEPTION 'person_not_found' USING ERRCODE = 'P0002'; END IF;
+  RETURN v;
+END $$;
+
+-- Each page of the person's CV and its state: ready, withheld, or pending (not made yet for this view). No rows when
+-- the CV is not a PDF.
+CREATE FUNCTION guest_pages(p_token text) RETURNS TABLE (page int, state text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE v shared_views := _guest_view(p_token);
+BEGIN
+  IF (SELECT file_kind FROM cvs WHERE id = v.cv_id) IS DISTINCT FROM 'pdf' THEN RETURN; END IF;
+  RETURN QUERY
+    SELECT p.page, coalesce(gp.state, 'pending')
+    FROM cv_pages p
+    LEFT JOIN guest_pages gp ON gp.application_id = v.application_id AND gp.level = v.level AND gp.page = p.page
+                            AND gp.view_at = v.created_at
+    WHERE p.cv_id = v.cv_id ORDER BY p.page;
+END $$;
+
+-- One page: its state, and the PNG only when it is ready. Raises person_not_found | page_not_found.
+CREATE FUNCTION guest_page(p_token text, p_page int) RETURNS TABLE (state text, png bytea)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE v shared_views := _guest_view(p_token); g guest_pages;
+BEGIN
+  IF (SELECT file_kind FROM cvs WHERE id = v.cv_id) IS DISTINCT FROM 'pdf'
+     OR NOT EXISTS (SELECT 1 FROM cv_pages p WHERE p.cv_id = v.cv_id AND p.page = p_page) THEN
+    RAISE EXCEPTION 'page_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO g FROM guest_pages gp WHERE gp.application_id = v.application_id AND gp.level = v.level
+    AND gp.page = p_page AND gp.view_at = v.created_at;
+  IF NOT FOUND THEN RETURN QUERY SELECT 'pending'::text, NULL::bytea; RETURN; END IF;
+  RETURN QUERY SELECT g.state, CASE WHEN g.state = 'ready' THEN g.png END;
+END $$;
+
+-- The jobs part: the CV of one view as it is now (null when the view was made again or is gone). The pages are made
+-- from this CV, never from a CV a work row names.
+CREATE FUNCTION guest_view_cv(p_app uuid, p_level text, p_view_at timestamptz) RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT cv_id FROM shared_views
+  WHERE application_id = p_app AND level = p_level AND client_id = ctx_client() AND created_at = p_view_at
+$$;
+
+-- The jobs part, before it renders the pages of one view: 'stale' (the view was made again or is gone), 'kept' (the
+-- same pages are stored already: they now belong to this view), or 'render'.
+CREATE FUNCTION guest_pages_start(p_app uuid, p_level text, p_view_at timestamptz, p_key text) RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); v shared_views; want int; have int;
+BEGIN
+  IF c IS NULL THEN RAISE EXCEPTION 'work_no_client' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO v FROM shared_views WHERE application_id = p_app AND level = p_level AND client_id = c;
+  IF NOT FOUND OR v.created_at <> p_view_at THEN RETURN 'stale'; END IF;
+  SELECT count(*) INTO want FROM cv_pages WHERE cv_id = v.cv_id;
+  SELECT count(*) INTO have FROM guest_pages WHERE application_id = p_app AND level = p_level AND pages_key = p_key
+    AND page IN (SELECT page FROM cv_pages WHERE cv_id = v.cv_id);
+  IF want > 0 AND have = want THEN
+    DELETE FROM guest_pages WHERE application_id = p_app AND level = p_level AND pages_key <> p_key;
+    UPDATE guest_pages SET view_at = p_view_at WHERE application_id = p_app AND level = p_level;
+    RETURN 'kept';
+  END IF;
+  RETURN 'render';
+END $$;
+
+-- Stores one page of one view. A ready page must carry a PNG; a withheld one carries none. The view's older pages go
+-- at the first page stored. -> false when the view was made again since (nothing stored).
+CREATE FUNCTION guest_page_put(p_app uuid, p_level text, p_view_at timestamptz, p_key text, p_page int, p_state text,
+                               p_reason text, p_png bytea) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); v shared_views;
+BEGIN
+  IF c IS NULL THEN RAISE EXCEPTION 'work_no_client' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO v FROM shared_views WHERE application_id = p_app AND level = p_level AND client_id = c FOR KEY SHARE;
+  IF NOT FOUND OR v.created_at <> p_view_at THEN RETURN false; END IF;
+  IF NOT EXISTS (SELECT 1 FROM cv_pages WHERE cv_id = v.cv_id AND page = p_page) THEN
+    RAISE EXCEPTION 'page_not_found' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_state = 'ready' AND (p_png IS NULL OR substring(p_png FROM 1 FOR 8) <> '\x89504e470d0a1a0a'::bytea) THEN
+    RAISE EXCEPTION 'page_not_png' USING ERRCODE = '22023';
+  END IF;
+  DELETE FROM guest_pages WHERE application_id = p_app AND level = p_level AND view_at <> p_view_at;
+  INSERT INTO guest_pages (application_id, level, page, client_id, cv_id, person_id, view_at, pages_key, state, reason, png)
+  VALUES (p_app, p_level, p_page, v.client_id, v.cv_id, v.person_id, p_view_at, p_key, p_state, left(p_reason, 40),
+          CASE WHEN p_state = 'ready' THEN p_png END)
+  ON CONFLICT (application_id, level, page) DO UPDATE SET view_at = excluded.view_at, pages_key = excluded.pages_key,
+    state = excluded.state, reason = excluded.reason, png = excluded.png, created_at = now();
+  RETURN true;
+END $$;
+
 -- Outbox ----------------------------------------------------------------
 -- The next events after a listener's cursor, those with a name it subscribed to; the cursor moves past everything
 -- looked at. The cursor row is locked, so two workers never take the same event.
@@ -1946,7 +2072,7 @@ BEGIN
     RAISE EXCEPTION 'run_not_found' USING ERRCODE = 'P0002';
   END IF;
   IF current_setting('role') = 'r_user' THEN
-    IF p_kind NOT IN ('unpack','job_file','ai_draft','mask','score','ai_eval') THEN
+    IF p_kind NOT IN ('unpack','job_file','ai_draft','mask','score','ai_eval','guest_pages') THEN
       RAISE EXCEPTION 'work_kind_not_allowed' USING ERRCODE = '42501';
     END IF;
     IF run IS NOT NULL THEN
@@ -2616,6 +2742,9 @@ GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean),
 GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text, text, int), link_take_back(uuid), link_confirm(uuid),
                           run_stop(uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION guest_shortlist(), guest_person(text), guest_answer(text, text, text), guest_info() TO r_guest;
+GRANT EXECUTE ON FUNCTION guest_pages(text), guest_page(text, int) TO r_guest;
+GRANT EXECUTE ON FUNCTION guest_pages_start(uuid, text, timestamptz, text), guest_view_cv(uuid, text, timestamptz),
+                          guest_page_put(uuid, text, timestamptz, text, int, text, text, bytea) TO r_jobs;
 REVOKE EXECUTE ON FUNCTION outbox_set_aside() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION outbox_set_aside() TO r_user;
 GRANT EXECUTE ON FUNCTION outbox_take(text, text[], int, boolean, xid8), outbox_fail(text, bigint, text, int), feed_put(bigint, text, uuid, uuid, uuid, uuid, uuid, timestamptz, jsonb),

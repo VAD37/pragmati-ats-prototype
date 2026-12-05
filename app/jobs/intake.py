@@ -240,4 +240,11 @@ def read(work: dict) -> None:
         runstate.advance(cur, rid)
 
 
-KINDS = {"unpack": unpack, "read": read}
+def guest_pages(work: dict) -> None:
+    """Round 004: one shared view's CV pages, identity hidden in place (app/core/pageview.py)."""
+    from app.core import pageview
+
+    pageview.make_guest_pages(work)
+
+
+KINDS = {"unpack": unpack, "read": read, "guest_pages": guest_pages}

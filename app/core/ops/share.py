@@ -17,7 +17,7 @@ import secrets
 
 from app.core import floors, limits
 from app.core import mask as M
-from app.core import modules
+from app.core import modules, queue
 from app.core import patterns as P
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.runstate import event
@@ -355,7 +355,8 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                            on conflict (application_id, level) do update set label = excluded.label,
                               card = excluded.card, body = excluded.body, results = excluded.results,
                               counts = excluded.counts, masking_version = excluded.masking_version,
-                              created_at = now()""",
+                              created_at = now()
+                           returning created_at""",
                 (
                     p["id"],
                     lv,
@@ -371,6 +372,20 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                     masked["masking_version"],
                 ),
             )
+            made_at = (cur.fetchone() or {}).get("created_at")
+            if made_at:  # round 004: the CV's pages at this level, made by the jobs part (app/core/pageview.py)
+                queue.add(
+                    cur,
+                    "guest_pages",
+                    f"guest_pages:{p['id']}:{lv}:{made_at.isoformat()}",
+                    {
+                        "cv_id": str(p["cv_id"]),
+                        "application_id": str(p["id"]),
+                        "level": lv,
+                        "view_at": made_at.isoformat(),
+                        "hidden": sorted(hidden),
+                    },
+                )
             out[lv]["made"] += 1
             for k, n in counts.items():
                 out[lv]["counts"][k] = out[lv]["counts"].get(k, 0) + n

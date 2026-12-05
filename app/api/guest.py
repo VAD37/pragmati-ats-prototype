@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from app.api.errors import ApiError
 from app.api.session import token_hash
-from app.core import db
+from app.core import db, pageview
 from app.core.ops import share as ops
 
 router = APIRouter()
@@ -220,10 +220,13 @@ def shortlist(link_id: str = Depends(guest)):
 def person(token: str, link_id: str = Depends(guest)):
     def read(cur):
         cur.execute("select * from guest_person(%s)", (token[:64],))
-        return cur.fetchone()
+        row = cur.fetchone()
+        cur.execute("select page, state from guest_pages(%s)", (token[:64],))  # round 004: the CV's pages
+        return row, [{"page": p["page"], "state": p["state"]} for p in cur.fetchall()]
 
-    r = _guarded(read)(link_id)
+    r, pages = _guarded(read)(link_id)
     return {
+        "pages": pages,
         "token": r["token"],
         "label": r["label"],
         "card": r["card"],
@@ -252,6 +255,31 @@ def answer(token: str, body: AnswerIn, link_id: str = Depends(guest)):
     except psycopg.errors.UniqueViolation:
         raise ApiError(409, "already_answered", "This person was already answered. The first answer stands.")
     return {"token": token, "answer": value}
+
+
+@router.get("/api/guest/people/{token}/pages/{n}")
+def page(token: str, n: int, link_id: str = Depends(guest)):
+    """Round 004: one page of the person's CV at the link's level, identity hidden in place. Made when the views were
+    made and checked then (app/core/pageview.py); a page that did not pass is never stored, so never sent."""
+
+    if n < 1 or n > 1000:
+        raise ApiError(404, "not_found", "Nothing found. Check the search, or go back to the list.")
+
+    def read(cur):
+        cur.execute("select state, png from guest_page(%s, %s)", (token[:64], n))
+        return cur.fetchone()
+
+    r = _guarded(read)(link_id)
+    if not r:
+        raise ApiError(404, "not_found", "Nothing found. Check the search, or go back to the list.")
+    if r["state"] == "pending":
+        raise ApiError(
+            409, "page_pending", "This page is being prepared. Try again in a moment.", headers={"Retry-After": "3"}
+        )
+    png = bytes(r["png"]) if r["state"] == "ready" and r["png"] else b""
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):  # bytes only for a ready page that is a PNG
+        raise ApiError(403, "page_withheld", "This page cannot be shown with identity hidden. Read the text below.")
+    return Response(png, media_type="image/png", headers=pageview.PNG_HEADERS)
 
 
 @router.get("/api/guest/people/{token}/original")

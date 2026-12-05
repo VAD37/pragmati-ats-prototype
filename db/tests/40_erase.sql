@@ -12,12 +12,12 @@ BEGIN
   -- every table named in the paper walk holds a row for p1 before the erase
   walk := ARRAY['person_keys','person_sources','cvs','cv_files','cv_pages','cv_text','mask_spans','cv_masked','cv_masked_lines',
                 'cv_reads','cv_roles','facts','overrules','applications','verdicts','decisions','notes','tag_links',
-                'shared_views','link_answers','recent_views','module_data','keep.ai_calls','keep.golden_pairs','keep.eval_results'];
+                'shared_views','guest_pages','link_answers','recent_views','module_data','keep.ai_calls','keep.golden_pairs','keep.eval_results'];
   FOR i IN 1 .. cardinality(walk) LOOP
     EXECUTE format('SELECT count(*) FROM %s WHERE person_id = $1', walk[i]) INTO n USING p;
     IF n = 0 THEN bad := bad || walk[i] || ' '; END IF;
   END LOOP;
-  PERFORM pg_temp.t_check('erase: before, p1 has rows in all 25 tables of the walk', bad = '', bad);
+  PERFORM pg_temp.t_check('erase: before, p1 has rows in all 26 tables of the walk', bad = '', bad);
 
   -- any signed-in user may erase a person they can see (DONE.md default 68); the walls still hold
   rid := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT erase_person(%L)::text', pg_temp.id('t:p2')));

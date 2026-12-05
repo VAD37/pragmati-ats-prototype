@@ -549,10 +549,10 @@ The CV itself on the screen, page by page, as PNG images. Plan: `.agents/runs/00
 ```
 GET /api/cvs/{id}                       existing; adds  "page_view": true|false   (true: the file is a PDF and its bytes are stored)
 GET /api/cvs/{id}/pages/{n}?view=original|masked      n from 1
-    200 image/png   Cache-Control: no-store, private; Content-Disposition: inline; X-Content-Type-Options: nosniff
+    200 image/png   Cache-Control: no-store (the server sets it on every answer; "private" is dropped by it); Content-Disposition: inline; X-Content-Type-Options: nosniff
     view=original (default): the page as uploaded. One `cv.original_opened` event when n = 1.
     view=masked: identity hidden as the AI is sent it (mask.AI_KINDS and referees), the mark in place of the text.
-    404 not_found (CV or page), 409 no_page_view (not a PDF), 422 bad_request (view), 422 page_unreadable (the file would not render)
+    404 not_found (CV or page), 409 no_page_view (not a PDF, or its bytes are gone), 422 bad_request (view), 422 page_unreadable (the file would not render)
     Not tied to the `cv_download` setting: this is reading in the page, not a download. `GET /api/cvs/{id}/file` stays as it is.
 
 GET /api/guest/people/{token}           existing; adds  "pages": [{"page": 1, "state": "ready"|"pending"|"withheld"}]   ([] when the CV is not a PDF)
@@ -565,7 +565,8 @@ Additions by the server builder (the web builder reads these):
 
 - `n` is a page the CV was read on (`pages` of `GET /api/cvs/{id}`, at most 30). A higher `n`, or 0: 404 `not_found`.
 - `view=masked` on a page that cannot be shown with identity hidden (a page with no text, a hidden detail the search could not find, anything left after hiding): 403 `page_withheld`, the same plain line as the guest's. Treat it like a failed page: the plain line, no retry needed.
-- Both page routes: 503 `busy` ("Too many pages are being prepared. Try again in a moment.") when the renders of the process stay full for 25 seconds. A retry is right.
-- The masked and guest pages remove every image on the page (a photo is identity) and write the mark (`[NAME]`, `[EMAIL]`, `[EMPLOYER]` ...) on a light grey box where the text was. A line held back as an instruction is a grey box with no word.
+- Withheld also (review of round 004, fail closed): a line over 1,000 characters; a font of the old Vietnamese encodings (`.Vn*`, `VNI-*`); at a level that hides the name, every page of a CV whose name the mask step never found in its text; a page not made after the work row's last try (`not_made`). The reason is stored, never sent to the guest.
+- `GET /api/cvs/{id}/pages/{n}`: 503 `busy` at once (no wait) when the process's 2 renders are in use. A retry is right. The guest route never renders: it reads stored pages only.
+- The masked and guest pages remove every image and every vector drawing on the page (a photo, a logo, a name set as outlines), keep the text, and write the mark (`[NAME]`, `[EMAIL]`, `[EMPLOYER]` ...) on a light grey box where the text was. A line held back as an instruction is a grey box with no word.
 - Guest pages are made by the jobs part when the views are made (hide identity, send). After a send, pages show `pending` for a few seconds, then `ready` or `withheld`. A view made again (hide identity again) makes its pages again; until then they are `pending`.
 - New event `share.pages_made` `{level, ready, withheld}`, one per view whose pages were made, on the job, subject the CV.
