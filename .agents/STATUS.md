@@ -29,7 +29,6 @@ The story (`stories-report.md`, done 00:30): must steps passing for both clients
 
 `server-fix-3` (`server-fix-3-report.md`, done 01:30, live on 499b626 and seeded): the employer left in Silico's anonymous view (31); the plain client makes a job with no pay band (35); the rows left after Silico's erase were the plain client's copies of the same fixture people, fixed in the seed (36); the api's memory: malloc arenas and 40 threads, now about 205 MiB under a local load, not proved on the node (33, 38); the fence seed (30); screening time and the two cost figures (34, 37); the scoring setting; AI call counts agree. 396 SQL tests. Left: the AI check round (28). One full API run after its last fixes was not made. Not gated.
 
-`delivery` (`delivery-report.md`, third pass done 05:05, commit 5037af4): the ledger `.agents/docs/delivery/ledger.md` (52 rows: proved 17, proved with a limit 17, failing 3 (all on the referee name; one also on the missing screen-action field), written and not proved 5, missing 3, left out 5) and the page `.agents/docs/delivery/site/index.html` (790 KB, 201 links, 0 unresolved) now state the second gate 4 run on live at 6572cf6: 22 of 23, the one hit, the 502s, the two problems found and fixed tonight. Check 2 of the outcome file: 7 pass (one with a limit), 2 fail (clinic rows, collision blocks and the screen-action field missing; not published), 1 owner only. Resumed after `server-fix-7` and after the clinic. Not published (inbox item 5).
 
 **Gate 4, first run** (`gate4.md`, 5d743f1; every verdict pinned at efead90, older than server-fix-3): pass 10 (checks 2, 4, 5, 7, 11, 12, 14, 15, 17, 18), pass with limits 3 (3, 10, 16), fail 4 (1, 6, 8, 9), not run 1 (13). Must steps passing for both clients: 14 of 23 (Carbon fails 8, 10, P1, P2, P3; Silico fails 8, 9, 10, 11, 12, 17, P1, P2; the plain client fails 20, from its job form). Cost per evaluation $0.000788. A screen action shows as a stored event in 1.1 to 1.4 s on live. Check 9: with the AI down the run page says only "Running". Issue rows 40 to 42. The live half of check 1 was not run. Of its fails, server-fix-3 reports fixing 11, 12, 17, the plain client's job and P2's figures; nothing is re-gated. Next: a second run on the live site from a clean reset once `server-fix-4`, `wire-3` and `stories-2` are in.
 
@@ -61,11 +60,13 @@ CI green on 6572cf6; the live site is on it, wiped by the schema change, reseede
 
 **Must steps passing for both pilots: 22 of 23 on live** (Carbon Bank at 60ba881, Silico at 891388e; the 23rd, P4, is the volume run, skipped on live by rule).
 
+`delivery` (`delivery-report.md`, "Resume 3", done 07:04, commit 8158f50): the ledger (54 rows: proved 20, proved with a limit 19, failing 0, written and not proved 5, missing 3, left out 5, its own 1, owner only 1) and the page `.agents/docs/delivery/site/index.html` (227 links, 0 unresolved) state the third and fourth gate 4 runs: 22 of 23 (Carbon Bank at 60ba881, Silico at 891388e, not rerun), scan 0 hits in 10,188 rows, 502s "not seen again in 4 story runs", the leak and the `cb-012` stop under "found by the check and fixed". Biggest risk now: the AI's judgement was checked on one real run of 10 CVs; the 60-pair golden run is not made. Check 2: 7 pass (one with a limit), 2 fail (clinic rows, collision blocks and `ui_trigger` missing; not published), 1 owner only. Not published (inbox item 5).
+
 Running now:
-- `delivery` (Opus, resumed 07:00, 30 minutes): the ledger and the page from the third and fourth runs.
+- `stories-3` (Sonnet, from 07:08, 30 minutes, local stack): row 57, the story's step 8 text check for a client whose golden set holds no hidden-instruction CV. Test files only.
 - A session job checks every 20 minutes for agents with no sign of life.
 
-Held until after the clinic (no code push before it, a push can redeploy the node with a 502 window): row 57 (the plain client's story step 8 fails on the story's own text check; the page is right), and the small items below.
+Not run on purpose: no story on the live site this morning (a story resets live, and the clinic uses it); so Silico is not rerun at 60ba881.
 
 Then: the re-gate of the fix wave (gates 1 and 2 on Sonnet, gate 3 on Opus); the written parts gate 4 finds missing; tags `slice-ok-*` when the story passes on live from a clean reset; `owner-feedback.md` rows 26 to 37 get their proof lines.
 
