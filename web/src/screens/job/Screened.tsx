@@ -268,7 +268,13 @@ export function summary(r: ApplicationRow, crit: Map<string, Criterion>) {
   const partly = must.filter((x) => x.result === 'partly').map((x) => name(x.criterion_id));
   const unchecked = must.filter((x) => x.result === 'not_checked').map((x) => name(x.criterion_id));
   const niceMet = nice.filter((x) => x.result === 'met').length;
-  return { must, nice, missing, partly, unchecked, niceMet };
+  const likely = must.filter((x) => x.result === 'likely').map((x) => likelyLine(name(x.criterion_id), x.likely));
+  return { must, nice, missing, partly, unchecked, niceMet, likely };
+}
+
+/** score.v2: "React not stated, likely: Vue for 8 years. Confirm in an interview." */
+export function likelyLine(c: string, l?: { name: string; years: number } | null) {
+  return l ? t('scr.likely', { c, via: l.name, n: l.years }) : `${c}: ${t('result.likely')}`;
 }
 
 function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void; onShortlist: () => void }) {
@@ -321,6 +327,8 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
             <span className="miss clip">{t('scr.missing', { list: s.missing.join(', ') })}</span>
           ) : s.partly.length ? (
             <span className="part clip">{t('scr.partly', { list: s.partly.join(', ') })}</span>
+          ) : s.likely.length ? (
+            <span className="part clip" title={s.likely.join(' ')}>{s.likely.join(' ')}</span>
           ) : (
             <span className="clip muted">
               {t('scr.allMet', { n: s.niceMet, of: s.nice.length })}
@@ -373,7 +381,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
     </li>
   );
 }
-const rank = (r: string) => ({ not_found: 0, partly: 1, not_checked: 2, met: 3 })[r] ?? 4;
+const rank = (r: string) => ({ not_found: 0, partly: 1, not_checked: 2, likely: 2.5, met: 3 })[r] ?? 4;
 
 function JobAsks({ criteria }: { criteria: Criterion[] }) {
   const must = criteria.filter((c) => c.must);

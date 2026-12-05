@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
 import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LABEL, day } from '../../ui/kit';
-import { summary } from './Screened';
+import { likelyLine, summary } from './Screened';
 import { CvReader } from './CvReader';
 import { ref } from '../../ui/sameName';
 import { consentText } from '../../ui/consent';
@@ -46,7 +46,7 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
   const order = [...row.results].sort((a, b) => {
     const ca = crit.get(a.criterion_id);
     const cb = crit.get(b.criterion_id);
-    const w = (must?: boolean, r?: string) => (must ? 0 : 10) + ({ not_found: 0, partly: 1, not_checked: 2, met: 3 }[r || ''] ?? 4);
+    const w = (must?: boolean, r?: string) => (must ? 0 : 10) + (({ not_found: 0, partly: 1, not_checked: 2, likely: 2.5, met: 3 } as Record<string, number>)[r || ''] ?? 4);
     return w(ca?.must, a.result) - w(cb?.must, b.result) || (ca?.position || 0) - (cb?.position || 0);
   });
 
@@ -151,6 +151,7 @@ function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number
           <span>{c?.text}</span>
           <span className="hint nowrap">{c?.must ? t('ql.must') : t('ql.nice')}</span>
         </div>
+        {r.result === 'likely' && <div className="ev-none part">{likelyLine(c?.text || '', r.likely)}</div>}
         {r.quote ? (
           <button className={`ev-q${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} title={open ? t('ql.less') : t('ql.whole')}>
             <span className={open ? '' : 'clip'}>“{r.quote.text}”</span>

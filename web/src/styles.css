@@ -254,6 +254,7 @@ table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }
 .mark.met { background: var(--strong-fill); color: #fff; } /* 5.5:1, gate 2 note */
 .mark.partly { background: var(--partial-soft); color: var(--partial-ink); box-shadow: inset 0 0 0 1.5px var(--partial); }
 .mark.not_found { background: var(--surface); color: var(--error-ink); box-shadow: inset 0 0 0 1.5px var(--error); }
+.mark.likely { background: var(--surface); color: var(--partial-ink); border: 1.5px dashed var(--partial); }
 .mark.not_checked { background: var(--surface); color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 
 /* ---------- stage track ---------- */

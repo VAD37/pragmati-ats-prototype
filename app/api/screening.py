@@ -118,17 +118,41 @@ def _cards(cur, cv_ids: list) -> dict[str, dict]:
     return out
 
 
+def _likely(reason: str | None, names: dict[str, str]) -> dict | None:
+    """A `likely` verdict's reason (score.v2: likely:<family tag>:<years>) as {tag, name, years}: what it rests on."""
+    parts = (reason or "").split(":")
+    if len(parts) != 3 or parts[0] != "likely":
+        return None
+    try:
+        years = round(float(parts[2]), 1)
+    except ValueError:
+        return None
+    return {"tag": parts[1], "name": names.get(parts[1], parts[1]), "years": years}
+
+
+def _likely_names(cur, vs: list[dict]) -> dict[str, str]:
+    tags = sorted({(v.get("reason") or "").split(":")[1] for v in vs
+                   if v["result"] == "likely" and (v.get("reason") or "").count(":") == 2})
+    if not tags:
+        return {}
+    cur.execute("select distinct on (tag_id) tag_id, names[1] as name from skill_tags where tag_id = any(%s) "
+                "order by tag_id, list_version desc", (tags,))
+    return {r["tag_id"]: r["name"] for r in cur.fetchall() if r["name"]}
+
+
 def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[dict]:
     if not apps:
         return []
     ids = [str(a["id"]) for a in apps]
     cards = _cards(cur, [str(a["cv_id"]) for a in apps])
-    cur.execute("""select v.application_id::text as a, v.criterion_id, v.result, v.lines, c.position
+    cur.execute("""select v.application_id::text as a, v.criterion_id, v.result, v.lines, v.reason, v.rule_version,
+                          c.position
                    from verdicts v join criteria c on c.id = v.criterion_id
                    where v.application_id = any(%s::uuid[]) order by c.position""", (ids,))
     verdicts: dict[str, list] = {}
     for v in cur.fetchall():
         verdicts.setdefault(v["a"], []).append(v)
+    likely_names = _likely_names(cur, [v for vs in verdicts.values() for v in vs])
     cur.execute("""select a.id::text as a, array_agg(distinct s.name) as names from applications a
                    join person_sources ps on ps.person_id = a.person_id join sources s on s.id = ps.source_id
                    where a.id = any(%s::uuid[]) group by a.id""", (ids,))
@@ -146,7 +170,10 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
         results = []
         for v in vs:
             q = [quotes[ln] for ln in (v["lines"] or []) if ln in quotes]
-            row = {"criterion_id": v["criterion_id"], "result": v["result"], "quote": q[0] if q else None}
+            row = {"criterion_id": v["criterion_id"], "result": v["result"], "quote": q[0] if q else None,
+                   "rule_version": v.get("rule_version")}
+            if v["result"] == "likely":
+                row["likely"] = _likely(v.get("reason"), likely_names)
             if all_quotes:
                 row["quotes"] = q
             results.append(row)

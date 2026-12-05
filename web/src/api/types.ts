@@ -3,7 +3,9 @@
 
 export type Role = 'recruiter' | 'manager' | 'admin';
 export type Band = 'strong' | 'good' | 'partial' | 'low';
-export type Result = 'met' | 'partly' | 'not_found' | 'not_checked';
+export type Result = 'met' | 'likely' | 'partly' | 'not_found' | 'not_checked';
+/** score.v2: a must-have tool not stated, likely from a role that used a tool of its family (tag name, years). */
+export type Likely = { tag: string; name: string; years: number };
 export type Decision = 'pass' | 'hold' | 'reject';
 
 export interface List<T> {
@@ -197,7 +199,7 @@ export interface ApplicationRow {
   shortlisted: boolean;
   missing_musts: number;
   not_checked: number;
-  results: { criterion_id: string; result: Result; quote?: Quote | null }[];
+  results: { criterion_id: string; result: Result; quote?: Quote | null; likely?: Likely | null; rule_version?: string | null }[];
   sources: string[];
   note_count: number;
   reused: boolean;

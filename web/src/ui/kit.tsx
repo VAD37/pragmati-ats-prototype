@@ -17,7 +17,7 @@ function words(keys: readonly string[], prefix: string): Record<string, string> 
 const keyOf = (k: string): Key => (isKey(k) ? k : 'common.unknown');
 export const BAND_LABEL = words(['strong', 'good', 'partial', 'low'] as const, 'band');
 export const BAND_HINT = words(['strong', 'good', 'partial', 'low'] as const, 'bandHint');
-export const RESULT_LABEL = words(['met', 'partly', 'not_found', 'not_checked'] as const, 'result');
+export const RESULT_LABEL = words(['met', 'likely', 'partly', 'not_found', 'not_checked'] as const, 'result');
 const STAGE_KEYS = ['received', 'read', 'identity_hidden', 'screened', 'done'] as const;
 const STAGE_NAMES = words(STAGE_KEYS, 'stage');
 export const STAGES: { key: keyof Run['stages']; label: string }[] = STAGE_KEYS.map((key) => ({
@@ -145,7 +145,7 @@ export function BandChip({ band, person }: { band: Band | null; person?: boolean
   );
 }
 export function Mark({ r }: { r: Result }) {
-  const sym = r === 'met' ? '✓' : r === 'partly' ? '½' : r === 'not_found' ? '✕' : '?';
+  const sym = r === 'met' ? '✓' : r === 'likely' ? '~' : r === 'partly' ? '½' : r === 'not_found' ? '✕' : '?';
   return (
     <span className={`mark ${r}`} aria-label={RESULT_LABEL[r]} title={RESULT_LABEL[r]}>
       {sym}
