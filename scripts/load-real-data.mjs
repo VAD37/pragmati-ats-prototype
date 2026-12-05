@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const BASE = (process.argv[2] || 'http://localhost:8080').replace(/\/$/, '');
+const PREFIX = process.argv[3] || 'Real: '; // title prefix; another prefix makes a second set of jobs beside the first
 const DIR = new URL('../.agents/local/real-data/', import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const md5id = (s) => { const h = createHash('md5').update(s).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
@@ -65,7 +66,7 @@ const stopIfLimit = (e) => { if (LIMIT_CODES.test(`${e.code || ''} ${e.message}`
 const read = (rel) => readFileSync(new URL(rel, DIR), 'utf8');
 const titleOf = (text) => {
   const m = text.match(/^(?:Title|Chức danh):\s*(.+)$/m);
-  return `Real: ${(m ? m[1].trim() : 'Untitled')}`.slice(0, 80);
+  return `${PREFIX}${(m ? m[1].trim() : 'Untitled')}`.slice(0, 80);
 };
 
 async function draftWait(c, job) {

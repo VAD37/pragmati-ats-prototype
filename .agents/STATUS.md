@@ -1,11 +1,11 @@
 # Status
 
-Updated: 5 Dec 2026, 09:50, by the orchestrator. Rounds 004 to 006; round 003 below is as it ended.
+Updated: 5 Dec 2026, 10:00, by the orchestrator. Rounds 004 to 006; round 003 below is as it ended.
 
 ## Now
 
 **Where the latest code runs.** Owner, 5 Dec: the local build is the latest development; GitHub and the Pi keep the old deployment, to test the workflow. Local `main` is ahead of `origin/main` and not pushed (9f9da4d, 6f948dc, 2e178fc, 8f6aca4, 351f879, 70827a6 and what follows). `origin/main` holds the CI merge 7ee6924 that local `main` does not have: merge before any push.
-- http://localhost:8080: stack `pragmati-latest`, built from the clone `.agents/local/live/repo` (pulls local `main`), commit 62dc176 (CV pages and rule `score.v2`), **real AI** (`claude-haiku-5-5`), reseeded 09:43, then `node scripts/load-real-data.mjs http://localhost:8080` (6 "Real: " jobs, 22 real CVs on the 3 Silico ones). A schema change wipes it: reseed and reload. Rebuild: `git pull` in the clone, then `docker compose --env-file .env --env-file ../../dev-real.env -p pragmati-latest up -d --build`; seed on `AI_MODE=mock`, then up again with `AI_MODE=real`.
+- http://localhost:8080: stack `pragmati-latest`, built from the clone `.agents/local/live/repo` (pulls local `main`), commit b44f4a0 (CV pages, rule `score.v2`, draft prompt v3), **real AI** (`claude-haiku-5-5`), reset and reseeded 09:56, then `node scripts/load-real-data.mjs http://localhost:8080` (6 "Real: " jobs, 22 real CVs on the 3 Silico ones). A schema change wipes it: reseed and reload. Rebuild: `git pull` in the clone, then `docker compose --env-file .env --env-file ../../dev-real.env -p pragmati-latest up -d --build`; seed on `AI_MODE=mock`, then up again with `AI_MODE=real`.
 - http://localhost:8090: stack `pages-server` (the builder's, mock AI, 8f6aca4), left running for the reviewer link in `pages-server-report.md`.
 - The Pi (https://pragmati-demo.vad37.com): 6512597 plus the CI merge; no CV pages on the server side.
 
@@ -20,7 +20,10 @@ Updated: 5 Dec 2026, 09:50, by the orchestrator. Rounds 004 to 006; round 003 be
 - Three notes (`ideas-criteria.md`, `ideas-judgement.md`, `ideas-numbers.md`): every seeded job lists its tools as hard must-haves, none of 109 criteria uses `any_of`, 18 of 65 must-haves are one tool or certificate; on the local seed 44 of 63 CVs are Low, 35 of them plainly another profession, 3 near misses.
 - Stage 2a done (`fit-rule`, cbf79ab, 8cc1ab6, 155356c, f8fbcf0, 62dc176; report `fit-rule-report.md`): `score.v2` in the product, no AI call; schema changed (`verdicts.result` allows `likely`). Families in `app/ai/families.json`; `likely` caps at Good; a missing `skill` must-have gives Partial; only years, field, certificate or language not found gives Low. si-014 on the React job: Low to Good, "React not stated, likely: Vue for 8.4 years. Confirm in an interview." React job, 49 fixture CVs: Low 44 to 41. Unit tests 269 pass. **Not run: the API tests, the story run, a browser walk.** `fixtures/expected/pairs.json` still encodes the old rule. No rescore by itself when the rule version changes (rescreen does it). Every `skill` counts as a tool, so a skill that is the core work gives Partial when missing.
 - Real data on 8080 (orchestrator, 09:45): old rule 66 of 66 Low; `score.v2` 63 Low, 3 Partial. Cause: the draft makes 6 to 8 must-haves from one ad, some as kind `field`.
-- `draft-v3` running (Opus, due 10:05): the criteria draft prompt v3 (at most 5 must-haves, named tools a must only when the ad makes them the core), proven by re-drafting the 6 real ads on real Haiku.
+- `draft-v3` done (c95d79f, b44f4a0; report `draft-v3-report.md`): the product drafts with `draft-criteria.v3`; a years must-have under 1 year becomes nice-to-have (`parse_draft`). 6 real ads on real Haiku: 41 must-haves down to 20. Unit tests 273 pass. The mock's draft is unchanged.
+- Real data on 8080 with v3 and `score.v2` (orchestrator, 09:58): Low 56 of 66; frontend 3 Good, Java 1 Good (Spring `likely`), QA 2 Strong and 4 Good. **False met found:** v3 tags "Adobe Commerce (Magento) PWA experience" as `frontend`, so any frontend developer meets it (CV 392f8d11: met, "fact"). A tool with no tag of its own must not borrow the field's tag.
+- **Found:** a job with the same text reuses the earlier job's drafted criteria whatever the prompt version (`app/ai/work.py`, `DONE.md` default 4): after a prompt change old texts keep old criteria until a reset.
+- Next: the AI fit call in the product (reasoned line per must-have, `likely` for tools with no tag), the API tests and story run on the new rule and draft, `pairs.json`, the mock's draft, one real run of the clean fit prompt v5.
 - Not started: the AI fit call in the product, the draft prompt, the filter with "Judge anyway", one real run of the clean prompt v5, real AI on the Pi.
 
 **Round 006, real roles and real CVs** (`runs/006-real-data/plan.md`).
