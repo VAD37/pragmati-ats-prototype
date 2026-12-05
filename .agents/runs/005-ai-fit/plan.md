@@ -32,3 +32,15 @@ Report: `.agents/runs/005-ai-fit/ai-fit-report.md`, short fact lines: the table 
 ## Stage 2, after round 004 has landed (not started)
 
 Into the product: a fit work kind in `app/ai/`, `score.v2`, the verdict value `likely` in the schema, a mock that answers it, the reason line and "Not stated, likely" on the CV card and the job list, the AI check page on the golden set of judgement, real AI on the live site (inbox item 4).
+
+## Stage 2a, started 09:25 on 5 Dec: `fit-rule` (Opus), the rule in the product, no AI call
+
+From the three notes beside this file (`ideas-criteria.md`, `ideas-judgement.md`, `ideas-numbers.md`) and `ai-fit-report.md`. The comparable-tool case flipped between real runs, so code decides it.
+
+1. **Tool families** as tag data (React: Vue, Angular, Svelte; Go: Java, Kotlin, C#, Python for backend work; PostgreSQL: any SQL database; and the bank's equivalents the notes list). A must-have tool the CV does not state, where a role of the CV used a tool of the same family for at least the job's required years (no years must-have: 2 years), is `likely`, with the tool and years it rests on.
+2. **Core against tool must-haves.** Core: years, the kind of work, a licence, a language level. Only a core must-have not found gives Low. A tool must-have not found and not `likely` gives Partial. `likely` on a must-have caps the band at Good. Never `likely` for years, a language level or a certificate.
+3. **Role titles imply their daily work** as tag data (teller: cash handling), where the notes found it.
+4. The line a recruiter reads on the card and on the CV: "React not stated, likely: Vue 3 for 8 years. Confirm in an interview." Both languages.
+5. Rule version `score.v2`; stored results say which rule made them; the golden cases of `fixtures/expected/golden/` that need no AI call are a unit test.
+
+Not in 2a: the AI fit call in the product, the draft prompt, the filter with "Judge anyway", the AI check page on the golden set.
