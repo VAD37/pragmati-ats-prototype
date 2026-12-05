@@ -73,7 +73,7 @@ export function CvReader({ cvId, marked }: { cvId: string; marked?: Set<string> 
               <header className="sheet-h">
                 <span>{t('reader.page', { n: i + 1, total: info.pages })}</span>
               </header>
-              <PageImage path={cvPagePath(cvId, i + 1, mode)} alt={t(mode === 'masked' ? 'pv.altMasked' : 'pv.altOriginal', { n: i + 1, total: info.pages })} />
+              <PageImage path={cvPagePath(cvId, i + 1, mode)} alt={t(mode === 'masked' ? 'pv.altMasked' : 'pv.altOriginal', { n: i + 1, total: info.pages })} held={t('pv.withheldRec')} />
             </section>
           ))}
           <p className="hint">{t(mode === 'masked' ? 'pv.noteMasked' : 'pv.noteOriginal')}</p>

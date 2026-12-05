@@ -17,7 +17,11 @@ export const pageviewEn = {
   'pv.guestAlt': 'Page {n} of {total}, identity hidden',
   'pv.pending': 'Being prepared',
   'pv.pendingLong': 'This page is being prepared. It will show here in a moment.',
-  'pv.stillPending': 'This page is taking longer than usual. Open this link again in a few minutes.',
+  'pv.stillPending': 'This page is taking longer than usual.',
+  'pv.waiting': 'This page is not ready yet. Checking again by itself.',
+  'pv.checkAgain': 'Check again',
   'pv.withheld': 'This page cannot be shown with identity hidden. Read the text below.',
+  'pv.withheldShort': 'This page cannot be shown with identity hidden. The short CV below shows the work history.',
+  'pv.withheldRec': 'This page cannot be shown with identity hidden. Use the original file or the text instead.',
   'pv.withheldChip': 'Not shown',
 } as const;

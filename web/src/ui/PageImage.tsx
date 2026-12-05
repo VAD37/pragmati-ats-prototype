@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PageError, pageSrc } from '../api/pageimg';
+import { PageError, pageSrc, release } from '../api/pageimg';
 import { t } from '../i18n';
 
-/** One page of a CV, an image. Loads when it comes near the screen; a skeleton until then; a plain line and a retry on failure.
- *  Not draggable, no link, no menu entry that saves it by design of the page (the server also sends it inline and no-store). */
-export function PageImage({ path, alt }: { path: string; alt: string }) {
+const AUTO = 4; // a page not ready yet is asked for again by itself this many times, 3 seconds apart
+type Why = 'withheld' | 'wait' | 'other';
+
+/** One page of a CV, an image. Loads when it comes near the screen; a skeleton until then. It is read with `fetch`, so the
+ *  reason a page is refused is known: withheld (a plain line, no retry), not ready or busy (asked again by itself, then a
+ *  button), anything else (a plain line and a retry). Not draggable, no link. */
+export function PageImage({ path, alt, held }: { path: string; alt: string; held: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
-  const [why, setWhy] = useState('');
+  const [why, setWhy] = useState<Why>('other');
   const [tries, setTries] = useState(0);
+  const [auto, setAuto] = useState(0);
 
   useEffect(() => {
     const el = box.current;
@@ -32,36 +37,53 @@ export function PageImage({ path, alt }: { path: string; alt: string }) {
   useEffect(() => {
     if (!near) return;
     let live = true;
+    let mine: string | null = null;
     setState('loading');
     setSrc(null);
     pageSrc(path).then(
-      (s) => live && setSrc(s),
+      (s) => {
+        if (!live) return release(s);
+        mine = s;
+        setSrc(s);
+      },
       (e) => {
         if (!live) return;
-        setWhy(e instanceof PageError ? e.message : '');
+        setWhy(e instanceof PageError ? (e.code === 'page_withheld' ? 'withheld' : e.code === 'page_pending' || e.code === 'busy' ? 'wait' : 'other') : 'other');
         setState('failed');
       },
     );
     return () => {
       live = false;
+      release(mine);
     };
   }, [near, path, tries]);
 
+  // Not ready yet or busy: ask again by itself a few times.
+  useEffect(() => {
+    if (state !== 'failed' || why !== 'wait' || auto >= AUTO) return;
+    const id = setTimeout(() => (setAuto((x) => x + 1), setTries((x) => x + 1)), 3000);
+    return () => clearTimeout(id);
+  }, [state, why, auto]);
+
   const fail = useCallback(() => {
-    setWhy('');
+    setWhy('other');
     setState('failed');
   }, []);
+  const again = () => (setAuto(0), setTries((x) => x + 1));
+  const waiting = why === 'wait' && auto < AUTO;
 
   return (
-    <div ref={box} className={`pg-img${state === 'ready' ? ' is-ready' : ''}`} aria-busy={state === 'loading'}>
+    <div ref={box} className={`pg-img${state === 'ready' ? ' is-ready' : ''}`} aria-busy={state === 'loading' || waiting}>
       {state !== 'failed' && src && <img key={tries} src={src} alt={alt} draggable={false} decoding="async" onLoad={() => setState('ready')} onError={fail} onDragStart={(e) => e.preventDefault()} />}
-      {(state === 'idle' || state === 'loading') && <div className="skel pg-skel" aria-label={t('common.loading')} />}
+      {(state === 'idle' || state === 'loading' || waiting) && <div className="skel pg-skel" aria-label={t('common.loading')} />}
       {state === 'failed' && (
-        <div className="pg-fail" role="alert">
-          <p>{why || t('pv.failed')}</p>
-          <button className="btn small" onClick={() => setTries((x) => x + 1)}>
-            {t('common.retry')}
-          </button>
+        <div className="pg-fail" role={why === 'wait' ? 'status' : 'alert'}>
+          <p>{why === 'withheld' ? held : why === 'wait' ? (waiting ? t('pv.waiting') : t('pv.stillPending')) : t('pv.failed')}</p>
+          {why !== 'withheld' && !waiting && (
+            <button className="btn small" onClick={again}>
+              {why === 'wait' ? t('pv.checkAgain') : t('common.retry')}
+            </button>
+          )}
         </div>
       )}
     </div>

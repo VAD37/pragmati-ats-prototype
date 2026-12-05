@@ -207,7 +207,7 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
       ) : (
         <ol className="g-people">
           {list.people.map((p, i) => (
-            <Person key={p.token} card={p} n={i + 1} onSaved={reload} lost={lost} />
+            <Person key={p.token} card={p} n={i + 1} level={list.level} onSaved={reload} lost={lost} />
           ))}
         </ol>
       )}
@@ -218,7 +218,9 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
 const POLLS = 20;
 
 /** The CV in pages with identity hidden, at the link's level. Each page is ready, being prepared, or withheld. */
-function CvPages({ token, pages, gaveUp }: { token: string; pages: GuestPage[]; gaveUp: boolean }) {
+function CvPages({ token, pages, level, gaveUp, again }: { token: string; pages: GuestPage[]; level: string; gaveUp: boolean; again: () => void }) {
+  // The anonymous level has no CV text below the pages, only the short CV; the other levels show the text.
+  const held = t(level === 'anonymous' ? 'pv.withheldShort' : 'pv.withheld');
   return (
     <section className="g-pages" aria-labelledby={`pg-${token}`}>
       <h3 id={`pg-${token}`}>{t('pv.guestH')}</h3>
@@ -229,16 +231,21 @@ function CvPages({ token, pages, gaveUp }: { token: string; pages: GuestPage[]; 
             {p.state === 'pending' && <span className="chip warn">{t('pv.pending')}</span>}
             {p.state === 'withheld' && <span className="chip warn">{t('pv.withheldChip')}</span>}
           </figcaption>
-          {p.state === 'ready' && <PageImage path={guestPagePath(token, p.page)} alt={t('pv.guestAlt', { n: p.page, total: pages.length })} />}
+          {p.state === 'ready' && <PageImage path={guestPagePath(token, p.page)} alt={t('pv.guestAlt', { n: p.page, total: pages.length })} held={held} />}
           {p.state === 'pending' && (
             <div className="pg-wait" role="status">
               <div className="skel pg-skel" aria-hidden="true" />
               <p>{gaveUp ? t('pv.stillPending') : t('pv.pendingLong')}</p>
+              {gaveUp && (
+                <button className="btn small" onClick={again}>
+                  {t('pv.checkAgain')}
+                </button>
+              )}
             </div>
           )}
           {p.state === 'withheld' && (
             <p className="pg-held" role="note">
-              {t('pv.withheld')}
+              {held}
             </p>
           )}
         </figure>
@@ -250,7 +257,7 @@ function CvPages({ token, pages, gaveUp }: { token: string; pages: GuestPage[]; 
 const VALUES = ['yes', 'hold', 'no'] as const;
 const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
 
-function Person({ card, n, onSaved, lost }: { card: GuestCard; n: number; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
+function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number; level: string; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
   const [more, setMore] = useState(false);
   const [detail, setDetail] = useState<GuestPerson | null>(null);
   const [v, setV] = useState<(typeof VALUES)[number] | ''>('');
@@ -339,7 +346,7 @@ function Person({ card, n, onSaved, lost }: { card: GuestCard; n: number; onSave
             <p className="hint">{t('common.loading')}</p>
           ) : (
             <>
-              {detail.pages.length > 0 && <CvPages token={card.token} pages={detail.pages} gaveUp={polls >= POLLS} />}
+              {detail.pages.length > 0 && <CvPages token={card.token} pages={detail.pages} level={level} gaveUp={polls >= POLLS} again={() => setPolls(0)} />}
               {detail.results.length > 0 && (
                 <>
                   <h3>{t('g.checks')}</h3>

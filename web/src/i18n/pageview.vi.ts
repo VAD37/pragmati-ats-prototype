@@ -17,7 +17,11 @@ export const pageviewVi: Record<keyof typeof pageviewEn, string> = {
   'pv.guestAlt': 'Trang {n} trên {total}, đã ẩn danh tính',
   'pv.pending': 'Đang chuẩn bị',
   'pv.pendingLong': 'Trang này đang được chuẩn bị. Một lát nữa sẽ hiện ở đây.',
-  'pv.stillPending': 'Trang này mất nhiều thời gian hơn thường lệ. Hãy mở lại liên kết sau vài phút.',
+  'pv.stillPending': 'Trang này mất nhiều thời gian hơn thường lệ.',
+  'pv.waiting': 'Trang này chưa sẵn sàng. Hệ thống tự kiểm tra lại.',
+  'pv.checkAgain': 'Kiểm tra lại',
   'pv.withheld': 'Trang này không thể hiển thị khi đã ẩn danh tính. Hãy đọc phần văn bản bên dưới.',
+  'pv.withheldShort': 'Trang này không thể hiển thị khi đã ẩn danh tính. CV rút gọn bên dưới cho biết quá trình làm việc.',
+  'pv.withheldRec': 'Trang này không thể hiển thị khi đã ẩn danh tính. Hãy dùng file gốc hoặc văn bản thay thế.',
   'pv.withheldChip': 'Không hiển thị',
 };
