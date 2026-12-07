@@ -131,7 +131,8 @@ def describe(c: dict, names: list[str]) -> str:
 
 def criteria_for(job: dict, tl, aliases: dict, extra: list | None = None) -> list[dict]:
     out = []
-    for n, c in enumerate([*job["confirmed_criteria"], *(extra or [])], 1):
+    items: list[dict] = [*job["confirmed_criteria"], *(extra or [])]
+    for n, c in enumerate(items, 1):
         tag = base.norm_tag(c["tag"], aliases)
         level = ""
         if c["kind"] == "years":
@@ -406,6 +407,7 @@ def main() -> int:
             rows.append({"case": c["id"], "group": c["group"], "expected": c["expected_band"], "got": None,
                          "status": st, "old": old[c["id"]]["band"]})
             continue
+        assert reply is not None  # status ok always carries a reply
         vs_ = clean_fit(reply, crit, {i for i, _ in lines})
         b = score_v2.band(crit, vs_)
         got = b["band"]
