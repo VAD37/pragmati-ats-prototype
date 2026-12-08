@@ -8,6 +8,14 @@ Ranking source of trust:
 5. state of code in this project
 6. `.agents/`: might contain bias, out of date docs of previous agents work
 
+## Focus
+
+Finish fixing workflows from assignment 6: SI F4+F5 ,CB F4+F3
+- can upload CV
+- there is log
+- there is telemtry to check AI agents run
+- CV can score by AI
+
 ## Notes
 
 - Deployment is safe to wipe off database and cleaning all old schema
