@@ -368,7 +368,10 @@ function ignored(p: string): boolean {
   if (!ignoredCache.has(p)) {
     // The path itself, or a file inside it (a folder git ignores need not exist on a clean clone).
     const hit = (x: string): boolean => spawnSync('git', ['check-ignore', '-q', '--no-index', x], { cwd: ROOT }).status === 0;
-    ignoredCache.set(p, hit(p) || hit(`${p}/probe.txt`));
+    // Any parent folder ignored counts too: on macOS `sources/*` are symlinks, and git will not look past one.
+    const parts = p.split('/');
+    const parents = parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).join('/'));
+    ignoredCache.set(p, hit(p) || hit(`${p}/probe.txt`) || parents.some((x) => hit(x) || hit(`${x}/probe.txt`)));
   }
   return ignoredCache.get(p) ?? false;
 }
