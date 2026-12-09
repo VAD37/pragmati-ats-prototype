@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMe } from '../session';
 import { api, HttpError } from '../api/client';
 import type { Run } from '../api/types';
-import { Failed, Loading, mb, useLoad } from '../ui/kit';
+import { Failed, Loading, mb, toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
 import { JobSteps } from './job/steps';
 import { ImportPanel } from './upload/ImportPanel';
@@ -26,11 +26,10 @@ export function Upload() {
   const [over, setOver] = useState(false);
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<Sent[] | null>(null);
-  const [run, setRun] = useState<Run | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [closed, setClosed] = useState(false);
   const [toClose, setToClose] = useState<Run | null>(null);
+  const nav = useNavigate();
   const input = useRef<HTMLInputElement>(null);
 
   if (job.error) return <div className="page"><Failed error={job.error} retry={job.reload} /></div>;
@@ -48,10 +47,22 @@ export function Upload() {
 
   const finishRun = async (r: Run, list: Sent[]) => {
     try {
-      setRun(await api.closeRun(r.id));
-      setClosed(true);
+      await api.closeRun(r.id);
       setToClose(null);
-      kept[id] = list.filter((s) => s.state === 'busy').map((s) => s.file);
+      const ok = list.filter((s) => s.state === 'accepted').length;
+      const bad = list.filter((s) => s.state === 'refused');
+      const wait = list.filter((s) => s.state === 'busy');
+      if (wait.length) {
+        // The server was busy for some files: they stay chosen, one click sends them again.
+        setFiles(wait.map((w) => w.file));
+        setSent(null);
+        setTried(false);
+        setError(tn('up.busyFiles', wait.length, { list: wait.map((w) => w.name).join('; ') }));
+        return;
+      }
+      setFiles([]);
+      toast(bad.length ? t('up.toastSome', { ok, bad: bad.length, list: bad.map((b) => `${b.name} (${b.msg})`).join('; ') }) : tn('up.toast', ok));
+      nav(`/jobs/${j.id}`);
     } catch (e) {
       // 503 busy: the files are in, the batch is open; one click closes it.
       setToClose(r);
@@ -73,7 +84,6 @@ export function Upload() {
     let list: Sent[] = [];
     try {
       const r = await api.startRun({ job_id: j.id, kind: 'upload' });
-      setRun(r);
       list = files.map((f) => ({ name: f.name, size: f.size, file: f, state: 'waiting' }));
       setSent([...list]);
       let next = 0;
@@ -102,63 +112,6 @@ export function Upload() {
   };
 
   const accepted = sent?.filter((s) => s.state === 'accepted').length || 0;
-  const refused = sent?.filter((s) => s.state === 'refused') || [];
-  const finished = sent && !busy && run && closed;
-  const waiting = sent?.filter((s) => s.state === 'busy') || [];
-  const maxMs = Math.max(0, ...(sent || []).map((s) => s.ms || 0));
-
-  if (finished) {
-    return (
-      <div className="page" style={{ maxWidth: 760 }}>
-        <div className="head">
-          <div className="grow">
-            <Link className="crumb" to={`/jobs/${j.id}`}>
-              {j.title}
-            </Link>
-            <h1>{tn('up.done', accepted)}</h1>
-            <p className="muted">{t('up.doneLede', { ms: maxMs })}</p>
-          </div>
-        </div>
-        <JobSteps now={3} />
-        <div className="nextline" role="status">
-          <span className="dot running" />
-          <span>
-            <b>{t('up.next')}</b> {t('up.nextBody')}
-          </span>
-        </div>
-        {waiting.length > 0 && (
-          <div className="notice warn" role="alert" style={{ marginBottom: 12 }}>
-            {tn('up.busyFiles', waiting.length, { list: waiting.map((r) => r.name).join('; ') })}
-          </div>
-        )}
-        {refused.length > 0 && (
-          <div className="notice bad" role="alert" style={{ marginBottom: 12 }}>
-            {tn('up.refused', refused.length, { list: refused.map((r) => `${r.name} (${r.msg})`).join('; ') })}
-          </div>
-        )}
-        <div className="row">
-          <Link className="btn primary" to={`/jobs/${j.id}`}>
-            {t('up.see')}
-          </Link>
-          <Link className="btn" to={`/runs/${run!.id}`}>
-            {t('up.watch')}
-          </Link>
-          <button
-            className="btn ghost"
-            onClick={() => {
-              setSent(null);
-              setRun(null);
-              setClosed(false);
-              setFiles(waiting.map((w) => w.file));
-              setTried(false);
-            }}
-          >
-            {waiting.length ? tn('up.again', waiting.length) : t('up.another')}
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="page" style={{ maxWidth: 1080 }}>

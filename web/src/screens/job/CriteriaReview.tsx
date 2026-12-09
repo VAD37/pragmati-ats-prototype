@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { Criterion, CriterionKind, Job } from '../../api/types';
 import { confirmJobAsking } from '../../api/modules';
@@ -25,6 +26,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const nav = useNavigate();
   const [ask, setAsk] = useState<string | null>(null); // a module asked before confirming (DONE 86)
 
   // When the draft arrives, show it.
@@ -85,6 +87,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       setDirty(false);
       onChange(j);
       toast(t('crit.confirmedToast'));
+      nav(`/jobs/${job.id}/upload`);
     } catch (e) {
       setError(e instanceof HttpError ? e.message : t('crit.notConfirmed'));
       setBusy(false);
