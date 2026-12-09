@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
-import type { RunItem } from '../api/types';
-import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
+import type { List, RunItem } from '../api/types';
+import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, Show, Tabs, Track, ago, duration, mb, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
 import { EntryButton } from '../ui/Entry';
 import { consentText } from '../ui/consent';
 import { AiMode } from '../ui/AiMode';
@@ -13,58 +13,82 @@ import { aiRun } from '../api/aicalls';
 import { isKey, t, tn } from '../i18n';
 import { Icon } from '../ui/Icon';
 import { runTitle } from './Runs';
+import './run.css';
+
+// One set of CVs being read, file by file (Owner 2, intake). Everyone sees the same three words (ready, still reading,
+// could not be read, with the reason); managers and admins also get the reading line's stages, AI calls and cost under "Details for support".
+
+type View = 'all' | 'bad';
+const PAGE = 50;
+
+// The API filters on one outcome at a time: "could not be read" is failed + refused.
+const BAD = ['failed', 'refused'];
+async function itemsOf(id: string, view: View, offset: number): Promise<List<RunItem>> {
+  if (view === 'all') return api.runItems(id, { limit: PAGE, offset });
+  const parts = await Promise.all(BAD.map((o) => api.runItems(id, { outcome: o, limit: 200 })));
+  const items = parts.flatMap((p) => p.items).sort((a, b) => a.no - b.no);
+  return { items, total: items.length };
+}
 
 const stageWord = (k: string): string => {
   const key = `run.stage.${k}`;
   return isKey(key) ? t(key) : k;
 };
 
-const stageText = (it: RunItem): string =>
-  it.outcome === 'failed' ? t('run.o.failed') : it.outcome === 'refused' ? t('run.o.refused') : it.outcome === 'skipped_duplicate' ? t('run.o.dup') : it.outcome === 'already_held' ? t('run.o.held') : stageWord(it.stage);
-
-// The recruiter's four words for a file.
-const plainWord = (it: RunItem): string =>
-  it.outcome === 'failed' || it.outcome === 'refused' ? t('read.o.failed') : it.outcome === 'skipped_duplicate' || it.outcome === 'already_held' ? t('read.o.held') : it.stage === 'done' ? t('read.o.ready') : t('read.o.still');
+/** The recruiter's word for one file, and the class that colours it. */
+const plain = (it: RunItem): { word: string; cls: string } =>
+  it.outcome === 'failed' || it.outcome === 'refused'
+    ? { word: t('read.o.failed'), cls: 'is-bad' }
+    : it.outcome === 'skipped_duplicate'
+      ? { word: t('read.o.dup'), cls: 'is-quiet' }
+      : it.outcome === 'already_held' || it.stage === 'done' || it.outcome === 'ok'
+        ? { word: t('read.o.ready'), cls: 'is-ok' }
+        : { word: t('read.o.still'), cls: 'is-wait' };
 
 export function RunPage() {
   const { id = '' } = useParams();
-  const admin = useMe().user.role === 'admin';
+  const role = useMe().user.role;
+  const admin = role === 'admin';
+  const desk = role !== 'recruiter'; // managers and admins came from the list of all reading
   const [stopping, setStopping] = useState(false);
-  const [view, setView] = useState<'all' | 'problem'>('all');
+  const [view, setView] = useState<View>('all');
   const [offset, setOffset] = useState(0);
   const run = useLoad(() => api.run(id), [id]);
-  const items = useLoad(() => api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }), [id, view, offset]);
+  const items = useLoad(() => itemsOf(id, view, offset), [id, view, offset]);
   const running = run.data?.status === 'running';
   const trouble = useAiTrouble(running, id);
   usePoll(running, 4000, () => {
     api.run(id).then(run.set, () => {});
-    api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }).then(items.set, () => {});
+    itemsOf(id, view, offset).then(items.set, () => {});
   });
+  const show = (v: View) => (setView(v), setOffset(0));
 
   const stop = async () => {
     try {
       const stopped = await api.stopRun(id);
       run.set(stopped);
       items.reload();
-      toast(admin ? t('run.stopped') : t('read.stopped', { n: readingCounts(stopped).ready }));
+      toast(t('read.stopped', { n: readingCounts(stopped).ready }));
     } catch (e) {
-      toast(e instanceof HttpError ? e.message : t('run.notStopped'));
+      toast(e instanceof HttpError && e.status < 500 ? e.message : t('read.notStopped'));
     }
     setStopping(false);
   };
 
-  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={{ to: '/runs', label: t('run.back') }} /></div>;
+  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={{ to: desk ? '/runs' : '/jobs', label: desk ? t('runs.h1') : t('nav.jobs') }} /></div>;
   if (!run.data) return <div className="page"><Loading /></div>;
   const r = run.data;
-  const problems = r.failed + r.skipped;
+  const tabs: { id: View; label: string; n?: number }[] = [{ id: 'all', label: t('run.all'), n: r.total }];
+  if (r.failed > 0 || view === 'bad') tabs.push({ id: 'bad', label: t('read.problems'), n: r.failed });
 
   return (
-    <div className="page wide" style={{ maxWidth: 1180 }}>
+    <div className="page runp">
       <div className="head">
         <div className="grow">
-          {admin || !r.job ? (
+          {desk || !r.job ? (
             <Link className="crumb" to="/runs">
-              {t('run.crumb')}
+              <Icon name="back" />
+              {t('runs.h1')}
             </Link>
           ) : (
             <Link className="crumb" to={`/jobs/${r.job.id}`}>
@@ -72,140 +96,163 @@ export function RunPage() {
               {t('read.crumb')}
             </Link>
           )}
-          <h1 className="clip">{runTitle(r)}</h1>
+          <h1>{runTitle(r)}</h1>
           <p className="muted">
-            {admin
-              ? t('run.subtitle', { kind: KIND_LABEL[r.kind], from: r.source ? t('run.from', { source: r.source.name }) : '', who: r.by.name, ago: ago(r.started_at), when: when(r.started_at) })
-              : t('read.sub', { files: tn('runs.files', r.total), ago: ago(r.started_at) })}
+            {t('read.sub', { files: tn('runs.files', r.total), ago: ago(r.started_at), who: r.by.name })}
+            {r.source ? ` · ${r.source.name}` : ''}
           </p>
         </div>
-        {admin && <RunDot status={r.status} />}
-        {running && r.kind === 'upload' && (
-          <button className="btn" onClick={() => setStopping(true)}>
-            {admin ? t('run.stop') : t('read.stop')}
-          </button>
-        )}
-        {admin && <EntryButton title={t('run.entryTitle', { title: runTitle(r) })} path={`/api/runs/${r.id}`} initial={{ ...r }} />}
-        {r.job && (
-          <Link className={admin ? 'btn' : 'btn primary'} to={`/jobs/${r.job.id}`}>
-            {admin ? t('run.openJob') : t('read.openJob')}
-          </Link>
-        )}
+        <div className="head-actions">
+          {running && r.kind === 'upload' && (
+            <button className="btn" onClick={() => setStopping(true)}>
+              {t('read.stop')}
+            </button>
+          )}
+          {r.job && (
+            <Link className="btn primary" to={`/jobs/${r.job.id}`}>
+              <Icon name="list" />
+              {t('read.openJob')}
+            </Link>
+          )}
+        </div>
       </div>
 
-      {admin ? <Track run={r} /> : <ReadingLine run={r} problems={problems > 0 && view !== 'problem' ? { onClick: () => (setView('problem'), setOffset(0)) } : undefined} />}
-      {admin && (<>
-      <div className="facts">
-        <div>
-          <span className="l">{t('run.f.files')}</span>
-          <span className="n num">{r.total}</span>
-        </div>
-        <div>
-          <span className="l">{t('run.f.repeats')}</span>
-          <span className="n num">{r.skipped}</span>
-        </div>
-        <div>
-          <span className="l">{t('run.f.failed')}</span>
-          <span className={`n num${r.failed ? ' miss' : ''}`}>{r.failed}</span>
-        </div>
-        <div>
-          <span className="l">{t('run.f.ai')}</span>
-          <span className="n num">{r.ai_calls}</span>
-        </div>
-        <div>
-          <span className="l">{t('run.f.cost')}</span>
-          <span className="n num">{usdSmall(r.cost_usd)}</span>
-        </div>
-        <div>
-          <span className="l">{t('run.f.time')}</span>
-          <span className="n num">{r.ended_at ? duration(r.started_at, r.ended_at) : t('run.f.running')}</span>
-        </div>
-      </div>
-      <p className="hint row wrap" style={{ marginBottom: 10 }}>
-        <AiMode ai={aiRun(r.ai)} label />
-        <Link to={`/ai-calls?run=${r.id}`}>{t('aic.linkRun')}</Link>
-      </p>
-      {r.kind === 'upload' && <p className="hint" style={{ marginBottom: 10 }}>{t('run.consent', { consent: consentText(r.consent_at, r.consent_basis) })}</p>}
-      </>)}
-      {running && trouble && (
-        <div className="notice" role="status" style={{ marginBottom: 10 }}>
-          {admin ? t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry') : t('read.slow')}
-        </div>
-      )}
-      {running && <p className="hint" style={{ marginBottom: 10 }}>{admin ? t('run.leave') : t('read.leave')}</p>}
-      {r.status === 'failed' && (
-        <div className="notice bad" style={{ marginBottom: 10 }}>
-          {admin ? tn('run.failedNote', r.stages.done) : t('read.failedNote', { done: r.stages.done, total: r.total })}
-        </div>
-      )}
+      <section className="panel runp-line" aria-label={t('read.label')}>
+        <ReadingLine run={r} problems={r.failed > 0 && view !== 'bad' ? { onClick: () => show('bad') } : undefined} />
+        {running && trouble && (
+          <p className="runp-note" role="status">
+            <Icon name="info" />
+            {t('read.slow')}
+          </p>
+        )}
+        {r.status === 'failed' && (
+          <p className="runp-note bad" role="alert">
+            <Icon name="alert" />
+            {t('read.failedNote', { done: r.stages.done, total: r.total })}
+          </p>
+        )}
+      </section>
 
-      <div className="row" style={{ marginBottom: 8 }}>
-        <h2 className="grow">{t('run.files')}</h2>
-        <div className="seg" role="group" aria-label={t('run.show')}>
-          <button aria-pressed={view === 'all'} onClick={() => (setView('all'), setOffset(0))}>
-            {t('run.all')}
-          </button>
-          <button aria-pressed={view === 'problem'} onClick={() => (setView('problem'), setOffset(0))}>
-            {admin ? t('run.problems', { n: problems }) : t('read.problems', { n: problems })}
-          </button>
-        </div>
-      </div>
-      <Show load={items} empty={(d) => (d.items.length ? null : <Empty title={view === 'problem' ? t(admin ? 'run.noProblems' : 'read.noProblems') : t(admin ? 'run.noFiles' : 'read.noFiles')}>{view === 'problem' ? t('run.everyRead') : r.kind === 'upload' ? t('run.filesArrive') : t('run.noFilesKind')}</Empty>)}>
-        {(d) => (
-          <>
-            <div className="tablewrap">
-              <table className="t">
-                <thead>
-                  <tr>
-                    <th className="r">#</th>
-                    <th>{t('run.col.file')}</th>
-                    <th className="r">{t('run.col.size')}</th>
-                    <th className="r">{t('run.col.pages')}</th>
-                    <th>{admin ? t('run.col.where') : t('read.col.state')}</th>
-                    <th>{t('run.col.note')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.items.map((it) => (
-                    <tr key={it.no}>
-                      <td className="r num hint">{it.no}</td>
-                      <td style={{ maxWidth: 320 }} className="clip">
-                        {it.cv?.file_name || t('run.unnamed')}
-                      </td>
-                      <td className="r num">{it.bytes_size ? mb(it.bytes_size) : '0 KB'}</td>
-                      <td className="r num">{it.pages ?? ''}</td>
-                      <td className="nowrap">
-                        {admin ? stageText(it) : <span className={it.outcome === 'failed' || it.outcome === 'refused' ? 'miss' : it.outcome === 'ok' || it.stage === 'done' ? '' : 'muted'}>{plainWord(it)}</span>}
-                      </td>
-                      <td className="muted">
-                        {it.message || (running && trouble && it.outcome === null ? (admin ? t(trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : t('read.rowSlow')) : '')}
-                        {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
-                      </td>
+      <Tabs<View>
+        label={t('run.show')}
+        value={view}
+        onChange={show}
+        items={tabs}
+      />
+      <div className="runp-files">
+        <Show
+          load={items}
+          empty={(d) =>
+            d.items.length ? null : (
+              <Empty icon={view === 'bad' ? 'check' : 'inbox'} title={view === 'bad' ? t('read.noProblems') : t('read.noFiles')}>
+                {view === 'all' && r.kind === 'upload' ? t('run.filesArrive') : undefined}
+              </Empty>
+            )
+          }
+        >
+          {(d) => (
+            <>
+              <div className="tablewrap">
+                <table className="t stack runp-t">
+                  <thead>
+                    <tr>
+                      <th>{t('run.col.file')}</th>
+                      <th className="r">{t('run.col.pages')}</th>
+                      <th>{t('read.col.state')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Pager total={d.total} offset={offset} limit={50} onPage={setOffset} />
-          </>
-        )}
-      </Show>
+                  </thead>
+                  <tbody>
+                    {d.items.map((it) => {
+                      const p = plain(it);
+                      const why = it.message || (running && trouble && it.outcome === null ? t('read.rowSlow') : it.outcome === 'already_held' ? t('read.o.held') : '');
+                      return (
+                        <tr key={it.no}>
+                          <td className="runp-file">
+                            <span className="runp-name">{it.cv?.file_name || t('run.unnamed')}</span>
+                            <span className="hint num">{it.bytes_size ? mb(it.bytes_size) : ''}</span>
+                          </td>
+                          <td className="r num runp-pages">{it.pages ? tn('read.pages', it.pages) : ''}</td>
+                          <td className="runp-state">
+                            <span className={`runp-word ${p.cls}`} title={desk ? stageWord(it.stage) : undefined}>
+                              <i aria-hidden="true" />
+                              {p.word}
+                            </span>
+                            {why && <span className="runp-why">{why}</span>}
+                            {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {view === 'all' && <Pager total={d.total} offset={offset} limit={PAGE} onPage={setOffset} />}
+            </>
+          )}
+        </Show>
+      </div>
+
+      {desk && (
+        <details className="panel runp-more">
+          <summary>{t('read.support')}</summary>
+          <div className="runp-more-body">
+            <p className="hint">{t('run.subtitle', { kind: KIND_LABEL[r.kind], from: r.source ? t('run.from', { source: r.source.name }) : '', who: r.by.name, ago: ago(r.started_at), when: when(r.started_at) })}</p>
+            <Track run={r} />
+            <dl className="runp-facts">
+              <div>
+                <dt>{t('run.f.files')}</dt>
+                <dd className="num">{r.total}</dd>
+              </div>
+              <div>
+                <dt>{t('run.f.repeats')}</dt>
+                <dd className="num">{r.skipped}</dd>
+              </div>
+              <div>
+                <dt>{t('run.f.failed')}</dt>
+                <dd className="num">{r.failed}</dd>
+              </div>
+              <div>
+                <dt>{t('run.f.ai')}</dt>
+                <dd className="num">{r.ai_calls}</dd>
+              </div>
+              {admin && (
+                <div>
+                  <dt>{t('run.f.cost')}</dt>
+                  <dd className="num">{usdSmall(r.cost_usd)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{t('run.f.time')}</dt>
+                <dd className="num">{r.ended_at ? duration(r.started_at, r.ended_at) : t('run.f.running')}</dd>
+              </div>
+            </dl>
+            <p className="row wrap hint">
+              <AiMode ai={aiRun(r.ai)} label />
+              <Link to={`/ai-calls?run=${r.id}`}>{t('aic.linkRun')}</Link>
+              {admin && <EntryButton title={t('run.entryTitle', { title: runTitle(r) })} path={`/api/runs/${r.id}`} initial={{ ...r }} />}
+            </p>
+            {r.kind === 'upload' && <p className="hint">{t('run.consent', { consent: consentText(r.consent_at, r.consent_basis) })}</p>}
+            {running && trouble && <p className="hint">{t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}</p>}
+          </div>
+        </details>
+      )}
+
       {stopping && (
         <Dialog
-          title={admin ? t('run.stopTitle') : t('read.stopTitle')}
+          title={t('read.stopTitle')}
           onClose={() => setStopping(false)}
           footer={
             <>
               <button className="btn ghost" onClick={() => setStopping(false)}>
-                {admin ? t('run.keep') : t('read.keep')}
+                {t('read.keep')}
               </button>
               <button className="btn danger" onClick={stop}>
-                {admin ? t('run.stop') : t('read.stop')}
+                {t('read.stop')}
               </button>
             </>
           }
         >
-          <p>{admin ? t('run.stopBody') : t('read.stopBody')}</p>
+          <p>{t('read.stopBody')}</p>
         </Dialog>
       )}
     </div>
@@ -217,8 +264,7 @@ function NameFix({ item, onSaved }: { item: RunItem; onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <form
-      className="row"
-      style={{ marginTop: 6 }}
+      className="runp-namefix"
       onSubmit={async (e) => {
         e.preventDefault();
         if (name.trim().length < 2) return;
@@ -233,7 +279,7 @@ function NameFix({ item, onSaved }: { item: RunItem; onSaved: () => void }) {
         }
       }}
     >
-      <input className="input" style={{ width: 220, height: 30 }} placeholder={t('run.namePh')} aria-label={t('run.nameAria', { file: item.cv?.file_name || '' })} value={name} onChange={(e) => setName(e.target.value)} />
+      <input className="input" placeholder={t('run.namePh')} aria-label={t('run.nameAria', { file: item.cv?.file_name || '' })} value={name} onChange={(e) => setName(e.target.value)} />
       <button className="btn small" disabled={busy || name.trim().length < 2}>
         {t('run.nameSave')}
       </button>

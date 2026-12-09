@@ -1,0 +1,57 @@
+/* Owner 2 (intake): one set of CVs file by file (.runp) and the list of every set (.runs-page). Tokens only. */
+
+/* ---------- file-by-file page ---------- */
+.runp .head h1 { overflow-wrap: anywhere; }
+.runp-line { padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-5); }
+.runp-note { display: flex; align-items: center; gap: 8px; margin: var(--sp-3) 0 0; font-size: var(--fs-s); color: var(--ink-2); }
+.runp-note.bad { color: var(--error-ink); }
+.runp-files { margin-top: var(--sp-3); }
+.runp-t td { vertical-align: top; }
+.runp-file { min-width: 0; }
+.runp-name { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.runp-file .hint { display: block; margin-top: 2px; }
+.runp-pages { color: var(--ink-2); }
+.runp-state { min-width: 180px; }
+.runp-word { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.runp-word i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.runp-word.is-ok i { background: var(--strong); }
+.runp-word.is-bad { color: var(--error-ink); }
+.runp-word.is-bad i { background: var(--error); }
+.runp-word.is-wait { color: var(--ink-2); }
+.runp-word.is-wait i { background: var(--act); }
+.runp-word.is-quiet { color: var(--ink-2); }
+.runp-why { display: block; margin-top: 2px; font-size: var(--fs-s); color: var(--ink-2); max-width: 46ch; }
+.runp-namefix { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.runp-namefix .input { width: min(260px, 100%); height: 32px; }
+.runp-more { margin-top: var(--sp-5); }
+.runp-more summary { cursor: pointer; padding: 12px var(--sp-4); font-weight: 500; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+.runp-more summary:hover { color: var(--ink); }
+.runp-more-body { padding: 0 var(--sp-4) var(--sp-4); display: grid; gap: var(--sp-3); }
+.runp-facts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
+.runp-facts dt { font-size: var(--fs-s); color: var(--ink-2); }
+.runp-facts dd { margin: 0; font-size: var(--fs-l); font-weight: 600; }
+@media (max-width: 767px) {
+  .runp-line { padding: var(--sp-4); }
+  .tablewrap table.t.stack.runp-t tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .tablewrap table.t.stack.runp-t .runp-state { grid-column: 1 / -1; min-width: 0; }
+  .tablewrap table.t.stack.runp-t .runp-pages { align-self: start; }
+}
+
+/* ---------- every set of CVs read ---------- */
+.runs-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--sp-4); }
+.runs-filters select.input { width: auto; min-width: 200px; }
+.runs-t td { vertical-align: top; }
+.runs-what a { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.runs-what .hint, .runs-when .hint { display: block; margin-top: 2px; }
+.runs-when span:first-child { display: block; }
+.runs-prog { min-width: 220px; }
+.runs-count { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: var(--fs-s); margin-bottom: 6px; }
+.runs-count .miss { color: var(--error-ink); }
+.readbar.mini { height: 6px; max-width: 260px; }
+@media (max-width: 767px) {
+  .runs-filters .seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .runs-filters .seg button { height: auto; min-height: 40px; padding: 4px 6px; white-space: normal; line-height: 1.2; }
+  .runs-filters select.input { width: 100%; }
+  .tablewrap table.t.stack.runs-t tr { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .runs-prog { min-width: 0; }
+}
