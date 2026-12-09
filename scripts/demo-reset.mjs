@@ -3,8 +3,12 @@
 // ("DevOps Engineer (16 years)", years must-have 16), upload the Silico CV set to a run on it, wait for the screening,
 // put people on the shortlist, send one guest link, then print the links to open.
 //
-//   node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed] [--wait <seconds>] [--expect-real]
+//   node scripts/demo-reset.mjs <base URL> [--tenant silico|carbon|both] [--live] [--skip-seed] [--wait <seconds>] [--expect-real]
 //
+// --tenant: which demo to prepare (default silico). `carbon` makes the Carbon Bank branch-manager job for Thu Duc
+// (HCM position POS-CB-4120 checked, CVs from three sources with duplicates, screened, 3 shortlisted, one masked
+// link to the branch manager) and prints pass/fail checks; exit 1 if any fails. `both` does silico then carbon.
+
 // --wait: limit for the screening (default 180 s in mock mode, 900 s in real mode); progress prints every 15 s.
 // --expect-real: exit 1 if the target's AI answers in mock mode. The AI mode and this reset's AI cost are printed.
 // Only localhost / 127.0.0.1 unless --live. Exit 0 on success; exit 1 with one line on a failed step; exit 2 on bad usage.
@@ -22,11 +26,14 @@ const args = process.argv.slice(2);
 const live = args.includes('--live');
 const skipSeed = args.includes('--skip-seed');
 const expectReal = args.includes('--expect-real');
+const tIdx = args.indexOf('--tenant');
+const tenant = tIdx >= 0 ? args[tIdx + 1] : 'silico';
 const waitIdx = args.indexOf('--wait');
 const waitOpt = waitIdx >= 0 ? Number(args[waitIdx + 1]) : null;
-const given = args.find((a, i) => !a.startsWith('--') && (waitIdx < 0 || i !== waitIdx + 1));
+const given = args.find((a, i) => !a.startsWith('--') && (waitIdx < 0 || i !== waitIdx + 1) && (tIdx < 0 || i !== tIdx + 1));
 const die = (code, msg) => { console.error(`demo-reset: ${msg}`); process.exit(code); };
-if (!given) die(2, 'usage: node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed] [--wait <seconds>] [--expect-real]');
+if (!['silico', 'carbon', 'both'].includes(tenant)) die(2, '--tenant is silico, carbon or both');
+if (!given) die(2, 'usage: node scripts/demo-reset.mjs <base URL> [--tenant silico|carbon|both] [--live] [--skip-seed] [--wait <seconds>] [--expect-real]');
 if (waitOpt !== null && !(waitOpt > 0)) die(2, '--wait needs a number of seconds');
 let url;
 try { url = new URL(given); } catch { die(2, `not a URL: ${given}`); }
@@ -136,6 +143,12 @@ async function main() {
     if (r.status !== 0) throw new Error(`seed-demo failed: ${String(r.stdout).trim().split('\n').slice(-1)[0] || r.stderr}`);
   }
 
+  if (tenant === 'silico' || tenant === 'both') await silico();
+  if (tenant === 'carbon' || tenant === 'both') await carbon();
+  console.log(`demo-reset: ok against ${BASE} in ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+
+async function silico() {
   step('sign in');
   const s = await call('POST', '/api/session', { user_code: USER });
 
@@ -227,7 +240,121 @@ async function main() {
   console.log(`band si-032 (senior): ${band('si-032')}`);
   console.log(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}; screening of ${set.length} CVs took ${screenS} s`);
   if (cost) console.log(`AI cost of this reset: $${cost.cost_usd.toFixed(4)} (${cost.calls} calls, ${cost.failed} failed, ${cost.input_tokens} in / ${cost.output_tokens} out tokens)`);
-  console.log(`demo-reset: ok against ${BASE} in ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+
+// ---- Carbon Bank: the Thu Duc branch-manager job, checked in HCM, three sources, screened, shortlisted, masked link ----
+async function carbon() {
+  const CUSER = 'u_cb_recruiter';
+  const CTITLE = 'Giám đốc Phòng giao dịch Thủ Đức (POS-CB-4120)';   // the position in the title: the seed also holds a job of the plain name
+  const POSITION = 'POS-CB-4120';          // Branch Manager, Thu Duc: budgeted, grade G8, unit ou_cb_retail_td
+  const checks = [];
+  const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); };
+  step('carbon: sign in');
+  const s = await call('POST', '/api/session', { user_code: CUSER });
+  const ai = (await call('GET', '/api/ai/calls?limit=1')).ai || {};
+  step(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}`);
+  if (expectReal && ai.mode !== 'real') throw new Error(`--expect-real: the target's AI is in ${ai.mode || 'unknown'} mode`);
+  const WAIT_RUN_S = waitOpt ?? (ai.mode === 'real' ? 900 : 180);
+
+  const units = (await call('GET', '/api/units')).items;
+  const unit = units.find((u) => u.name === 'Thu Duc Branch');
+  if (!unit) throw new Error('the Thu Duc Branch unit is not in the seed');
+  const text = read('fixtures/jobs/cb_branch_mgr.md').toString('utf8').replace(/^# TUYỂN DỤNG: .*$/m, `# TUYỂN DỤNG: ${CTITLE}`);
+
+  // The "position missing" case, shown before the job: the same request with a position HCM does not know is stopped
+  // with a question and nothing is written; the screen shows "This position is not in HCM. Continue anyway?".
+  step('hcm: position missing case');
+  let askedMissing = '';
+  try { await call('POST', '/api/jobs', { made_from: 'text', text, unit_id: unit.id, title: CTITLE, external_ref: 'POS-CB-9999' }); }
+  catch (e) { askedMissing = String(e.message); }
+  check('hcm asks when the position is missing (409 confirm_needed, nothing written)', /confirm_needed/.test(askedMissing) && /not in HCM/.test(askedMissing), askedMissing.replace(/^POST \/api\/jobs -> /, ''));
+
+  step('carbon: job with the HCM position');
+  let job = await call('POST', '/api/jobs', { made_from: 'text', text, unit_id: unit.id, title: CTITLE, external_ref: POSITION });
+  for (const t = Date.now(); job.criteria_state === 'drafting' && Date.now() - t < WAIT_DRAFT_S * 1000;) { await sleep(1000); job = await call('GET', `/api/jobs/${job.id}`); }
+  if (job.criteria_state !== 'drafted' || !job.criteria.length) throw new Error(`job criteria ${job.criteria_state}, ${job.criteria.length} lines`);
+  let n = 0;
+  job = await call('PUT', `/api/jobs/${job.id}/criteria`, { criteria: job.criteria.map((x) => ({ ...x, must: x.must && !String(x.tag).startsWith('new:') && ++n <= 6 })) });
+  job = await call('POST', `/api/jobs/${job.id}/confirm`);
+  check('job exists with the HCM position, confirmed', job.status === 'confirmed' && job.external_ref === POSITION, `${job.title}, ${job.external_ref}, pay band ${job.pay_band}`);
+
+  step('upload');
+  const manifest = JSON.parse(read('fixtures/cvs/manifest.json').toString('utf8'));
+  const cvList = Array.isArray(manifest) ? manifest : manifest.files;
+  const sources = (await call('GET', '/api/sources')).items;
+  const bank = cvList.filter((x) => x.client === 'bank' && !(x.flags || []).includes('bad_file'));
+  // referral and board A first, board B last: its two repeats (cb-047 same person, other file; cb-048 the same file) land on people already held
+  const order = ['referral', 'board_a', 'board_b'];
+  let uploaded = 0, skipped = 0, exact = 0, heldBefore = 0, firstRun = null;
+  for (const key of order) {
+    const set = bank.filter((x) => x.source.id === key);
+    const src = sources.find((x) => x.name === set[0].source.label);
+    if (!src) throw new Error(`source ${set[0].source.label} is not in the list`);
+    let run = await call('POST', '/api/runs', { job_id: job.id, source_id: src.id, consent_at: set[0].consent_time, kind: 'upload' });
+    for (const x of set) await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
+    run = await call('POST', `/api/runs/${run.id}/close`);
+    const tScreen = Date.now();
+    for (; run.status === 'running' && Date.now() - tScreen < WAIT_RUN_S * 1000;) { await sleep(2000); run = await call('GET', `/api/runs/${run.id}`); }
+    if (run.status !== 'done') throw new Error(`run ${run.id} is ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
+    const its = (await call('GET', `/api/runs/${run.id}/items?limit=200`)).items || [];
+    const same = its.filter((i) => i.outcome === 'skipped_duplicate').length;     // this job already holds the file
+    const held = its.filter((i) => i.outcome === 'already_held').length;          // an earlier job of the client holds it
+    uploaded += set.length; skipped += same + held; run.n_skipped = same + held; exact += same; heldBefore += held;
+    firstRun = firstRun || run;
+    step(`${src.name}: ${set.length} CVs in, ${run.n_skipped || 0} already held, ${Math.round((Date.now() - tScreen) / 1000)} s`);
+  }
+
+  step('shortlist');
+  const list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  const bandOf = (r) => r.person_band || r.band || 'none';
+  const bands = {};
+  for (const r of list.items) bands[bandOf(r)] = (bands[bandOf(r)] || 0) + 1;
+  const picks = list.items.slice(0, SHORTLIST);
+  for (const row of picks) await call('PUT', `/api/applications/${row.id}/shortlist`, { on: true });
+  const recips = await call('GET', `/api/jobs/${job.id}/recipients`);
+  const mgr = recips.items[0];
+  if (!mgr) throw new Error('the Thu Duc branch names nobody to check its shortlists');
+  const level = recips.levels.includes('masked') ? 'masked' : recips.default_level;
+  await call('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, { level });
+  const sent = await call('POST', `/api/jobs/${job.id}/send`, { recipients: [{ reviewer_id: mgr.reviewer.id, level }] });
+  const link = sent.items[0];
+  const guestUrl = link.url.startsWith('http') ? link.url : BASE + link.url;
+
+  // the guest side, in its own cookie jar: open with the password, read the shortlist
+  const code = decodeURIComponent(guestUrl.split('#')[1] || '');
+  const gjar = new Map();
+  let opened = false, leak = 'not read', people = 0;
+  try {
+    await call('POST', '/api/guest/open', { code, password: link.password }, undefined, gjar);
+    opened = true;
+    const g = await call('GET', '/api/guest/shortlist', undefined, undefined, gjar);
+    people = (g.items || g.people || []).length;
+    const flat = JSON.stringify(g).replace(/\d{4}-\d\d-\d\dT[\d:.+Z-]+/g, '');   // timestamps are not phone numbers
+    const bad = [/@/.test(flat) && 'at-sign', /(\+84|\b0)\d[\d .\-]{7,}\d|\b\d{3,4}[ .\-]\d{3}[ .\-]\d{3,4}\b/.test(flat) && 'phone-like number'].filter(Boolean);
+    leak = bad.length ? bad.join(', ') : 'none';
+  } catch (e) { leak = `guest read failed: ${String(e.message).split('\n')[0]}`; }
+  const page = await fetch(guestUrl.split('#')[0]);
+  const stats = await call('GET', `/api/jobs/${job.id}/applications?limit=1`);
+
+  check(`${list.total} CVs screened (from ${uploaded} files in 3 sources)`, list.total >= 40, `bands ${JSON.stringify(bands)}`);
+  const multi = new Set(list.items.filter((r) => (r.sources || []).length > 1).map((r) => r.card && r.card.name));
+  check('duplicates merged (cb-048 repeated file skipped; cb-047 same person joins the first CV)', skipped >= 1 && multi.size >= 1, `${exact} exact repeat skipped, ${heldBefore} file already held by an earlier job, ${multi.size} person held from 2 sources`);
+  check('shortlist has 3', (await call('GET', `/api/jobs/${job.id}/shortlist?level=${level}`)).total === SHORTLIST, `${SHORTLIST} people, level ${level}`);
+  check(`masked-level link sent to the branch manager (${mgr.reviewer.label})`, link.level === 'masked' && sent.total === 1, `level ${link.level}, ${link.people} people`);
+  check('link page opens with 200', page.status === 200, `GET ${guestUrl.split('#')[0]} -> ${page.status}`);
+  check('link accepts the password and lists the shortlist', opened && people === SHORTLIST, `${people} people`);
+  check('guest data holds no email, phone or @', leak === 'none', leak);
+
+  console.log('');
+  console.log(`sign-in user:  ${CUSER} (${s.user.name})`);
+  console.log(`job URL:       ${BASE}/jobs/${job.id}`);
+  console.log(`shortlist URL: ${BASE}/shortlists`);
+  console.log(`guest link:    ${guestUrl}`);
+  console.log('guest password: (kept out of this output; the message box holds it)');
+  console.log(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}`);
+  console.log('carbon checks:');
+  for (const c of checks) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}  [${c.detail}]`);
+  if (checks.some((c) => !c.ok)) die(1, `FAILED: ${checks.filter((c) => !c.ok).length} carbon check(s) failed`);
 }
 
 main().catch((e) => die(1, `FAILED: ${String(e.message || e).split('\n')[0]}`));
