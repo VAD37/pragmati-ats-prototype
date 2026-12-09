@@ -324,8 +324,9 @@ export function NewJob() {
                 ) : (
                   <div className="nj-picks" role="radiogroup" aria-labelledby="nj-tpl-l" id="nj-tpl" tabIndex={-1}>
                     {tplList.map((x) => (
-                      <label key={x.id} className={`tplcard${tpl === x.id ? ' on' : ''}`}>
-                        <input type="radio" name="nj-tpl" value={x.id} checked={tpl === x.id} onChange={() => pickTpl(x.id)} onClick={() => tpl === x.id && unpick()} />
+                      // One button per saved job (role radio): one click picks it, a second click on the picked one lets go.
+                      <button key={x.id} type="button" role="radio" aria-checked={tpl === x.id} className={`tplcard${tpl === x.id ? ' on' : ''}`} onClick={() => (tpl === x.id ? unpick() : pickTpl(x.id))}>
+                        <span className="tpl-dot" aria-hidden="true" />
                         <span className="tpl-main">
                           <b>{x.title}</b>
                           <span className="meta">
@@ -333,7 +334,7 @@ export function NewJob() {
                             {tn('nj.critCount', x.criteria_count)}
                           </span>
                         </span>
-                      </label>
+                      </button>
                     ))}
                   </div>
                 )}

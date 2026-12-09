@@ -60,7 +60,7 @@ export const shareEn = {
   'sh.removeFor': 'Take {name} off the shortlist',
   'sh.addMenu': 'Add to the shortlist',
   'sh.removeMenu': 'Take off the shortlist',
-  'sh.added': '{name} added',
+  'sh.added': '{name} is on the shortlist',
   'sh.removed': '{name} removed',
   'sh.hide': 'Hide identity',
   'sh.hiding': 'Hiding',

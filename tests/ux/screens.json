@@ -101,9 +101,9 @@
           }
         },
         {
-          "label": "Start from",
+          "label": "Start from: job text or a saved job",
           "locator": {
-            "css": ".from-tile"
+            "text": "Or a saved job"
           }
         },
         {
@@ -171,7 +171,7 @@
         {
           "label": "Drop area",
           "locator": {
-            "text": "Choose files|drop PDF"
+            "text": "Choose files|drop PDF|Drop (CVs|more) here"
           }
         },
         {

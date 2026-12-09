@@ -61,7 +61,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sh.removeFor': 'Bỏ {name} khỏi danh sách chọn',
   'sh.addMenu': 'Đưa vào danh sách chọn',
   'sh.removeMenu': 'Bỏ khỏi danh sách chọn',
-  'sh.added': 'Đã thêm {name}',
+  'sh.added': '{name} đã vào danh sách chọn',
   'sh.removed': 'Đã bỏ {name}',
   'sh.hide': 'Ẩn danh tính',
   'sh.hiding': 'Đang ẩn',
