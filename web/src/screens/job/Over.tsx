@@ -56,7 +56,7 @@ export function Over({ onClose, onPrev, onNext, docked, label, children }: { onC
   fns.current = { onClose, onPrev, onNext };
   const isDocked = useRef(!!docked);
   isDocked.current = !!docked;
-  const top = useTopBar(!!docked);
+  const top = useTopBar(true);
   useEffect(() => {
     const active = document.activeElement;
     const before = active instanceof HTMLElement ? active : null;
