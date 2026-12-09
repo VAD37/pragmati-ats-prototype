@@ -81,6 +81,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
     try {
       const u = await setShortlist(r, !r.shortlisted);
       saved(u);
+      if (u.shortlisted) setSel(u.id); // the contact panel opens with the click
       toast(t(u.shortlisted ? 'sh.added' : 'sh.removed', { name: r.card.name }));
       // Only the newest read of the job may set the count: an older answer that arrives late must not undo a newer one.
       const mine = ++jobRead.current;

@@ -148,6 +148,7 @@ export interface GuestClient {
 }
 export interface GuestCard {
   token: string;
+  /** The person's name when the link's level shows it (masked), else ''. */
   label: string;
   title: string | null;
   years: number | null;

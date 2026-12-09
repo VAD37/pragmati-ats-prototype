@@ -70,6 +70,7 @@ export const vi: Dict = {
   'decision.reject': 'Đã loại',
   'run.stages': 'Các bước',
   'read.ofReady': 'trên {n} đã sẵn sàng để xem',
+  'read.starting': 'Đang bắt đầu đọc…',
   'read.still': '{n} đang đọc',
   'read.failed': '{n} không đọc được',
   'read.seeWhich': 'Xem file nào',

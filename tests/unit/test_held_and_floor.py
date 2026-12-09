@@ -28,7 +28,7 @@ class Cur:
 
 PERSON = {"id": "a1", "cv_id": "c1", "person_id": "p1", "job_id": "j1", "client_id": "k1", "event_key": "e1",
           "name": "Lương Hữu Hải", "email": "h@example.test", "phone": "0901234567"}
-ST = {"level_hides": {"masked": ["id_number", "phone", "pay"], "anonymous": list(floors.LEVEL_FLOOR["anonymous"])}}
+ST = {"level_hides": {"masked": ["email", "phone", "id_number", "link", "pay"], "anonymous": list(floors.LEVEL_FLOOR["anonymous"])}}
 
 
 @pytest.fixture
@@ -62,9 +62,9 @@ def test_held_now_writes_nothing(events, monkeypatch):
 
 
 def test_hides_never_goes_under_the_floor():
-    assert {"id_number", "phone", "pay"} <= ops.hides({"level_hides": {"masked": []}}, "masked")
+    assert {"email", "phone", "id_number", "link", "pay"} <= ops.hides({"level_hides": {"masked": []}}, "masked")
     assert set(floors.LEVEL_FLOOR["anonymous"]) <= ops.hides({"level_hides": {"anonymous": ["name"]}}, "anonymous")
-    assert ops.hides({"level_hides": {"masked": ["name"]}}, "masked") >= {"name", "id_number", "phone", "pay"}
+    assert ops.hides({"level_hides": {"masked": ["name"]}}, "masked") >= {"name", "email", "phone", "id_number", "link", "pay"}
 
 
 @pytest.mark.parametrize("value", [{"masked": [], "anonymous": []}, {"masked": ["name"], "anonymous": ["name"]}])
