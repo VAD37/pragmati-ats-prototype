@@ -194,6 +194,9 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
             results.append(row)
         out.append({
             "id": a["id"], "card": cards.get(str(a["cv_id"])), "band": a["band"], "person_band": a["person_band"],
+            # ai | rules_only (AI off or forced fault: a rules band, no AI verdict) | needs_person (low confidence)
+            "screened_by": "needs_person" if str(a.get("rule_version") or "").endswith("+needs_person")
+            else "rules_only" if str(a.get("rule_version") or "").endswith("+rules_only") else "ai",
             "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
             "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
             "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),
