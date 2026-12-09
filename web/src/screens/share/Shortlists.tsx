@@ -64,7 +64,7 @@ export default function Shortlists() {
                 </ul>
               )}
               <div className="row" style={{ marginTop: 10 }}>
-                <Link className={`btn${s.sent_to.length ? '' : ' primary'}`} to={`/jobs/${s.job.id}?send=1`}>
+                <Link className={`btn${!s.sent_to.length && load.data?.items.find((x) => !x.sent_to.length) === s ? ' primary' : ''}`} to={`/jobs/${s.job.id}?send=1`}>
                   {t('sl.send')}
                 </Link>
                 <Link className="btn ghost" to={`/jobs/${s.job.id}`}>

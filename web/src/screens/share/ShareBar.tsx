@@ -51,7 +51,12 @@ export default function ShareBar({ job }: { job: Job }) {
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
         {n === 0 ? (
-          <p className="hint grow">{t('sh.empty')}</p>
+          <>
+            <p className="hint grow" id="sb-why">{t('sh.empty')}</p>
+            <button className="btn primary" disabled aria-describedby="sb-why">
+              {t('sh.sendNone')}
+            </button>
+          </>
         ) : (
           <div className="sb-actions row wrap">
             {levels.length > 1 && (
@@ -63,14 +68,14 @@ export default function ShareBar({ job }: { job: Job }) {
                 ))}
               </div>
             )}
-            <button className={`btn${hidden ? '' : ' primary'}`} onClick={hide} disabled={busy} title={t('sh.hideHint')}>
+            <button className="btn" onClick={hide} disabled={busy} title={t('sh.hideHint')}>
               {busy ? t('sh.hiding') : t('sh.hide')}
             </button>
             <button className="btn" onClick={() => setCompare(true)}>
               {t('sh.preview')}
             </button>
-            <button className={`btn${hidden ? ' primary' : ''}`} onClick={() => setSend(true)}>
-              {t('sh.send')}
+            <button className="btn primary" onClick={() => setSend(true)}>
+              {tn('sh.sendN', n)}
             </button>
           </div>
         )}
