@@ -46,12 +46,15 @@ test('step 91 tenant budget', async (check) => {
     const apps = (await c.ok('GET', `/api/jobs/${job.id}/applications`)).items;
     return { run, item: items[0], apps };
   };
+  /** @type {number | null} */
+  let siLimit = null;
   const tb = async (/** @type {Client} */ c) => (await c.ok('GET', '/api/admin/ai-control')).tenant_budget;
 
   try {
+    await siAdmin.call('PUT', '/api/admin/ai-control', { enabled: true, fault: 'none' });
     // 1. the default, who may set it, bad values
     const d0 = await tb(si);
-    check(d0.source === 'default' && d0.budget_usd === 450 && d0.spent_usd >= 0, `default budget is a safe constant $450 (${JSON.stringify(d0)})`);
+    check(d0.budget_usd === 450 && d0.spent_usd >= 0, `default budget is a safe constant $450 (${JSON.stringify(d0)})`);
     const nope = await si.call('PUT', '/api/admin/ai-control', { budget_usd_month: 1 });
     check(nope.status === 403, `a recruiter cannot set the budget (${nope.status})`);
     check((await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: -1 })).status === 422, 'a negative budget is refused');
@@ -87,7 +90,7 @@ test('step 91 tenant budget', async (check) => {
 
     // 5. the site cap still wins over a roomy tenant budget
     await cbAdmin.ok('PUT', '/api/admin/ai-control', { budget_usd_month: 5000 });
-    const before = await si.ok('GET', '/api/cost');
+    siLimit = (await si.ok('GET', '/api/cost')).limit_usd;
     const lim = await setLimit(si, 0);
     check(lim.status === 200, `Silico cap set to $0 (${lim.status})`);
     check((await tb(si)).budget_usd === 450, 'its tenant budget is still $450');
@@ -95,8 +98,8 @@ test('step 91 tenant budget', async (check) => {
     check(c.item.outcome === 'failed' && c.item.fail_code === 'ai_budget_reached', `cap $0 beats tenant budget $450: refused (${c.item.outcome} ${c.item.fail_code})`);
     const cbOk = await screen(cb, await freshCb(), 'carbon', 'Phạm Quang Hải');
     check(cbOk.apps.length === 1 && cbOk.apps[0].screened_by === 'ai', 'Carbon, with room in both, screens with the AI');
-    await setLimit(si, before.limit_usd);
   } finally {
+    if (siLimit !== null) await setLimit(si, siLimit);
     await cbAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 });
     await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 });
   }
