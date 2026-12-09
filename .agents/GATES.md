@@ -1,7 +1,7 @@
 # Gates
 
 Pass = the stated number or output. Run = who runs it (model). Base = `http://localhost:8080` for a local stack, or the live URL. A failed row blocks merge. Add a row for every new lesson. `<base>` in git diffs = `origin/main`.
-Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 to SC3. Every merge: W1, W2, W6, W7. After a code push: L1, L2.
+Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 to SC3. Every merge: W1, W2, W6, W7. After a code push: L1, L2.
 
 ## UX (every screen on a user path; contracts in `.agents/ux`)
 - U1 Tier-1 info: at most 3 items above the fold at 1366x768, all present. Method: `cd tests/ux && node screen-check.mjs --base <base> --reset` (runs `scripts/demo-reset.mjs` first, prints one line per screen and gate, writes screenshots and a JSON file); every U1 line reads PASS and the command exits 0 (exit 1, a FAIL, or 2, a screen not reached, fails the row). Facts per screen are in `tests/ux/screens.json`, taken from the contracts. Run: checker.
@@ -14,6 +14,8 @@ Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - U8 Contract exists: every changed screen has a file in `.agents/ux`; none = fail. Method: for each path in `git diff --name-only origin/main...HEAD -- web/src/screens`, `grep -l <file name> .agents/ux/*.md` finds at least 1 (contracts and `build-list.md` name their files). Run: checker.
 - U9 Plain text: screen words come from `web/src/i18n/en.ts` or `vi.ts`; no "team"; the client's word for unit kind. Method: `grep -rniE "carbon|silico|ten_" web/src --exclude-dir=fake` = 0 hits; `grep -rni "team" web/src --exclude-dir=fake` = 0 in screen text. Run: checker.
 - U10 A CV is read in the page; no screen offers the file for download. Method: the U10 line of `cd tests/ux && node screen-check.mjs --base <base> --reset` (candidate panel, "Read the CV" tab). Exit 0; exit 1 (a FAIL) or 2 (a screen not reached) fails the row. Run: checker.
+
+- U11 Icons and short import: every visible primary button on a screen holds an `svg[aria-hidden="true"]`, and the Upload screen's `.import-panel` shows at most 10 words (15 with `--lang vi`) with an svg in every `.import-row`. Method: the U11 lines of the same `screen-check.mjs --reset` run as the other U rows, English and `--lang vi`; a screen with no primary prints PASS "no primary". Run: checker.
 
 ## CODE
 - C1 Health: `node --no-warnings tests/checks/health.ts` ends PASS (rows: types, ruff, pyright, counts, pins, docs, coverage, secrets, core). Ceilings only go down; raising one needs "Baseline raised: <why>" in the commit. Run: checker.
