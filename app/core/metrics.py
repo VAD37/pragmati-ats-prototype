@@ -2,18 +2,25 @@
 
 With PROMETHEUS_MULTIPROC_DIR set (api runs 2 processes), /metrics sums every process.
 """
+
 import os
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, make_asgi_app, multiprocess
 
 REQUESTS = Counter("app_requests_total", "Requests answered", ["part", "stage", "outcome"])
-LATENCY = Histogram("app_request_seconds", "Time to answer", ["part", "stage"],
-                    buckets=(0.025, 0.05, 0.1, 0.25, 0.45, 0.75, 1.2, 2.5, 5, 10))
+LATENCY = Histogram(
+    "app_request_seconds",
+    "Time to answer",
+    ["part", "stage"],
+    buckets=(0.025, 0.05, 0.1, 0.25, 0.45, 0.75, 1.2, 2.5, 5, 10),
+)
 WORK = Counter("app_work_total", "Work rows finished", ["part", "stage", "outcome"])
-WORK_SECONDS = Histogram("app_work_seconds", "Time per work row", ["part", "stage"],
-                         buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20, 60))
-MEMORY = Gauge("app_memory_bytes", "This part's memory use and limit, from its cgroup", ["part", "stage"],
-               multiprocess_mode="max")
+WORK_SECONDS = Histogram(
+    "app_work_seconds", "Time per work row", ["part", "stage"], buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20, 60)
+)
+MEMORY = Gauge(
+    "app_memory_bytes", "This part's memory use and limit, from its cgroup", ["part", "stage"], multiprocess_mode="max"
+)
 
 
 def _read(path: str) -> int | None:

@@ -4,12 +4,19 @@ Texts follow .agents/docs/product/messages.md by code."""
 
 
 class Refused(Exception):
-    def __init__(self, status: int, code: str, message: str, field: str | None = None, extra: dict | None = None,
-                 headers: dict | None = None):
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        message: str,
+        field: str | None = None,
+        extra: dict | None = None,
+        headers: dict | None = None,
+    ):
         super().__init__(code)
         self.status, self.code, self.message, self.field = status, code, message, field
-        self.headers = headers or {}   # answer headers, e.g. Retry-After on a 429
-        self.extra = extra or {}   # more codes for the error object (confirm_needed: module, reason)
+        self.headers = headers or {}  # answer headers, e.g. Retry-After on a 429
+        self.extra = extra or {}  # more codes for the error object (confirm_needed: module, reason)
 
 
 NOT_FOUND_TEXT = "Nothing found. Check the search, or go back to the list."
@@ -38,6 +45,12 @@ def blocked(cur, kind: str, q) -> None:
                           current_setting('app.role', true) as r, current_setting('app.unit_ids', true) as n,
                           current_setting('app.pay_rank', true) as p""")
     f = cur.fetchone()
-    with db.tx("r_user", client_id=f["c"] or None, user_id=f["u"] or None, role=f["r"] or None,
-               unit_ids=f["n"] or None, pay_rank=f["p"] or None) as c2:
+    with db.tx(
+        "r_user",
+        client_id=f["c"] or None,
+        user_id=f["u"] or None,
+        role=f["r"] or None,
+        unit_ids=f["n"] or None,
+        pay_rank=f["p"] or None,
+    ) as c2:
         c2.execute("select hidden_match(%s, %s)", (kind, str(q)[:200]))

@@ -41,6 +41,7 @@ Every module package declares who it is (app/modules/__init__.py finds it by the
 check() may also return {"ask": [{"code": "...", "question": "...?", "field": "..."}]}: a question the person
 answers with "continue anyway" (the request again with confirmed true). The core carries the words and knows none.
 """
+
 from __future__ import annotations
 
 from typing import Any, Callable

@@ -7,6 +7,7 @@ Every transaction takes one role and sets its facts (.agents/docs/architecture/t
 
 `api` logs in as app_login (DB_PASS_APP), `jobs` as jobs_login (DB_PASS_JOBS), `ai` as ai_login (DB_PASS_AI). The owner login is init's only.
 """
+
 from __future__ import annotations
 
 import os
@@ -30,9 +31,11 @@ def pool() -> ConnectionPool:
         part = os.environ.get("APP_PART", "app")
         _pool = ConnectionPool(
             config.dsn(login, password, part),
-            min_size=0, max_size=int(os.environ.get("DB_POOL_MAX", "4")),
+            min_size=0,
+            max_size=int(os.environ.get("DB_POOL_MAX", "4")),
             kwargs={"row_factory": dict_row, "autocommit": True},
-            open=True, timeout=float(os.environ.get("DB_POOL_TIMEOUT", "5")),
+            open=True,
+            timeout=float(os.environ.get("DB_POOL_TIMEOUT", "5")),
         )
     return _pool
 

@@ -62,7 +62,7 @@ test('step 4 identity hidden', async (check) => {
     if (m.text.toLowerCase().includes(p.cv.mark + '-profile')) left.push('link');
     for (const w of fold(p.cv.person).split(' ')) if (new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(fold(m.text))) left.push(`name word ${w}`);
     check(left.length === 0, `item ${it.no}: the masked text holds none of the planted details (${left.join(', ') || 'none left'})`);
-    check(m.masked && m.masked.scan_ok === true && m.masked.version === 'mask.v5', `item ${it.no}: scan ok, ${m.masked?.version}`);
+    check(m.masked && m.masked.scan_ok === true && m.masked.version === 'mask.v6', `item ${it.no}: scan ok, ${m.masked?.version}`);
     const evs = hidden.filter((/** @type {any} */ e) => e.subject && e.subject.cv_id === it.cv.id);
     const d = evs[0]?.details || {};
     check(evs.length === 1, `item ${it.no}: exactly one identity-hidden event (${evs.length})`);
