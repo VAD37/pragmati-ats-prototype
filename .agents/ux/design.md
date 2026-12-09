@@ -26,7 +26,7 @@ Owner: `designer` agent. Applied in `web/src/styles.css` (tokens at the top). Ow
 - Toast: dark (`#17212b`), white 14 px weight 500, radius 8, shadow, top-left of the page. Dialog: radius 12, shadow, header 24 padding.
 - Gate hooks kept: every `data-testid`, `.readline`, `.sb-status`, `.import-panel`, `.import-row`, `.btn`, `.primary`, `.outline`, `.hint`, `.notice`.
 
-## Text rules (the `copy` agent works to these)
+## Text rules (the writer works to these)
 - T1 A heading is ≤3 words. A button is ≤3 words plus a number, verb first.
 - T2 No paragraph under a heading except on an empty state. A hint is ≤6 words; a longer explanation goes into a tooltip or shows only on an error.
 - T3 A status line leads with the number and is ≤6 words ("12 of 49 ready").

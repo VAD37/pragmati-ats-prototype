@@ -22,7 +22,7 @@ Files: `web/src/screens/share/SendDialog.tsx`, `share/ShareBar.tsx`, `share/Shor
 - The line "Identity is not hidden yet for everyone on the shortlist" and a separate "Hide identity now" step: **Send hides identity itself** (SendDialog already calls `hide()` before sending; drop the warning and the extra button). Token, code, link ids. "Delete" for removing a reviewer → "Remove".
 
 ## After each action (the sent view)
-- "Sent to Olivia Hartley. She sees no names or contact details." Then link and password, each with "Copy", and "The password shows only now; it went in a separate message." Then **"Next: her answers show on Home under Needs you."** One primary: "Done" → back to the job, whose bar now reads "Sent to Olivia, 7 days left, 0 of 2 answered".
+- "Sent to Olivia Hartley." Under each person, one line saying what that link shows (each link shows what that person sees). Then link and password, each with "Copy", and "The password shows only once here. The link and password messages are in your Message box." Then **"Next: her answers show on Home under Needs you."** One primary: "Done" → back to the job, whose bar now reads "Sent to Olivia, 7 days left, 0 of 2 answered".
 - If a CV could not be fully cleaned: "1 person held back: their details could not all be removed. Check them." (exists as `sh.held`).
 
 ## States

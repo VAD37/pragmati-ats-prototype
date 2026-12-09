@@ -8,6 +8,7 @@ import { store } from './store';
 import { useMe } from '../session';
 import { useNeeds } from '../screens/share/useNeeds';
 import { NeedLine } from '../screens/share/NeedLine';
+import { Icon } from './Icon';
 
 // DONE 73: a bell with a count, opening "Recent": this client's last events from the activity route, newest first.
 // The count is events since the panel was last opened, kept in this browser per user. Read again on each page change; no timer.
@@ -94,11 +95,10 @@ export function Bell({ userCode }: { userCode: string }) {
 
   const icon = (
     <>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.3 15.5a2.5 2.5 0 0 0 4.6 0Z" fill="currentColor" />
-        </svg>
-        {fresh > 0 && <span className="bell-n num">{fresh > 9 ? '9+' : fresh}</span>}
-      {needs.length > 0 && <span className="bell-n num">{needs.length > 9 ? '9+' : needs.length}</span>}
+      <Icon name="bell" size={18} />
+      {/* A recruiter's bell counts what needs them, nothing else: one number. */}
+      {/* the number's room is always held (hidden at 0): it arrives after first paint and widened the bell, which moved the buttons beside it */}
+      <span className="bell-n num" style={needs.length > 0 ? undefined : { visibility: 'hidden' }} aria-hidden={needs.length === 0}>{needs.length > 9 ? '9+' : needs.length || 0}</span>
     </>
   );
   // A recruiter has one "Needs you": the bell goes to it on Home. Admins keep the recent-events panel.
@@ -114,10 +114,8 @@ export function Bell({ userCode }: { userCode: string }) {
   return (
     <div className="bell" ref={ref} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <button className="bell-btn" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} aria-label={fresh ? tn('recent.new', fresh) : t('recent.title')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.3 15.5a2.5 2.5 0 0 0 4.6 0Z" fill="currentColor" />
-        </svg>
-        {fresh > 0 && <span className="bell-n num">{fresh > 9 ? '9+' : fresh}</span>}
+        <Icon name="bell" size={18} />
+        <span className="bell-n num" style={fresh > 0 ? undefined : { visibility: 'hidden' }} aria-hidden={fresh === 0}>{fresh > 9 ? '9+' : fresh}</span>
       </button>
       {open && (
         <div className="recent" role="dialog" tabIndex={-1} aria-label={t('recent.title')}>

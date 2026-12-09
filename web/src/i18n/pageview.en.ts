@@ -9,7 +9,7 @@ export const pageviewEn = {
     ' read',
   'pv.altOriginal': 'Page {n} of {total}',
   'pv.altMasked': 'Page {n} of {total}, private details hidden',
-  'pv.noteOriginal': 'The uploaded file itself. No download here.',
+  'pv.noteOriginal': 'The uploaded file, view only (no download)',
   'pv.noteMasked': 'Private details are replaced by a mark.',
   'pv.textOnly': 'This kind of file is shown in text.',
   'pv.failed': 'This page did not load.',

@@ -9,7 +9,7 @@ export const pageviewVi: Record<keyof typeof pageviewEn, string> = {
   'pv.view.text': 'Văn bản đã đọc',
   'pv.altOriginal': 'Trang {n}/{total}',
   'pv.altMasked': 'Trang {n} trên {total}, thông tin riêng tư đã ẩn',
-  'pv.noteOriginal': 'Chính file đã tải lên. Không tải xuống ở đây.',
+  'pv.noteOriginal': 'File đã tải lên, chỉ xem tại đây (không tải xuống)',
   'pv.noteMasked': 'Thông tin cá nhân được thay bằng dấu.',
   'pv.textOnly': 'Loại file này được hiển thị dạng văn bản.',
   'pv.failed': 'Không tải được trang này.',

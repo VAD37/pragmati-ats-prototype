@@ -3,6 +3,7 @@ import { share } from '../../api/share';
 import { t, tn } from '../../i18n';
 import { Empty, Failed, Loading, useLoad, when } from '../../ui/kit';
 import { stagger } from '../../ui/motion';
+import { Icon } from '../../ui/Icon';
 import { answerName, levelName, stateName } from './words';
 
 /** Every shortlist that waits, across jobs: who is on it, to whom it was sent, what is unanswered (DONE 91). */
@@ -13,7 +14,6 @@ export default function Shortlists() {
       <div className="head">
         <div className="grow">
           <h1>{t('sl.title')}</h1>
-          <p className="muted">{t('sl.sub')}</p>
         </div>
         <Link to="/links" className="nowrap">
           {t('sl.allLinks')}
@@ -51,10 +51,10 @@ export default function Shortlists() {
               {s.sent_to.length === 0 ? (
                 <p className="hint">{t('sl.notSent')}</p>
               ) : (
-                <ul className="plain sl-sent">
+                <ul className="sl-sent">
                   {s.sent_to.map((l) => (
                     <li key={l.id}>
-                      <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
+                      <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label.split(',')[0], state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
                       <span className="hint">
                         {' '}
                         {levelName(l.level)}, {when(l.ends_at)}
@@ -65,10 +65,12 @@ export default function Shortlists() {
               )}
               <div className="row" style={{ marginTop: 10 }}>
                 <Link className={`btn${!s.sent_to.length && load.data?.items.find((x) => !x.sent_to.length) === s ? ' primary' : ''}`} to={`/jobs/${s.job.id}?send=1`}>
+                  <Icon name="send" />
                   {t('sl.send')}
                 </Link>
                 <Link className="btn ghost" to={`/jobs/${s.job.id}`}>
                   {t('sl.open')}
+                  <Icon name="arrow" />
                 </Link>
               </div>
             </li>

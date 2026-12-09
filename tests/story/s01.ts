@@ -13,7 +13,7 @@ async function openNewJob(c: Ctx): Promise<void> {
   const { page } = c;
   await menu(page, 'Jobs').click();
   await page.getByRole('link', { name: 'New job' }).or(page.getByRole('button', { name: 'New job' })).first().click();
-  await page.getByRole('button', { name: /Pasted text/ }).waitFor();
+  await page.getByRole('button', { name: /Job text/ }).waitFor();
 }
 async function pickPlace(c: Ctx, re: RegExp): Promise<string> {
   const sel = c.page.locator('select.input').first();
@@ -21,11 +21,11 @@ async function pickPlace(c: Ctx, re: RegExp): Promise<string> {
   return pickOption(sel, re, 'unit or position');
 }
 
-/** New job, "Pasted text": the unit or position, the text, the title, Create job. Returns once the job page is open. */
+/** New job, "Job text": the unit or position, the text, the title, Create job. Returns once the job page is open. */
 export async function newJobFromText(c: Ctx, title: string, text: string, place: RegExp): Promise<string> {
   const { page } = c;
   await openNewJob(c);
-  await page.getByRole('button', { name: /Pasted text/ }).click();
+  await page.getByRole('button', { name: /Job text/ }).click();
   const where = await pickPlace(c, place);
   await page.getByLabel('Job text').fill(text);
   await page.getByLabel('Job title').fill(title);
@@ -40,7 +40,7 @@ export async function newJobFromText(c: Ctx, title: string, text: string, place:
 export async function newJobFromFile(c: Ctx, title: string, file: string, place: RegExp): Promise<string> {
   const { page } = c;
   await openNewJob(c);
-  await page.getByRole('button', { name: /Pasted text/ }).click();
+  await page.getByRole('button', { name: /Job text/ }).click();
   const where = await pickPlace(c, place);
   await page.getByRole('button', { name: /Upload a file instead/ }).click();
   await page.locator('input[type=file]').setInputFiles(path.join(ROOT, 'fixtures', 'jobs', file));
@@ -117,7 +117,7 @@ export async function step1(c: Ctx): Promise<string> {
   const tpls = (await c.api('GET', '/api/job-templates')).items;
   if (tpls.length) {
     await openNewJob(c);
-    await page.getByRole('button', { name: /A template/ }).click();
+    await page.getByRole('button', { name: /Saved job/ }).click();
     await pickPlace(c, c.client.picks.tpl);
     const make = page.getByRole('button', { name: /Make a job from .* now/ }).first();
     await make.click();

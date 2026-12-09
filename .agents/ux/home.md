@@ -25,7 +25,7 @@
 - Row button → the target screen with the same words in its title. New job → form, step 1 lit.
 
 ## States
-- Loading: 3 grey rows. Empty "Needs you": "Nothing waits for you. Start a new job or open one from Jobs." Error: "Home did not load. Try again." Done: n/a.
+- Loading: 3 grey rows. Empty "Needs you": "Nothing needs you now." Error: "Home did not load. Try again." Done: n/a.
 
 ## Words
 - Use: "Needs you", "uploads", "ready to review", "client answered". Banned: "runs", "pipeline", "links waiting", "CVs held" (say "CVs in your library" if kept).

@@ -124,6 +124,7 @@ export function Upload() {
       <div className="head">
         <div className="grow">
           <Link className="crumb" to={`/jobs/${j.id}`}>
+            <Icon name="back" />
             {j.title}
           </Link>
           <h1>{t('up.h1')}</h1>
@@ -151,8 +152,10 @@ export function Upload() {
             }}
           >
             <input ref={input} id="cvfiles" type="file" multiple accept=".pdf,.doc,.docx,.zip" className="sr" onChange={(e) => add(e.target.files)} disabled={busy} />
+            <span className="drop-ico" aria-hidden="true">
+              <Icon name="upload" size={22} />
+            </span>
             <label htmlFor="cvfiles" className="btn">
-              <Icon name="upload" />
               {t('up.choose')}
             </label>
             <span className={files.length ? '' : 'hint'} title={lim ? t('up.limits', { file: lim.file_mb, zip: lim.zip_mb }) : undefined}>
@@ -181,7 +184,7 @@ export function Upload() {
           )}
           {busy && readingN > 0 && !error && (
             <p className="readline-text" role="status">
-              {tn('up.reading', readingN)} {t('up.readingNext')}
+              {tn('up.reading', readingN)}
             </p>
           )}
           {error && (
@@ -191,7 +194,7 @@ export function Upload() {
           )}
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <p className="hint grow" style={{ margin: 0 }}>
-              {!files.length && !toClose ? t('up.chooseFirst') : t('up.after')}
+              {!files.length && !toClose ? t('up.chooseFirst') : busy ? t('up.stay') : t('up.after')}
             </p>
             <Link className="btn ghost" to={`/jobs/${j.id}`}>
               {t('up.cancel')}

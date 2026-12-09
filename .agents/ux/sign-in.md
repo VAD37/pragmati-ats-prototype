@@ -6,7 +6,7 @@
 ## Tier 1 (≤3, known in 20 s)
 1. "Which client are you opening?"
 2. Three client cards, each with its logo and name.
-3. One line: "Pilot sign-in. Company accounts come later."
+3. The "Pragmati pilot" mark above the title. No other pilot line, no tagline ([voice.md](voice.md) V3, V6).
 
 ## Next stage
 - One primary per card is acceptable here **only because each card is a choice of the same action**; colour the button in the client's brand. Target: Home. Budget **1** click, reached in under 10 s.

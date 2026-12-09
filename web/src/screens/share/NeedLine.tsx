@@ -3,6 +3,7 @@ import type { Need } from '../../api/share';
 import { t } from '../../i18n';
 import { ago } from '../../ui/kit';
 import { stagger } from '../../ui/motion';
+import { Icon } from '../../ui/Icon';
 
 /** One line for one thing that waits for the recruiter. */
 export function NeedLine({ n, i = 0 }: { n: Need; i?: number }) {
@@ -11,6 +12,9 @@ export function NeedLine({ n, i = 0 }: { n: Need; i?: number }) {
   return (
     <li style={stagger(i)} className="need">
       <Link to={n.to}>
+        <span className="need-ico" aria-hidden="true">
+          <Icon name={n.kind === 'answer' ? 'mail' : n.kind === 'criteria' ? 'criteria' : 'link'} />
+        </span>
         <span className="grow">
           <b style={{ display: 'block' }}>
             {n.kind === 'answer'
