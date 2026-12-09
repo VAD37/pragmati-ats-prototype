@@ -44,7 +44,7 @@ A tier-1 FAIL can mean the words moved: check `screens.json` against the contrac
 ## Demo path walks (U3)
 
 ```
-cd tests/ux && node walk.mjs paths/demo-*.json --base http://localhost:<port>
+cd tests/ux && node walk.mjs paths/demo-[1-6]-*.json --base http://localhost:<port>
 ```
 Run it as that one call after a demo reset, never inside your own loop; the pass condition is exit 0 (a failed check 4 prints which element moved, when, and its rectangles; the same record is `pointerMoves` in the walk's JSON).
 Six files, one per stage group, each cumulative from sign-in because every walk starts signed out. Budgets: flow.md stage budgets summed. `demo-5` and `demo-6` run on the demo job (run `demo-reset` first; `demo-5` adds the 4th person (so run it once per reset), and `demo-6` then finds "Send updated shortlist"). `demo-4` chooses 3 CV files and presses Upload; it finishes when the job list opens by itself, as `upload.md` asks.
@@ -93,3 +93,5 @@ Find controls the way a user sees them: `role` plus `name`, `label`, `placeholde
 | `think` | waits that many ms | 0 |
 
 Playwright scrolls a control into view before it clicks. That scroll is counted, as a user would have to make it.
+
+Carbon Bank walk (Carbon stack, after `node scripts/demo-reset.mjs <base> --tenant carbon`): `node walk.mjs paths/demo-carbon-*.json --base http://localhost:<port>`. It signs in as the Carbon recruiter, opens the Thu Duc branch-manager job (HCM position shown), reads the bands, adds one person and sends the updated masked link. Run it once per reset (it adds the 4th person). The Silico glob is `demo-[1-6]-*.json`, so the Carbon file is not run on a Silico stack.

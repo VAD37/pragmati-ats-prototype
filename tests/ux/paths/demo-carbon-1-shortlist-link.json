@@ -1,0 +1,101 @@
+{
+  "task": "Carbon Bank: sign in as the recruiter, open the Thu Duc branch-manager job (HCM position shown), read the screened bands, add one person to the shortlist and send the masked link to the branch manager (run once per reset: it adds the 4th person)",
+  "step": "demo-carbon-1",
+  "userType": "recruiter",
+  "client": "bank",
+  "budget": {
+    "clicks": 9
+  },
+  "shortest": 7,
+  "steps": 4,
+  "start": "/",
+  "actions": [
+    {
+      "screen": "sign-in",
+      "main": {
+        "role": "button",
+        "name": "Open Carbon"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Carbon"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "Jobs",
+        "exact": true
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "Giám đốc Phòng giao dịch Thủ Đức (POS-CB-4120)"
+      }
+    },
+    {
+      "wait": {
+        "css": ".cvrow-main"
+      }
+    },
+    {
+      "expect": {
+        "text": "Budgeted position POS-CB-4120"
+      }
+    },
+    {
+      "expect": {
+        "text": "Good fit"
+      }
+    },
+    {
+      "screen": "job",
+      "main": {
+        "css": ".cvrow-main"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Add Phan Hữu Đạt to the shortlist"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Close",
+        "exact": true
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Send updated shortlist (4)"
+      }
+    },
+    {
+      "screen": "send",
+      "main": {
+        "role": "button",
+        "name": "Send to "
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Send to "
+      }
+    },
+    {
+      "expect": {
+        "text": "Sent to"
+      }
+    },
+    {
+      "screen": "sent"
+    }
+  ]
+}
