@@ -139,7 +139,7 @@ ADDRESS = re.compile(
 # then the district, ward and city parts that follow after commas. "District 1 branch manager" has no number-street.
 _STREET_TAIL = (
     r"(?:,[ \t]*(?:(?:District|Ward|Dist\.?|Quận|Phường|Huyện|Xã|Q\.|P\.)[ \t]*[\w]+|[^,\n]{1,30}(?:City|Province|Thành phố|Tỉnh))"
-    r"|,[ \t]*(?:Ho Chi Minh|Hồ Chí Minh|Hanoi|Ha Noi|Hà Nội|Da Nang|Đà Nẵng|Can Tho|Cần Thơ|Hai Phong|Hải Phòng|TP\.? ?HCM)[\w \t.]{0,12}){0,4}"
+    r"|,[ \t]*(?:Ho Chi Minh|Hồ Chí Minh|Hanoi|Ha Noi|Hà Nội|Da Nang|Đà Nẵng|Can Tho|Cần Thơ|Hai Phong|Hải Phòng|TP\.? ?H[C]M)[\w \t.]{0,12}){0,4}"
 )
 STREET = re.compile(
     r"(?:\b(?:Flat|Apt\.?|Apartment|Unit|Room|Suite|Floor|Block|Tower)[ \t]+\w+[ \t]*,[ \t]*)?"
@@ -445,7 +445,16 @@ _HONOR_PLACES = (
     "anh van", "anh quoc", "anh ngu", "ba ria", "ba chieu", "ba trieu", "ba na", "ba den", "ba vi", "ba be", "ba ra",
     "ong lanh", "ong doc", "ong trang", "co to", "co do", "co loa", "chu se", "chu lai", "chu pah", "bac ninh",
     "bac giang", "bac lieu", "bac kan", "bac ai", "thay thu",
+    "mr bean", "mr robot", "mr men", "mr incredible", "mr beast", "dr who", "dr strange", "dr pepper", "dr stone",
+    "dr house", "dr dre", "dr seuss", "ms marvel", "dr jekyll",
 )  # fmt: skip
+
+
+_WORK_SUFFIX = re.compile(
+    r"[ \t]*[(\[,:-]?[ \t]*(?:movie|film|tv|series|anime|show|game|book|novel|cartoon|sketch|comic|character)\b",
+    re.IGNORECASE,
+)
+_NAME_WORD = re.compile(r"[A-ZĐÀ-Ỹ][\w'’-]*|[a-zà-ỹđ]+(?=[ \t]+[A-ZĐÀ-Ỹ])")
 
 
 def honorific_spans(text: str) -> list[tuple[int, int]]:
@@ -456,9 +465,9 @@ def honorific_spans(text: str) -> list[tuple[int, int]]:
         head = re.sub(r"[\W_]+", " ", fold(text[m.start() : m.end() + 12])) + " "
         if any(head.startswith(ph + " ") for ph in _HONOR_PLACES):
             continue  # "Anh Văn" (English), "Bà Rịa", "Cô Tô": a place or a subject, not a title and a name
-        words = list(re.finditer(r"[A-ZĐÀ-Ỹ][\w'’-]*|[a-zà-ỹđ]+(?=[ \t]+[A-ZĐÀ-Ỹ])", text[m.end() :]))
         end, n, last = m.end(), 0, m.end()
-        for w in words:
+        window = text[m.end() : m.end() + 200]  # a name is short: never read to the end of a long line
+        for w in _NAME_WORD.finditer(window):
             if text[last : m.end() + w.start()].strip(" \t") or n >= 4:
                 break
             tok = w.group()
@@ -472,6 +481,8 @@ def honorific_spans(text: str) -> list[tuple[int, int]]:
                 break
             end = last = m.end() + w.end()
             n += 1
+        if n == 1 and _WORK_SUFFIX.match(text, end):
+            continue  # "Mr. Bean (movie)", "Dr. Stone (anime)": a title of a work
         if n:
             out.append((m.end(), end))
     return out
