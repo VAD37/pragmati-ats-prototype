@@ -2,13 +2,13 @@
 // password, shown once, go out in two separate mock messages. "Waiting" shows per reviewer: sent, opened, decided and
 // when the link ends. The password is in no list, event or later answer.
 import { test } from './lib.mjs';
-import { SIDES, SHORT, own, jobWithCvs, freshShortlist, eventsOf, reviewer } from './lib/share.mjs';
+import { SIDES, SHORT, own, jobWithNamedCvs, hasName, freshShortlist, eventsOf, reviewer } from './lib/share.mjs';
 
 test('step 13 send for review', async (check) => {
   for (const side of SIDES) {
     const c = await own(side);
-    const job = await jobWithCvs(c);
-    const { level } = await freshShortlist(c, job);
+    const job = await jobWithNamedCvs(c);
+    const { level } = await freshShortlist(c, job, SHORT, async (r) => hasName(r));
     const rec = await c.ok('GET', `/api/jobs/${job.id}/recipients`);
     const route = await c.ok('GET', `/api/units/${job.unit.id}/review-route`);
     check(rec.items.length === 1 && rec.items.length === route.total && rec.items[0].reviewer.id === route.items[0].reviewer.id,
@@ -69,7 +69,7 @@ test('step 13 send for review', async (check) => {
         const body = await g.ok('GET', `/api/guest/people/${i.token}`);
         titles.push(body.card?.title, ...(body.body?.roles || []).map((/** @type {any} */ x) => x.title));
       }
-      const bad = titles.filter((/** @type {any} */ t) => t && secrets.some((sc) => fold(t).includes(sc)));
+      const bad = titles.filter((/** @type {any} */ t) => t && secrets.some((/** @type {string} */ sc) => fold(t).includes(sc)));
       check(secrets.length > 0 && bad.length === 0, `${side}: no guest title holds the CV's town or employer (${secrets.length} names checked, ${titles.length} titles, ${bad.length} hits: ${bad.join(' | ')})`);
     }
     // the sender's own choice of the end: 7 days

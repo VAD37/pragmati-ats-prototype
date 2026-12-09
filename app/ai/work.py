@@ -23,9 +23,10 @@ from datetime import date, datetime, timezone
 
 import psycopg
 
-from app.ai import budget, calls, client, dates, patterns, scoring
+from app.ai import budget, calls, client, dates, patterns, rules, scoring
 from app.ai.tags import TagList, from_rows
 from app.core import db, queue
+from app.core.ops import ai_control
 
 log = logging.getLogger("ai.work")
 ROLE = "r_ai"
@@ -41,6 +42,15 @@ class Stop(Exception):
         self.code, self.retry = code, retry
 
 
+class Fallback(Stop):
+    """The client's AI is off, or a demo fault is on (app/core/ops/ai_control.py). No call went out. A read or a
+    judge turns it into a rules-only answer; a draft ends with this code and the person writes the criteria."""
+
+    def __init__(self, mode: str):
+        super().__init__("ai_off" if mode == "off" else "ai_fault_" + mode)
+        self.mode = mode
+
+
 @dataclass
 class Result:
     reply: dict
@@ -52,6 +62,26 @@ class Result:
 
 def tx(client_id: str):
     return db.tx(ROLE, client_id=client_id)
+
+
+def control(client_id: str) -> dict:
+    with tx(client_id) as cur:
+        return ai_control.read(cur)
+
+
+def _guard(client_id: str, ctl: dict, purpose: str, key: str, base: dict, job_id, run_id, subject_key) -> None:
+    """Switch off or a demo fault: no call goes out. A fault stores one failed call at $0 (what a real timeout or a
+    bad reply leaves), so the run page's retry and down notices show the same as for a real failure."""
+    mode = ctl["fallback"]
+    fail = {"timeout": "timeout", "invalid": "malformed"}.get(mode)
+    with tx(client_id) as cur:
+        if fail:
+            budget.settle(cur, "fault:" + uuid.uuid4().hex, {**base, "call_key": key, "model": "mock",
+                                                              "status": "failed", "cost_usd": 0, "fail_code": fail,
+                                                              "origin": "mock"})
+        event(cur, "ai.call_refused", {"reason": "switch_off" if mode == "off" else "fault_" + mode,
+                                       "purpose": purpose}, job_id=job_id, run_id=run_id, subject_key=subject_key)
+    raise Fallback(mode)
 
 
 def event(cur, name: str, details: dict, **kw) -> None:
@@ -72,6 +102,10 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
             subject_key=None, tag_list_version=None, masking_version=None) -> Result:
     pv = calls.PROMPT[kind]
     purpose = calls.PURPOSE[kind]
+    ctl = control(client_id)
+    if ctl["fallback"]:  # this client's switch, before anything is looked up or held
+        _guard(client_id, ctl, purpose, f"switch:{kind}:{uuid.uuid4().hex}", {"purpose": purpose, "prompt_version": pv,
+               "run_id": run_id, "subject_key": subject_key}, job_id, run_id, subject_key)
     m = client.mode()
     model = client.answering_model(req, m)
     key = calls.call_key(kind, pv, model, req)
@@ -234,8 +268,11 @@ def handle_read(work: dict) -> None:
     if prev and prev["call_id"] == key:  # read before from the same text, prompt and list: nothing to do
         _after(c, "read", cv_id, job_id, run_id, key)
         return
-    res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, run_id=run_id,
-                  tag_list_version=tl.version, masking_version=m["masking_version"])
+    try:
+        res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, run_id=run_id,
+                      tag_list_version=tl.version, masking_version=m["masking_version"])
+    except Fallback as fb:  # AI off or a demo fault: the keyword rules read the masked lines, no AI is named
+        res = Result(rules.read(lines, tl), "rules-only:" + fb.mode, None, False, "rules-only:" + fb.mode)
     today = date.today()
     clean = clean_read(res.reply, [i for i, _ in lines], tl)
     versions = {"prompt_version": calls.PROMPT["read"], "model": res.model, "tag_list_version": tl.version,
@@ -280,7 +317,8 @@ def _after(client_id: str, kind: str, cv_id: str, job_id: str | None, run_id: st
     suffix = "" if kind == "read" else ":" + key[:12]
     with tx(client_id) as cur:
         queue.add(cur, "score", f"score:{job_id}:{cv_id}{suffix}",
-                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {})}, run_id)
+                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {}),
+                   **({"rules_only": key.split(":", 1)[1]} if key.startswith("rules-only:") else {})}, run_id)
 
 
 # ---------------------------------------------------------------- ai_draft
@@ -422,8 +460,12 @@ def handle_judge(work: dict) -> None:
            for n, cr in enumerate(open_crit, 1)]
     by_ask = {a["id"]: cr for a, cr in zip(ask, open_crit)}
     req = calls.judge_request(ask, picked)
-    res = ai_call(c, "judge", req, person_id=m["person_id"], cv_id=cv_id, job_id=job_id, run_id=run_id,
-                  tag_list_version=tl.version, masking_version=m["masking_version"])
+    try:
+        res = ai_call(c, "judge", req, person_id=m["person_id"], cv_id=cv_id, job_id=job_id, run_id=run_id,
+                      tag_list_version=tl.version, masking_version=m["masking_version"])
+    except Fallback as fb:  # no judge: the open criteria stay "not checked" and the band says a person must look
+        _after(c, "judge", cv_id, job_id, run_id, "rules-only:" + fb.mode)
+        return
     sent_ids = {i for i, _ in picked}
     with tx(c) as cur:
         for r in res.reply.get("results") or []:
