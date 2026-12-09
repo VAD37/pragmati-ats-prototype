@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import type { Band, Result, Run, Stage } from '../api/types';
 import { HttpError, inBackground } from '../api/client';
 import { Num } from './motion';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { getLang, isKey, locale, t, type Key } from '../i18n';
 
 // ---------- words: one name for one thing ----------
@@ -101,9 +101,12 @@ export function Loading({ rows = 4 }: { rows?: number }) {
     </div>
   );
 }
-export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function Empty({ title, children, action, icon = 'inbox' }: { title: string; children?: ReactNode; action?: ReactNode; icon?: IconName }) {
   return (
     <div className="panel state">
+      <span className="state-ico" aria-hidden="true">
+        <Icon name={icon} size={22} />
+      </span>
       <h2>{title}</h2>
       {children && <p>{children}</p>}
       {action}
@@ -113,6 +116,9 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function Failed({ error, retry, back }: { error: HttpError; retry?: () => void; back?: { to: string; label: string } }) {
   return (
     <div className="panel state error" role="alert">
+      <span className="state-ico" aria-hidden="true">
+        <Icon name="alert" size={22} />
+      </span>
       <h2>{error.status === 404 ? t('state.notFound') : t('state.failed')}</h2>
       <p>{error.status === 404 ? t('state.notFoundLong') : error.message}</p>
       {error.status === 404 && (
@@ -372,4 +378,26 @@ export function Toaster() {
       {msg}
     </div>
   ) : null;
+}
+
+/** Tabs for views of one thing (DESIGN.md "Tabs"): text with an underline, arrow keys move, the count after the word. */
+export function Tabs<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string; n?: number; testId?: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+  const key = (e: React.KeyboardEvent, i: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const next = items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
+    onChange(next.id);
+    const box = e.currentTarget.parentElement;
+    box?.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
+  };
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {items.map((x, i) => (
+        <button key={x.id} role="tab" type="button" data-tab={x.id} data-testid={x.testId} aria-selected={x.id === value} tabIndex={x.id === value ? 0 : -1} onClick={() => onChange(x.id)} onKeyDown={(e) => key(e, i)}>
+          {x.label}
+          {x.n !== undefined && <span className="tab-n num">{x.n}</span>}
+        </button>
+      ))}
+    </div>
+  );
 }

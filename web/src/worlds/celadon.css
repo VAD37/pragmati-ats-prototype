@@ -1,0 +1,113 @@
+/* World "celadon" (Celadon desk), the owner's approved default (9 Dec): the glaze and cobalt of Chu Dau and Bat Trang
+   ceramics. A pale celadon rail, a porcelain work surface, cobalt-black ink; Be Vietnam Pro for words, Inter for figures.
+   Tokens from branch `impeccable` at 7bd92af. Must-have cells are the tall strip cells of that design. */
+html[data-world="celadon"] {
+  --act-mix: #14202e;
+  --act-paper: #fbfcfa;
+  --focus: color-mix(in srgb, var(--brand) 82%, #14202e);
+  --side-bg: #d5e1d6;
+  --rail-ink: #1d2c25;
+  --rail-ink-2: #3c4d44;
+  --rail-hover: #c8d6cb;
+  --rail-line: #bfcfc3;
+  --rail-active-bg: #fcfdfb;
+  --rail-active-ink: #15202b;
+  --ink: #15202b;
+  --ink-2: #435059; /* 8.1:1 on porcelain */
+  --ink-3: #55616a; /* 6.0:1 on porcelain, 5.5:1 on the ground */
+  --canvas: #e9efe8;
+  --surface: #fcfdfb;
+  --line: #d9e0d8;
+  --line-soft: #e8ede7;
+  --line-strong: #bac6bc;
+  --strong: #1f7a57;
+  --strong-ink: #155c41;
+  --strong-fill: #1a6b4c;
+  --strong-soft: #e2efe7;
+  --good: #7db89a;
+  --partial: #b86a12;
+  --partial-ink: #8a4c06;
+  --partial-soft: #f8ecda;
+  --low: #7b8790;
+  --low-ink: #4c5961;
+  --low-soft: #e9eeea;
+  --error: #c2412d;
+  --error-ink: #9c2f1e;
+  --error-soft: #f9e8e3;
+  --error-fill: #9c2f1e;
+  --hover: #f1f5f0;
+  --head-bg: #f5f8f4;
+  --well: #f5f8f4;
+  --good-line: #b3d6c2;
+  --partial-line: #ecc996;
+  --low-line: #cfd8d1;
+  --skel-a: #e5ebe4;
+  --skel-b: #f1f5f0;
+  --dots: #c9d3ca;
+  --axis: #bac6bc;
+  --bar-plain: #9fb7c9;
+  --tip-bg: #15202b;
+  --hit: #fbefb5;
+  --scrim: rgba(16, 24, 32, 0.32);
+
+  --font: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  --font-head: var(--font);
+  --font-fig: 'Inter', 'Be Vietnam Pro', system-ui, sans-serif;
+  --head-stretch: 100%;
+  --head-weight: 600;
+  --fs-xl: 26px;
+  --fs-num: 30px;
+  --r-s: 4px;
+  --r-m: 6px;
+  --r-l: 10px;
+  --shadow-1: 0 1px 2px rgba(21, 32, 43, 0.06);
+  --shadow-2: 0 10px 28px -8px rgba(21, 32, 43, 0.22), 0 2px 6px rgba(21, 32, 43, 0.06);
+  --cell-w: 7px;
+  --cell-h: 18px;
+  --cell-r: 2px;
+  --cell-gap: 2px;
+}
+html[data-world="celadon"][data-theme="dark"] {
+  --act-mix: #14202e;
+  --focus: color-mix(in srgb, var(--brand) 45%, #fff);
+  --side-bg: #18211e;
+  --rail-ink: #e1e9e3;
+  --rail-ink-2: #b5c3ba;
+  --rail-hover: #232e2a;
+  --rail-line: #2b3732;
+  --rail-active-bg: #26332e;
+  --rail-active-ink: #e8edf2;
+  --ink: #e8edf2;
+  --ink-2: #c3ccd5;
+  --ink-3: #a9b4bf;
+  --canvas: #101614;
+  --surface: #171e1c;
+  --line: #2f3b36;
+  --line-soft: #222b28;
+  --line-strong: #46534d;
+  --strong: #3fbf95;
+  --strong-soft: #0f3a2e;
+  --strong-ink: #7fe0bb;
+  --partial: #e69a45;
+  --partial-soft: #3d2b10;
+  --partial-ink: #f6c27c;
+  --low: #b9c4cf;
+  --low-soft: #26303b;
+  --low-ink: #c9d2db;
+  --good: #4fae88;
+  --error: #f87171;
+  --error-ink: #ff9e9e;
+  --error-soft: #3d1a1c;
+  --hover: #1f2833;
+  --head-bg: #1d2530;
+  --well: #141b22;
+  --good-line: #2c6b56;
+  --partial-line: #6b4e1f;
+  --low-line: #3a4653;
+  --skel-a: #222b35;
+  --skel-b: #2c3641;
+  --tip-bg: #2d3a47;
+  --hit: #4f4313;
+}
+html[data-world="celadon"] .nav a.active { box-shadow: var(--shadow-1), inset 0 0 0 1px var(--rail-line); }
+html[data-world="celadon"] .avatar { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rail-line); }

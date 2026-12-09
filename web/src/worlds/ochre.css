@@ -2,6 +2,8 @@
    An ochre top bar instead of a rail, white work surface, shutter green for selection, rounder and roomier.
    Bricolage Grotesque for headings and figures, Be Vietnam Pro for text. Must-have cells are round. */
 html[data-world="ochre"] {
+  --act-mix: #201d16;
+  --act-paper: #ffffff;
   --side-bg: #e5a92f;
   --rail-ink: #1d1605; /* 10.6:1 on the bar */
   --rail-ink-2: #3b2d07; /* 7.6:1 */
@@ -56,6 +58,8 @@ html[data-world="ochre"] {
 }
 html[data-world="ochre"][data-theme="dark"] {
   --side-bg: #c58e1f;
+  --rail-ink: #1a1304; /* 8.4:1 on the dark bar */
+  --rail-ink-2: #2f2405; /* 6.4:1 */
   --rail-hover: #b58119;
   --rail-line: #a57414;
   --rail-active-bg: #10261e;

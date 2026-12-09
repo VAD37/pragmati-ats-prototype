@@ -79,14 +79,14 @@ export function ThemeSwitch() {
 }
 
 // Visual worlds, compared on one server: <html data-world>. The first-paint script in index.html sets it before CSS.
-// `ink` is the default and lives unscoped in styles.css; the others are web/src/worlds/<id>.css.
-export const WORLDS = ['ink', 'ochre', 'seal'] as const;
+// `celadon` is the default (owner, 9 Dec). styles.css holds the base tokens (they are Ink's); each world file remaps them.
+export const WORLDS = ['celadon', 'ink', 'ochre', 'seal'] as const;
 export type World = (typeof WORLDS)[number];
 const isWorld = (x: string): x is World => WORLDS.some((w) => w === x);
 
 export function WorldSwitch() {
-  const start = document.documentElement.dataset.world || 'ink';
-  const [cur, setCur] = useState<World>(isWorld(start) ? start : 'ink');
+  const start = document.documentElement.dataset.world || 'celadon';
+  const [cur, setCur] = useState<World>(isWorld(start) ? start : 'celadon');
   const pick = (x: World) => {
     document.documentElement.dataset.world = x;
     store.set('world', x);

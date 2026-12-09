@@ -2,6 +2,8 @@
    document official marks the current page and nothing else. Square corners, tighter rows, hairlines.
    Archivo condensed for headings, Inter for text and figures. Must-have cells are tall ticks. */
 html[data-world="seal"] {
+  --act-mix: #121212;
+  --act-paper: #ffffff;
   --side-bg: #ffffff;
   --rail-ink: #121212;
   --rail-ink-2: #4a4846;

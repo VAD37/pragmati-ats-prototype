@@ -6,13 +6,13 @@
     <title>Pragmati</title>
     <script>
       (function () {
-        var ok = ['ink', 'ochre', 'seal'], w = null;
+        var ok = ['celadon', 'ink', 'ochre', 'seal'], w = null;
         try {
           var q = new URLSearchParams(location.search).get('world');
-          if (q) { w = ok.indexOf(q) < 0 ? 'ink' : q; localStorage.setItem('world', w); }
+          if (q) { w = ok.indexOf(q) < 0 ? 'celadon' : q; localStorage.setItem('world', w); }
           else w = localStorage.getItem('world');
         } catch (e) {}
-        document.documentElement.dataset.world = ok.indexOf(w) < 0 ? 'ink' : w;
+        document.documentElement.dataset.world = ok.indexOf(w) < 0 ? 'celadon' : w;
       })();
     </script>
   </head>
