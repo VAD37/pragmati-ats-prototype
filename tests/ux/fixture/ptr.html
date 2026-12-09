@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- Self-test page: 1.2 s after load a banner appears above "Pay", so Pay moves just before it is clicked. -->
+<html lang="en"><head><meta charset="utf-8"><title>Pointer</title>
+<style>body{font:16px sans-serif;margin:0;padding:16px} #banner{height:80px;background:#fde;margin:0}</style></head>
+<body>
+<h1>Pointer</h1>
+<div id="slot"></div>
+<button id="pay" data-testid="pay-button" class="pay primary" onclick="document.getElementById('ok').hidden=false">Pay</button>
+<p id="ok" hidden>Paid</p>
+<script>setTimeout(()=>{document.getElementById('slot').innerHTML='<p id=banner class=late-banner data-testid=late>Late banner</p>'},1200)</script>
+</body></html>

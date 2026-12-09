@@ -22,7 +22,7 @@
   const save = (s) => sessionStorage.setItem(KEY, JSON.stringify(s));
   const fresh = (task) => ({
     task, start: now(), clicks: [], keys: 0, scrollPx: 0, scrollGestures: 0,
-    pages: [], backForward: 0, shifts: {}, shiftUnderPointer: 0,
+    pages: [], backForward: 0, shifts: {}, shiftUnderPointer: 0, pointerMoves: [],
     dialogs: [], newTabs: 0, viewport: `${innerWidth}x${innerHeight}`,
   });
   let s = load();
@@ -48,11 +48,34 @@
   // Layout shifts, per page. Shifts right after the user's own input do not count.
   // Shifts before ux.start() on the first page are kept and added at start.
   let recentShiftAt = 0; let pageShift = 0;
+  // Which element moved: kept in memory for the last shifts; a click that lands within 500 ms
+  // of one copies them into s.pointerMoves (what moved, where from and to, which screen, how long
+  // after the last click or navigation).
+  let lastActionAt = performance.timeOrigin;
+  /** @type {any[]} */
+  const recentMoves = [];
+  const rect = (/** @type {any} */ r) => r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null;
+  const describe = (/** @type {any} */ n) => {
+    const el = n && n.nodeType === 1 ? n : n && n.parentElement;
+    if (!el) return { tag: '(removed)', id: '', classes: '', testid: '', text: '' };
+    return { tag: el.tagName.toLowerCase(), id: el.id || '', classes: String(el.getAttribute('class') || '').trim().slice(0, 80),
+      testid: el.getAttribute('data-testid') || '', text: (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) };
+  };
   try {
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) {
+      for (const entry of list.getEntries()) {
+        const e = /** @type {any} */ (entry);
         if (e.hadRecentInput) continue;
         pageShift += e.value; recentShiftAt = now();
+        const when = performance.timeOrigin + e.startTime;
+        const srcs = (e.sources && e.sources.length ? [...e.sources] : [null]);
+        for (const src of srcs) {
+          recentMoves.push({ at: now(), value: +e.value.toFixed(4), screen: location.pathname,
+            ...(src ? describe(src.node) : { tag: '(unknown)', id: '', classes: '', testid: '', text: '' }),
+            before: src ? rect(src.previousRect) : null, after: src ? rect(src.currentRect) : null,
+            msSinceAction: Math.max(0, Math.round(when - lastActionAt)) });
+        }
+        if (recentMoves.length > 30) recentMoves.splice(0, recentMoves.length - 30);
         if (live()) s.shifts[here()] = (s.shifts[here()] || 0) + e.value;
       }
       if (live()) save(s);
@@ -83,7 +106,13 @@
     const jump = prev ? Math.round(Math.hypot(ev.clientX - prev.x, ev.clientY - prev.y)) : 0;
     const c = { t: now() - s.start, x: ev.clientX, y: ev.clientY, jump, on: label(ev.target), page: here(),
       movedJustBefore: now() - recentShiftAt < 500, dead: null };
-    if (c.movedJustBefore) s.shiftUnderPointer++;
+    if (c.movedJustBefore) {
+      s.shiftUnderPointer++;
+      const hit = recentMoves.filter((m) => now() - m.at < 500);
+      s.pointerMoves = s.pointerMoves || [];
+      for (const m of hit.length ? hit : [{ tag: '(not recorded)', screen: here() }]) s.pointerMoves.push({ ...m, click: c.on, clickAtMs: c.t, screen: m.screen });
+    }
+    lastActionAt = now();
     if (ev.target.closest && ev.target.closest('a[target=_blank]')) s.newTabs++;
     s.clicks.push(c); save(s);
     if (editable(ev.target) || editable(document.activeElement)) { c.dead = false; save(s); return; }
@@ -108,7 +137,7 @@
   }, true);
 
   // Screen changes inside a single-page app count as page loads too.
-  const routed = () => { if (live() && s.pages[s.pages.length - 1].url !== here()) { s.pages.push({ url: here(), t: now() - s.start }); save(s); } };
+  const routed = () => { lastActionAt = now(); if (live() && s.pages[s.pages.length - 1].url !== here()) { s.pages.push({ url: here(), t: now() - s.start }); save(s); } };
   for (const fn of ['pushState', 'replaceState']) {
     const orig = history[fn];
     history[fn] = function (...a) { const r = orig.apply(this, a); routed(); return r; };
@@ -137,7 +166,7 @@
       scrollGestures: s.scrollGestures, scrollPx: Math.round(s.scrollPx),
       pageLoads: urls.length, screens: new Set(urls).size, backForward: s.backForward,
       worstLayoutShift: shiftVals.length ? +Math.max(...shiftVals).toFixed(3) : 0,
-      shiftUnderPointer: s.shiftUnderPointer, nativeDialogs: s.dialogs.length, newTabs: s.newTabs,
+      shiftUnderPointer: s.shiftUnderPointer, pointerMoves: s.pointerMoves || [], nativeDialogs: s.dialogs.length, newTabs: s.newTabs,
       clickLog: s.clicks.map((c) => `${c.t}ms ${c.on} (${c.x},${c.y}) jump ${c.jump}${c.dead ? ' DEAD' : ''}${c.movedJustBefore ? ' MOVED' : ''}`),
       dialogs: s.dialogs,
     };

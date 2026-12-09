@@ -1,11 +1,12 @@
 // selftest.mjs: proves walk.mjs catches what it claims to catch, on fixture pages.
 // Run: npm run selftest. Exit 0 = every expectation met.
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walk } from './walk.mjs';
+import { walk, moveLines } from './walk.mjs';
 import { measure, watchProgress, langProblem, assertNotError, report, isLocal } from './screen-check.mjs';
 import { chromium } from 'playwright';
 
@@ -44,6 +45,19 @@ try {
   expect('clean page: 2 clicks, no dead clicks', c.clicks === 2 && c.deadClicks === 0, `${c.clicks} clicks, ${c.deadClicks} dead`);
   for (const n of [1, 2, 3, 4, 6, 7, 8]) expect(`clean page: check ${n} passes`, c.checks[n].pass === true, c.checks[n].why);
   expect('clean page: end screenshot and visible controls', fs.existsSync(path.join(out, 'clean--end.png')) && c.visibleNow.length > 0, c.visibleNow.join(' | '));
+
+  // a button that moves under the pointer: the record names it, and the exit code is 1
+  const pt = await walk(JSON.parse(fs.readFileSync(path.join(HERE, 'paths/selftest-pointer.json'), 'utf8')), { base, out, slug: 'pointer' });
+  const pm = pt.pointerMoves.find((/** @type {{ testid: string }} */ m) => m.testid === 'pay-button');
+  expect('pointer page: check 4 fails', pt.checks[4].pass === false && pt.shiftUnderPointer === 1, pt.checks[4].why);
+  expect('pointer page: the record names the Pay button, both rectangles, screen and delay', !!pm && pm.tag === 'button' && /pay/.test(pm.classes) && pm.text === 'Pay' && pm.after.y - pm.before.y >= 70 && pm.screen === '/ptr.html' && pm.msSinceAction > 400 && pm.msSinceAction < 2000, JSON.stringify(pm));
+  expect('pointer page: a line is printed under check 4', moveLines(pt).some((/** @type {string} */ l) => /data-testid=pay-button "Pay"/.test(l)), moveLines(pt).join(' / '));
+  const exitCode = await new Promise((resolve) => {
+    const ch = spawn(process.execPath, [path.join(HERE, 'walk.mjs'), path.join(HERE, 'paths/selftest-pointer.json'), '--base', base, '--out', path.join(out, 'exit')], { cwd: HERE });
+    let stdout = ''; ch.stdout.on('data', (d) => { stdout += d; });
+    ch.on('close', (status) => resolve({ status, stdout }));
+  });
+  expect('pointer page: walk.mjs exits 1 and prints the move line', exitCode.status === 1 && /moved under pointer: <button/.test(exitCode.stdout), `exit ${exitCode.status}`);
 
   // screen-check on the two screen fixtures
   const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'screens.json'), 'utf8'));

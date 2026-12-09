@@ -1,0 +1,12 @@
+{
+  "task": "self-test: a button moves just before it is clicked",
+  "userType": "none (fixture)",
+  "budget": { "clicks": 1 },
+  "shortest": 1,
+  "start": "/ptr.html",
+  "actions": [
+    { "wait": { "text": "Late banner" }, "timeout": 5000 },
+    { "click": { "role": "button", "name": "Pay" } },
+    { "expect": { "text": "Paid" } }
+  ]
+}

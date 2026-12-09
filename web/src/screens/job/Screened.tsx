@@ -124,7 +124,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       >
         {job.status === 'confirmed' && (
           <div className="row" style={{ alignSelf: 'flex-start' }}>
-            {totalCvs > 0 && (
+            {(job.counts.cvs > 0 || totalCvs > 0) && ( // the job already knows its CV count: the button must not appear later and widen the row
               <button className={`btn ghost${filtered ? ' is-on' : ''}`} aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
                 <Icon name="filter" />
                 {t('scr.filter')}

@@ -46,7 +46,10 @@ A tier-1 FAIL can mean the words moved: check `screens.json` against the contrac
 ```
 cd tests/ux && node walk.mjs paths/demo-*.json --base http://localhost:<port>
 ```
+Run it as that one call after a demo reset, never inside your own loop; the pass condition is exit 0 (a failed check 4 prints which element moved, when, and its rectangles; the same record is `pointerMoves` in the walk's JSON).
 Six files, one per stage group, each cumulative from sign-in because every walk starts signed out. Budgets: flow.md stage budgets summed. `demo-5` and `demo-6` run on the demo job (run `demo-reset` first; `demo-5` adds the 4th person (so run it once per reset), and `demo-6` then finds "Send updated shortlist"). `demo-4` chooses 3 CV files and presses Upload; it finishes when the job list opens by itself, as `upload.md` asks.
+
+Each walk logs one console error, "Failed to load resource ... 401 (Unauthorized)": it is `GET /api/session`, the check the app makes on its first load while signed out, before the sign-in screen. Expected; any other console error is a finding.
 
 ## Cold walk, one step at a time
 

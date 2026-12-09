@@ -2,5 +2,5 @@
 
 One path file per task, user type and client, named `<step>-<client>-<user type>.json` (for example `02-bank-recruiter.json`). The shortest path for the same task is `<same name>.short.json`. Format: `../CLAUDE.md`.
 
-- `selftest.json`, `selftest-clean.json`: used by `../selftest.mjs` only. One page built to fail every check, one built to pass.
+- `selftest.json`, `selftest-clean.json`, `selftest-pointer.json`: used by `../selftest.mjs` only. One page built to fail every check, one built to pass.
 - `demo-1` to `demo-6`: the demo path (sign-in, new job, criteria to upload, upload to list, shortlist a person, send), budgets from `.agents/ux/flow.md`. Run: `node walk.mjs paths/demo-*.json --base <url>`. Cumulative from sign-in; `demo-5`, `demo-6` need a `demo-reset` stack.
