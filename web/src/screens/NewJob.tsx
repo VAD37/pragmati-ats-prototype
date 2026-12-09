@@ -323,9 +323,27 @@ export function NewJob() {
                   </div>
                 ) : (
                   <div className="nj-picks" role="radiogroup" aria-labelledby="nj-tpl-l" id="nj-tpl" tabIndex={-1}>
-                    {tplList.map((x) => (
+                    {tplList.map((x, i) => (
                       // One button per saved job (role radio): one click picks it, a second click on the picked one lets go.
-                      <button key={x.id} type="button" role="radio" aria-checked={tpl === x.id} className={`tplcard${tpl === x.id ? ' on' : ''}`} onClick={() => (tpl === x.id ? unpick() : pickTpl(x.id))}>
+                      // One Tab stop for the group; the arrow keys move to the next job and pick it.
+                      <button
+                        key={x.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={tpl === x.id}
+                        tabIndex={tpl === x.id || (!tpl && i === 0) ? 0 : -1}
+                        className={`tplcard${tpl === x.id ? ' on' : ''}`}
+                        onClick={() => (tpl === x.id ? unpick() : pickTpl(x.id))}
+                        onKeyDown={(e) => {
+                          const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+                          if (!d) return;
+                          e.preventDefault();
+                          const to = tplList[(i + d + tplList.length) % tplList.length];
+                          pickTpl(to.id);
+                          const radios = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=radio]');
+                          radios?.[(i + d + tplList.length) % tplList.length]?.focus();
+                        }}
+                      >
                         <span className="tpl-dot" aria-hidden="true" />
                         <span className="tpl-main">
                           <b>{x.title}</b>

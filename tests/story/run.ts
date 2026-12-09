@@ -52,7 +52,7 @@ function loadState(client: Client): Record<string, Json> {
 function saveState(client: Client, state: Record<string, Json>): void { fs.writeFileSync(stateFile(client), JSON.stringify(state)); }
 
 for (const client of clients) {
-  const browser = await pw.chromium.launch({ headless: !headed });
+  const browser = await pw.chromium.launch({ headless: !headed }).catch(() => pw.chromium.launch({ headless: !headed, channel: 'chrome' })); // no downloaded browser here: use the installed Chrome
   const bctx = await browser.newContext({ viewport: VIEW, locale: 'en-US', ...(video ? { recordVideo: { dir: path.join(dir, `video-${client.code}`), size: VIEW } } : {}) });
   bctx.setDefaultTimeout(20000);
   const page = await bctx.newPage();

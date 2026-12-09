@@ -77,7 +77,7 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'src.add': 'Nguồn mới',
   'src.name': 'Tên nguồn',
   'src.removeTitle': 'Xóa {name}?',
-  'src.removeBody': 'Nguồn đã có CV đi qua thì không xóa được; hãy đổi tên. Nếu đang được dùng, máy chủ sẽ báo.',
+  'src.removeBody': 'Nguồn đã có CV đi qua thì không xóa được; đổi tên. Nếu đang được dùng, máy chủ sẽ báo.',
 
   'tagset.title': 'Nhãn',
   'tagset.lede': 'Các nhãn mà mọi người ở khách hàng này dùng để sắp xếp và lọc. Đổi tên một nhãn là đổi trên mọi CV và công việc.',

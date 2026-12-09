@@ -10,7 +10,7 @@ export async function openUpload(c: Ctx): Promise<void> {
   await menu(c.page, 'Jobs').click();
   const row = jobRow(c.page, j.title);
   await row.getByRole('link', { name: /Upload CVs/ }).or(row.getByRole('button', { name: /Upload CVs/ })).first().click();
-  await c.page.getByText('Or drop CVs here').waitFor();
+  await c.page.getByText('Drop CVs here').waitFor();
 }
 
 /** Wait until the client has no run going; the product takes two open runs at most. */

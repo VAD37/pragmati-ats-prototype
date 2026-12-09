@@ -27,12 +27,12 @@ export function ImportPanel({ jobId, off }: { jobId: string; off?: boolean }) {
   if (load.error && (load.error.status === 404 || load.error.status === 501)) return null;
   if (load.data && load.data.items.length === 0) return null;
 
-  const go = async (m: WaitingSource) => {
+  const go = async (m: WaitingSource, n: number) => {
     setBusy(m.module);
     setError(null);
     setDone(null);
     try {
-      const r = await admin.importFrom(m.module, { job_id: jobId });
+      const r = await admin.importFrom(m.module, m.pick === 'count' ? { job_id: jobId, count: n } : { job_id: jobId });
       // Like an upload: a toast, then the job's list with the reading line.
       if (r.files > 0 && r.run) {
         toast(tn('imp.started', r.files, { title: m.title }));
@@ -84,7 +84,7 @@ export function ImportPanel({ jobId, off }: { jobId: string; off?: boolean }) {
               disabled={off || busy !== null || down || empty}
               aria-label={t('imp.name', { title: m.title, status })}
               title={tip}
-              onClick={() => void go(m)}
+              onClick={() => void go(m, n)}
             >
               <span className={`imp-mark mark-${markOf(m)}`}>
                 <Icon name={markOf(m)} size={20} />

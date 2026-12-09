@@ -8,7 +8,7 @@ Headless Chromium walks run by the `checker` agent for GATES rows U3 to U7 (`.ag
 - [shots.mjs](shots.mjs): screenshots at 390, 768, 1024, 1366, 1920 px for any list of states or routes, per world.
   `node shots.mjs --base http://127.0.0.1:<your vite port> [home job candidate cv send /shortlists ...] [--worlds celadon,ink,ochre,seal] [--theme dark] [--lang vi] [--full]`
   Writes `.agents/local/shots/<world>-<theme>-<lang>/<state>@<width>.png` and `report.json` (page overflow, smallest text); `node shots.mjs --list` names the states.
-- [share-shots.mjs](share-shots.mjs): the sharing screens (bar, menu, send, sent, shortlists, links, link, every guest state) at the five widths, per world, on a job of your own: `node share-shots.mjs --base <url> --job /jobs/<id> [states] [--worlds ...] [--theme dark] [--lang vi]`. It sends once per run and takes that link back at `guest-ended`; it never prints or writes the password.
+- [share-shots.mjs](share-shots.mjs): the sharing screens (bar, menu, send, sent, shortlists, links, link, every guest state) at the five widths, per world, on a job of your own: `node share-shots.mjs --base <url> --job /jobs/<id> [states] [--worlds ...] [--theme dark] [--lang vi]`. It really sends a shortlist, answers as the guest (`guest-pick`, `guest-sent`, `guest-done`) and takes the link back (`guest-ended`): never run it against live or a shared stack, only your own stack. It never prints or writes the password.
 - [selftest.mjs](selftest.mjs): proves the walk catches what it claims, on the pages in `fixture/`. Run it after any change here.
 - [paths/CLAUDE.md](paths/CLAUDE.md): one path file per task, user type and client.
 - [fixture/CLAUDE.md](fixture/CLAUDE.md): self-test pages.

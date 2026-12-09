@@ -242,7 +242,7 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
     if (just >= 0) {
       const idx = list.people.findIndex((p) => !p.answer);
       if (idx >= 0) {
-        setSaid(t('g.sentFor', { a: just + 1 }));
+        setSaid(t('g.sentFor', { who: list.people[just].label || t('g.person', { n: just + 1 }) }));
         const next = list.people[idx];
         document.getElementById(`g-p-${next.token}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById(`g-ans-${next.token}`)?.focus({ preventScroll: true });
@@ -452,6 +452,7 @@ function Person({
   // The evidence shows without a click, so each card reads its person at once.
   // A request that fails for any other reason is tried again (three times), so a card never stays folded because one call was lost.
   const [tries, setTries] = useState(0);
+  const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
     if (detail) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -459,6 +460,7 @@ function Person({
       const w = whyOf(e);
       if (w !== 'other') lost(w);
       else if (tries < 3) timer = setTimeout(() => setTries(tries + 1), 800 * (tries + 1));
+      else setGaveUp(true);
     });
     return () => clearTimeout(timer);
   }, [more, detail, tries, card.token, lost]);
@@ -536,7 +538,15 @@ function Person({
           </span>
         )}
       </div>
-      {showEvidence && !detail && <p className="hint" role="status">{t('common.loading')}</p>}
+      {showEvidence && !detail && !gaveUp && <p className="hint" role="status">{t('common.loading')}</p>}
+      {showEvidence && !detail && gaveUp && (
+        <p className="hint" role="alert">
+          {t('g.refused.other')}{' '}
+          <button type="button" className="linkbtn" onClick={() => (setGaveUp(false), setTries(0))}>
+            {t('common.retry')}
+          </button>
+        </p>
+      )}
       {showEvidence && detail && detail.results.length > 0 && (
         <>
           <h3 className="g-ev-h">{t('g.checks')}</h3>

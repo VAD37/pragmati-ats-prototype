@@ -73,7 +73,7 @@ export async function step1(c: Ctx): Promise<string> {
   c.state.jobId = jobId; c.state.jobTitle = title;
   await page.getByRole('button', { name: 'Confirm criteria' }).waitFor({ timeout: 90000 });
   const head = await bodyText(page);
-  ok('page says nothing is checked before confirm', /No CV is checked before you confirm/.test(head));
+  ok('page says nothing is checked before confirm', /Reading starts after you confirm/.test(head));
   const before = await readCriteria(c);
   ok('drafted criteria shown, one line each', before.must.length > 0 && before.nice.length > 0, before);
   ok('every line has text', [...before.must, ...before.nice].every(x => x.trim().length > 0));
@@ -116,7 +116,7 @@ export async function step1(c: Ctx): Promise<string> {
   if (tpls.length) {
     await openNewJob(c);
     await pickPlace(c, c.client.picks.tpl);
-    await page.locator('.tplcard').first().click();
+    await page.locator('.nj-picks [role=radio]').first().click();
     await page.getByRole('button', { name: 'Create job' }).click();
     await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/);
     await page.getByRole('button', { name: 'Confirm criteria' }).waitFor({ timeout: 30000 });

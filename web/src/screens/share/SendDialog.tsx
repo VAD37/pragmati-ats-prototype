@@ -245,7 +245,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
                 <p className="secret-once">
                   <Icon name="lock" />
                   <span>
-                    <b>{t('sent.warn')}</b> {t('sent.lost')}
+                    <b>{t('sent.warn')}</b>
                   </span>
                 </p>
                 <Secret label={t('sent.password')} name={nameOf(r.pick.reviewer.label)} text={r.link.password} testId="sent-password" mono />

@@ -13,6 +13,10 @@
           else w = localStorage.getItem('world');
         } catch (e) {}
         document.documentElement.dataset.world = ok.indexOf(w) < 0 ? 'celadon' : w;
+        var th = null;
+        try { th = localStorage.getItem('theme'); } catch (e) {}
+        if (th !== 'dark' && th !== 'light') th = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = th;
       })();
     </script>
   </head>

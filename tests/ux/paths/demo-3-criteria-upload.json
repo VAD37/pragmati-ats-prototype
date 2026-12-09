@@ -30,7 +30,7 @@
     },
     {
       "click": {
-        "css": ".tplcard",
+        "css": ".nj-picks [role=radio]",
         "nth": 2
       }
     },

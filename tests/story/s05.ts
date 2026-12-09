@@ -103,7 +103,7 @@ export async function step5(c: Ctx): Promise<string> {
   await page.getByRole('button', { name: 'Confirm criteria' }).click();
   await waitText(page, /Criteria confirmed/, 15000, 'long job confirmed');
   await page.getByRole('link', { name: /Upload CVs/ }).first().click();
-  await page.getByText('Or drop CVs here').waitFor();
+  await page.getByText('Drop CVs here').waitFor();
   await page.locator('input[type=file]').setInputFiles(lm ? path.join(ROOT, 'fixtures', 'cvs', lm.file) : []);
   await page.getByRole('button', { name: /^Upload 1 file$/ }).click();
   await waitText(page, /1 file accepted/, 60000, 'long CV accepted');

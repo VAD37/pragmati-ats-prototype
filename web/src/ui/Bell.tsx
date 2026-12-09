@@ -80,7 +80,7 @@ export function Bell({ userCode }: { userCode: string }) {
     const down = (e: MouseEvent) => {
       if (e.target instanceof Node && !ref.current?.contains(e.target)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && (setOpen(false), ref.current?.querySelector<HTMLElement>('.bell-btn')?.focus()); // focus goes back to the bell
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && (e.preventDefault(), setOpen(false), ref.current?.querySelector<HTMLElement>('.bell-btn')?.focus()); // focus goes back to the bell
     window.addEventListener('mousedown', down);
     window.addEventListener('keydown', esc);
     return () => {

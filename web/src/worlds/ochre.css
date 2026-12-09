@@ -74,7 +74,7 @@ html[data-world="ochre"] .btn.icon { border-radius: 50%; }
 @media (min-width: 768px) {
   html[data-world="ochre"] .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   html[data-world="ochre"] .side {
-    position: sticky; top: 0; height: auto; z-index: 30; flex-direction: row; align-items: center; gap: 12px;
+    position: sticky; top: 0; height: auto; z-index: 45; flex-direction: row; align-items: center; gap: 12px;
     padding: 8px 20px; overflow: visible; box-shadow: 0 1px 0 var(--rail-line);
   }
   html[data-world="ochre"] .brand { padding: 0 8px 0 0; flex: 0 1 auto; max-width: 260px; justify-content: flex-start; }

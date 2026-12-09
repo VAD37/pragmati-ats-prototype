@@ -33,9 +33,10 @@ async function tryPassword(g: Page, pw: string): Promise<string> {
   // the node slows quick repeats down ("Too many tries just now. Try again in 5 seconds."): wait, press again
   for (let i = 0; i < 4; i++) {
     await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
-    await g.locator('#g-pw-msg, .g-msg.bad').first().waitFor({ timeout: 15000 });
+    // a refused try shows a message under the box; a locked, ended or taken-back link shows the closed card (heading + line) in place of the box
+    await g.locator('#g-pw-msg, .g-msg.bad, .g-closed').first().waitFor({ timeout: 15000 });
     await sleep(250);
-    said = ((await g.locator('#g-pw-msg').first().innerText().catch(() => '')) || (await g.locator('.g-msg.bad').first().innerText())).trim();
+    said = ((await g.locator('.g-closed').first().innerText().catch(() => '')) || (await g.locator('#g-pw-msg').first().innerText().catch(() => '')) || (await g.locator('.g-msg.bad').first().innerText())).trim();
     if (!/Too many tries/.test(said)) break;
     await sleep(6500);
   }
@@ -56,7 +57,7 @@ export async function step15(c: Ctx): Promise<string> {
   for (let i = 1; i <= 5; i++) said.push(await tryPassword(A.g, `wrong-password-${i}-x`));
   ok('tries 1 to 4 say the link or password did not work', said.slice(0, 4).every(m => /did not work/.test(m)), said);
   ok('the 5th try says the link is locked', /locked/.test(said[4] ?? ''), said[4]);
-  ok('after the 5th try the password box is switched off', await A.g.getByLabel('Password', { exact: true }).isDisabled());
+  ok('after the 5th try the closed card shows and there is no password box', (await A.g.locator('.g-closed').isVisible()) && (await A.g.getByLabel('Password', { exact: true }).count()) === 0);
   const rr = await A.gctx.request.post(c.base + '/api/guest/open', { headers: HEADERS, data: { code: a.code, password: a.password } });
   eq('the right password after 5 wrong ones: status', rr.status(), 403);
   const right = String(((await rr.json())).error.message);
@@ -83,7 +84,7 @@ export async function step15(c: Ctx): Promise<string> {
   const D = await guestPage(c, d);
   await D.g.getByLabel('Password', { exact: true }).fill(d.password);
   await D.g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
-  await waitText(D.g, /0 of 5 answered/, 20000, 'the third link opens');
+  await waitText(D.g, /0\/5 answered/, 20000, 'the third link opens');
   await menu(c.page, 'Links').click();
   const row = c.page.locator('.lk-rows > li').filter({ hasText: j.title }).filter({ has: c.page.getByRole('button', { name: /^Take back the link/ }) }).first();
   await row.getByRole('button', { name: /^Take back the link/ }).click();
@@ -98,7 +99,7 @@ export async function step15(c: Ctx): Promise<string> {
   ok('the reviewer sees that the link was taken back, or must type the password again', /taken (this link )?back|type the password again|Open the shortlist/i.test(gone), gone.slice(0, 200));
   const D2 = await guestPage(c, d);
   const back = await tryPassword(D2.g, d.password);
-  ok('a taken-back link says the recruiter took it back', /taken this link back/.test(back), back);
+  ok('a taken-back link says the recruiter took it back', /Link taken back|closed it/.test(back), back);
   eq('rows returned for the taken-back link', await gListRows(D2.gctx, c), 0);
   await D.gctx.close(); await D2.gctx.close();
 

@@ -5,7 +5,7 @@ The UX flow for the recruiter demo path, owned by the UX flow owner. Builders re
 - [personas.md](personas.md): the three people (Silico recruiter, Carbon Bank ops, client hiring manager), sourced.
 - [flow.md](flow.md): the demo path in 10 stages, primary action, status and next step, click budgets.
 - Contracts, one per screen: [sign-in](sign-in.md), [home](home.md), [new-job](new-job.md), [criteria](criteria.md), [upload](upload.md), [progress](progress.md), [job](job.md), [candidate](candidate.md) (contact block in progress), [send](send.md), [guest](guest.md).
-- [design.md](design.md): the visual system and text rules (tokens, components, T1 to T7), owned by the `designer` agent. Every screen follows it.
+- [design.md](design.md): text rules T1 to T7 and the gate hooks, owned by the `designer` agent; the look is in the root `DESIGN.md`, which wins.
 - [voice.md](voice.md): how the screen words sound (V1 to V16, a wrong and a right string for each), owned by the `writer` agent. Every string in `web/src/i18n/` follows it.
 - [build-list.md](build-list.md): ranked gap list with sizes, files, API marks and parallel groups.
 - [persona-quiz.md](persona-quiz.md): one question per screen for a cold tester.

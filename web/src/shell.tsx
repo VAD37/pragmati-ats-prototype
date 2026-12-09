@@ -137,6 +137,7 @@ function Account({ more }: { more?: { to: string; icon: IconName; label: string 
     box.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault(); // tells a drawer under the menu that this Escape was the menu's
         setOpen(false);
         btn.current?.focus();
       }

@@ -54,6 +54,8 @@ export function Over({ onClose, onPrev, onNext, docked, label, children }: { onC
   const ref = useRef<HTMLElement>(null);
   const fns = useRef({ onClose, onPrev, onNext });
   fns.current = { onClose, onPrev, onNext };
+  const isDocked = useRef(!!docked);
+  isDocked.current = !!docked;
   const top = useTopBar(!!docked);
   useEffect(() => {
     const active = document.activeElement;
@@ -61,7 +63,30 @@ export function Over({ onClose, onPrev, onNext, docked, label, children }: { onC
     ref.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (!document.querySelector('.scrim, .menu')) fns.current.onClose();
+        // One Escape closes the top layer only: a menu, the account menu or the bell list first, the drawer after.
+        if (!e.defaultPrevented && !document.querySelector('.scrim, .menu, .account-pop, .recent')) fns.current.onClose();
+        return;
+      }
+      // Overlaid (not docked) the drawer is modal: Tab stays inside it, unless a menu opened from outside it has the focus.
+      if (e.key === 'Tab' && !isDocked.current && ref.current) {
+        const el = e.target instanceof HTMLElement ? e.target : null;
+        if (el?.closest('.scrim, .menu, .account-pop, .recent')) return;
+        const box = ref.current;
+        const items = [...box.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.hasAttribute('disabled') && x.getClientRects().length > 0);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const inside = !!el && box.contains(el) && el !== box;
+        if (!inside) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && el === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && el === last) {
+          e.preventDefault();
+          first.focus();
+        }
         return;
       }
       if (!keyIsFree(e) || e.shiftKey) return;

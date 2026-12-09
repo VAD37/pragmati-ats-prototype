@@ -13,7 +13,7 @@ controls: { button: "40px", small: "32px", icon: "36px", close: "36px (40 on pho
 
 # Design system
 
-Written 9 Dec 2026 on branch `overhaul` by the design lead, with the vendored Impeccable skill (`.claude/skills/impeccable/`) on its "launcher unavailable" path: no `concept-seed` roll, no detector, no finish-reviewer agent. Where the skill says "ask the user", the decision is taken here and logged. Values live in `web/src/styles.css` (default world at the top, the shared system at the end) and `web/src/worlds/*.css`.
+Written 9 Dec 2026 on branch `overhaul` by the design lead, with the vendored Impeccable skill (`.claude/skills/impeccable/`) on its "launcher unavailable" path: no `concept-seed` roll, no detector, no finish-reviewer agent. Where the skill says "ask the user", the decision is taken here and logged. Values live in `web/src/styles.css` (the base tokens, Ink's values, at the top; the shared system at the end) and `web/src/worlds/*.css` (each remaps the base; Celadon is the default via `index.html`).
 
 ## Why the first pass was thrown away
 
@@ -38,7 +38,7 @@ Switch: account menu > Look, the row under the client list on sign-in, or `?worl
 3. **Seal (Con dấu).** White paper, black type, one vermilion seal that marks the current page and nothing else; errors move to wine so red never means two things. Condensed Archivo headings, Inter text. Square corners, hairlines, tighter rows; must-have cells are tall ticks.
 
 The owner chose Celadon as the default. Among the alternatives: Ochre is the warmest and most visible, but its yellow bar is the strongest field on screen all day. Seal scans fastest but is the quietest.
-All three: the client's colour (`--brand`) fills the one primary; light and dark; Vietnamese complete (ặ ễ ữ ợ checked by render in Archivo, Bricolage, Be Vietnam Pro and Inter).
+All four: the client's colour (`--brand`) fills the one primary; light and dark; Vietnamese complete (ặ ễ ữ ợ checked by render in Archivo, Bricolage, Be Vietnam Pro and Inter).
 
 ## Tokens
 
@@ -93,7 +93,7 @@ Done on this branch: shell, sign-in ("Open a client"; slogan and pilot line gone
 - List rows: `ul.rows > li` with `button.row-main` (b + `.hint`) and `.row-end` for the row's actions; wraps under 768.
 - Tables: `.tablewrap > table.t` (`td.r` numbers, right aligned, tabular); add `stack` for phones.
 - States: `Loading` (skeleton), `Empty` (icon, title, line, action; `icon` prop), `Failed` (alert icon, retry or back); `Show` picks one.
-- `toast(text)`: bottom centre, 8 words, no clicks.
+- `toast(text)`: top centre (full width under the top bar on phones), 8 words, no clicks.
 - Numbers: wrap every count in `.num` (tabular in every world; Be Vietnam Pro has no tabular figures).
 - Icons (`ui/Icon.tsx`): chevron-left/right/up/down, page-prev/next, zoom-in/out, copy, external, calendar, clock, check, x/close, kebab, more-h, filter, edit, trash, undo, alert, info, inbox, chart, grid, activity, coins, plus the earlier set.
 
@@ -110,5 +110,5 @@ Rule: screen CSS goes in a `.css` file next to the screen and is imported by it.
 
 - Fonts added: `@fontsource-variable/archivo` and `@fontsource-variable/bricolage-grotesque`; both ship `vietnamese` subset files (checked in `node_modules`, and by render).
 - Test hooks changed: `data-testid="client-card"` (sign-in card), `cv-row` (list row button), `account` (account button), `dialog-close` (Dialog's close); `world-switch` is now a group of buttons (was a select). `ql-close` kept. `tests/ux/screens.json`: sign-in tier 1 is "Open a client" (pilot line removed); home's optional line also matches "Reading now". `tests/story/s18.ts`: "Client answers". `.agents/ux/sign-in.md` tier 1 updated.
-- Phase 2 (9 Dec): Celadon added as a world and made the default. Bricolage Grotesque has true tabular figures with `tnum` (measured 96/96 px for 1111/0000), so `.num` turns it on; Be Vietnam Pro has none. Home rebuilt: needs, open jobs (fit bar, CVs, picked), reading now, client answers (sent shortlists), numbers; three columns from 1600, two from 1024, one below. Home's ledger label is now "To confirm" (`tests/story/s18.ts` follows). Admin pages checked at token level only (no redesign).
+- Phase 2 (9 Dec): Celadon added as a world and made the default. Bricolage Grotesque has true tabular figures with `tnum` (measured 96/96 px for 1111/0000), so `.num` turns it on; Be Vietnam Pro has none. Home rebuilt: needs, open jobs (fit bar, CVs, picked), reading now, client answers (sent shortlists), numbers; three columns from 1600, two from 1024, one below. Home's ledger label is "Answers to confirm" (`tests/story/s18.ts` follows). Admin pages checked at token level only (no redesign).
 - Open: the bell list's place on the tablet rail; admin tables keep their own sideways scroll on phones.

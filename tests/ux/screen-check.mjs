@@ -301,13 +301,13 @@ export async function run(o) {
     },
     'new-job': async () => {
       await page.locator('a[href="/jobs/new"]').first().click();
-      await seen(page.locator('.tplcard'));
+      await seen(page.locator('.nj-picks [role=radio]'));
       await seen(page.getByTestId('create-job'));
     },
     criteria: async () => {
       const pod = (await page.locator('select option').allTextContents()).find((t) => /Lion City|SG Logistics/.test(t));
       if (pod) await page.locator('select').first().selectOption({ label: pod });
-      await page.locator('.tplcard', { hasText: /DevOps Engineer, Platform/ }).first().click();
+      await page.locator('.nj-picks [role=radio]', { hasText: /DevOps Engineer, Platform/ }).first().click();
       await page.getByTestId('create-job').click();
       await seen(page.getByTestId('confirm-criteria'), 120000);
       state.newJob = page.url().replace(/\/(upload)?$/, '');

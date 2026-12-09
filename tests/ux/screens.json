@@ -108,9 +108,9 @@
           }
         },
         {
-          "label": "Start from: job text or a saved job",
+          "label": "Start from: job text box with the saved jobs beside it",
           "locator": {
-            "text": "Or a saved job"
+            "css": ".nj-job:has(#nj-text):has(#nj-tpl-l)"
           }
         },
         {

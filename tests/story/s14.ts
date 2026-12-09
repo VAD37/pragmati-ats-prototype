@@ -8,6 +8,8 @@ import { evCount } from './s13.ts';
 import type { Sent } from './s13.ts';
 
 const ANSWERS = ['Yes', 'Hold', 'No', 'Yes', 'Hold'] as const;
+/** What the guest page calls each answer (the recruiter side says Hold; the reviewer sees Maybe). */
+const SHOWN: Record<string, string> = { Yes: 'Yes', Hold: 'Maybe', No: 'No' };
 
 /** The link the reviewer gets, on this stack's address. */
 export const linkUrl = (c: Ctx, url: string): string => { const u = new URL(url); return c.base + u.pathname + u.hash; };
@@ -32,11 +34,11 @@ export async function step14(c: Ctx): Promise<string> {
     ok('the page asks for the password', /Open the shortlist/.test(before));
     await g.getByLabel('Password', { exact: true }).fill(s.password);
     await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
-    if (await g.getByText(/Too many tries just now/).first().waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+    if (await g.getByText(/Too many tries/).first().waitFor({ timeout: 4000 }).then(() => true, () => false)) {
       await sleep(6500);
       await g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
     }
-    const first = await waitText(g, /0 of 5 answered/, 20000, 'the shortlist after the password');
+    const first = await waitText(g, /0\/5 answered/, 20000, 'the shortlist after the password');
     ok('the page names the level', new RegExp(`You see: ${level === 'masked' ? 'Masked' : 'Anonymous'}`).test(first), first.slice(0, 300));
     const people = g.locator('li.g-person');
     eq('people on the reviewer page', await people.count(), 5);
@@ -79,13 +81,13 @@ export async function step14(c: Ctx): Promise<string> {
     // answers, with a comment each
     for (let i = 0; i < 5; i++) {
       const p = people.nth(i);
-      await p.getByRole('radio', { name: new RegExp(`^${ANSWERS[i]}`) }).click();
+      await p.getByRole('radio', { name: new RegExp(`^${SHOWN[ANSWERS[i] ?? 'Yes']}`) }).click();
       await p.getByLabel('Comment').fill(`Story comment ${i + 1} from the reviewer`);
       await p.getByRole('button', { name: 'Send answer' }).click();
-      await p.getByText(`Your answer: ${ANSWERS[i]}`).waitFor({ timeout: 15000 });
+      await p.getByText(`Your answer: ${SHOWN[ANSWERS[i] ?? 'Yes']}`).waitFor({ timeout: 15000 });
     }
     const done = await waitText(g, /All answered\./, 15000, 'the thank-you line');
-    ok('the page says 5 of 5 answered', /5 of 5 answered/.test(done));
+    ok('the page says 5 of 5 answered', /5\/5 answered/.test(done));
     await g.screenshot({ path: path.join(OUT, c.runId, `${c.client.code}-14-guest.png`) });
 
     // a second answer on the same person is refused; the first stands

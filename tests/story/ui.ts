@@ -25,8 +25,24 @@ export function num(s: string | null | undefined): number {
 }
 
 /** A link of the main menu, by its words. */
-export function menu(page: Page, name: string): Locator {
-  return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${name}( \\d+ (running|new))?$`) });
+export function menu(page: Page, name: string): { click(): Promise<void> } {
+  const re = new RegExp(`^${name}( \\d+ (running|new))?$`);
+  return {
+    async click(): Promise<void> {
+      const main = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: re });
+      if (await main.count()) { await main.click(); return; }
+      // Links: a recruiter reaches it from the Shortlists page ("All links")
+      const bar = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Shortlists/ });
+      if (name === 'Links' && (await bar.count())) {
+        await bar.click();
+        const all = page.getByRole('link', { name: /^All links/ });
+        if (await all.count()) { await all.click(); return; }
+      }
+      // the pages that are not in the five-page rail (Runs, Activity log, AI cost, AI check, Operations) sit in the account menu, "More pages"
+      await page.getByTestId('account').click();
+      await page.getByRole('navigation', { name: 'More pages' }).getByRole('link', { name: re }).click();
+    },
+  };
 }
 
 /** The row of the Jobs list for this exact job title (a title may be the start of another's). */

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HttpError } from '../api/client';
 import { t } from '../i18n';
 import { BandChip, Dialog, Empty, Failed, Loading, Menu, Tabs, toast } from '../ui/kit';
@@ -239,8 +239,10 @@ export function SystemPage() {
 }
 
 function SysDrawer({ onClose }: { onClose: () => void }) {
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => box.current?.focus(), []); // once, when it opens: a ref callback would take the focus back on every render
   return (
-    <aside className="drawer" role="dialog" aria-label={t('sys.drawer')} tabIndex={-1} onKeyDown={(e) => e.key === 'Escape' && onClose()} ref={(el) => el?.focus()}>
+    <aside className="drawer" role="dialog" aria-label={t('sys.drawer')} tabIndex={-1} onKeyDown={(e) => e.key === 'Escape' && onClose()} ref={box}>
       <div className="drawer-head">
         <div className="grow">
           <h2>Đặng Khánh Lâm</h2>

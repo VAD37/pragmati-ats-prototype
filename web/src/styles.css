@@ -1,6 +1,5 @@
-/* Pragmati design system (DESIGN.md). Default world: "Mực tím", the violet school ink every Vietnamese recruiter
-   learned to write with. A violet-ink rail, white paper to work on, Archivo for every word and figure.
-   Other worlds (web/src/worlds/*.css) remap these tokens and the rail; components read tokens only.
+/* Pragmati design system (DESIGN.md). These are the base tokens, the values of the "Mực tím" (Ink) world: a violet-ink rail,
+   white paper, Archivo. Every world (web/src/worlds/*.css, Celadon is the default) remaps these tokens and the rail; components read tokens only.
    The client's colour (--brand, set from the session) is the action colour in every world. */
 :root, .branded {
   --brand: #2a4d8f;
@@ -620,7 +619,7 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
   --strong: #3fbf95;
   --strong-soft: #10362c;
   --strong-ink: #86e3c2;
-  --strong-fill: #2a9d78;
+  --strong-fill: #1a6b4c;
   --partial: #e69a45;
   --partial-soft: #3d2a12;
   --partial-ink: #f6c27c;
@@ -792,7 +791,7 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 .shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
 .topbar { display: none; }
 .side {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden;
+  position: sticky; top: 0; z-index: 45; height: 100vh; overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; gap: 4px; padding: 14px 10px 12px;
   background: var(--side-bg); color: var(--rail-ink);
 }
