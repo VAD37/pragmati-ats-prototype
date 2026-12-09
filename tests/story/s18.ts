@@ -16,7 +16,7 @@ export async function step18(c: Ctx): Promise<string> {
     const it = items.nth(i);
     shown[(await it.locator('.l').innerText()).trim()] = num(await it.locator('.n').innerText());
   }
-  const want = ['CVs held', 'Jobs open', 'Runs in progress', 'Links waiting', 'Client answers'];
+  const want = ['CVs held', 'Jobs open', 'Runs in progress', 'Links waiting', 'To confirm'];
   for (const w of want) ok(`the home page shows "${w}" with a number`, Number.isFinite(shown[w]), shown);
 
   // the same numbers from the database, for this client
@@ -27,7 +27,7 @@ export async function step18(c: Ctx): Promise<string> {
     'Jobs open': one(`select count(*) from jobs where not is_template and status in ('draft', 'confirmed') and client_id = ${cid}`),
     'Runs in progress': one(`select count(*) from runs where status = 'running' and client_id = ${cid}`),
     'Links waiting': one(`select count(*) from links l where l.client_id = ${cid} and l.state = 'live' and l.ends_at > now() and exists (select 1 from applications a where a.job_id = l.job_id and a.shortlisted and not exists (select 1 from link_answers x where x.link_id = l.id and x.application_id = a.id))`),
-    'Client answers': one(`select count(*) from link_answers where confirmed_at is null and client_id = ${cid}`),
+    'To confirm': one(`select count(*) from link_answers where confirmed_at is null and client_id = ${cid}`),
   };
   for (const w of want) eq(`${w}: shown on the page against the database count`, shown[w], db[w]);
 

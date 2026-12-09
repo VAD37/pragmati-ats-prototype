@@ -1149,27 +1149,71 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
-/* ---------- home (design lead): needs on the left, the numbers on the right; one column under 1024 px ---------- */
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
-.home-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.home-main .needs { margin-bottom: 0 !important; }
-.home-live li { padding: 10px 20px 12px; display: flex; flex-direction: column; gap: 8px; }
-.home-side { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
-.home-side .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)) !important; border-right: 0; border-bottom: 1px solid var(--line-soft); }
-.home-side .ledger-i + .ledger-i { border-left: 1px solid var(--line-soft); }
-.home-side .ledger-i > a, .home-side .ledger-i > span { padding: 14px 16px; }
-.home-side .ledger-i .l { white-space: normal; }
-.home-side .homefit { padding: 16px; }
+/* ---------- panel head (shared): title with its count, a quiet link at the right ---------- */
+.panel-head { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line-soft); }
+.panel-head h2 { flex: 1; min-width: 0; font-size: var(--fs-m); margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.panel-head h2 .num { font-weight: 500; }
+.panel-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 6px 0 10px; border-radius: var(--r-m); font-size: var(--fs-s); font-weight: 500; }
+.panel-link:hover { background: var(--hover); text-decoration: none; }
+.panel-empty { padding: 16px 20px; }
+
+/* ---------- home (design lead) ----------
+   1600 px and up: three columns (needs | open jobs | reading, answers, numbers).
+   1024-1599: two (needs and jobs | the rest). Under 1024: one, in the order needs, reading, answers, jobs, numbers. */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.home-col-a, .home-col-b { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.home-needs .needs { margin-bottom: 0 !important; }
+.home-needs .panel-title { padding: 0 20px; min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid var(--line-soft); }
+.home-needs .todo li:first-child { border-top: 0; }
+.home-live li { padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 0; }
+.home-live li + li { border-top: 1px solid var(--line-soft); }
+.home-joblist, .home-sentlist { list-style: none; margin: 0; padding: 0; }
+.home-joblist li + li, .home-sentlist li + li { border-top: 1px solid var(--line-soft); }
+.home-joblist a { display: grid; grid-template-columns: minmax(0, 1fr) 96px 56px 56px; align-items: center; gap: 16px; min-height: 60px; padding: 8px 20px; color: var(--ink); }
+.home-joblist a:hover, .home-sentlist a:hover { background: var(--hover); text-decoration: none; }
+.hj-main, .hs-main { display: flex; flex-direction: column; min-width: 0; }
+.hj-main b, .hs-main b { overflow-wrap: anywhere; font-weight: 600; }
+.hj-fit .mini { width: 100%; }
+.hj-n { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.hj-n b { font-size: var(--fs-l); font-family: var(--font-fig); }
+.home-sentlist a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px 8px 20px; color: var(--ink); }
+.hs-main { flex: 1; }
+.hs-state { display: flex; align-items: center; gap: 8px; flex: none; }
+.hs-state b { font-family: var(--font-fig); }
+.chip.lk-answered { background: var(--strong-soft); color: var(--strong-ink); }
+.chip.lk-waiting { background: var(--partial-soft); color: var(--partial-ink); }
+.home-nums { overflow: hidden; }
+.home-nums .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+.home-nums .ledger-i + .ledger-i { border-left: 1px solid var(--line-soft); }
+.home-nums .ledger-i > a, .home-nums .ledger-i > span { padding: 14px 16px; }
+.home-nums .ledger-i .l { white-space: normal; }
+.home-nums .homefit { padding: 16px; }
 .homefit-head { margin-bottom: 10px; align-items: baseline; }
 .need-what { display: block; overflow-wrap: anywhere; }
 .need-sub { display: block; }
 .todo li > a { min-height: 60px; }
 .todo .btn { flex: none; }
 .need-ico { background: var(--act-soft); color: var(--act); }
+@media (min-width: 1600px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 360px; }
+  .home-col-a { display: contents; }
+}
 @media (max-width: 1023px) {
-  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-grid { display: flex; flex-direction: column; gap: 16px; }
+  .home-col-a, .home-col-b { display: contents; }
+  .home-needs { order: 1; } .home-live { order: 2; } .home-sent { order: 3; } .home-jobs { order: 4; } .home-nums { order: 5; }
 }
 @media (max-width: 767px) {
   .todo li > a { flex-wrap: wrap; padding: 12px 14px; }
   .todo li > a .btn { margin-left: 44px; }
+  .home-joblist a { grid-template-columns: minmax(0, 1fr) 48px 48px; padding: 10px 14px; gap: 10px; }
+  .hj-fit { grid-column: 1 / -1; grid-row: 2; }
+  .panel-head { padding-left: 14px; }
+  .home-sentlist a { padding-left: 14px; }
 }
+@media (min-width: 1900px) {
+  :root { --page-max: 1600px; }
+  .home-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) 380px; }
+}
+/* figures: every count in a list or table sits in .num (or a numeric table cell), set in the world's figure face with tabular digits */
+.num, .fig, table.t td.r, table.t td.num { font-family: var(--font-fig); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
