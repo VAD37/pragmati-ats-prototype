@@ -16,16 +16,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-
 from app.ai import budget, calls, client, patterns, work
 from app.ai.tags import TagList
 from app.core import mask as M
+
+ROOT = Path(__file__).resolve().parent.parent
 
 DIR = ROOT / "fixtures" / "cvs" / "adversarial"
 TAGS = json.loads((ROOT / "evals" / "tags" / "skill-tags.json").read_text(encoding="utf-8"))
