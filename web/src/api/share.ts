@@ -2,6 +2,7 @@
 // The contract is `.agents/docs/architecture/api.md`, slice B (and its "Added in round 003" part). Where the contract
 // is one line only, the shapes below are what the screens expect; `normalise*` reads a reply without trusting its shape,
 // so a field the server names a little differently shows empty rather than breaking the page.
+import { t } from '../i18n';
 import { api, FAKE, HttpError, isBackground } from './client';
 import { FieldError } from './calls';
 import { reportStatus } from './signout';
@@ -129,6 +130,8 @@ export interface ShortlistRow {
   people: { application_id: string; name: string; title: string | null; years?: number | null; answer: 'yes' | 'hold' | 'no' | null; by_link: Record<string, 'yes' | 'hold' | 'no' | null> }[];
   sent_to: LinkRow[];
   unanswered: number;
+  /** When the newest person was put on the shortlist. */
+  at: string | null;
 }
 export interface Mail {
   id: string;
@@ -146,8 +149,8 @@ export interface GuestClient {
 }
 export interface GuestCard {
   token: string;
-  /** The person's name when the link's level shows it (masked), else ''. */
-  label: string;
+  /** The person's name when the link's level shows it (masked); the server sends null at the anonymous level. */
+  label: string | null;
   title: string | null;
   years: number | null;
   employer: string | null;
@@ -163,6 +166,8 @@ export interface GuestList {
   people: GuestCard[];
 }
 export interface GuestResult {
+  /** `years` for the years must-have; its text holds the number the job asks for ("16 or more years in DevOps"). */
+  kind: string;
   text: string;
   must: boolean;
   result: 'met' | 'partly' | 'not_found' | 'not_checked';
@@ -226,7 +231,7 @@ const results = (v: unknown) =>
     const q = bag(x.quote);
     const res = str(x.result);
     const result: GuestResult['result'] = res === 'met' || res === 'partly' || res === 'not_found' ? res : 'not_checked';
-    return { text: str(x.text) || '', must: x.must === true, result, quote: str(q.text) };
+    return { kind: str(x.kind) || '', text: str(x.text) || '', must: x.must === true, result, quote: str(q.text) };
   });
 const preview = (v: unknown): Preview => {
   const b = bag(v);
@@ -316,7 +321,7 @@ const shortlistRow = (v: unknown): ShortlistRow => {
     return { application_id: str(x.application_id) || str(x.id) || '', name: str(x.name) || str(c.name) || '', title: str(x.title) ?? str(c.title), years: numOrNull(x.years) ?? numOrNull(c.years), answer: value(x.answer) ?? value(x.value) ?? given ?? null, by_link };
   });
   const sent = arr(b.sent_to ?? b.links).map(linkRow);
-  return { job: { id: str(job.id) || str(b.job_id) || '', title: str(job.title) || str(b.job_title) || '' }, people, sent_to: sent, unanswered: b.unanswered != null ? num(b.unanswered) : b.waiting != null ? num(b.waiting) : people.filter((p) => !p.answer).length };
+  return { job: { id: str(job.id) || str(b.job_id) || '', title: str(job.title) || str(b.job_title) || '' }, people, sent_to: sent, unanswered: b.unanswered != null ? num(b.unanswered) : b.waiting != null ? num(b.waiting) : people.filter((p) => !p.answer).length, at: str(b.at) };
 };
 const need = (v: unknown): Need => {
   const b = bag(v);
@@ -351,7 +356,7 @@ const guestCard = (v: unknown): GuestCard => {
   const val = value(b.answer) ?? value(a.value);
   return {
     token: str(b.token) || '',
-    label: str(b.label) || '',
+    label: str(b.label),
     title: str(c.title) ?? str(b.title),
     years: numOrNull(c.years) ?? numOrNull(b.years),
     employer: str(c.employer) ?? str(b.employer),
@@ -367,7 +372,7 @@ const guestBody = (v: unknown): GuestBody => {
       kind: 'short',
       roles: arr(b.roles).map((r) => {
         const x = bag(r);
-        return [str(x.title), str(x.employer_kind), [str(x.start), str(x.end)].filter(Boolean).join(' to ')].filter(Boolean).join(', ');
+        return [str(x.title) || t('g.noRole'), str(x.employer_kind), [str(x.start), str(x.end)].filter(Boolean).join(' to ')].filter(Boolean).join(', ');
       }),
     };
   return null;

@@ -41,7 +41,7 @@ Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 
 - IN1 1,000-CV run on live: stays a local result; the demo says so.
 - IN2 Stray `D:\sc.out`: left; the owner deletes it.
 - IN3 Story recording: saved under `.agents/local/stories/`.
-- IN4 Real AI on live: stays mock; the demo shows the stored real results.
+- IN4 Real AI on live: on since 9 Dec (owner). Live and the demo stack run `claude-haiku-5-5`; tests keep the mock.
 - IN5 Week 3 page `.agents/docs/delivery/site/index.html`: stays local, unpublished.
 - IN6 Employer names reach the AI (not a leak, stated as fact); `ui_trigger` and collision-block event shown as missing; bench and payroll simulators out.
 - IN7 Docker networks: not recreated by agents.

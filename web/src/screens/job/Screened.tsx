@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
 import { useAiTrouble } from '../../ui/aiTrouble';
@@ -29,6 +29,8 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
   const [sel, setSel] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [critOpen, setCritOpen] = useState(false);
+  const [, setParams] = useSearchParams();
+  const [sendKey, setSendKey] = useState(0);
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
   const [meta, setMeta] = useState<{ total: number; bands: Record<Band, number>; ai: { calls_added: number; cost_added_usd: number } } | null>(null);
   const [error, setError] = useState<HttpError | null>(null);
@@ -91,6 +93,12 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
     }
   };
   const actions = useCvActions(saved, (r) => setSel(r.id), job.unit.id, toggleShortlist);
+  // "Send the shortlist" from the panel: close it and open the send dialog through the bar's own ?send=1 entry (ShareBar reads it when it mounts).
+  const openSend = () => {
+    setSel(null);
+    setParams({ send: '1' }, { replace: true });
+    setSendKey((k) => k + 1);
+  };
   const selected = rows?.find((r) => r.id === sel) || null;
   const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
   const filtered = !!(f.band || f.decision || f.source_id || f.tag || f.q);
@@ -138,7 +146,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
           <JobTags job={job} onChange={onChange} />
         </section>
       )}
-      {job.status === 'confirmed' && <ShareBar job={job} />}
+      {job.status === 'confirmed' && <ShareBar key={sendKey} job={job} />}
 
       {liveRun && (
         <div className="liverun">
@@ -249,7 +257,7 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
             </div>
             {selected && (
               <Over onClose={() => setSel(null)}>
-                <QuickLookPanel row={selected} job={job} crit={crit} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
+                <QuickLookPanel row={selected} job={job} crit={crit} apart={apart.get(selected.card.cv_id)} onSend={openSend} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
               </Over>
             )}
           </div>

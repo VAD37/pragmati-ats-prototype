@@ -57,6 +57,21 @@ test('step 13 send for review', async (check) => {
     check(r.status === 204, `${side}: the reviewer opens it (${r.status})`);
     const list2 = await c.ok('GET', `/api/links?job_id=${job.id}`);
     check(list2.items.find((/** @type {any} */ x) => x.id === link.id).status === 'opened', `${side}: waiting now says opened`);
+    // the guest's role titles carry no town or employer of the people on the list (anonymous level, GATES S2)
+    if (level === 'anonymous') {
+      const fold = (/** @type {string} */ x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+      const rows = (await c.ok('GET', `/api/jobs/${job.id}/applications?shortlisted=true&limit=200`)).items;
+      const secrets = rows.flatMap((/** @type {any} */ x) => [x.card?.place, x.card?.employer]).filter((/** @type {any} */ x) => x && x.length > 2).map(fold);
+      const { g } = await reviewer(link);
+      const page = await g.ok('GET', '/api/guest/shortlist');
+      const titles = page.items.map((/** @type {any} */ i) => i.card?.title);
+      for (const i of page.items) {
+        const body = await g.ok('GET', `/api/guest/people/${i.token}`);
+        titles.push(body.card?.title, ...(body.body?.roles || []).map((/** @type {any} */ x) => x.title));
+      }
+      const bad = titles.filter((/** @type {any} */ t) => t && secrets.some((sc) => fold(t).includes(sc)));
+      check(secrets.length > 0 && bad.length === 0, `${side}: no guest title holds the CV's town or employer (${secrets.length} names checked, ${titles.length} titles, ${bad.length} hits: ${bad.join(' | ')})`);
+    }
     // the sender's own choice of the end: 7 days
     const second = await c.ok('POST', `/api/jobs/${job.id}/links`, { reviewer_id: rec.items[0].reviewer.id, expires_in_days: 7 });
     check(Math.abs((Date.parse(second.ends_at) - Date.parse(second.sent_at)) / 3600000 - 168) < 0.01, `${side}: expires_in_days 7 ends in 168 hours`);
