@@ -4,7 +4,7 @@
 - **Came to:** make sure the AI will judge CVs on what the client really asked for.
 
 ## Tier 1 (≤3)
-1. "Check these 9 lines, then confirm." with "No CV is checked before you confirm." (exists; where the lines came from is a tooltip)
+1. "Check these 9 criteria, then confirm." with "No CV is checked before you confirm." and where they came from as visible text ("AI draft from the job text", "From a saved job").
 2. Must-haves, each with its kind and its number where there is one ("Years · 4").
 3. Primary **"Confirm criteria"**.
 

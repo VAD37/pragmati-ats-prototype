@@ -9,29 +9,30 @@ import { store } from '../ui/store';
 import { Dialog, toast, useLoad } from '../ui/kit';
 import { t, tn } from '../i18n';
 import { unitLabel, unitTree } from '../ui/brand';
-import { GlowGroup } from '../ui/motion';
-import { JobSteps, markNew } from './job/steps';
+import { markNew } from './job/steps';
+import { Steps } from '../ui/Progress';
 import { Icon } from '../ui/Icon';
+import './newjob.css';
 
-// DONE 66: "New job" offers the templates by name, a pasted text, or one of the client's outside references (when it has a list).
-// After "Create job" the user lands on the job's page. Every step says in one line what happens next.
-// `client.job_ref` names the reference in the client's own word (`label`); required: it is asked on every path.
-// lookup: picked from GET /api/job-refs; else typed. Null: no field.
+// New job (Owner 2, intake). The order a recruiter thinks in: who it is for, what the client sent, what to call it.
+// The client's job text comes first: paste it (or a file) and the AI drafts the criteria; a saved job brings its criteria ready.
+// `client.job_ref` names the client's own reference (`label`): picked from GET /api/job-refs when `lookup`, else typed; required when `required`.
+// One primary, "Create job", at the end of the form in the action bar that stays in view while the form is longer than the window.
 
-type From = 'template' | 'text' | 'file' | 'hr';
+type From = 'template' | 'text' | 'file';
 type Field = 'ref' | 'unit' | 'title' | 'template' | 'text' | 'file';
 
 // The shortest pasted text taken as a job description (agent-set; d995f05:.agents/decisions.md).
 const MIN_TEXT = 40;
-// How many must-haves a template card shows (agent-set; d995f05:.agents/decisions.md).
 
 // The stored cap on a job title (AI contract), so the form stops there too.
 export const TITLE_MAX = 80;
 
-// The request field the server names (error.field), as a field of this form.
+// The request field the server names (error.field), in this form's words, and the element that takes focus for each.
 const FIELD_OF: Record<string, Field> = { external_ref: 'ref', unit_id: 'unit', title: 'title', template_id: 'template', text: 'text', file: 'file' };
+const FOCUS_OF: Record<Field, string> = { ref: 'nj-ref', unit: 'nj-unit', title: 'nj-title', template: 'nj-tpl', text: 'nj-text', file: 'nj-file' };
 
-/** Which field a refusal from the server is about: its `field` (api.md, errors). None: the message shows under the form. */
+/** Which field a refusal from the server is about: its `field` (api.md, errors). None: the message shows above the action bar. */
 const fieldOf = (field?: string): Field | null => (field && FIELD_OF[field]) || null;
 
 export function NewJob() {
@@ -42,11 +43,11 @@ export function NewJob() {
   const refRequired = !!ref?.required;
   const refList = !!ref?.lookup;
   const refItems = useLoad(() => (refList ? calls.jobRefs() : Promise.resolve({ items: [], total: 0 })), [refList]);
-  const [from, setFrom] = useState<From>('template');
+  const [from, setFrom] = useState<From>('text');
   const [tpl, setTpl] = useState('');
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  // The unit starts from the one used last on this machine (DONE 89: fewer clicks), or the only one.
+  // The unit starts from the one used last on this machine (fewer clicks), or the only one.
   const unitKey = `lastUnit:${me.client.code}`;
   const [unit, setUnit] = useState(() => {
     if (me.units.length === 1) return me.units[0].id;
@@ -57,22 +58,21 @@ export function NewJob() {
   const [refText, setRefText] = useState('');
   // A client with a list may still type a reference by hand (the contract allows any text; its module may ask about it).
   const [byHand, setByHand] = useState(false);
-  const [posFrom, setPosFrom] = useState<'template' | 'text'>('template');
   const [title, setTitle] = useState('');
   const [titleEdited, setTitleEdited] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: Field | null; msg: string } | null>(null);
   const [tried, setTried] = useState(false);
-  // A module asked before going on (DONE 86): its question, and the request to send again with `confirmed: true`.
+  // A module asked before going on: its question, and the request to send again with `confirmed: true`.
   const [ask, setAsk] = useState<{ q: ConfirmNeeded; body: NewJobBody; file: File | null } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const tplList = templates.data?.items || [];
-  // A client with no saved template starts from pasted text: nothing to pick from the first list.
-  const noTemplates = !!templates.data && tplList.length === 0;
+  const hasTemplates = tplList.length > 0;
+  // No saved jobs (none kept, or the list did not load): back to the text.
   useEffect(() => {
-    if (noTemplates) setFrom((f) => (f === 'template' ? 'text' : f));
-  }, [noTemplates]);
+    if (templates.data && !hasTemplates) setFrom((f) => (f === 'template' ? 'text' : f));
+  }, [templates.data, hasTemplates]);
   const posList = refItems.data?.items || [];
   // A reference picked from the client's list: the unit comes with it.
   const fromList = refList && !byHand && (refRequired || posList.length > 0);
@@ -81,11 +81,12 @@ export function NewJob() {
   const label = ref?.label || '';
   const picked = fromList ? posList.find((p) => p.id === pos) : undefined;
   const unitId = picked ? picked.unit_id : unit;
-  const chosen = tplList.find((t) => t.id === tpl);
-  // What the job is made from, as the API names it.
-  const made: 'template' | 'text' | 'file' = from === 'hr' ? posFrom : from;
-  // The title starts from the picked or the template; once the user types, it is theirs.
-  const shownTitle = (titleEdited ? title : picked?.title || (made === 'template' ? chosen?.title : '') || '').slice(0, TITLE_MAX);
+  const chosen = tplList.find((x) => x.id === tpl);
+  // What the job is made from, in the API's words: the last of the text, the file or a saved job the recruiter touched.
+  const made: From = from;
+  // The title starts from the picked position or the saved job; once the user types, it is theirs.
+  const autoTitle = picked?.title || (made === 'template' ? chosen?.title : '') || '';
+  const shownTitle = (titleEdited ? title : autoTitle).slice(0, TITLE_MAX);
 
   const missing = useMemo(() => {
     const m: Field[] = [];
@@ -116,33 +117,29 @@ export function NewJob() {
       nav(`/jobs/${job.id}`);
     } catch (e) {
       // Keep everything the user entered; show the message beside the field it is about.
-      const msg = e instanceof HttpError ? e.message : t('nj.notSaved');
       const named = e instanceof FieldError ? e.field : undefined;
-      setError({ field: e instanceof HttpError && e.status < 500 ? fieldOf(named) : null, msg });
+      const sure = e instanceof HttpError && e.status < 500;
+      setError({ field: sure ? fieldOf(named) : null, msg: sure ? e.message : t('nj.notSaved') });
       setBusy(false);
     }
   };
 
-  /** Makes the job from what the form holds. The template cards only pick; "Create job" is the one primary button. */
+  /** Makes the job from what the form holds. The pick lists only pick; "Create job" is the one primary. */
   const make = async () => {
     setTried(true);
     setError(null);
-    const miss = missing;
-    if (miss.length) {
-      document.getElementById(miss[0] === 'ref' ? 'nj-ref' : miss[0] === 'unit' ? 'nj-unit' : '')?.focus();
+    if (missing.length) {
+      document.getElementById(FOCUS_OF[missing[0]])?.focus();
       return;
     }
-    const tplId = tpl;
-    const tplTitle = tplList.find((x) => x.id === tplId)?.title;
-    const name = (titleEdited ? title : picked?.title || (made === 'template' ? tplTitle : '') || '').slice(0, TITLE_MAX);
     await send(
       {
         made_from: made,
-        template_id: made === 'template' ? tplId : undefined,
+        template_id: made === 'template' ? tpl : undefined,
         text: made === 'text' ? text : undefined,
         unit_id: unitId,
         external_ref: picked?.id || (typedRef ? refText.trim() || undefined : undefined),
-        title: name.trim() || undefined,
+        title: shownTitle.trim() || undefined,
       },
       file,
     );
@@ -164,233 +161,223 @@ export function NewJob() {
 
   const bad = (k: Field) => (tried && missing.includes(k)) || error?.field === k;
   const errFor = (k: Field, fallback: string) =>
-    error?.field === k ? <div className="field-msg bad" role="alert">{error.msg}</div> : tried && missing.includes(k) ? <div className="field-msg bad">{fallback}</div> : null;
+    error?.field === k ? (
+      <div className="field-msg bad" role="alert">
+        {error.msg}
+      </div>
+    ) : tried && missing.includes(k) ? (
+      <div className="field-msg bad">{fallback}</div>
+    ) : null;
   const next = nextLine(made, chosen, !!picked);
-
-  const positionSelect = (
-    <label className="field" style={{ maxWidth: 620 }}>
-      <span>{t('nj.posWhich', { label })}</span>
-      <select id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
-        <option value="">{t('nj.posPick')}</option>
-        {posList.map((p) => (
-          <option key={p.id} value={p.id}>
-            {[t('nj.posOption', { title: p.title, unit: me.units.find((u) => u.id === p.unit_id)?.name || '' }), p.detail].filter(Boolean).join('. ')}
-          </option>
-        ))}
-      </select>
-      {errFor('ref', t('nj.posMissing', { label }))}
-    </label>
-  );
-  const refInput = (
-    <label className="field" style={{ maxWidth: 420 }}>
-      <span>{refRequired ? label : t('nj.refOptional', { label })}</span>
-      <input id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
-      {errFor('ref', t('nj.refMissing', { label })) || <div className="hint">{t('nj.refHint')}</div>}
-    </label>
-  );
   const tree = unitTree(me.units);
+  // Typing the text sets a picked saved job aside, and picking one sets the text aside; both stay on screen.
+  const typeText = (v: string) => (setText(v), setFrom('text'), setTpl(''), setError(null));
+  const pickTpl = (id: string) => (setTpl(id), setFrom('template'), setError(null));
+  const unpick = () => (setTpl(''), setFrom('text'));
+  const payNote = (
+    <span className="field-msg nj-pay">
+      <Icon name="lock" />
+      {t('nj.payNote')}
+    </span>
+  );
 
   return (
-    <div className="page" style={{ maxWidth: 940 }}>
+    <div className="page nj">
       <div className="head">
         <div className="grow">
           <Link className="crumb" to="/jobs">
+            <Icon name="back" />
             {t('nav.jobs')}
           </Link>
           <h1>{t('jobs.new')}</h1>
         </div>
       </div>
-      <JobSteps now={0} />
+      <Steps now={0} />
 
-      <form className="panel panel-pad stack" onSubmit={submit} noValidate>
-        <div>
-          <span className="field-label">{t('nj.from')}</span>
-          <div className="from-tiles" role="group" aria-label={t('nj.from')}>
-            <button type="button" className="from-tile" aria-pressed={from === 'template'} onClick={() => setFrom('template')}>
-              <b>{t('nj.fromTpl')}</b>
-              <span>{templates.data ? tn('nj.fromTplLong', tplList.length) : t('common.loading')}</span>
-            </button>
-            <button type="button" className="from-tile" aria-pressed={from === 'text' || from === 'file'} onClick={() => setFrom('text')}>
-              <b>{t('nj.fromText')}</b>
-              <span>{t('nj.fromTextLong')}</span>
-            </button>
-            {fromList && (
-              <button type="button" className="from-tile" aria-pressed={from === 'hr'} onClick={() => setFrom('hr')}>
-                <b>{label}</b>
-                <span>{tn('nj.fromPosLong', posList.length)}</span>
-              </button>
-            )}
-          </div>
-          {refItems.error && refList && <p className="field-msg">{t('nj.posDown', { label })}</p>}
-        </div>
-
-        {fromList && from !== 'hr' && positionSelect}
-        {typedRef && refInput}
-        {refList && (
-          <p className="hint" style={{ marginTop: -8 }}>
+      <form className="panel nj-form" onSubmit={submit} noValidate aria-busy={busy}>
+        <div className="nj-body">
+          {/* 1. Who it is for */}
+          {!fromList && me.units.length > 1 && (
+            <label className="field nj-narrow">
+              <span>{unitLabel(me.units)}</span>
+              <select id="nj-unit" className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
+                <option value="">{t('nj.pickOne')}</option>
+                {tree.map(({ top, under }) =>
+                  under.length ? (
+                    <optgroup key={top.id} label={top.name}>
+                      <option value={top.id}>{top.name}</option>
+                      {under.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : (
+                    <option key={top.id} value={top.id}>
+                      {top.name}
+                    </option>
+                  ),
+                )}
+              </select>
+              {errFor('unit', t('nj.unitMissing'))}
+            </label>
+          )}
+          {fromList && (
+            <label className="field nj-narrow">
+              <span>{label}</span>
+              <select id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={pos} onChange={(e) => (setPos(e.target.value), setError(null))}>
+                <option value="">{t('nj.posPick')}</option>
+                {posList.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {[t('nj.posOption', { title: p.title, unit: me.units.find((u) => u.id === p.unit_id)?.name || '' }), p.detail].filter(Boolean).join('. ')}
+                  </option>
+                ))}
+              </select>
+              {errFor('ref', t('nj.posMissing', { label }))}
+            </label>
+          )}
+          {typedRef && (
+            <label className="field nj-narrow">
+              <span>
+                {label} {!refRequired && <i className="nj-opt">{t('nj.optional')}</i>}
+              </span>
+              <input id="nj-ref" className={`input${bad('ref') ? ' bad' : ''}`} value={refText} maxLength={80} onChange={(e) => (setRefText(e.target.value), setError(null))} />
+              {errFor('ref', t('nj.refMissing', { label })) || <div className="field-msg">{t('nj.refHint')}</div>}
+            </label>
+          )}
+          {refList && (
             <button
               type="button"
-              className="linkbtn"
+              className="linkbtn nj-switch"
               aria-pressed={byHand}
               onClick={() => {
                 setByHand(!byHand);
                 setPos('');
                 setRefText('');
-                setFrom((f) => (f === 'hr' ? 'template' : f));
                 setError(null);
               }}
             >
               {byHand ? t('nj.refFromList', { label }) : t('nj.refByHand', { label })}
             </button>
-          </p>
-        )}
-        {!fromList && me.units.length > 1 && (
-          <label className="field" style={{ maxWidth: 520 }}>
-            <span>{unitLabel(me.units)}</span>
-            <select id="nj-unit" className={`input${bad('unit') ? ' bad' : ''}`} value={unit} onChange={(e) => (setUnit(e.target.value), setError(null))}>
-              <option value="">{t('nj.pickOne')}</option>
-              {tree.map(({ top, under }) =>
-                under.length ? (
-                  <optgroup key={top.id} label={top.name}>
-                    <option value={top.id}>{top.name}</option>
-                    {under.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : (
-                  <option key={top.id} value={top.id}>
-                    {top.name}
-                  </option>
-                ),
-              )}
-            </select>
-            {errFor('unit', t('nj.unitMissing'))}
-          </label>
-        )}
+          )}
+          {refItems.error && refList && <p className="field-msg bad">{t('nj.posDown', { label })}</p>}
 
-        {from === 'hr' && (
-          <div>
-            <span className="field-label">{t('nj.posWhich', { label })}</span>
-            <GlowGroup as="ul" className="tplcards stagger">
-              {posList.map((p) => (
-                <li key={p.id}>
-                  <button type="button" className="tplcard glow" aria-pressed={pos === p.id} onClick={() => (setPos(p.id), setError(null))}>
-                    <b>{p.title}</b>
-                    <span className="meta">
-                      {[me.units.find((u) => u.id === p.unit_id)?.name, p.detail].filter(Boolean).join('. ')}
-                    </span>
-                    <span className="pick">{pos === p.id ? t('nj.picked') : t('nj.pickPos')}</span>
-                  </button>
-                </li>
-              ))}
-            </GlowGroup>
-            {errFor('ref', t('nj.posMissing', { label }))}
-            {picked && (
-              <div style={{ marginTop: 14 }}>
-                <span className="field-label">{t('nj.critFrom')}</span>
-                <div className="seg" role="group" aria-label={t('nj.critFrom')}>
-                  <button type="button" aria-pressed={posFrom === 'template'} onClick={() => setPosFrom('template')}>
-                    {t('nj.fromTpl')}
-                  </button>
-                  <button type="button" aria-pressed={posFrom === 'text'} onClick={() => setPosFrom('text')}>
-                    {t('nj.fromText')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {made === 'template' && (from !== 'hr' || picked) && (
-          <div>
-            <span className="field-label">{t('nj.pickTpl')}</span>
-            {templates.data && !tplList.length ? (
-              <p className="muted">{t('nj.noTpl')}</p>
-            ) : (
-              <GlowGroup as="ul" className="tplcards stagger">
-                {tplList.map((x) => (
-                  <li key={x.id} className="tplitem">
-                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} onClick={() => (setTpl(x.id), setError(null))}>
-                      <b>{x.title}</b>
-                      <span className="meta">
-                        {x.level ? `${cap(x.level)}, ` : ''}
-                        {tn('nj.critCount', x.criteria_count)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </GlowGroup>
-            )}
-            {errFor('template', t('nj.tplMissing'))}
-          </div>
-        )}
-
-        {made === 'text' && (from !== 'hr' || picked) && (
-          <label className="field">
-            <span>{t('nj.text')}</span>
-            <textarea className={`input${bad('text') ? ' bad' : ''}`} rows={8} value={text} onChange={(e) => (setText(e.target.value), setError(null))} placeholder={t('nj.textPh')} />
-            {errFor('text', t('nj.textMissing')) || (
-              <div className="field-msg">
-                {t('nj.payNote')}
-                {from === 'text' && (
-                  <>
-                    {' '}
-                    <button type="button" className="linkbtn" onClick={() => setFrom('file')}>
+          {/* 2. What the client sent: the job text (or its file) and, beside it, the saved jobs */}
+          <div className={`nj-job${hasTemplates || !templates.data ? ' two' : ''}`}>
+            <div className={`nj-textside${made === 'template' ? ' aside' : ''}`}>
+              {from !== 'file' ? (
+                <div className="field">
+                  <label className="field-label" htmlFor="nj-text">
+                    {t('nj.text')}
+                  </label>
+                  <textarea
+                    id="nj-text"
+                    className={`input nj-text${bad('text') ? ' bad' : ''}`}
+                    rows={9}
+                    value={text}
+                    onChange={(e) => typeText(e.target.value)}
+                    placeholder={t('nj.textPh')}
+                  />
+                  <div className="nj-under">
+                    {errFor('text', t('nj.textMissing')) || payNote}
+                    <button type="button" className="linkbtn" onClick={() => (setFrom('file'), setTpl(''))}>
+                      <Icon name="upload" />
                       {t('nj.fileInstead')}
                     </button>
-                  </>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <span className="field-label">{t('nj.file')}</span>
+                  <div className={`nj-file${bad('file') ? ' bad' : ''}`}>
+                    <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,.txt" className="sr" id="nj-file" onChange={(e) => (setFile(e.target.files?.[0] || null), setFrom('file'), setTpl(''), setError(null))} />
+                    <label htmlFor="nj-file" className="btn">
+                      <Icon name="upload" />
+                      {file ? t('nj.otherFile') : t('nj.chooseFile')}
+                    </label>
+                    <span className={file ? 'nj-fname' : 'hint'}>{file ? file.name : t('nj.fileHint')}</span>
+                  </div>
+                  <div className="nj-under">
+                    {errFor('file', t('nj.fileMissing')) || payNote}
+                    <button type="button" className="linkbtn" onClick={() => setFrom('text')}>
+                      <Icon name="doc" />
+                      {t('nj.textInstead')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {(hasTemplates || !templates.data) && (
+              <div className="nj-tplside">
+                <span className="field-label" id="nj-tpl-l">
+                  {t('nj.orSaved')} {hasTemplates && <span className="nj-count num">{tplList.length}</span>}
+                </span>
+                {!templates.data && !templates.error ? (
+                  <div className="nj-picks" aria-busy="true">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="tplcard skelcard">
+                        <div className="skel" style={{ width: `${70 - i * 12}%` }} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="nj-picks" role="radiogroup" aria-labelledby="nj-tpl-l" id="nj-tpl" tabIndex={-1}>
+                    {tplList.map((x) => (
+                      <label key={x.id} className={`tplcard${tpl === x.id ? ' on' : ''}`}>
+                        <input type="radio" name="nj-tpl" value={x.id} checked={tpl === x.id} onChange={() => pickTpl(x.id)} onClick={() => tpl === x.id && unpick()} />
+                        <span className="tpl-main">
+                          <b>{x.title}</b>
+                          <span className="meta">
+                            {x.level ? `${cap(x.level)} · ` : ''}
+                            {tn('nj.critCount', x.criteria_count)}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 )}
+                {errFor('template', t('nj.tplMissing'))}
               </div>
             )}
-          </label>
-        )}
-        {made === 'file' && (
-          <div>
-            <span className="field-label">{t('nj.file')}</span>
-            <div className={`drop small${bad('file') ? ' bad' : ''}`}>
-              <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,.txt" className="sr" id="jobfile" onChange={(e) => (setFile(e.target.files?.[0] || null), setError(null))} />
-              <label htmlFor="jobfile" className="btn">
-                {t('nj.chooseFile')}
-              </label>
-              <span className={file ? '' : 'hint'}>{file ? file.name : t('nj.fileHint')}</span>
-              <button type="button" className="linkbtn" style={{ marginLeft: 'auto' }} onClick={() => setFrom('text')}>
-                {t('nj.textInstead')}
-              </button>
-            </div>
-            {errFor('file', t('nj.fileMissing'))}
+            {templates.error && <p className="field-msg">{t('nj.tplDown')}</p>}
           </div>
-        )}
 
-        <label className="field" style={{ maxWidth: 620 }}>
-          <span>{t('job.title')}</span>
-          <input
-            className={`input${bad('title') ? ' bad' : ''}`}
-            value={shownTitle}
-            maxLength={TITLE_MAX}
-            placeholder={made === 'template' ? t('nj.titlePhTpl') : t('nj.titlePhText')}
-            onChange={(e) => (setTitle(e.target.value), setTitleEdited(true), setError(null))}
-          />
-          {errFor('title', '') || (shownTitle.length > TITLE_MAX - 10 && <div className="hint">{t('job.titleCount', { n: shownTitle.length, max: TITLE_MAX })}</div>)}
-        </label>
+          {/* 3. What to call it */}
+          <label className="field nj-narrow">
+            <span>
+              {t('job.title')} {!autoTitle && <i className="nj-opt">{t('nj.optional')}</i>}
+            </span>
+            <input
+              id="nj-title"
+              className={`input${bad('title') ? ' bad' : ''}`}
+              value={shownTitle}
+              maxLength={TITLE_MAX}
+              placeholder={made === 'text' ? t('nj.titlePhText') : made === 'file' ? t('nj.titlePhFile') : t('nj.titlePhTpl')}
+              onChange={(e) => (setTitle(e.target.value), setTitleEdited(true), setError(null))}
+            />
+            {errFor('title', '') || (shownTitle.length > TITLE_MAX - 10 && <div className="field-msg">{t('job.titleCount', { n: shownTitle.length, max: TITLE_MAX })}</div>)}
+          </label>
+        </div>
 
         {error && !error.field && (
-          <div className="notice bad" role="alert">
+          <div className="notice bad nj-error" role="alert">
             {error.msg}
           </div>
         )}
-        <div className="row" style={{ paddingTop: 4 }}>
-          <p className="grow muted" aria-live="polite">
+        <div className="intake-bar">
+          <p className="intake-note" aria-live="polite">
             {next}
           </p>
-          <Link className="btn ghost" to="/jobs">
-            {t('common.cancel')}
-          </Link>
-          <button className="btn primary" data-testid="create-job" disabled={busy}>
-            <Icon name="plus" />
-            {busy ? t('nj.creating') : t('nj.create')}
-          </button>
+          <div className="intake-acts">
+            <Link className="btn ghost" to="/jobs">
+              {t('common.cancel')}
+            </Link>
+            <button className="btn primary" data-testid="create-job" disabled={busy}>
+              <Icon name="plus" />
+              {busy ? t('nj.creating') : t('nj.create')}
+            </button>
+          </div>
         </div>
       </form>
       {ask && (
@@ -430,5 +417,5 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function nextLine(made: 'template' | 'text' | 'file', tp: Template | undefined, hr: boolean) {
   const fill = hr ? `${t('nj.fills')} ` : '';
   if (made === 'template') return tp ? `${fill}${tn('nj.nextTpl', tp.criteria_count)}` : t('nj.nextPick');
-  return `${fill}${made === 'file' ? t('nj.nextFile') : t('nj.nextText')}`;
+  return `${fill}${t('nj.nextText')}`;
 }

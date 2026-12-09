@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { Criterion, CriterionKind, Job } from '../../api/types';
 import { confirmJobAsking } from '../../api/modules';
 import { Dialog, toast } from '../../ui/kit';
-import { JobSteps } from './steps';
+import { Steps } from '../../ui/Progress';
 import { JobHead, JobText } from './JobHead';
 import { t, tn, type Key } from '../../i18n';
 import { Icon } from '../../ui/Icon';
+import '../newjob.css';
+
+// Check criteria (Owner 2, intake): the lines the AI will judge every CV on, before any CV is read.
+// Must-haves first, nice-to-haves beside them on wide screens; each line edits in place; where the lines came from is written out.
+// One primary, "Confirm criteria", in the action bar at the end; it opens the upload screen.
 
 const KINDS: { k: CriterionKind; label: Key }[] = [
   { k: 'skill', label: 'crit.kind.skill' },
@@ -28,12 +33,19 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const nav = useNavigate();
-  const [ask, setAsk] = useState<string | null>(null); // a module asked before confirming (DONE 86)
+  const [ask, setAsk] = useState<string | null>(null); // a module asked before confirming
+  const focusKey = useRef<string | null>(null);
 
   // When the draft arrives, show it.
   useEffect(() => {
     if (!dirty) setLines(job.criteria.map(keyed));
   }, [job.criteria, dirty]);
+  // A line just added takes the cursor.
+  useEffect(() => {
+    if (!focusKey.current) return;
+    (document.getElementById(`crit-${focusKey.current}`) || document.getElementById(focusKey.current))?.focus();
+    focusKey.current = null;
+  }, [lines]);
 
   const musts = lines.filter((l) => l.must);
   const nices = lines.filter((l) => !l.must);
@@ -46,11 +58,19 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
   };
   const remove = (key: string) => {
     setDirty(true);
+    // The cursor moves to the next line of the same group, else to that group's "Add" button, never to the page top.
+    const gone = lines.find((l) => l.key === key);
+    const group = lines.filter((l) => l.must === gone?.must);
+    const at = group.findIndex((l) => l.key === key);
+    const next = group[at + 1] || group[at - 1];
+    focusKey.current = next ? next.key : `add-${gone?.must ? 'must' : 'nice'}`;
     setLines((ls) => ls.filter((l) => l.key !== key));
   };
   const add = (must: boolean) => {
     setDirty(true);
-    setLines((ls) => [...ls, keyed({ position: ls.length + 1, must, kind: 'skill', tag: '', any_of: [], level: '', text: '', drafted_by: 'person', edited: true })]);
+    const line = keyed({ position: lines.length + 1, must, kind: 'skill', tag: '', any_of: [], level: '', text: '', drafted_by: 'person', edited: true });
+    focusKey.current = line.key;
+    setLines((ls) => [...ls, line]);
   };
 
   const payload = (): Criterion[] =>
@@ -69,7 +89,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       onChange(j);
       toast(t('crit.saved'));
     } catch (e) {
-      setError(e instanceof HttpError ? e.message : t('common.notSaved'));
+      setError(e instanceof HttpError && e.status < 500 ? e.message : t('crit.notSaved'));
     }
     setBusy(false);
   };
@@ -90,19 +110,78 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
       toast(t('crit.confirmedToast'));
       nav(`/jobs/${job.id}/upload`);
     } catch (e) {
-      setError(e instanceof HttpError ? e.message : t('crit.notConfirmed'));
+      setError(e instanceof HttpError && e.status < 500 ? e.message : t('crit.notConfirmed'));
       setBusy(false);
     }
   };
 
   const drafting = job.criteria_state === 'drafting' || job.criteria_state === 'none';
   const failed = job.criteria_state === 'failed';
+  const source = job.made_from === 'template' ? t('crit.fromTemplate') : job.made_from === 'file' ? t('crit.fromAiFile') : t('crit.fromAi');
+  const note = tooMany ? t('crit.tooMany', { max: MAX_MUST }) : blank ? t('crit.blank') : dirty ? t('crit.unsaved') : t('crit.nextUpload');
 
   return (
-    <div className="page" style={{ maxWidth: 940 }}>
-      <JobHead job={job} onChange={onChange}>
-        {!drafting && (
-          <div className="row">
+    <div className="page crit-page">
+      <JobHead job={job} onChange={onChange} />
+      <Steps now={1} />
+
+      {drafting ? (
+        <div className="crit-intro wait" role="status" aria-live="polite">
+          <h2>
+            <span className="dot running" />
+            {job.made_from === 'file' ? t('crit.draftingFile') : t('crit.draftingText')}
+          </h2>
+          <p className="crit-facts">
+            <span>{t('crit.draftingLong')}</span>
+          </p>
+        </div>
+      ) : (
+        <div className={`crit-intro${failed ? ' bad' : ''}`} role="status" aria-live="polite">
+          <h2>{failed ? t('crit.failed') : tn('crit.next', lines.length)}</h2>
+          <p className="crit-facts">
+            {failed ? (
+              <span>{t('crit.failedLong')}</span>
+            ) : (
+              <span>
+                <Icon name={job.made_from === 'template' ? 'files' : 'doc'} />
+                {source}
+              </span>
+            )}
+            <span>
+              <Icon name="lock" />
+              {t('crit.noneBefore')}
+            </span>
+          </p>
+        </div>
+      )}
+
+      <JobText job={job} onChange={onChange} />
+      {drafting ? (
+        <div className="panel panel-pad" aria-busy="true" aria-label={t('crit.draftingText')}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="skel" style={{ width: `${80 - i * 8}%`, marginTop: i ? 14 : 0 }} />
+          ))}
+        </div>
+      ) : (
+        <div className="crit-cols">
+          <div className="crit-pair">
+            <Group must title={t('crit.must')} count={t('crit.mustCount', { n: musts.length, max: MAX_MUST })} bad={tooMany} lines={musts} edit={edit} remove={remove} add={() => add(true)} />
+            <Group title={t('crit.nice')} count={tn('crit.niceCount', nices.length)} lines={nices} edit={edit} remove={remove} add={() => add(false)} />
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="notice bad" role="alert" style={{ marginTop: 16 }}>
+          {error}
+        </div>
+      )}
+      {!drafting && (
+        <div className="intake-bar free">
+          <p className={`intake-note${tooMany || blank ? ' bad' : ''}`} aria-live="polite">
+            {note}
+          </p>
+          <div className="intake-acts">
             {dirty && (
               <button className="btn" onClick={save} disabled={busy}>
                 {t('crit.saveDraft')}
@@ -113,54 +192,8 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
               {t('crit.confirm')}
             </button>
           </div>
-        )}
-      </JobHead>
-
-      <JobSteps now={1} />
-      <div className={`nextline${failed ? ' warn' : ''}`} role="status" aria-live="polite">
-        {drafting ? (
-          <>
-            <span className="dot running" />
-            <span>
-              <b>{job.made_from === 'file' ? t('crit.draftingFile') : t('crit.draftingText')}</b> {t('crit.draftingLong')}
-            </span>
-          </>
-        ) : failed ? (
-          <span>
-            <b>{t('crit.failed')}</b> {t('crit.failedLong')}
-          </span>
-        ) : (
-          <span>
-            <b>{tn('crit.next', lines.length)}</b> {t('crit.noneBefore')}{' '}
-            <span className="chip">{job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')}</span>
-          </span>
-        )}
-      </div>
-      {error && (
-        <div className="notice bad" role="alert" style={{ marginBottom: 12 }}>
-          {error}
         </div>
       )}
-
-      <JobText job={job} onChange={onChange} />
-      {drafting ? (
-        <div className="panel panel-pad" aria-busy="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="skel" style={{ width: `${80 - i * 8}%`, marginTop: i ? 14 : 0 }} />
-          ))}
-        </div>
-      ) : (
-        <div className="crit-cols">
-          <Group title={t('crit.must')} count={t('crit.mustCount', { n: musts.length, max: MAX_MUST })} bad={tooMany} lines={musts} edit={edit} remove={remove} add={() => add(true)} addLabel={t('crit.addMust')} moveLabel={t('crit.makeNice')} />
-          <Group title={t('crit.nice')} count={`${nices.length}`} lines={nices} edit={edit} remove={remove} add={() => add(false)} addLabel={t('crit.addNice')} moveLabel={t('crit.makeMust')} />
-        </div>
-      )}
-      {tooMany && (
-        <p className="field-msg bad" role="alert">
-          {t('crit.tooMany', { max: MAX_MUST })}
-        </p>
-      )}
-      {blank && <p className="field-msg bad">{t('crit.blank')}</p>}
       {ask && (
         <Dialog
           title={t('ask.title')}
@@ -192,29 +225,35 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
   );
 }
 
-function Group(props: {
-  title: string;
-  count: string;
-  bad?: boolean;
-  lines: Line[];
-  edit: (k: string, p: Partial<Criterion>) => void;
-  remove: (k: string) => void;
-  add: () => void;
-  addLabel: string;
-  moveLabel: string;
-}) {
-  const { lines, edit, remove } = props;
+function Group(props: { must?: boolean; title: string; count: string; bad?: boolean; lines: Line[]; edit: (k: string, p: Partial<Criterion>) => void; remove: (k: string) => void; add: () => void }) {
+  const { lines, edit, remove, must } = props;
   return (
     <section className="panel crit-group" aria-label={props.title}>
       <header>
         <h2>{props.title}</h2>
-        <span className={props.bad ? 'field-msg bad' : 'hint'}>{props.count}</span>
+        {lines.length > 0 && <span className={`crit-n${props.bad ? ' bad' : ''}`}>{props.count}</span>}
       </header>
-      <ol className="crit-list stagger">
+      {lines.length === 0 && <p className="crit-empty">{must ? t('crit.noMust') : t('crit.noNice')}</p>}
+      <ol className="crit-list">
         {lines.map((l) => (
           <li key={l.key}>
-            <input className="input crit-text" value={l.text} maxLength={90} aria-label={t('crit.line')} placeholder={t('crit.linePh')} onChange={(e) => edit(l.key, { text: e.target.value })} />
-            <select className="input crit-kind" value={l.kind} aria-label={t('crit.kind')} onChange={(e) => edit(l.key, { kind: e.target.value as CriterionKind, level: '' })}>
+            <input
+              id={`crit-${l.key}`}
+              className="input crit-text"
+              value={l.text}
+              maxLength={90}
+              aria-label={t('crit.line')}
+              placeholder={t('crit.linePh')}
+              onChange={(e) => edit(l.key, { text: e.target.value })}
+              onKeyDown={(e) => {
+                // Enter adds the next line in the same group, so a list can be typed without the mouse.
+                if (e.key === 'Enter' && l.text.trim()) {
+                  e.preventDefault();
+                  props.add();
+                }
+              }}
+            />
+            <select className="input crit-kind" value={l.kind} aria-label={t('crit.kind')} onChange={(e) => edit(l.key, { kind: kindOf(e.target.value), level: '' })}>
               {KINDS.map((k) => (
                 <option key={k.k} value={k.k}>
                   {t(k.label)}
@@ -222,7 +261,10 @@ function Group(props: {
               ))}
             </select>
             {l.kind === 'years' ? (
-              <input className="input crit-level" type="number" min={0} max={40} aria-label={t('crit.yearsMin')} title={t('crit.yearsMin')} value={l.level} onChange={(e) => edit(l.key, { level: e.target.value })} />
+              <span className="crit-level crit-years">
+                <input className="input" type="number" inputMode="numeric" min={0} max={40} aria-label={t('crit.yearsMin')} value={l.level} onChange={(e) => edit(l.key, { level: e.target.value })} />
+                <span aria-hidden="true">{t('crit.orMore')}</span>
+              </span>
             ) : l.kind === 'language' ? (
               <select className="input crit-level" aria-label={t('crit.level')} value={l.level || 'working'} onChange={(e) => edit(l.key, { level: e.target.value })}>
                 <option value="basic">{t('crit.lv.basic')}</option>
@@ -234,7 +276,7 @@ function Group(props: {
               <span className="crit-level" />
             )}
             <span className="crit-tools">
-              <button className="btn small ghost icon" type="button" onClick={() => edit(l.key, { must: !l.must })} title={l.must ? t('crit.toNice') : t('crit.toMust')} aria-label={`${props.moveLabel}: ${l.text}`}>
+              <button className="btn small ghost icon" type="button" onClick={() => edit(l.key, { must: !l.must })} title={l.must ? t('crit.toNice') : t('crit.toMust')} aria-label={`${l.must ? t('crit.makeNice') : t('crit.makeMust')}: ${l.text}`}>
                 <Icon name="swap" />
               </button>
               <button className="btn small ghost icon crit-del" type="button" onClick={() => remove(l.key)} aria-label={t('crit.deleteLine', { text: l.text })} title={t('common.delete')}>
@@ -244,10 +286,12 @@ function Group(props: {
           </li>
         ))}
       </ol>
-      <button className="linkbtn" type="button" onClick={props.add} style={{ margin: '4px 12px 12px' }}>
+      <button id={`add-${must ? 'must' : 'nice'}`} className="btn small ghost crit-add" type="button" onClick={props.add}>
         <Icon name="plus" />
-        {props.addLabel}
+        {must ? t('crit.addMust') : t('crit.addNice')}
       </button>
     </section>
   );
 }
+
+const kindOf = (v: string): CriterionKind => KINDS.find((k) => k.k === v)?.k ?? 'skill';
