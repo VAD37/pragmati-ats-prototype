@@ -58,8 +58,16 @@ try {
   expect('screen-check bad page: U10 FAIL on the download link', bad.U10?.pass === false, bad.U10?.text);
   expect('screen-check bad page: U1 PASS', bad.U1?.pass === true, bad.U1?.text);
   const good = await rowsFor('screen-clean.html');
-  for (const g of ['U1', 'U4', 'U6', 'U7', 'U10']) expect(`screen-check clean page: ${g} PASS`, good[g]?.pass === true, good[g]?.text);
+  for (const g of ['U1', 'U4', 'U6', 'U7', 'U10', 'U11']) expect(`screen-check clean page: ${g} PASS`, good[g]?.pass === true, good[g]?.text);
   expect('screen-check clean page: disabled and inert primaries are not counted', /^1 primary/.test(good.U4?.text ?? ''), good.U4?.text);
+  const noIcon = await rowsFor('screen-noicon.html');
+  expect('U11: a primary button without an icon FAILS', noIcon.U11?.pass === false && /primary without icon/.test(noIcon.U11.text), noIcon.U11?.text);
+  expect('U11: clean page passes', good.U11?.pass === true, good.U11?.text);
+  const longImp = await rowsFor('screen-import-long.html');
+  expect('U11: a 25-word import panel FAILS', longImp.U11?.pass === false && /import panel 25 words, cap 10/.test(longImp.U11.text), longImp.U11?.text);
+  await page.goto(`${base}/screen-import-long.html`);
+  const longVi = Object.fromEntries((await measure(spec, sc, page, path.join(out, 'long-vi.png'), { lang: 'vi' })).map((r) => [r.gate, r]));
+  expect('U11: the same panel FAILS in vi at cap 15', longVi.U11?.pass === false && /cap 15/.test(longVi.U11.text), longVi.U11?.text);
   const spec2 = { ...sc, id: 'layout', cvPreview: false, primaryName: '^Upload', tier1: [{ label: 'Heading', locator: { css: 'h1' } }, { label: 'Far item', locator: { text: 'Far tier-one' } }, { label: 'Not there', locator: { text: 'Never there' } }] };
   await page.goto(`${base}/screen-layout-bad.html`);
   const lay = Object.fromEntries((await measure(spec, spec2, page, path.join(out, 'layout.png'), { lang: 'en' })).map((r) => [r.gate, r]));
