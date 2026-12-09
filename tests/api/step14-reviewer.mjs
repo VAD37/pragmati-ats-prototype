@@ -24,6 +24,14 @@ test('step 14 the reviewer answers', async (check) => {
     check(page.items.length === SHORT && page.level === link.level && page.job.title === job.title, `${side}: the page lists ${page.items.length} people at level ${page.level} for "${page.job.title}"`);
     check(page.client.name && page.reviewer.label && page.ends_at, `${side}: it carries the client, the reviewer and when it ends`);
     const anon = page.level === 'anonymous';
+    // the masking counts ("counts": {"email": 1}) are numbers; a contact field would be a string or null
+    // a phone-like run of digits in any string value; skipped: ISO dates/timestamps, UUIDs and 16-hex tokens, and CV date ranges like 05/2021 - 09/2024 (they would false-match)
+    const strings = (/** @type {any} */ v, /** @type {string[]} */ out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') for (const x of Object.values(v)) strings(x, out); return out; };
+    const phoneLike = (/** @type {any} */ body) => strings(body).some((x) => !/^\d{4}-\d\d-\d\d([T ][\d:.+Z-]*)?$/.test(x) && !/^[0-9a-f-]{16,36}$/i.test(x) && /\+?\d[\d\s.-]{7,}/.test(x.replace(/\b(\d{1,2}\/)?(19|20)\d\d\b/g, '')));
+    const noContact = (/** @type {any} */ body) => { const t = JSON.stringify(body); return !/"(email|phone)"\s*:\s*(?![\d])/.test(t) && !t.includes('@') && !phoneLike(body); };
+    const fold = (/** @type {string} */ x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    // the contact rule holds at EVERY level: no key, no @, no phone pattern, none of the stored values
+    check(noContact(page), `${side}: the guest shortlist (${page.level}) has no email or phone key, no @, no phone pattern`);
     check(page.items.every((/** @type {any} */ i) => (i.label === null) === anon), `${side}: names ${anon ? 'hidden' : 'shown'} on the cards`);
 
     // no sign-in, no other route
@@ -38,13 +46,26 @@ test('step 14 the reviewer answers', async (check) => {
     const shown = JSON.stringify(one);
     check(anon ? one.body.kind === 'short' && !('pages' in one.body) : one.body.kind === 'text', `${side}: the body is the ${one.body.kind} version`);
     let named = 0;
-    if (anon) {
-      for (const [i, row] of rows.entries()) {
-        const p = JSON.stringify(await g.ok('GET', `/api/guest/people/${page.items[i].token}`));
-        const person = await c.ok('GET', `/api/persons/${row.card.person_id}`);
-        named += person.name.split(/\s+/).filter((/** @type {any} */ w) => w.length >= 3).filter((/** @type {any} */ w) => p.includes(w)).length;
+    let leaked = 0;
+    const bodies = [];
+    for (const [i, row] of rows.entries()) {
+      const body = await g.ok('GET', `/api/guest/people/${page.items[i].token}`);
+      bodies.push(body);
+      const p = JSON.stringify(body);
+      const real = (await c.ok('GET', `/api/cvs/${row.card.cv_id}`)).person;
+      const person = await c.ok('GET', `/api/persons/${row.card.person_id}`);
+      const digits = p.replace(/\D/g, '') + JSON.stringify(page.items[i]).replace(/\D/g, '');
+      const all = p + JSON.stringify(page.items[i]);
+      if (real.email && all.toLowerCase().includes(real.email.toLowerCase())) leaked++;
+      const pd = (real.phone || '').replace(/\D/g, '');
+      if (pd.length >= 9 && digits.includes(pd.slice(-9))) leaked++;
+      if (anon) {
+        named += person.name.split(/\s+/).filter((/** @type {any} */ w) => w.length >= 3).filter((/** @type {any} */ w) => new RegExp(`(^|[^a-z])${fold(w)}([^a-z]|$)`).test(fold(all))).length;
+        if (page.items[i].label !== null) named++;
       }
     }
+    check(bodies.every(noContact), `${side}: no guest person body (${page.level}) has an email or phone key, an @, or a phone pattern`);
+    check(leaked === 0, `${side}: ${leaked} stored emails or phones found in the ${page.level} guest bodies (want 0)`);
     check(named === 0, `${side}: ${named} name parts found in the ${page.items.length} anonymous versions (want 0)`);
     const orig = await g.call('GET', `/api/guest/people/${page.items[0].token}/original`);
     check(orig.status === 403 && orig.body.error.code === 'level_not_offered', `${side}: the original CV is refused (${orig.status} ${orig.body?.error?.code})`);

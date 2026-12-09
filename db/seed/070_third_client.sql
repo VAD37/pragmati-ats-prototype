@@ -58,7 +58,7 @@ INSERT INTO settings (id, client_id, key, value) VALUES
   (md5('setting:northwind:link_max_wrong')::uuid, md5('client:northwind')::uuid, 'link_max_wrong', '5'::jsonb),
   (md5('setting:northwind:next_stage_label')::uuid, md5('client:northwind')::uuid, 'next_stage_label', '"Interview"'::jsonb),
   (md5('setting:northwind:brand')::uuid, md5('client:northwind')::uuid, 'brand', '{"accent":"#8A5A2B","logo":"northwind"}'::jsonb),
-  (md5('setting:northwind:level_hides')::uuid, md5('client:northwind')::uuid, 'level_hides', '{"masked":["id_number","phone","pay"],"anonymous":["name","email","phone","id_number","link","address","birth_date","pay","employer"]}'::jsonb),
+  (md5('setting:northwind:level_hides')::uuid, md5('client:northwind')::uuid, 'level_hides', '{"masked":["email","phone","id_number","link","pay"],"anonymous":["name","email","phone","id_number","link","address","birth_date","pay","employer"]}'::jsonb),
   (md5('setting:northwind:unit_kinds')::uuid, md5('client:northwind')::uuid, 'unit_kinds', '[{"kind":"region","word":"region","plural":"regions"},{"kind":"store","word":"store","plural":"stores"}]'::jsonb),
   (md5('setting:northwind:reviewer_roles')::uuid, md5('client:northwind')::uuid, 'reviewer_roles', '[{"role":"store_manager","word":"store manager"},{"role":"regional_director","word":"regional director"}]'::jsonb),
   (md5('setting:northwind:job_ref')::uuid, md5('client:northwind')::uuid, 'job_ref', '{"label":"Requisition number","required":false}'::jsonb),

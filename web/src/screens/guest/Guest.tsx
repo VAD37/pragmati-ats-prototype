@@ -327,9 +327,9 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
     setBusy(false);
   };
 
-  // Never the name, whatever the link's level sends: the client's page names people "Person n" and shows no employer.
-  const name = t('g.person', { n });
-  const sub = [card.title, card.years != null ? tn('cv.years', card.years) : null].filter(Boolean).join(', ');
+  // The server decides what a level shows: its label when it sends one (masked level), else "Person n"; employer and town when it sends them.
+  const name = card.label || t('g.person', { n });
+  const sub = [card.title, card.years != null ? tn('cv.years', card.years) : null, card.employer, card.place].filter(Boolean).join(', ');
   return (
     <li id={`g-p-${card.token}`} className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
       <div className="g-p-head">

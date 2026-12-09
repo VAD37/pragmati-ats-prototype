@@ -271,7 +271,7 @@ The referee's name and phone are hidden; the employer and the language score sta
 
 **Assumptions**, each to be checked by the owner:
 
-- The masked level for the bank shows the name and hides ID number, phone and pay.
+- The masked level for the bank shows the name and hides email, phone, ID number, links and pay.
 - The bank manager is the bank's only reviewer.
 - Five wrong passwords lock a link (the owner's default; the data room gives only the 72 hours).
 - A reason of 20 characters or more is needed to override the AI (agent-set).

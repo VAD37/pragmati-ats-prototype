@@ -84,7 +84,7 @@ function stateOf(D: any, ck: string): State {
     reviewer_roles: roles,
     link_levels_offered: cl.link_levels,
     link_default_level: cl.link_levels[0],
-    level_hides: { masked: ['id_number', 'phone', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay', 'employer'] },
+    level_hides: { masked: ['email', 'phone', 'id_number', 'link', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay', 'employer'] },
     link_hours: 72,
     link_max_wrong: 5,
     next_stage_label: cl.next_stage_label,
@@ -216,7 +216,7 @@ export function adminRoute(c: Ctx): Reply | null {
         break;
       case 'level_hides': {
         // The platform's floor: the same two lists the server keeps.
-        const FLOOR: Record<string, string[]> = { masked: ['id_number', 'phone', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay'] };
+        const FLOOR: Record<string, string[]> = { masked: ['email', 'phone', 'id_number', 'link', 'pay'], anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay'] };
         if (!value || typeof value !== 'object' || Array.isArray(value) || Object.values(value).some((v) => !Array.isArray(v))) return bad('This is a list of what each level hides.');
         for (const [level, hid] of Object.entries<string[]>(value)) {
           const missing = (FLOOR[level] || []).filter((k) => !hid.includes(k));

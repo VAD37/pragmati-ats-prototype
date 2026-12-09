@@ -10,7 +10,7 @@ INSERT INTO settings (id, client_id, key, value) VALUES
   (md5('setting:carbon:link_default_level')::uuid, md5('client:carbon')::uuid, 'link_default_level', '"masked"'::jsonb),
   (md5('setting:carbon:link_hours')::uuid, md5('client:carbon')::uuid, 'link_hours', '72'::jsonb),
   (md5('setting:carbon:link_max_wrong')::uuid, md5('client:carbon')::uuid, 'link_max_wrong', '5'::jsonb),
-  (md5('setting:carbon:level_hides')::uuid, md5('client:carbon')::uuid, 'level_hides', '{"masked":["id_number","phone","pay"],"anonymous":["name","email","phone","id_number","link","address","birth_date","pay","employer"]}'::jsonb),
+  (md5('setting:carbon:level_hides')::uuid, md5('client:carbon')::uuid, 'level_hides', '{"masked":["email","phone","id_number","link","pay"],"anonymous":["name","email","phone","id_number","link","address","birth_date","pay","employer"]}'::jsonb),
   (md5('setting:carbon:next_stage_label')::uuid, md5('client:carbon')::uuid, 'next_stage_label', '"Ready for HR"'::jsonb),
   (md5('setting:carbon:brand')::uuid, md5('client:carbon')::uuid, 'brand', '{"accent":"#1F6F5C","logo":"carbon_bank"}'::jsonb),
   (md5('setting:carbon:job_ref')::uuid, md5('client:carbon')::uuid, 'job_ref', '{"label":"Budgeted position","required":true}'::jsonb),
