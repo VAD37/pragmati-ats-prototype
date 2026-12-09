@@ -127,7 +127,6 @@ export function Upload() {
             {j.title}
           </Link>
           <h1>{t('up.h1')}</h1>
-          <p className="muted">{t('up.lede')}</p>
         </div>
       </div>
       {j.status === 'confirmed' && <JobSteps now={2} />}
@@ -156,8 +155,8 @@ export function Upload() {
               <Icon name="upload" />
               {t('up.choose')}
             </label>
-            <span className={files.length ? '' : 'hint'}>
-              {files.length ? tn('up.files', files.length, { size: mb(size) }) : lim ? t('up.drop', { file: lim.file_mb, zip: lim.zip_mb }) : t('up.dropPlain')}
+            <span className={files.length ? '' : 'hint'} title={lim ? t('up.limits', { file: lim.file_mb, zip: lim.zip_mb }) : undefined}>
+              {files.length ? tn('up.files', files.length, { size: mb(size) }) : t('up.dropPlain')}
             </span>
             {files.length > 0 && !busy && (
               <button className="linkbtn" style={{ marginLeft: 'auto' }} onClick={() => setFiles([])}>
