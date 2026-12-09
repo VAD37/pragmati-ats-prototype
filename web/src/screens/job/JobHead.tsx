@@ -106,11 +106,12 @@ export function JobTags({ job, onChange }: { job: Job; onChange: (j: Job) => voi
               {x.name}
             </span>
           ))}
-          {job.tags.length === 0 && <span className="hint">{t('job.tagsNone')}</span>}
-          <button className="linkbtn" onClick={() => setTagging(true)} aria-label={t('job.tagsEdit')}>
+          <button className="btn small ghost" onClick={() => setTagging(true)} aria-label={t('job.tagsEdit')}>
+            <Icon name="tag" />
             {t('act.tag')}
           </button>
-          <button className="linkbtn" onClick={() => setNoting(true)} aria-label={t('job.notesOpen')}>
+          <button className="btn small ghost" onClick={() => setNoting(true)} aria-label={t('job.notesOpen')}>
+            <Icon name="note" />
             {job.note_count > 0 ? t('notes.btnN', { n: job.note_count }) : t('notes.btn')}
           </button>
         </div>

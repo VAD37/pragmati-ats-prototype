@@ -95,8 +95,8 @@ export function Bell({ userCode }: { userCode: string }) {
 
   const icon = (
     <>
-        <Icon name="bell" size={18} />
-        {fresh > 0 && <span className="bell-n num">{fresh > 9 ? '9+' : fresh}</span>}
+      <Icon name="bell" size={18} />
+      {/* A recruiter's bell counts what needs them, nothing else: one number. */}
       {needs.length > 0 && <span className="bell-n num">{needs.length > 9 ? '9+' : needs.length}</span>}
     </>
   );

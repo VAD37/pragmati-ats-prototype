@@ -131,7 +131,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           </span>
         ) : (
           <span>
-            <b>{tn('crit.next', lines.length)}</b> {job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')} {t('crit.noneBefore')}
+            <b>{tn('crit.next', lines.length)}</b> {t('crit.noneBefore')}
           </span>
         )}
       </div>
@@ -233,17 +233,18 @@ function Group(props: {
               <span className="crit-level" />
             )}
             <span className="crit-tools">
-              <button className="btn small ghost" type="button" onClick={() => edit(l.key, { must: !l.must })} title={props.moveLabel} aria-label={`${props.moveLabel}: ${l.text}`}>
-                {l.must ? t('crit.toNice') : t('crit.toMust')}
+              <button className="btn small ghost icon" type="button" onClick={() => edit(l.key, { must: !l.must })} title={l.must ? t('crit.toNice') : t('crit.toMust')} aria-label={`${props.moveLabel}: ${l.text}`}>
+                <Icon name="swap" />
               </button>
-              <button className="btn small ghost" type="button" onClick={() => remove(l.key)} aria-label={t('crit.deleteLine', { text: l.text })} title={t('common.delete')}>
-                {t('common.delete')}
+              <button className="btn small ghost icon crit-del" type="button" onClick={() => remove(l.key)} aria-label={t('crit.deleteLine', { text: l.text })} title={t('common.delete')}>
+                <Icon name="trash" />
               </button>
             </span>
           </li>
         ))}
       </ol>
       <button className="linkbtn" type="button" onClick={props.add} style={{ margin: '4px 12px 12px' }}>
+        <Icon name="plus" />
         {props.addLabel}
       </button>
     </section>
