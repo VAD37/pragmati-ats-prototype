@@ -270,6 +270,7 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
         cur.execute("select model from cv_reads where cv_id = %s", (cv_id,))
         rules_mode = str((cur.fetchone() or {}).get("model") or "")
         rules_mode = rules_mode.split(":", 1)[1] if rules_mode.startswith("rules-only:") else None
+        rules_mode = p.get("rules_only") or rules_mode  # the judge step's fallback rides in the payload
         if (
             rules_mode
         ):  # AI off or a demo fault: never a fake AI verdict (the marker rides on applications.rule_version)

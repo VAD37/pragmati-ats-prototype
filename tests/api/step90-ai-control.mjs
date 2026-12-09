@@ -61,7 +61,7 @@ test('step 90 ai control', async (check) => {
     const stateAfter = await si.ok('GET', '/api/ai/state');
     const ms = Date.now() - t0;
     check(off.enabled === false && off.screening === 'rules_only', `Silico AI is off (${JSON.stringify(off)})`);
-    check(stateAfter.up === false && stateAfter.control.enabled === false, 'GET /api/ai/state shows it at once: up=false');
+    check(stateAfter.up === false && stateAfter.control.enabled === false && stateAfter.mode === 'off' && !!off.off_until, 'GET /api/ai/state shows it at once: up=false, mode off, with its end time');
     check(ms < 10_000, `time to trigger the fallback (switch call + state read): ${ms} ms, target under 10 s`);
     const cbState = await cb.ok('GET', '/api/ai/state');
     check(cbState.control.enabled === true && cbState.control.screening === 'ai', 'Carbon Bank is still on');
@@ -76,7 +76,7 @@ test('step 90 ai control', async (check) => {
     check(a.run.status === 'done' && a.item.outcome === 'ok', `Silico screens with the AI off (${a.run.status}, ${a.item.outcome} ${a.item.fail_code ?? ''})`);
     check(a.apps.length === 1 && a.apps[0].screened_by === 'rules_only', `its band says rules only (${a.apps.map((/** @type {any} */ x) => `${x.band}/${x.screened_by}`)})`);
     const calls = await si.ok('GET', `/api/ai/calls?run_id=${a.run.id}`);
-    check(calls.items.every((/** @type {any} */ x) => x.outcome !== 'ok') && calls.totals.cost_usd === 0, `no AI call made or billed ($${calls.totals.cost_usd})`);
+    check(calls.totals.calls === 0 && calls.items.length === 0 && calls.totals.cost_usd === 0, `exactly 0 AI calls on this run, $${calls.totals.cost_usd}`);
     const b = await screen(cb, await freshCb(), 'carbon', 'Nguyễn Thị Mai');
     check(b.run.status === 'done' && b.apps.length === 1 && b.apps[0].screened_by === 'ai', `Carbon Bank still screens with the AI (${b.apps.map((/** @type {any} */ x) => x.screened_by)})`);
 
@@ -107,13 +107,16 @@ test('step 90 ai control', async (check) => {
     }
     check((await si.ok('GET', '/api/admin/ai-control')).fault === 'none', 'fault cleared by hand');
 
-    // 5. a fault ends by itself
+    // 5. a fault and an off switch end by themselves
+    await siAdmin.ok('PUT', '/api/admin/ai-control', { enabled: false, minutes: 1 });
+    check((await si.ok('GET', '/api/ai/state')).mode === 'off', 'a 1-minute off is on');
     await siAdmin.ok('PUT', '/api/admin/ai-control', { fault: 'timeout', minutes: 1 });
     check((await si.ok('GET', '/api/admin/ai-control')).fault === 'timeout', 'a 1-minute fault is on');
     await sleep(62_000);
     const gone = await si.ok('GET', '/api/admin/ai-control');
-    check(gone.fault === 'none' && gone.screening === 'ai', `after its time the fault is gone (${gone.fault})`);
-    check((await si.ok('GET', '/api/ai/state')).up === true, 'and the AI state is up again');
+    check(gone.fault === 'none' && gone.enabled === true && gone.screening === 'ai', `after its time the fault is gone (${gone.fault})`);
+    const st2 = await si.ok('GET', '/api/ai/state');
+    check(st2.up === true && st2.mode === 'ok', 'and the AI state is up again, mode ok');
   } finally {
     await siAdmin.call('PUT', '/api/admin/ai-control', { enabled: true });
     await siAdmin.call('PUT', '/api/admin/ai-control', { fault: 'none' });

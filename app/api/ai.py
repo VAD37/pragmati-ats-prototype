@@ -76,7 +76,14 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
     # this client's switch shows through the same two states the run page already knows: `up: false` is the down
     # banner (AI off or a forced timeout), `failed > 0` the retry banner (a forced bad reply stored failed calls)
     up = ai_up() and ctl["fallback"] not in ("off", "timeout")
-    return {"up": up, "failed": failed, "control": _control_view(ctl)}
+    mode = {
+        None: "ok",
+        "off": "off",
+        "timeout": "fault_timeout",
+        "invalid": "fault_invalid",
+        "low_confidence": "fault_low_conf",
+    }[ctl["fallback"]]
+    return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl)}
 
 
 def _control_view(ctl: dict) -> dict:
@@ -87,7 +94,13 @@ def _control_view(ctl: dict) -> dict:
         "invalid": "rules_only",
         "low_confidence": "needs_person",
     }[ctl["fallback"]]
-    return {"enabled": ctl["enabled"], "fault": ctl["fault"], "fault_until": ctl["fault_until"], "screening": mode}
+    return {
+        "enabled": ctl["enabled"],
+        "fault": ctl["fault"],
+        "fault_until": ctl["fault_until"],
+        "off_until": ctl["off_until"],
+        "screening": mode,
+    }
 
 
 class AiControlIn(BaseModel):
