@@ -50,17 +50,25 @@ def read(cur) -> dict:
     return {"enabled": enabled, "fault": fault, "fault_until": until, "fallback": fallback}
 
 
-def set_control(cur, facts: dict, enabled, fault, minutes) -> dict:
+def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
     if facts.get("role") not in ADMIN_ROLES:
         raise FORBIDDEN
-    if enabled is None and fault is None:
+    if enabled is None and fault is None and budget is None:
         raise Refused(
-            422, "bad_request", "Send enabled (true or false) or fault (none, timeout, invalid, low_confidence)."
+            422,
+            "bad_request",
+            "Send enabled (true or false), fault (none, timeout, invalid, low_confidence) or budget_usd_month.",
         )
     if enabled is not None and not isinstance(enabled, bool):
         raise Refused(422, "bad_request", "This is on or off.", "enabled")
     if fault is not None and fault not in FAULTS:
         raise Refused(422, "bad_request", "The fault is none, timeout, invalid or low_confidence.", "fault")
+    if budget is not None and (
+        isinstance(budget, bool) or not isinstance(budget, (int, float)) or not 0 <= budget <= 100000
+    ):
+        raise Refused(
+            422, "bad_request", "The monthly budget is a number of US dollars from 0 to 100000.", "budget_usd_month"
+        )
     mins = DEFAULT_MINUTES if minutes is None else minutes
     if isinstance(mins, bool) or not isinstance(mins, int) or not 1 <= mins <= MAX_MINUTES:
         raise Refused(422, "bad_request", f"Minutes is a whole number from 1 to {MAX_MINUTES}.", "minutes")
@@ -76,6 +84,13 @@ def set_control(cur, facts: dict, enabled, fault, minutes) -> dict:
             "settings.changed",
             {"area": "ai", "change": "on" if enabled else "off", "count": 1, "key": "ai.enabled"},
         )
+    if budget is not None:
+        cur.execute(
+            """insert into settings (client_id, key, value) values (%s, 'ai.budget_usd_month', %s::jsonb)
+               on conflict (client_id, key) do update set value = excluded.value""",
+            (cid, json.dumps(budget)),
+        )
+        event(cur, "settings.changed", {"area": "ai", "change": "budget", "count": 1, "key": "ai.budget_usd_month"})
     if fault is not None:
         value = (
             None
