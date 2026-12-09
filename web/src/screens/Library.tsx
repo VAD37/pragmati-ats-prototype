@@ -12,7 +12,7 @@ import { BAND_LABEL, Empty, Failed, Loading, Pager, Show, day, toast, useLoad } 
 import { useQuickLook } from './job/QuickLook';
 import { CvReader } from './job/CvReader';
 import { TagFilter } from '../ui/TagPicker';
-import { ref, tellApart } from '../ui/sameName';
+import { tellApart } from '../ui/sameName';
 import { consentText } from '../ui/consent';
 import { t, tn } from '../i18n';
 
@@ -146,7 +146,7 @@ export function Library() {
           </Show>
         </div>
         <aside className="split-side" aria-label={t('ql.label')}>
-          {sel ? <CvLook key={sel.cv_id} card={sel} onClose={() => setSel(null)} onErased={() => (setSel(null), cvs.reload())} /> : <div className="panel panel-pad hint">{t('lib.pick')}</div>}
+          {sel ? <CvLook key={sel.cv_id} card={sel} apart={apart.get(sel.cv_id)} onClose={() => setSel(null)} onErased={() => (setSel(null), cvs.reload())} /> : <div className="panel panel-pad hint">{t('lib.pick')}</div>}
         </aside>
       </div>
       </>
@@ -155,7 +155,7 @@ export function Library() {
   );
 }
 
-function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => void; onErased: () => void }) {
+function CvLook({ card, apart, onClose, onErased }: { card: AgedCard; apart?: string; onClose: () => void; onErased: () => void }) {
   const ql = useQuickLook(card.cv_id);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   const [splitting, setSplitting] = useState(false);
@@ -180,8 +180,7 @@ function CvLook({ card, onClose, onErased }: { card: AgedCard; onClose: () => vo
           <p className="muted clip">
             {card.title}
             {card.years != null ? `, ${tn('cv.years', card.years)}` : ''}
-            {' · '}
-            {t('cv.ref', { ref: ref(card.cv_id) })}
+            {apart && ` · ${apart}`}
             {card.age_days !== undefined && ` · ${t('lib.arrived', { age: ageText(card.age_days) })}`}
           </p>
         </div>

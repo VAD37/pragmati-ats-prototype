@@ -147,7 +147,7 @@ export function BandChip({ band, person }: { band: Band | null; person?: boolean
 export function Mark({ r }: { r: Result }) {
   const sym = r === 'met' ? '✓' : r === 'likely' ? '~' : r === 'partly' ? '½' : r === 'not_found' ? '✕' : '?';
   return (
-    <span className={`mark ${r}`} aria-label={RESULT_LABEL[r]} title={RESULT_LABEL[r]}>
+    <span className={`mark ${r}`} aria-label={t(`ql.res.${r}`)} title={t(`ql.res.${r}`)}>
       {sym}
     </span>
   );

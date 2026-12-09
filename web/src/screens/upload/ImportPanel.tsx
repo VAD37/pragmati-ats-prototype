@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { admin, type ImportResult, type WaitingSource } from '../../api/admin';
 import { HttpError } from '../../api/client';
-import { ago, useLoad } from '../../ui/kit';
+import { Loading, ago, toast, useLoad } from '../../ui/kit';
 import { t, tn } from '../../i18n';
 
 // Beside the upload area: each import module shows how many new CVs wait in its outside source and pulls them on one click
@@ -12,6 +12,7 @@ type Done = { title: string; r: ImportResult };
 
 export function ImportPanel({ jobId }: { jobId: string }) {
   const load = useLoad(() => admin.waiting(), []);
+  const nav = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,9 @@ export function ImportPanel({ jobId }: { jobId: string }) {
   // A server that has not built the route yet (404 or 501) shows no panel, rather than an error on an upload page.
   if (load.error && (load.error.status === 404 || load.error.status === 501)) return null;
   if (load.error) return null;
-  if (!load.data || load.data.items.length === 0) return null;
+  // While the list loads, hold the panel's place so the buttons do not arrive under the pointer.
+  if (!load.data) return <aside className="panel panel-pad import-panel" aria-busy="true" style={{ minHeight: 168 }}><Loading rows={3} /></aside>;
+  if (load.data.items.length === 0) return null;
 
   const go = async (m: WaitingSource) => {
     setBusy(m.module);
@@ -27,6 +30,12 @@ export function ImportPanel({ jobId }: { jobId: string }) {
     setDone(null);
     try {
       const r = await admin.importFrom(m.module, { job_id: jobId });
+      // Like an upload: a toast, then the job's list with the reading line.
+      if (r.files > 0 && r.run) {
+        toast(tn('imp.started', r.files, { title: m.title }));
+        nav(`/jobs/${jobId}`, { state: { expect: r.files } });
+        return;
+      }
       setDone({ title: m.title, r });
       load.reload();
     } catch (e) {
@@ -84,15 +93,7 @@ export function ImportPanel({ jobId }: { jobId: string }) {
       )}
       {done && (
         <div className="notice" role="status">
-          {done.r.files === 0 || !done.r.run ? (
-            t('imp.none', { title: done.title })
-          ) : (
-            <>
-              <div>{tn('imp.started', done.r.files, { title: done.title })}</div>
-              {done.r.repeats > 0 && <div>{tn('imp.repeats', done.r.repeats)}</div>}
-              <Link to={`/runs/${done.r.run.id}`}>{t('imp.watch')}</Link>
-            </>
-          )}
+          {t('imp.none', { title: done.title })}
         </div>
       )}
     </aside>

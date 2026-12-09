@@ -64,7 +64,7 @@ export function Upload() {
       setFiles([]);
       setReadingN(0);
       toast(bad.length ? t('up.toastSome', { ok, bad: bad.length, list: bad.map((b) => `${b.name} (${b.msg})`).join('; ') }) : tn('up.toast', ok));
-      nav(`/jobs/${j.id}`);
+      nav(`/jobs/${j.id}`, { state: { expect: ok } });
     } catch (e) {
       // 503 busy: the files are in, the batch is open; one click closes it.
       setToClose(r);

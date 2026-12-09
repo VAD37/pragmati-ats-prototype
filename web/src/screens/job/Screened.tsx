@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
 import { useAiTrouble } from '../../ui/aiTrouble';
 import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
-import { ReadingLine } from '../../ui/Progress';
+import { ReadingLine, ReadingStart } from '../../ui/Progress';
 import { QuickLookPanel } from './QuickLook';
 import { Over } from './Over';
 import { useCvActions } from './actions';
@@ -22,15 +22,14 @@ import { msg } from '../share/words';
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
 
-export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => void }) {
+export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Job) => void; expect?: number }) {
   const [f, setF] = useState<AppQuery>({ sort: 'best_first' });
   const [offset, setOffset] = useState(0);
   const [touched, setTouched] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [critOpen, setCritOpen] = useState(false);
-  const [, setParams] = useSearchParams();
-  const [sendKey, setSendKey] = useState(0);
+  const [sendReq, setSendReq] = useState(0);
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
   const [meta, setMeta] = useState<{ total: number; bands: Record<Band, number>; ai: { calls_added: number; cost_added_usd: number } } | null>(null);
   const [error, setError] = useState<HttpError | null>(null);
@@ -93,11 +92,10 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
     }
   };
   const actions = useCvActions(saved, (r) => setSel(r.id), job.unit.id, toggleShortlist);
-  // "Send the shortlist" from the panel: close it and open the send dialog through the bar's own ?send=1 entry (ShareBar reads it when it mounts).
+  // "Send the shortlist" from the panel: close it and ask the bar to open its dialog; the bar is not remounted, so it keeps its level and what it hid.
   const openSend = () => {
     setSel(null);
-    setParams({ send: '1' }, { replace: true });
-    setSendKey((k) => k + 1);
+    setSendReq((k) => k + 1);
   };
   const selected = rows?.find((r) => r.id === sel) || null;
   const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
@@ -146,11 +144,12 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
           <JobTags job={job} onChange={onChange} />
         </section>
       )}
-      {job.status === 'confirmed' && <ShareBar key={sendKey} job={job} />}
+      {job.status === 'confirmed' && <ShareBar job={job} openSend={sendReq} quiet={!!selected} />}
 
+      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} /></div> : null}
       {liveRun && (
         <div className="liverun">
-          <ReadingLine run={liveRun} problems={{ to: `/runs/${liveRun.id}` }} />
+          <ReadingLine run={liveRun} expect={expect} problems={{ to: `/runs/${liveRun.id}` }} />
           <div className="row" style={{ marginTop: 6 }}>
             <Link to={`/runs/${liveRun.id}`} className="nowrap">
               {t('scr.seeRun')}
