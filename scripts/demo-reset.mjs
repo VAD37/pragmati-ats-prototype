@@ -1,0 +1,192 @@
+// @ts-nocheck
+// One command to a rehearsable demo state: reset the stack's data, load the demo seed, make ONE fresh Silico job
+// ("DevOps Engineer (16 years)", years must-have 16), upload the Silico CV set to a run on it, wait for the screening,
+// put people on the shortlist, send one guest link, then print the links to open.
+//
+//   node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed]
+//
+// Only localhost / 127.0.0.1 unless --live. Exit 0 on success; exit 1 with one line on a failed step; exit 2 on bad usage.
+// Reset: `docker compose run --rm init reset` on the stack that publishes the base URL's port (found from its container
+// labels), or the shell command in DEMO_RESET_CMD (use it for a node: e.g. ssh ... "docker compose -p pragmati run --rm init reset").
+// The seed is scripts/seed-demo.mjs, run as a child. Calls reuse the shape of seed-demo.mjs.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
+import { execFileSync, execSync, spawnSync } from 'node:child_process';
+
+const args = process.argv.slice(2);
+const live = args.includes('--live');
+const skipSeed = args.includes('--skip-seed');
+const given = args.find((a) => !a.startsWith('--'));
+const die = (code, msg) => { console.error(`demo-reset: ${msg}`); process.exit(code); };
+if (!given) die(2, 'usage: node scripts/demo-reset.mjs <base URL> [--live]');
+let url;
+try { url = new URL(given); } catch { die(2, `not a URL: ${given}`); }
+if (!live && !['localhost', '127.0.0.1'].includes(url.hostname)) die(2, `refusing ${url.hostname}: not localhost or 127.0.0.1 (pass --live to allow)`);
+const BASE = given.replace(/\/$/, '');
+
+const root = new URL('../', import.meta.url);
+const read = (p) => readFileSync(new URL(p, root));
+const md5id = (s) => {
+  const h = createHash('md5').update(s).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const step = (m) => console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${m}`);
+const t0 = Date.now();
+
+const USER = 'u_si_recruiter';
+const TITLE = 'DevOps Engineer (16 years)';
+const YEARS = 16;
+const WAIT_DRAFT_S = 120;
+const WAIT_RUN_S = 180;
+const SHORTLIST = 3;
+const MUST_SEE = ['si-029', 'si-032'];   // the junior and the senior fixtures
+
+// ---- reset ----
+function reset() {
+  if (process.env.DEMO_RESET_CMD) { execSync(process.env.DEMO_RESET_CMD, { stdio: 'pipe', timeout: 300000 }); return; }
+  const port = url.port || '80';
+  const id = execFileSync('docker', ['ps', '-q', '--filter', `publish=${port}`], { encoding: 'utf8' }).trim().split('\n')[0];
+  if (!id) throw new Error(`no docker container publishes port ${port}; set DEMO_RESET_CMD`);
+  const label = (k) => execFileSync('docker', ['inspect', id, '--format', `{{index .Config.Labels "${k}"}}`], { encoding: 'utf8' }).trim();
+  const project = label('com.docker.compose.project');
+  const files = label('com.docker.compose.project.config_files').split(',').filter(Boolean);
+  const cwd = label('com.docker.compose.project.working_dir') || undefined;
+  if (!project || !files.length) throw new Error(`container ${id.slice(0, 12)} is not a compose container; set DEMO_RESET_CMD`);
+  execFileSync('docker', ['compose', '-p', project, ...files.flatMap((f) => ['-f', f]), 'run', '--rm', 'init', 'reset'], { stdio: 'pipe', timeout: 300000, cwd });
+}
+
+async function waitReady(limitS = 240) {
+  const t = Date.now();
+  let last = '';
+  while (Date.now() - t < limitS * 1000) {
+    try {
+      const r = await fetch(`${BASE}/api/health`);
+      const b = r.ok ? await r.json().catch(() => null) : null;
+      if (b && b.ok === true && b.schema === 'built') return;
+      last = `${r.status}`;
+    } catch (e) { last = String(e.message || e); }
+    await sleep(2000);
+  }
+  throw new Error(`the api is not ready after ${limitS} s: ${last}`);
+}
+
+// ---- calls (same shape as seed-demo.mjs) ----
+const jar = new Map();
+async function call(method, path, body, raw, cookies = jar) {
+  const headers = { 'X-Requested-With': 'app' };
+  if (cookies.size) headers.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
+  let data;
+  if (raw) { data = raw.bytes; headers['Content-Type'] = 'application/octet-stream'; headers['X-File-Name'] = encodeURIComponent(raw.name); }
+  else if (body !== undefined) { data = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
+  let res;
+  for (let tries = 0; ; tries++) {
+    try { res = await fetch(BASE + path, { method, headers, body: data, redirect: 'manual' }); } catch (e) {
+      if (method !== 'GET' || tries >= 20) throw e;
+      await sleep(3000); continue;
+    }
+    if (method === 'GET' && [502, 503, 504].includes(res.status) && tries < 20) { await res.arrayBuffer(); await sleep(3000); continue; }
+    break;
+  }
+  for (const c of res.headers.getSetCookie ? res.headers.getSetCookie() : []) {
+    const [pair] = c.split(';'); const i = pair.indexOf('=');
+    cookies.set(pair.slice(0, i).trim(), pair.slice(i + 1));
+  }
+  const text = await res.text();
+  let out = null;
+  try { out = text ? JSON.parse(text) : null; } catch { out = text; }
+  if (!res.ok) {
+    const e = out && out.error ? `${out.error.code}: ${out.error.message}` : `${res.status} ${String(text).slice(0, 120)}`;
+    throw new Error(`${method} ${path} -> ${e}`);
+  }
+  return out;
+}
+
+async function main() {
+  step('reset');
+  reset();
+  await waitReady();
+  if (!skipSeed) {
+    step('seed');
+    const r = spawnSync('node', [new URL('seed-demo.mjs', import.meta.url).pathname, BASE], { encoding: 'utf8', timeout: 900000 });
+    if (r.status !== 0) throw new Error(`seed-demo failed: ${String(r.stdout).trim().split('\n').slice(-1)[0] || r.stderr}`);
+  }
+
+  step('sign in');
+  const s = await call('POST', '/api/session', { user_code: USER });
+
+  step('job');
+  const jobsFx = JSON.parse(read('fixtures/jobs/jobs.json').toString('utf8'));
+  const fx = (Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs).find((j) => j.id === 'si_devops');
+  const text = read(`fixtures/jobs/${fx.file}`).toString('utf8')
+    .replace(/^# HIRING: .*$/m, `# HIRING: ${TITLE}`)
+    .replace(/4 or more years in DevOps/, `${YEARS} or more years in DevOps`);
+  const unit_id = md5id(`unit:silico:${fx.pod}`);
+  let job = await call('POST', '/api/jobs', { made_from: 'text', text, unit_id, title: TITLE });
+  for (const t = Date.now(); job.criteria_state === 'drafting' && Date.now() - t < WAIT_DRAFT_S * 1000;) { await sleep(1000); job = await call('GET', `/api/jobs/${job.id}`); }
+  if (job.criteria_state !== 'drafted' || !job.criteria.length) throw new Error(`job criteria ${job.criteria_state}, ${job.criteria.length} lines`);
+  let n = 0, sawYears = false;
+  const checked = job.criteria.map((x) => {
+    const must = x.must && !String(x.tag).startsWith('new:') && ++n <= 8;
+    if (x.kind === 'years' && x.must) { sawYears = true; return { ...x, must: true, level: String(YEARS) }; }
+    return { ...x, must };
+  });
+  if (!sawYears) throw new Error('the drafted criteria hold no years must-have');
+  job = await call('PUT', `/api/jobs/${job.id}/criteria`, { criteria: checked });
+  job = await call('POST', `/api/jobs/${job.id}/confirm`);
+  const yrs = job.criteria.find((x) => x.kind === 'years' && x.must);
+  if (!yrs || String(yrs.level) !== String(YEARS)) throw new Error(`years must-have is ${yrs && yrs.level}, not ${YEARS}`);
+
+  step('upload');
+  const manifest = JSON.parse(read('fixtures/cvs/manifest.json').toString('utf8'));
+  const cvList = Array.isArray(manifest) ? manifest : Object.values(manifest).find(Array.isArray);
+  const set = cvList.filter((x) => x.client === 'silico' && !(x.flags || []).includes('bad_file'));
+  for (const id of MUST_SEE) if (!set.some((x) => x.id === id)) console.log(`note: fixture ${id} is not in the Silico set`);
+  const counts = {};
+  for (const x of set) counts[x.source.id] = (counts[x.source.id] || 0) + 1;
+  const sourceKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  let run = await call('POST', '/api/runs', { job_id: job.id, source_id: md5id(`source:silico:${sourceKey}`), consent_at: set[0].consent_time, kind: 'upload' });
+  for (const x of set) await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
+  run = await call('POST', `/api/runs/${run.id}/close`);
+  step(`closed run ${run.id.slice(0, 8)} with ${set.length} CVs, waiting for screening`);
+  for (const t = Date.now(); run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000;) { await sleep(2000); run = await call('GET', `/api/runs/${run.id}`); }
+  if (run.status !== 'done') throw new Error(`run ${run.id} is ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
+
+  step('shortlist');
+  const list = await call('GET', `/api/jobs/${job.id}/applications?limit=200`);
+  if (!list.total) throw new Error('the screened list is empty');
+  const bandOf = (r) => r.person_band || r.band || 'none';
+  // the fixtures' rows: matched by the planted name (accents ignored)
+  const fold = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd').replace(/\u0110/g, 'D').toLowerCase().trim();
+  const rowFor = (id) => {
+    const x = cvList.find((m) => m.id === id);
+    const names = x ? x.planted.filter((q) => q.kind === 'name' || q.kind === 'name_ascii').map((q) => fold(q.value)) : [];
+    return list.items.find((r) => r.card && names.includes(fold(r.card.name))) || null;
+  };
+  const rows = Object.fromEntries(MUST_SEE.map((id) => [id, rowFor(id)]));
+  const picks = list.items.slice(0, SHORTLIST);
+  for (const row of picks) await call('PUT', `/api/applications/${row.id}/shortlist`, { on: true });
+  const recips = await call('GET', `/api/jobs/${job.id}/recipients`);
+  if (!recips.items.length) throw new Error('the job\'s unit names nobody to check its shortlists');
+  await call('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, { level: recips.default_level });
+
+  step('guest link');
+  const sent = await call('POST', `/api/jobs/${job.id}/send`, {});
+  const link = sent.items[0];
+  const guestUrl = link.url.startsWith('http') ? link.url : BASE + link.url;
+
+  const band = (id) => (rows[id] ? bandOf(rows[id]) : 'not found in the list');
+  console.log('');
+  console.log(`sign-in user:  ${USER} (${s.user.name})`);
+  console.log(`job URL:       ${BASE}/jobs/${job.id}`);
+  console.log(`run URL:       ${BASE}/runs/${run.id}`);
+  console.log(`shortlist URL: ${BASE}/shortlists`);
+  console.log(`guest link:    ${guestUrl}`);
+  console.log(`guest password: ${link.password || '(none)'}`);
+  console.log(`band si-029 (junior): ${band('si-029')}`);
+  console.log(`band si-032 (senior): ${band('si-032')}`);
+  console.log(`demo-reset: ok against ${BASE} in ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+
+main().catch((e) => die(1, `FAILED: ${String(e.message || e).split('\n')[0]}`));
