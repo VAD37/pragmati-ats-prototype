@@ -322,7 +322,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         <MustStrip results={r.results} crit={crit} />
       </span>
       <button
-        className="cvrow-main"
+        className="cvrow-main" data-testid="cv-row"
         onClick={onOpen}
         aria-current={on || undefined}
         onKeyDown={(e) => {

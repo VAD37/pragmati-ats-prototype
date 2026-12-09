@@ -3,7 +3,7 @@
 export const adminEn = {
   // ---------- settings: page and shared ----------
   'set.h1': 'Settings',
-  'set.lede': 'What {client} sets for itself. Change anything here and it is saved at once; no call to support.',
+  'set.lede': 'Each change saves at once.',
   'set.saved': 'Saved',
   'set.add': 'Add',
   'set.remove': 'Remove',

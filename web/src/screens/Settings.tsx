@@ -8,6 +8,7 @@ import { SettingsProvider } from './settings/ctx';
 import { Templates } from './settings/Templates';
 import { Brand, LinkLevels, Rules, Words } from './settings/Look';
 import './admin/admin.css';
+import './settings/settings.css';
 
 // DONE 63 and 68: one Settings page, open to every signed-in user. Every list on it is edited where it stands and saved at once;
 // the other screens read the change on their next load (the units, words and colour at once).
@@ -30,7 +31,7 @@ export function Settings() {
   const cur = SECTIONS.find((s) => s.id === sp.get('s')) || SECTIONS[0];
   const View = cur.view;
   return (
-    <div className="page" style={{ maxWidth: 1180 }}>
+    <div className="page settings-page">
       <div className="head">
         <div className="grow">
           <h1>{t('set.h1')}</h1>

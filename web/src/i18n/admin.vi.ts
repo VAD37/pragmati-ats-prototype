@@ -4,7 +4,7 @@ import type { adminEn } from './admin.en';
 
 export const adminVi: Record<keyof typeof adminEn, string> = {
   'set.h1': 'Cài đặt',
-  'set.lede': 'Những gì {client} tự thiết lập. Sửa ở đây là lưu ngay, không cần gọi hỗ trợ.',
+  'set.lede': 'Sửa là lưu ngay.',
   'set.saved': 'Đã lưu',
   'set.add': 'Thêm',
   'set.remove': 'Xóa',

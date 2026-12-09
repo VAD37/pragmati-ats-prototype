@@ -1,9 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-// Be Vietnam Pro is the voice of every word; Inter only sets figures (tabular), which Be Vietnam Pro does not have.
+// Type (DESIGN.md): Archivo (variable weight and width, Vietnamese subset) for the Ink and Seal worlds;
+// Bricolage Grotesque for Ochre's headings and figures; Be Vietnam Pro for Ochre's text; Inter for Seal's text.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import './styles.css';

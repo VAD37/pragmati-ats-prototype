@@ -12,6 +12,7 @@ import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 import { Icon } from '../../ui/Icon';
 import { MustStrip } from './MustStrip';
+import { CloseButton } from '../../ui/CloseButton';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
@@ -83,9 +84,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
         >
           <Icon name="more" size={18} />
         </button>
-        <button className="btn small ghost icon" data-testid="ql-close" onClick={onClose} aria-label={t('ql.close')} title={t('ql.close')}>
-          <Icon name="close" size={18} />
-        </button>
+        <CloseButton onClick={onClose} label={t('ql.close')} testId="ql-close" />
       </div>
       <div className="seg ql-tabs" role="tablist" aria-label={t('ql.label')}>
         <button role="tab" data-testid="ql-tab-summary" aria-selected={tab === 'sum'} aria-pressed={tab === 'sum'} onClick={() => setTab('sum')}>

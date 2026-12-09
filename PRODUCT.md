@@ -32,7 +32,7 @@ The AI scores, a person decides. Every screen says what the AI found, with the C
 ## Capabilities and Constraints
 
 - Web app: React 18 + TypeScript (`web/`), one style sheet `web/src/styles.css` plus a few screen sheets; Python API; Docker stack. No icon package; icons are inline SVG in `web/src/ui/Icon.tsx`.
-- Fonts installed: Inter and Be Vietnam Pro (`@fontsource`). No new font, image, package or external URL.
+- Fonts installed: Archivo, Bricolage Grotesque, Be Vietnam Pro and Inter (`@fontsource`, Vietnamese subsets). No image, icon package or external URL.
 - One primary action per screen, click budgets per stage (`.agents/ux/flow.md`); tests in `tests/ux/` check tier-1 facts, one primary, banned words, smallest text 14 px, contrast 4.5:1 and layout shift.
 - Words to use and to avoid are fixed per screen in each contract ("ready to review", "still reading", "could not be read"; never "run", "pod" on sign-in, "AI cost", "screened", "band").
 

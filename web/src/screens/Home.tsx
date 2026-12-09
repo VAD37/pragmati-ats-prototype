@@ -25,10 +25,10 @@ export function Home() {
   const recruiter = me.user.role === 'recruiter';
 
   return (
-    <div className="page">
+    <div className="page home">
       <div className="head">
         <div className="grow">
-          <h1>{me.client.name}</h1>
+          <h1>{t('home.h1')}</h1>
           <p className="muted">{unitsLine(me.units)}</p>
         </div>
         <Link className="btn primary" to="/jobs/new">
@@ -37,40 +37,43 @@ export function Home() {
         </Link>
       </div>
 
-      <AnswersPanel extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
+      <div className="home-grid">
+        <div className="home-main">
+          <AnswersPanel extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
 
-      {live.length > 0 && (
-        <section className="panel" aria-label={t('home.running')} style={{ marginBottom: 16 }}>
-          <h2 className="panel-title">{t('home.running')}</h2>
-          <ul className="todo">
-            {live.slice(0, 3).map((r) => (
-              <li key={r.id} style={{ padding: '6px 16px 10px' }}>
-                <div className="row" style={{ marginBottom: 6 }}>
-                  <Link to={r.job ? `/jobs/${r.job.id}` : '/jobs'} className="clip grow">
-                    <b>{r.job?.title || t('home.run')}</b>
-                  </Link>
-                  <span className="hint nowrap">
-                    {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
-                  </span>
-                </div>
-                {recruiter ? <ReadingLine run={r} problems={r.job ? { to: `/jobs/${r.job.id}` } : undefined} /> : <Track run={r} small />}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Below the list: the numbers behind it, in one quiet strip. A recruiter sees three of them, in their own words. */}
-      <section className="homestats" aria-label={t('home.fit.h')}>
-        <div className="ledger" style={recruiter ? { gridTemplateColumns: 'repeat(3, auto)' } : {}}>
-          <Num label={recruiter ? t('home.cvsLib') : t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
-          <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
-          {!recruiter && <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />}
-          {!recruiter && <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />}
-          <Num label={t('home.answers')} n={h.answers_waiting} to={recruiter ? '/shortlists' : '/links'} later={t('home.later')} />
+          {live.length > 0 && (
+            <section className="panel home-live" aria-label={t('home.running')}>
+              <h2 className="panel-title">{t('home.running')}</h2>
+              <ul className="todo">
+                {live.slice(0, 3).map((r) => (
+                  <li key={r.id}>
+                    <div className="row">
+                      <Link to={r.job ? `/jobs/${r.job.id}` : '/jobs'} className="grow">
+                        <b>{r.job?.title || t('home.run')}</b>
+                      </Link>
+                      <span className="hint nowrap">
+                        {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
+                      </span>
+                    </div>
+                    {recruiter ? <ReadingLine run={r} problems={r.job ? { to: `/jobs/${r.job.id}` } : undefined} /> : <Track run={r} small />}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
-        <FitBar b={h.bands} />
-      </section>
+
+        <aside className="home-side" aria-label={t('home.fit.h')}>
+          <div className="ledger">
+            <Num label={recruiter ? t('home.cvsLib') : t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
+            <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
+            {!recruiter && <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />}
+            {!recruiter && <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />}
+            <Num label={t('home.answers')} n={h.answers_waiting} to={recruiter ? '/shortlists' : '/links'} later={t('home.later')} />
+          </div>
+          <FitBar b={h.bands} />
+        </aside>
+      </div>
     </div>
   );
 }
@@ -99,12 +102,8 @@ function todoLine(x: Todo, i: number) {
           <Icon name={x.ico || 'briefcase'} />
         </span>
         <span className="grow">
-          <b className="clip" style={{ display: 'block' }}>
-            {x.what}
-          </b>
-          <span className="hint clip" style={{ display: 'block' }}>
-            {x.sub}
-          </span>
+          <b className="need-what">{x.what}</b>
+          <span className="hint need-sub">{x.sub}</span>
         </span>
         <span className="btn small">{x.act}</span>
       </Link>
@@ -140,7 +139,7 @@ function FitBar({ b }: { b: HomeData['bands'] }) {
   ];
   return (
     <div className="homefit">
-      <div className="row" style={{ marginBottom: 8 }}>
+      <div className="row homefit-head">
         <h2 className="grow">{t('home.fit.h')}</h2>
         <span className="muted num">{tn('home.fit.screened', total)}</span>
       </div>

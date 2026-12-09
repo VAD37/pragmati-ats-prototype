@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CloseButton } from './CloseButton';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Band, Result, Run, Stage } from '../api/types';
@@ -339,6 +340,7 @@ export function Dialog({ title, children, onClose, footer, modal }: { title: str
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref} tabIndex={-1}>
         <header>
           <h2 id="dlg-title">{title}</h2>
+          {!modal && <CloseButton onClick={() => close.current()} label={t('common.close')} testId="dialog-close" />}
         </header>
         <div className="body">{children}</div>
         <footer>{footer}</footer>

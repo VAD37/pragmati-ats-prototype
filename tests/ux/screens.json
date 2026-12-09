@@ -23,7 +23,7 @@
       "primaryChoice": ".client-card",
       "tier1": [
         {
-          "label": "Which client are you opening?",
+          "label": "Open a client",
           "locator": {
             "css": "h1"
           }
@@ -33,13 +33,6 @@
           "locator": {
             "css": ".client-card"
           }
-        },
-        {
-          "label": "Pilot sign-in line",
-          "locator": {
-            "text": "pilot"
-          },
-          "optional": true
         }
       ],
       "neverShown": [
@@ -73,9 +66,9 @@
           }
         },
         {
-          "label": "Uploads in progress",
+          "label": "Reading now",
           "locator": {
-            "text": "uploads? in progress"
+            "text": "reading now|uploads? in progress"
           },
           "optional": true
         }

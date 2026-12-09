@@ -1,0 +1,85 @@
+/* World "seal" (Con dấu): white paper, black type, one vermilion seal. The red round seal that makes a Vietnamese
+   document official marks the current page and nothing else. Square corners, tighter rows, hairlines.
+   Archivo condensed for headings, Inter for text and figures. Must-have cells are tall ticks. */
+html[data-world="seal"] {
+  --side-bg: #ffffff;
+  --rail-ink: #121212;
+  --rail-ink-2: #4a4846;
+  --rail-hover: #f2f0ed;
+  --rail-line: #e4e1dc;
+  --rail-active-bg: #c22f1c; /* the seal: 5.6:1 under white */
+  --rail-active-ink: #ffffff;
+  --focus: #c22f1c;
+  --ink: #121212;
+  --ink-2: #45433f;
+  --ink-3: #5c5955; /* 7.0:1 on white */
+  --canvas: #faf9f7;
+  --surface: #ffffff;
+  --line: #e4e1dc;
+  --line-soft: #efede9;
+  --line-strong: #c9c5be;
+  --hover: #f6f5f2;
+  --head-bg: #f8f7f4;
+  --well: #f8f7f4;
+  --strong: #1b6a4e;
+  --strong-ink: #145039;
+  --strong-fill: #1b6a4e;
+  --strong-soft: #e3f0ea;
+  --good: #6aa88a;
+  --partial: #9c5a00;
+  --partial-ink: #7a4600;
+  --partial-soft: #f7ecda;
+  --low: #8a8680;
+  --low-ink: #4c4944;
+  --low-soft: #efeeeb;
+  --error: #8e1c48; /* wine, so it never reads as the seal */
+  --error-ink: #7a1640;
+  --error-soft: #f7e6ee;
+  --error-fill: #8e1c48;
+  --tip-bg: #121212;
+  --scrim: rgba(18, 18, 18, 0.4);
+
+  --font: 'Inter', system-ui, sans-serif;
+  --font-head: 'Archivo Variable', 'Inter', sans-serif;
+  --font-fig: 'Inter', system-ui, sans-serif;
+  --head-stretch: 78%;
+  --head-weight: 700;
+  --fs-xl: 28px;
+  --r-s: 2px;
+  --r-m: 3px;
+  --r-l: 4px;
+  --sp-3: 10px;
+  --sp-4: 14px;
+  --sp-5: 20px;
+  --row-h: 48px;
+  --shadow-1: none;
+  --shadow-2: 0 10px 30px -12px rgba(18, 18, 18, 0.3), 0 0 0 1px rgba(18, 18, 18, 0.06);
+  --cell-w: 4px;
+  --cell-h: 18px;
+  --cell-r: 1px;
+  --cell-gap: 3px;
+}
+html[data-world="seal"][data-theme="dark"] {
+  --side-bg: #141414;
+  --rail-ink: #f2f2f2;
+  --rail-ink-2: #c4c2bf;
+  --rail-hover: #222;
+  --rail-line: #2c2c2c;
+  --rail-active-bg: #d8432f;
+  --focus: #ff7a66;
+  --canvas: #0f0f0f;
+  --surface: #171717;
+  --error: #f08aa8;
+  --error-ink: #ffa3bd;
+  --error-soft: #3a1626;
+  --error-fill: #a42557;
+}
+html[data-world="seal"] .side { border-right: 1px solid var(--rail-line); }
+html[data-world="seal"] .nav a.active .ico { color: currentColor; }
+html[data-world="seal"] .avatar { background: var(--ink); color: var(--surface); }
+html[data-world="seal"] body { line-height: 1.45; }
+html[data-world="seal"] .panel, html[data-world="seal"] .tablewrap, html[data-world="seal"] .client-card { box-shadow: none; }
+@media (max-width: 767px) {
+  html[data-world="seal"] .side { border-right: 0; }
+  html[data-world="seal"] .topbar { border-bottom: 1px solid var(--rail-line); }
+}

@@ -4,9 +4,9 @@
 - **Came to:** get into their own client's workspace.
 
 ## Tier 1 (≤3, known in 20 s)
-1. "Which client are you opening?"
+1. "Open a client" (overhaul, 9 Dec: heading of 3 words or fewer)
 2. Three client cards, each with its logo and name.
-3. One line: "Pilot sign-in. Company accounts come later."
+3. (Removed 9 Dec on the owner's word: no pilot line or tagline on sign-in.)
 
 ## Next stage
 - One primary per card is acceptable here **only because each card is a choice of the same action**; colour the button in the client's brand. Target: Home. Budget **1** click, reached in under 10 s.

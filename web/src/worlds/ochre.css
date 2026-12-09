@@ -1,0 +1,94 @@
+/* World "ochre" (Phố cổ): the ochre limewash and green shutters of Hanoi's old quarter and Hội An.
+   An ochre top bar instead of a rail, white work surface, shutter green for selection, rounder and roomier.
+   Bricolage Grotesque for headings and figures, Be Vietnam Pro for text. Must-have cells are round. */
+html[data-world="ochre"] {
+  --side-bg: #e5a92f;
+  --rail-ink: #1d1605; /* 10.6:1 on the bar */
+  --rail-ink-2: #3b2d07; /* 7.6:1 */
+  --rail-hover: #d89c22;
+  --rail-line: #c48d1c;
+  --rail-active-bg: #1f4d3c; /* a shutter */
+  --rail-active-ink: #fff7e0;
+  --focus: #1f6b52;
+  --ink: #201d16;
+  --ink-2: #4b4434;
+  --ink-3: #60584a; /* 6.6:1 on white */
+  --canvas: #f5f4ef;
+  --surface: #ffffff;
+  --line: #e4e0d4;
+  --line-soft: #eeebe3;
+  --line-strong: #ccc5b4;
+  --hover: #f8f6ef;
+  --head-bg: #faf8f2;
+  --well: #f9f7f1;
+  --strong: #1f6b52;
+  --strong-ink: #17503d;
+  --strong-fill: #1f6b52;
+  --strong-soft: #e1efe8;
+  --good: #72ad91;
+  --partial: #b4531a;
+  --partial-ink: #8c3d10;
+  --partial-soft: #f9e8dc;
+  --low: #8d8676;
+  --low-ink: #4f4939;
+  --low-soft: #efede6;
+  --skel-a: #ece9e0;
+  --skel-b: #f6f4ee;
+  --tip-bg: #1f4d3c;
+  --scrim: rgba(32, 29, 22, 0.42);
+
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-head: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --font-fig: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --head-stretch: 100%;
+  --head-weight: 700;
+  --fs-xl: 28px;
+  --fs-num: 36px;
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 16px;
+  --ctl-h: 42px;
+  --row-h: 64px;
+  --cell-w: 12px;
+  --cell-h: 12px;
+  --cell-r: 50%;
+  --cell-gap: 4px;
+}
+html[data-world="ochre"][data-theme="dark"] {
+  --side-bg: #c58e1f;
+  --rail-hover: #b58119;
+  --rail-line: #a57414;
+  --rail-active-bg: #10261e;
+  --rail-active-ink: #fff3cf;
+  --focus: #7fd1b0;
+  --tip-bg: #2d5a49;
+}
+html[data-world="ochre"] .btn, html[data-world="ochre"] .client-card .go { border-radius: 999px; }
+html[data-world="ochre"] .btn.icon { border-radius: 50%; }
+
+/* the bar: from 768 px up, the rail lies across the top */
+@media (min-width: 768px) {
+  html[data-world="ochre"] .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  html[data-world="ochre"] .side {
+    position: sticky; top: 0; height: auto; z-index: 30; flex-direction: row; align-items: center; gap: 12px;
+    padding: 8px 20px; overflow: visible; box-shadow: 0 1px 0 var(--rail-line);
+  }
+  html[data-world="ochre"] .brand { padding: 0 8px 0 0; flex: 0 1 auto; max-width: 260px; justify-content: flex-start; }
+  html[data-world="ochre"] .nav { flex-direction: row; gap: 4px; flex: 1; min-width: 0; }
+  html[data-world="ochre"] .nav-more { display: none; }
+  html[data-world="ochre"] .nav a { min-height: 42px; min-width: 44px; padding: 0 16px; border-radius: 999px; justify-content: center; }
+  html[data-world="ochre"] .nav a.active .ico { color: currentColor; }
+  html[data-world="ochre"] .side-foot { margin: 0; padding: 0; border: 0; flex-direction: row; gap: 6px; }
+  html[data-world="ochre"] .account { flex: none; }
+  html[data-world="ochre"] .account-btn { padding: 4px 12px 4px 4px; border-radius: 999px; }
+  html[data-world="ochre"] .account-pop, html[data-world="ochre"] .side-foot .recent { left: auto; right: 12px; top: 64px; bottom: auto; }
+  html[data-world="ochre"] .page { margin: 0 auto; }
+}
+@media (min-width: 768px) and (max-width: 1365px) {
+  html[data-world="ochre"] .account-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html[data-world="ochre"] .account-btn { padding: 4px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-world="ochre"] .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  html[data-world="ochre"] .nav a { padding: 0 12px; }
+}
