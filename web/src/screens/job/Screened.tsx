@@ -235,11 +235,15 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           <div>
             <div className="split-list">
               {rows.length === 0 ? (
+                liveRun && !filtered ? (
+                  <Empty title={t('scr.readingEmpty')} />
+                ) : (
                 <Empty title={t('scr.noMatch')}>
                   <button className="linkbtn" onClick={() => set({ band: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined })}>
                     {t('scr.clear')}
                   </button>
                 </Empty>
+                )
               ) : (
                 <ul className="cvlist" aria-label={t('scr.list')}>
                   {rows.map((r, i) => (
@@ -340,7 +344,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         {r.card.instruction_flag ? (
           <span className="cv-l2 clip part">{t('scr.flag')}</span>
         ) : (
-          <span className="cv-l2">{whyLine(r, crit)}</span>
+          <span className="cv-l2">{whyLine(r, crit, false)}</span>
         )}
       </button>
       <span className="cv-right">

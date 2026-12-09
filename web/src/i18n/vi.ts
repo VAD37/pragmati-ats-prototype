@@ -266,6 +266,7 @@ export const vi: Dict = {
   'scr.order': 'Sắp xếp',
   'scr.best': 'Phù hợp nhất trước',
   'scr.missingFirst': 'Thiếu tiêu chí bắt buộc trước',
+  'scr.readingEmpty': 'CV hiện ở đây ngay khi đọc xong từng cái.',
   'scr.noMatch': 'Không có CV nào khớp bộ lọc.',
   'scr.clear': 'Xóa bộ lọc',
   'scr.list': 'CV, hợp nhất trước',

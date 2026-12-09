@@ -95,7 +95,7 @@ export function Loading({ rows = 4 }: { rows?: number }) {
   return (
     <div className="panel panel-pad" aria-busy="true" aria-label={t('common.loading')}>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="skel" style={{ width: `${90 - i * 12}%`, marginTop: i ? 12 : 0 }} />
+        <div key={i} className="skel" style={{ width: `${[88, 64, 76, 58][i % 4]}%`, marginTop: i ? 14 : 0 }} />
       ))}
     </div>
   );

@@ -2,8 +2,8 @@
 name: Pragmati, Celadon desk
 description: A calm recruiting workspace in celadon, porcelain and cobalt ink, where every candidate's fit reads as a strip of evidence.
 colors:
-  rail-celadon: "#dfe8e0"
-  ground: "#eef2ed"
+  rail-celadon: "#d5e1d6"
+  ground: "#e9efe8"
   porcelain: "#fcfdfb"
   ink: "#15202b"
   ink-2: "#435059"
@@ -27,7 +27,7 @@ typography:
     lineHeight: 1.5
   heading:
     fontFamily: "Be Vietnam Pro, Inter, system-ui, sans-serif"
-    fontSize: "24px"
+    fontSize: "26px"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.018em"
@@ -108,7 +108,7 @@ Operate surface. Calm for a full day, dense enough for 50 rows, readable on a 13
 ## Typography
 
 - Be Vietnam Pro 400/500/600 for every word. Inter 500/600 only for figures (`.num`, `.fig`, the band filter, the shortlist count, the strip count, the Home numbers) with `tnum`: Be Vietnam Pro has no tabular figures (measured: "1111" 64 px vs "0000" 109 px at 40 px).
-- Scale 14 / 16 / 18 / 24 / 30 px. Body 16 px, nothing under 14 px (owner, 4 Dec).
+- Scale 14 / 16 / 18 / 26 / 30 px. Body 16 px, nothing under 14 px (owner, 4 Dec).
 - Headings 600 with slight negative tracking; labels 500 in ink-2; hints 14 px ink-3.
 - Wish not acted on: a second face with Vietnamese and tabular figures in one (for example Archivo) would remove the two-family split for numbers. Not added: no new package was needed to reach the look.
 
@@ -152,3 +152,9 @@ Operate surface. Calm for a full day, dense enough for 50 rows, readable on a 13
 - Don't add a kicker above a heading, a coloured side bar on a box, or a second accent colour.
 - Don't show the fit as a verdict on the guest page; the strip never goes there.
 - Don't use emoji or Unicode glyphs as icons.
+
+## Review log (9 Dec 2026)
+
+- Critique (skill `critique`, Assessment A as a fresh sub-agent each time; Assessment B, the detector, could not run because the launcher is not installed): before **23/40**, after the first build **23/40**. The second review still called the shell category-like and asked for "an ink-dark rail"; declined, because a dark rail is the navy-sidebar look this redesign replaced. Acted on instead: deeper celadon ground and rail for surface contrast, a 26 px title, 20 px band figures, the row why-line cut to what is short (the strip already says "n of m"), and a reading-state empty list ("CVs show up here when each one is read") in place of "No CVs match these filters".
+- Toast stays top-left of the work area: top-right would cover the candidate sheet's close and menu buttons; bottom would cover list rows (job contract: toasts never cover a content row).
+- Left open (product or data, not this branch's look): the 16-year demo criterion that makes 47 of 49 Low fit, "[EMPLOYER]" and Vietnamese quotes on the guest page, two answer-by dates, keyboard triage (j/k, s), bulk shortlist, "Create job" enabled before a choice, an undo for deleting a criterion.
