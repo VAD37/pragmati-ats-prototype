@@ -23,7 +23,7 @@ Later on 9 Dec: #13 last rows (no "partly", progress reach in the gate tool, Vie
 ## Next round starts here
 1. PR from branch `ptr`: what moves under the pointer in about one walk run in six (seen on demo-3, demo-4, demo-6), a walk record that names the moved element, the 401 console error, U3 as one command. Review, merge.
 2. Owner review of branch `overhaul` (see above); it goes no further until the owner says.
-3. BACKLOG items 1 to 13. Stacks still up on the Mac: `real-ai` 18770, `theme` 18850.
+3. BACKLOG items 1 to 13. Stacks still up on the Mac: `real-ai` 18770, `impeccable` 18870, `ptr` 18890.
 4. Course repo drafts for Session 8: `/Users/vad/projects/641labs/assignments/06-week4-validate-and-pitch/{change-log.md,numbers-card.md,pitch-tradeoff.md}`.
 
 ## Overrides log (date, what, why)
