@@ -36,7 +36,7 @@ def results(res: dict) -> list[str]:
 def test_every_must_met_and_no_nice_to_have_is_strong() -> None:
     res = scoring.score([crit("c1", "java"), crit("c2", "aws")], [], [fact("java"), fact("aws")], TL, ALL, today=TODAY)
     assert res["band"] == "strong" and results(res) == ["met", "met"]
-    assert res["missing_musts"] == 0 and res["open"] == [] and res["rule_version"] == "score.v2"
+    assert res["missing_musts"] == 0 and res["open"] == [] and res["rule_version"] == "score.v3"
 
 
 def test_a_core_must_not_found_is_low_whatever_else_is_met() -> None:

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "rule": "DONE@d995f05 default 36. strong: every must met and at least half the nice-to-haves met. good: every must met, fewer nice-to-haves. partial: a must only partly met. low: a must not found. Verdicts: skill and certificate from the fact status (full = met, partial = partly met, absent = not found). years: Y is the sum of role months to 2026-12 divided by 12 (fact.exact); met when Y is at least the level, partly when 0 < Y < level, else not found. language: met at or above the level, partly when below it, not found when absent. field: full = met, partial = partly met.",
+  "rule": "DONE@d995f05 default 36. strong: every must met and at least half the nice-to-haves met. good: every must met, fewer nice-to-haves. partial: a must only partly met. low: a must not found. Verdicts: skill and certificate from the fact status (full = met, partial = partly met, absent = not found). years: Y is the sum of role months to 2026-12 divided by 12 (fact.exact); met when Y is at least the level, partly when Y is at least half the level (score.v3), else not found. language: met at or above the level, partly when below it, not found when absent. field: full = met, partial = partly met.",
   "written_from": "cvs/manifest.json facts and jobs/jobs.json criteria, by fixtures/cvs/lib/expected.mjs. Never from a product.",
   "pairs": 60,
   "per_band": {
@@ -4799,7 +4799,7 @@
    "cv_pages": 1,
    "job_id": "si_backend_go",
    "job_file": "jobs/si_backend_go.pdf",
-   "expected_band": "partial",
+   "expected_band": "low",
    "selected_for": "quota",
    "criteria": [
     {
@@ -4808,7 +4808,7 @@
      "kind": "years",
      "tag": "backend",
      "level": 4,
-     "expected": "partly",
+     "expected": "not_found",
      "quote": "1 năm kinh nghiệm phát triển backend",
      "page": 1
     },
