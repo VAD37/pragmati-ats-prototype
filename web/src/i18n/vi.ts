@@ -113,6 +113,7 @@ export const vi: Dict = {
   'prefs.dark': 'Tối',
   'prefs.langEn': 'Tiếng Anh',
   'prefs.lang': 'Ngôn ngữ',
+  'prefs.world': 'Giao diện',
 
   'signin.mark': 'Pragmati thí điểm',
   'signin.title': 'Bạn muốn mở khách hàng nào?',

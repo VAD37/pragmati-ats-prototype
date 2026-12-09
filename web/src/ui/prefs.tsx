@@ -50,3 +50,33 @@ export function Prefs() {
     </div>
   );
 }
+
+// Visual "worlds" for comparing complete themes on one server: <html data-world>, kept in localStorage `world`.
+// The first-paint script in index.html sets it; this control changes it without a reload.
+export const WORLDS = ['celadon', 'ink', 'press', 'block'] as const;
+const WORLD_NAMES: Record<string, string> = { celadon: 'Celadon', ink: 'Ink', press: 'Press', block: 'Block' };
+
+export function WorldSwitch() {
+  const [cur, setCur] = useState<string>(document.documentElement.dataset.world || 'celadon');
+  return (
+    <label className="world-switch">
+      <span>{t('prefs.world')}</span>
+      <select
+        data-testid="world-switch"
+        value={cur}
+        onChange={(e) => {
+          const x = e.target.value;
+          document.documentElement.dataset.world = x;
+          store.set('world', x);
+          setCur(x);
+        }}
+      >
+        {WORLDS.map((w) => (
+          <option key={w} value={w}>
+            {WORLD_NAMES[w]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

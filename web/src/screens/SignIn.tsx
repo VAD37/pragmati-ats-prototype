@@ -5,7 +5,7 @@ import type { PickUser } from '../api/types';
 import { useSession } from '../session';
 import { Show, useLoad } from '../ui/kit';
 import { Logo, brandVars } from '../ui/brand';
-import { Prefs } from '../ui/prefs';
+import { Prefs, WorldSwitch } from '../ui/prefs';
 import { t } from '../i18n';
 import { Icon } from '../ui/Icon';
 
@@ -53,6 +53,7 @@ export function SignIn() {
         <p className="signin-foot">{t('signin.foot')}</p>
       </aside>
       <div className="signin-prefs">
+        <WorldSwitch />
         <Prefs />
       </div>
       <div className="signin-box">

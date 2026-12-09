@@ -112,6 +112,7 @@ export const en = {
   'prefs.dark': 'Dark',
   'prefs.langEn': 'English',
   'prefs.lang': 'Language',
+  'prefs.world': 'Look',
 
   'signin.mark': 'Pragmati pilot',
   'signin.title': 'Which client are you opening?',

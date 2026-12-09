@@ -7,6 +7,7 @@ import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import './styles.css';
+import './worlds/index.css';
 import { SessionProvider, RequireSession } from './session';
 import { Shell } from './shell';
 import { SignIn } from './screens/SignIn';

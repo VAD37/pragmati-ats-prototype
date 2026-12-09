@@ -6,7 +6,7 @@ import { useMe, useSession } from './session';
 import { useLoad } from './ui/kit';
 import { Logo, brandVars, unitsLine } from './ui/brand';
 import { Bell } from './ui/Bell';
-import { Prefs } from './ui/prefs';
+import { Prefs, WorldSwitch } from './ui/prefs';
 import { t } from './i18n';
 import { Icon, type IconName } from './ui/Icon';
 
@@ -71,6 +71,9 @@ export function Shell() {
             {t('nav.settings')}
           </NavLink>
         </nav>
+        <div className="side-world">
+          <WorldSwitch />
+        </div>
         <div className="side-prefs">
           <Bell userCode={me.user.code} />
           <Prefs />

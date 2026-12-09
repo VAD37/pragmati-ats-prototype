@@ -612,7 +612,7 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 .prefs { display: flex; gap: 8px; }
 .seg.small button { height: 34px; padding: 0 12px; font-size: var(--fs-s); }
 .signin { position: relative; }
-.signin-prefs { position: absolute; top: 16px; right: 24px; }
+.signin-prefs { position: absolute; top: 16px; right: 24px; display: flex; align-items: center; gap: 12px; }
 .bell { position: relative; }
 .bell-btn { position: relative; min-width: 36px; height: 36px; padding: 0 8px; gap: 6px; border-radius: var(--r-m); border: 0; background: transparent; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 150ms; }
 .bell-btn:hover { background: var(--hover); color: var(--ink); }
@@ -962,3 +962,11 @@ table.t td.actions { white-space: nowrap; }
 .pg-held { padding: 14px; border-radius: var(--r-m); background: var(--partial-soft); color: var(--partial-ink); }
 @media (min-width: 900px) { .g-page .pg-img, .pv-sheet .pg-img { margin: 0 auto; } }
 [data-theme='dark'] .pg-img img { border-color: var(--line-strong); }
+
+/* world switch: a small labelled select, never a primary button */
+.world-switch { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); color: var(--ink-2); }
+.world-switch select { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line-strong); border-radius: 6px; height: 30px; padding: 0 6px; }
+.side-world { margin-top: auto; padding: 8px 12px 0; }
+.side-world .world-switch { color: var(--rail-ink-2); width: 100%; justify-content: space-between; }
+.side-world .world-switch select { border-color: var(--rail-line); color: var(--rail-ink); }
+.side-world + .side-prefs { margin-top: 0; }
