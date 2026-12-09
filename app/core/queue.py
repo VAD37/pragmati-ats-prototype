@@ -10,6 +10,7 @@
 
 Payload holds ids only. claim/done/fail run as r_jobs; the ai part passes role="r_ai".
 """
+
 from __future__ import annotations
 
 import json

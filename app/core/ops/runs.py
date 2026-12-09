@@ -1,4 +1,5 @@
 """Runs: make, accept an upload, close, stop (DONE@d995f05 step 2, P4; api.md "Runs")."""
+
 from __future__ import annotations
 
 import psycopg
@@ -29,8 +30,11 @@ def hand_source(cur, facts: dict):
     row = cur.fetchone()
     if row:
         return row["id"]
-    cur.execute("insert into sources (client_id, name, kind) values (%s, %s, 'other') on conflict (client_id, name) "
-                "do update set name = excluded.name returning id", (facts["client_id"], HAND))
+    cur.execute(
+        "insert into sources (client_id, name, kind) values (%s, %s, 'other') on conflict (client_id, name) "
+        "do update set name = excluded.name returning id",
+        (facts["client_id"], HAND),
+    )
     return cur.fetchone()["id"]
 
 
@@ -48,12 +52,15 @@ def make_run(cur, facts: dict, body: dict) -> str:
         blocked(cur, "job", job_id)
         raise NOT_FOUND
     if job["status"] != "confirmed":
-        raise Refused(409, "criteria_not_confirmed",
-                      "Screening starts after the criteria are confirmed. Confirm them first.")
+        raise Refused(
+            409, "criteria_not_confirmed", "Screening starts after the criteria are confirmed. Confirm them first."
+        )
     cur.execute("select id, consent_default from sources where id = %s", (uid(source_id),))
     source = cur.fetchone()
     if not source:
-        raise Refused(422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.", "source_id")
+        raise Refused(
+            422, "bad_request", "Source is missing or in the wrong form. Pick one from the list.", "source_id"
+        )
     # A time someone stated is kept as stated; else the source's own default that a user set in Settings; else none.
     # No time is made up from the upload clock (gate 3, fix 3): a CV with no time says "consent not stated".
     basis = "stated" if consent_at else None
@@ -63,22 +70,35 @@ def make_run(cur, facts: dict, body: dict) -> str:
     lim = (cur.fetchone() or {}).get("value") or {}
     cur.execute("select count(*) as n from runs where kind = 'upload' and status = 'running' and closed_at is null")
     if cur.fetchone()["n"] >= int(lim.get("open_runs") or OPEN_RUNS_MAX):
-        raise Refused(429, "too_many_runs",
-                      "Two batches are already running. Wait for one to finish, then upload.")
+        raise Refused(429, "too_many_runs", "Two batches are already running. Wait for one to finish, then upload.")
     try:
         cur.execute("savepoint mr")
         cur.execute(
             """insert into runs (client_id, kind, job_id, unit_id, source_id, consent_at, consent_basis, made_by, by_role)
                values (%s, 'upload', %s, %s, %s, %s, %s, %s, %s) returning id""",
-            (facts["client_id"], job["id"], job["unit_id"], source_id, consent_at, basis, facts["user_id"],
-             facts["role"]))
+            (
+                facts["client_id"],
+                job["id"],
+                job["unit_id"],
+                source_id,
+                consent_at,
+                basis,
+                facts["user_id"],
+                facts["role"],
+            ),
+        )
         rid = str(cur.fetchone()["id"])
         cur.execute("release savepoint mr")
         runstate.event(cur, "run.started", {"kind": "upload"}, job_id=str(job["id"]), run_id=rid, stage="received")
-    except (psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow,
-            psycopg.errors.InvalidTextRepresentation):
+    except (
+        psycopg.errors.InvalidDatetimeFormat,
+        psycopg.errors.DatetimeFieldOverflow,
+        psycopg.errors.InvalidTextRepresentation,
+    ):
         cur.execute("rollback to savepoint mr")
-        raise Refused(422, "bad_request", "Consent time is missing or in the wrong form. Fix it and try again.", "consent_at")
+        raise Refused(
+            422, "bad_request", "Consent time is missing or in the wrong form. Fix it and try again.", "consent_at"
+        )
     return rid
 
 
@@ -93,7 +113,8 @@ def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str
     cur.execute(
         """insert into run_uploads (run_id, client_id, seq, spool_name, file_name, bytes_size, accept_ms)
            values (%s, %s, %s, %s, %s, %s, %s) returning id""",
-        (run["id"], facts["client_id"], seq, spool_name, file_name, size, accept_ms))
+        (run["id"], facts["client_id"], seq, spool_name, file_name, size, accept_ms),
+    )
     upload_id = str(cur.fetchone()["id"])
     queue.add(cur, "unpack", f"upload:{upload_id}", {"upload_id": upload_id}, str(run["id"]))
     return upload_id
@@ -102,8 +123,13 @@ def accept_upload(cur, facts: dict, run_id: str, spool_name: str, file_name: str
 def refuse_upload(cur, facts: dict, run_id: str, code: str, size: int) -> None:
     """A ZIP refused at upload, before it is spooled for unpacking: the event only. No row is kept for the file."""
     run = _run(cur, run_id)
-    runstate.event(cur, "upload.refused", {"reason": code, "file_kind": "zip", "bytes_size": size},
-                   job_id=run["job_id"], run_id=run["id"])
+    runstate.event(
+        cur,
+        "upload.refused",
+        {"reason": code, "file_kind": "zip", "bytes_size": size},
+        job_id=run["job_id"],
+        run_id=run["id"],
+    )
 
 
 def close_run(cur, facts: dict, run_id: str) -> None:

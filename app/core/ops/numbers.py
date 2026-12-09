@@ -34,13 +34,16 @@ def _lines(cur, facts: dict) -> list[dict]:
 def _span_of_runs(cur, source_kind: str | None = None):
     """The newest finished upload run, counted as its events count it: from its first `run.received` to its
     `run.finished` (the run row's creation is not the start: the run waits for files before the first one arrives)."""
-    cur.execute("""select extract(epoch from (f.at - r0.at)) as v, r.total from runs r
+    cur.execute(
+        """select extract(epoch from (f.at - r0.at)) as v, r.total from runs r
                    join lateral (select min(at) as at from events where run_id = r.id and name = 'run.received') r0 on true
                    join lateral (select max(at) as at from events where run_id = r.id and name = 'run.finished') f on true
                    where r.kind = 'upload' and r.status = 'done' and r.done_at is not null and r.total > 0
                      and r0.at is not null and f.at is not null
                      and (%s::text is null or (select kind from sources where id = r.source_id) = %s)
-                   order by r.done_at desc limit 1""", (source_kind, source_kind))
+                   order by r.done_at desc limit 1""",
+        (source_kind, source_kind),
+    )
     return cur.fetchone()
 
 

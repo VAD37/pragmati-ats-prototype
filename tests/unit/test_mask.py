@@ -218,7 +218,7 @@ def test_other_kinds_and_the_spans() -> None:
     assert kinds[2] == "CCCD [ID]" and kinds[3] == "[LINK]" and kinds[4] == "[PAY]"
     assert "[EMPLOYER]" not in kinds[5] and "Á Châu" in kinds[5]   # the AI reads employers; a guest does not
     assert M.mask_cv(cv("Teller at Ngân hàng TMCP Á Châu"), kinds=M.KINDS)["counts"]["employer"] == 1
-    assert m["version"] == M.VERSION == "mask.v5"
+    assert m["version"] == M.VERSION == "mask.v6"
     for s in m["spans"]:
         assert s["len"] > 0 and s["kind"] in M.KINDS
     assert sum(m["counts"].values()) == len(m["spans"])
