@@ -2,15 +2,15 @@
 
 Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 = round 007 plan, ST = old STATUS, IN = old INBOX. Old files: `git show d995f05:.agents/<path>`. A done item is deleted here and logged in NOW.md.
 
-## Demo path (this week)
-1. Contact after shortlist, hidden from the guest view (R7 A1; builder running).
-2. Plain stage names with a one-line hint on RunPage and the stage strip: Received, Read, Names hidden, Screened, Ready (R7 A2; state unverified, grep `stageHint` in `web/src/i18n/en.ts`).
-3. Live = the demo build after each push; confirm with `deploy-check` (R7 A3).
-4. UX rework of the demo path from contracts: one job, one main action, details behind one disclosure, progressive reasons, stage strip with progress (R7 B2).
-5. Junior shown as 'best fit' for a 16-years job: live check 9 Dec still wrong; years rule builder running (R7 C).
-6. Demo reset and seed script, two end-to-end runs logged (R7 D1, D2).
-7. Change log of Monday's test (R7 D3) and the numbers card with limits: $0.000788 per CV; 32 of 33 in band (labels set by an agent); 1,000 CVs in 42 s (local stack only) (R7 D4, D5).
-8. Pitch page: Silico shared pool vs private pools (R7 D4).
+## From round 008 (9 Dec)
+1. Anonymous links still show the candidate's city in the CV summary line ("based in Hà Nội"). The level hides addresses, not cities: decide whether Silico wants cities hidden (final gate scan).
+2. The CV reader can take a town line as a role title (`app/ai/rules.py`); the guest card blanks it, the root cause stays (PR #9).
+3. Masking hides common Vietnamese words that are also name syllables ("Làm", "Học") as [NAME] (first gate check).
+4. The server's default link life is 3 days (`link_hours` 72 in the seeds); the page asks for 7 (PR #6). Changing a seed rebuilds the DB.
+5. `evals/fit.py` uses its own `score_v2.py` copy: no golden-set count under `score.v3` yet (PR #4).
+6. `screen-check.mjs` and the demo walks are not in CI; dark mode, the keyboard path and the four states are unchecked (PR #7).
+7. Guest page images cannot be scanned as text; the test only asserts "a PNG or refused" (PR #11). `step12` compares only the email with the CV text; `step14` restores `level_hides` on every run.
+8. No web unit-test runner: `givenName`, `yearsNeeded`, `whyLine` are checked by hand. Seed data shows English on Vietnamese screens.
 
 ## Product gaps
 9. Manager's "Everyone who applied" tab not built (OF 10; ST). Unverified.
