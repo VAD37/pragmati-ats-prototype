@@ -1,0 +1,6 @@
+/* Reading line: one sentence and one bar for a batch (ui/Progress.tsx). */
+.readline { margin: var(--sp-3) 0; }
+.readline-text { font-size: 1.125rem; margin: 0 0 6px; }
+.readbar { display: flex; height: 8px; background: var(--line-soft); border-radius: 4px; overflow: hidden; }
+.readbar .ok { background: var(--strong); transition: width 0.4s; }
+.readbar .bad { background: var(--bad, #b3261e); }
