@@ -226,7 +226,7 @@ def _results(cur, app_id, rendered: dict) -> list[dict]:
     return out
 
 
-def _short_cv(cur, cv_id, rendered: dict) -> dict:
+def _short_cv(cur, cv_id, rendered: dict, clean=lambda t: t) -> dict:
     """The anonymous body: roles by kind of employer and the facts found, each with its quotes at this level."""
     cur.execute(
         """select title, employer_kind, start_ym, end_ym, tags from cv_roles where cv_id = %s
@@ -235,7 +235,7 @@ def _short_cv(cur, cv_id, rendered: dict) -> dict:
     )
     roles = [
         {
-            "title": r["title"] or "",
+            "title": clean(r["title"] or ""),
             "employer_kind": r["employer_kind"] or "",
             "start": r["start_ym"] or "",
             "end": r["end_ym"] or "",
@@ -309,6 +309,69 @@ def held_now(cur, job_id, level: str, st: dict) -> list[dict]:
     return out
 
 
+# Towns and provinces a CV's header line can be mistaken for a role (the reader takes the line above a date range).
+_PLACES = {
+    P.fold(x)
+    for x in (
+        "Hà Nội",
+        "Hồ Chí Minh",
+        "TP. Hồ Chí Minh",
+        "Sài Gòn",
+        "Đà Nẵng",
+        "Hải Phòng",
+        "Cần Thơ",
+        "Huế",
+        "Nha Trang",
+        "Biên Hòa",
+        "Vũng Tàu",
+        "Bình Dương",
+        "Đồng Nai",
+        "Quy Nhơn",
+        "Đà Lạt",
+        "Hải Dương",
+        "Bắc Ninh",
+        "Thái Nguyên",
+        "Vinh",
+        "Buôn Ma Thuột",
+        "Long An",
+        "Quảng Ninh",
+        "Hanoi",
+        "Ho Chi Minh City",
+        "Saigon",
+        "Da Nang",
+        "Vietnam",
+        "Việt Nam",
+        "Singapore",
+        "Remote",
+    )
+}
+
+
+def pick_title(titles: list, place: str | None = None) -> str | None:
+    """The card's role line: the first of `titles` (newest role first) that reads as a role, never a town or the
+    CV's own place. None when there is none: the page then says so in plain words."""
+    here = P.fold(place or "").strip(" ,.")
+    for t in titles:
+        t = (t or "").strip()
+        f = P.fold(t).strip(" ,.")
+        if f and f not in _PLACES and f != here:
+            return t
+    return None
+
+
+def safe_title(title, person: dict, hidden: set[str], employers: list[str] | None, place: str | None) -> str:
+    """A role title as a level may show it: "" when it holds something of a hidden kind (this person's name, an
+    employer, a town) or is the CV's own place. Narrows only; at a level that hides none of those it is unchanged."""
+    t = (title or "").strip()
+    if not t:
+        return ""
+    if P.fold(t).strip(" ,.") in _PLACES or left_over([{"text": t}], person, hidden, employers):
+        return ""
+    if "address" in hidden and place and P.fold(place).strip(" ,.") and P.fold(place).strip(" ,.") in P.fold(t):
+        return ""
+    return t
+
+
 def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: dict) -> dict:
     """The shared view of each shortlisted person at each level: what a reviewer sees, made ready, so a guest never
     reads the CV tables. No AI call. One `share.view_made` event per CV and level, with counts by kind. A person
@@ -335,13 +398,24 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                 )
                 continue
             rendered = {x["id"]: x for x in lines}
-            card = {"title": card_in.get("title"), "years": card_in.get("years")}
+            cur.execute(
+                "select title from cv_roles where cv_id = %s order by end_ym desc nulls first, start_ym desc",
+                (p["cv_id"],),
+            )
+            employers = employer_names(cur, p["cv_id"]) if "employer" in hidden else None
+            place = card_in.get("place")
+
+            def clean(t, p=p, hidden=hidden, employers=employers, place=place):
+                return safe_title(t, p, hidden, employers, place)
+
+            titles = [clean(x) for x in [card_in.get("title")] + [r["title"] for r in cur.fetchall()]]
+            card = {"title": pick_title(titles, place), "years": card_in.get("years")}
             if "employer" not in hidden:
                 card["employer"] = card_in.get("employer")
             if "address" not in hidden:
                 card["place"] = card_in.get("place")
             if lv == "anonymous":
-                body = _short_cv(cur, p["cv_id"], rendered)
+                body = _short_cv(cur, p["cv_id"], rendered, clean)
             else:
                 pages: dict = {}
                 for x in lines:
