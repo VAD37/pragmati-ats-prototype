@@ -5,6 +5,8 @@
 //
 //   node scripts/demo-reset.mjs <base URL> [--tenant silico|carbon|both] [--live] [--skip-seed] [--wait <seconds>] [--expect-real]
 //
+// The reset wipes the WHOLE database (every tenant, Silico and Carbon alike), whatever --tenant says: --tenant only picks which
+// demo is built afterwards. So --live accepts only --tenant silico or both, and needs DEMO_RESET_CMD (no port guess).
 // --tenant: which demo to prepare (default silico). `carbon` makes the Carbon Bank branch-manager job for Thu Duc
 // (HCM position POS-CB-4120 checked, CVs from three sources with duplicates, screened, 3 shortlisted, one masked
 // link to the branch manager) and prints pass/fail checks; exit 1 if any fails. `both` does silico then carbon.
@@ -38,6 +40,8 @@ if (waitOpt !== null && !(waitOpt > 0)) die(2, '--wait needs a number of seconds
 let url;
 try { url = new URL(given); } catch { die(2, `not a URL: ${given}`); }
 if (!live && !['localhost', '127.0.0.1'].includes(url.hostname)) die(2, `refusing ${url.hostname}: not localhost or 127.0.0.1 (pass --live to allow)`);
+if (live && tenant === 'carbon') die(2, '--live with --tenant carbon would wipe live Silico too (the reset covers every tenant): use --tenant both');
+if (live && !process.env.DEMO_RESET_CMD) die(2, '--live needs DEMO_RESET_CMD (the reset cannot find a live stack by its port)');
 const BASE = given.replace(/\/$/, '');
 
 const root = new URL('../', import.meta.url);
@@ -235,7 +239,7 @@ async function silico() {
   console.log(`run URL:       ${BASE}/runs/${run.id}`);
   console.log(`shortlist URL: ${BASE}/shortlists`);
   console.log(`guest link:    ${guestUrl}`);
-  console.log(`guest password: ${link.password || '(none)'}`);
+  console.log('guest password: (kept out of this output; the message box holds it)');
   console.log(`band si-029 (junior): ${band('si-029')}`);
   console.log(`band si-032 (senior): ${band('si-032')}`);
   console.log(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}; screening of ${set.length} CVs took ${screenS} s`);
@@ -264,10 +268,12 @@ async function carbon() {
   // The "position missing" case, shown before the job: the same request with a position HCM does not know is stopped
   // with a question and nothing is written; the screen shows "This position is not in HCM. Continue anyway?".
   step('hcm: position missing case');
+  const jobsBefore = (await call('GET', '/api/jobs?limit=1')).total;
   let askedMissing = '';
   try { await call('POST', '/api/jobs', { made_from: 'text', text, unit_id: unit.id, title: CTITLE, external_ref: 'POS-CB-9999' }); }
   catch (e) { askedMissing = String(e.message); }
-  check('hcm asks when the position is missing (409 confirm_needed, nothing written)', /confirm_needed/.test(askedMissing) && /not in HCM/.test(askedMissing), askedMissing.replace(/^POST \/api\/jobs -> /, ''));
+  const jobsAfter = (await call('GET', '/api/jobs?limit=1')).total;
+  check('hcm asks when the position is missing (409 confirm_needed, nothing written)', /confirm_needed/.test(askedMissing) && /not in HCM/.test(askedMissing) && jobsAfter === jobsBefore, `${askedMissing.replace(/^POST \/api\/jobs -> /, '')}; jobs ${jobsBefore} -> ${jobsAfter}`);
 
   step('carbon: job with the HCM position');
   let job = await call('POST', '/api/jobs', { made_from: 'text', text, unit_id: unit.id, title: CTITLE, external_ref: POSITION });
@@ -294,7 +300,11 @@ async function carbon() {
     for (const x of set) await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
     run = await call('POST', `/api/runs/${run.id}/close`);
     const tScreen = Date.now();
-    for (; run.status === 'running' && Date.now() - tScreen < WAIT_RUN_S * 1000;) { await sleep(2000); run = await call('GET', `/api/runs/${run.id}`); }
+    let tick = Date.now();
+    for (; run.status === 'running' && Date.now() - tScreen < WAIT_RUN_S * 1000;) {
+      await sleep(2000); run = await call('GET', `/api/runs/${run.id}`);
+      if (Date.now() - tick >= 15000) { tick = Date.now(); step(`screening ${src.name}: ${run.stage || run.status}, ${Math.round((Date.now() - tScreen) / 1000)} s of ${WAIT_RUN_S} s`); }
+    }
     if (run.status !== 'done') throw new Error(`run ${run.id} is ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
     const its = (await call('GET', `/api/runs/${run.id}/items?limit=200`)).items || [];
     const same = its.filter((i) => i.outcome === 'skipped_duplicate').length;     // this job already holds the file
@@ -320,21 +330,40 @@ async function carbon() {
   const link = sent.items[0];
   const guestUrl = link.url.startsWith('http') ? link.url : BASE + link.url;
 
-  // the guest side, in its own cookie jar: open with the password, read the shortlist
+  // The guest side, in its own cookie jar: open with the password, read the shortlist and each person's page, and look for
+  // every identity value the fixtures planted in these CVs (email, phone as digits, id number, profile link, referee).
+  // Not on live: opening the link there sets first_opened_at and writes link.opened.
   const code = decodeURIComponent(guestUrl.split('#')[1] || '');
   const gjar = new Map();
-  let opened = false, leak = 'not read', people = 0;
-  try {
-    await call('POST', '/api/guest/open', { code, password: link.password }, undefined, gjar);
-    opened = true;
-    const g = await call('GET', '/api/guest/shortlist', undefined, undefined, gjar);
-    people = (g.items || g.people || []).length;
-    const flat = JSON.stringify(g).replace(/\d{4}-\d\d-\d\dT[\d:.+Z-]+/g, '');   // timestamps are not phone numbers
-    const bad = [/@/.test(flat) && 'at-sign', /(\+84|\b0)\d[\d .\-]{7,}\d|\b\d{3,4}[ .\-]\d{3}[ .\-]\d{3,4}\b/.test(flat) && 'phone-like number'].filter(Boolean);
-    leak = bad.length ? bad.join(', ') : 'none';
-  } catch (e) { leak = `guest read failed: ${String(e.message).split('\n')[0]}`; }
+  let opened = false, leak = 'not read', people = 0, scanned = 0;
+  if (live) { leak = 'skipped on --live (opening the link would write link.opened)'; }
+  else {
+    try {
+      await call('POST', '/api/guest/open', { code, password: link.password }, undefined, gjar);
+      opened = true;
+      const g = await call('GET', '/api/guest/shortlist', undefined, undefined, gjar);
+      people = (g.items || []).length;
+      const docs = [g];
+      for (const it of g.items || []) docs.push(await call('GET', `/api/guest/people/${encodeURIComponent(it.token)}`, undefined, undefined, gjar));
+      const strings = [];
+      (function walk(v) { if (typeof v === 'string') strings.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(docs);
+      const flat = strings.join('\n').toLowerCase();
+      const digits = strings.map((x) => x.replace(/\D/g, ''));
+      const found = {};
+      for (const q of bank.flatMap((x) => x.planted || [])) {
+        const v = String(q.value || '');
+        let hit = false;
+        if (q.kind === 'phone') { const d = v.replace(/\D/g, '').replace(/^84/, ''); hit = d.length >= 8 && digits.some((x) => x.includes(d)); }
+        else if (['email', 'id_number', 'profile_link', 'referee_name'].includes(q.kind)) hit = v.length > 3 && flat.includes(v.toLowerCase());
+        else continue;
+        scanned++;
+        if (hit) found[q.kind] = (found[q.kind] || 0) + 1;
+      }
+      if (flat.includes('@')) found.at_sign = 1;
+      leak = Object.keys(found).length ? `found ${JSON.stringify(found)}` : 'none';
+    } catch (e) { leak = `guest read failed: ${String(e.message).split('\n')[0]}`; }
+  }
   const page = await fetch(guestUrl.split('#')[0]);
-  const stats = await call('GET', `/api/jobs/${job.id}/applications?limit=1`);
 
   check(`${list.total} CVs screened (from ${uploaded} files in 3 sources)`, list.total >= 40, `bands ${JSON.stringify(bands)}`);
   const multi = new Set(list.items.filter((r) => (r.sources || []).length > 1).map((r) => r.card && r.card.name));
@@ -342,8 +371,11 @@ async function carbon() {
   check('shortlist has 3', (await call('GET', `/api/jobs/${job.id}/shortlist?level=${level}`)).total === SHORTLIST, `${SHORTLIST} people, level ${level}`);
   check(`masked-level link sent to the branch manager (${mgr.reviewer.label})`, link.level === 'masked' && sent.total === 1, `level ${link.level}, ${link.people} people`);
   check('link page opens with 200', page.status === 200, `GET ${guestUrl.split('#')[0]} -> ${page.status}`);
-  check('link accepts the password and lists the shortlist', opened && people === SHORTLIST, `${people} people`);
-  check('guest data holds no email, phone or @', leak === 'none', leak);
+  if (live) checks.push({ name: 'guest data holds no planted email, phone, id number, profile link, referee or @', ok: true, skip: true, detail: leak });
+  else {
+    check('link accepts the password and lists the shortlist', opened && people === SHORTLIST, `${people} people`);
+    check(`guest data (shortlist and each person) holds none of the ${scanned} planted values, no @`, leak === 'none' && scanned > 0, leak);
+  }
 
   console.log('');
   console.log(`sign-in user:  ${CUSER} (${s.user.name})`);
@@ -352,8 +384,12 @@ async function carbon() {
   console.log(`guest link:    ${guestUrl}`);
   console.log('guest password: (kept out of this output; the message box holds it)');
   console.log(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}`);
+  try {
+    const c = (await call('GET', `/api/ai/calls?job_id=${job.id}&limit=1`)).totals;
+    if (c) console.log(`AI cost of the Carbon job: $${c.cost_usd.toFixed(4)} (${c.calls} calls, ${c.failed} failed, ${c.input_tokens} in / ${c.output_tokens} out tokens)`);
+  } catch { /* no cost route: no line */ }
   console.log('carbon checks:');
-  for (const c of checks) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}  [${c.detail}]`);
+  for (const c of checks) console.log(`  ${c.skip ? 'SKIP' : c.ok ? 'PASS' : 'FAIL'}  ${c.name}  [${c.detail}]`);
   if (checks.some((c) => !c.ok)) die(1, `FAILED: ${checks.filter((c) => !c.ok).length} carbon check(s) failed`);
 }
 
