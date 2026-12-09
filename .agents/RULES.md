@@ -10,6 +10,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 
 ## Models and parallelism
 - Orchestrator = the main session (the strongest model available). Explore/locate = Haiku (`explorer`). Build/execute = Sonnet (`builder`, `checker`). Review, UX design, hard problems, challenges = Opus (`reviewer`, `ux-owner`). Persona testing = Haiku (`persona-tester`).
+- Designer = Opus (`designer`): owns `.agents/ux/design.md` and `web/src/styles.css`; the look and the text budgets, never a screen's contents.
 - Fire many agents in parallel, each on disjoint files. Two agents never edit the same file.
 - Every change to the agent workflow itself (`.agents/*.md`, `.claude/agents/`) = one executor agent + one separate reviewer agent.
 
