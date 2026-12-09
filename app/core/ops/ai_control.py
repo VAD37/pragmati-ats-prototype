@@ -19,6 +19,7 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 
+from app.ai import tenant_budget
 from app.core.errors import Refused
 from app.core.runstate import event
 
@@ -79,10 +80,15 @@ def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
     if fault is not None and fault not in FAULTS:
         raise Refused(422, "bad_request", "The fault is none, timeout, invalid or low_confidence.", "fault")
     if budget is not None and (
-        isinstance(budget, bool) or not isinstance(budget, (int, float)) or not 0 <= budget <= 100000
+        isinstance(budget, bool)
+        or not isinstance(budget, (int, float))
+        or not tenant_budget.floor_usd() <= budget <= 100000
     ):
         raise Refused(
-            422, "bad_request", "The monthly budget is a number of US dollars from 0 to 100000.", "budget_usd_month"
+            422,
+            "bad_request",
+            f"The monthly budget is a number of US dollars from {tenant_budget.floor_usd():g} to 100000.",
+            "budget_usd_month",
         )
     mins = DEFAULT_MINUTES if minutes is None else minutes
     if isinstance(mins, bool) or not isinstance(mins, int) or not 1 <= mins <= MAX_MINUTES:
