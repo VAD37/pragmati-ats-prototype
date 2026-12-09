@@ -131,7 +131,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
         </div>
       )}
       {hidden && <HeldList people={hidden.held_people} />}
-      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} />}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} showSent={!sentSame} />}
       {send && (
         <SendDialog
           job={job}
@@ -150,7 +150,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
 }
 
 /** Who is on the shortlist, to whom it went, and what still waits (DONE 91). */
-function Who({ job, n, refresh, links }: { job: Job; n: number; refresh: number; links: LinkRow[] }) {
+function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refresh: number; links: LinkRow[]; showSent: boolean }) {
   const [rows, setRows] = useState<ApplicationRow[]>([]);
   useEffect(() => {
     let live = true;
@@ -168,17 +168,19 @@ function Who({ job, n, refresh, links }: { job: Job; n: number; refresh: number;
           </li>
         ))}
       </ul>
-      <p className="hint">
-        <b>{t('sl.sentTo')}: </b>
-        {links.length === 0
-          ? t('sl.notSent')
-          : links.map((l, i) => (
-              <span key={l.id}>
-                {i > 0 && '; '}
-                <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
-              </span>
-            ))}
-      </p>
+      {showSent && (
+        <p className="hint">
+          <b>{t('sl.sentTo')}: </b>
+          {links.length === 0
+            ? t('sl.notSent')
+            : links.map((l, i) => (
+                <span key={l.id}>
+                  {i > 0 && '; '}
+                  <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
+                </span>
+              ))}
+        </p>
+      )}
     </div>
   );
 }

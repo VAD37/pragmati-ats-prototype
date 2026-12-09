@@ -65,6 +65,8 @@ try {
   expect('U11: clean page passes', good.U11?.pass === true, good.U11?.text);
   const longImp = await rowsFor('screen-import-long.html');
   expect('U11: a 25-word import panel FAILS', longImp.U11?.pass === false && /import panel 25 words, cap 10/.test(longImp.U11.text), longImp.U11?.text);
+  const bareImp = await rowsFor('screen-import-bare.html');
+  expect('U11: an import row without an icon FAILS', bareImp.U11?.pass === false && /1 import row\(s\) without icon/.test(bareImp.U11.text), bareImp.U11?.text);
   await page.goto(`${base}/screen-import-long.html`);
   const longVi = Object.fromEntries((await measure(spec, sc, page, path.join(out, 'long-vi.png'), { lang: 'vi' })).map((r) => [r.gate, r]));
   expect('U11: the same panel FAILS in vi at cap 15', longVi.U11?.pass === false && /cap 15/.test(longVi.U11.text), longVi.U11?.text);

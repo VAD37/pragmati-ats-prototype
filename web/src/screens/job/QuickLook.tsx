@@ -199,7 +199,10 @@ function ContactPanel({ q, name, jobTitle, onSend }: { q: QuickLook | null; name
             <>
               <dt>{t('ct.phone')}</dt>
               <dd className="row wrap" style={{ gap: 6 }}>
-                <a className={`btn small${mainOn === 'phone' ? ' primary' : ''}`} href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
+                <a className={`btn small${mainOn === 'phone' ? ' primary' : ''}`} href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
+                  {mainOn === 'phone' && <Icon name="phone" />}
+                  {phone}
+                </a>
                 <CopyBtn text={phone} label={t('ct.copyPhone')} />
               </dd>
             </>

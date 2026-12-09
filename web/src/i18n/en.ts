@@ -159,10 +159,10 @@ export const en = {
   'jobs.mini': '{strong} strong, {good} good, {partial} partial, {low} low',
   'jobs.state.closed': 'Closed',
   'jobs.state.open': 'Open',
-  'jobs.state.drafting': 'Drafting criteria',
+  'jobs.state.drafting': 'Drafting',
   'jobs.state.failed': 'Write the criteria',
-  'jobs.state.waiting': 'Waiting for the job text',
-  'jobs.state.check': 'Check and confirm criteria',
+  'jobs.state.waiting': 'Needs job text',
+  'jobs.state.check': 'Confirm criteria',
 
   'steps.label': 'Steps',
   'steps.make': 'Make the job',

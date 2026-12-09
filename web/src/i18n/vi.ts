@@ -160,10 +160,10 @@ export const vi: Dict = {
   'jobs.mini': '{strong} rất phù hợp, {good} phù hợp, {partial} một phần, {low} ít phù hợp',
   'jobs.state.closed': 'Đã đóng',
   'jobs.state.open': 'Đang tuyển',
-  'jobs.state.drafting': 'Đang soạn tiêu chí',
+  'jobs.state.drafting': 'Đang soạn',
   'jobs.state.failed': 'Cần viết tiêu chí',
-  'jobs.state.waiting': 'Chờ mô tả công việc',
-  'jobs.state.check': 'Kiểm tra và xác nhận tiêu chí',
+  'jobs.state.waiting': 'Cần mô tả',
+  'jobs.state.check': 'Xác nhận tiêu chí',
 
   'steps.label': 'Các bước',
   'steps.make': 'Tạo vị trí',
