@@ -206,11 +206,11 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
     >
       <div className="send-body">
         {made.length > 0 && (
-          <div className="notice good" role="status">
-            <b>{t('sent.line', { name: made.map((r) => r.pick.reviewer.label).join(', ') })}</b>
-          </div>
+          <p className="sent-line" role="status">
+            <Icon name="check" size={18} weight={2.25} />
+            <b>{t('sent.line', { name: made.map((r) => r.pick.reviewer.label.split(',')[0]).join(', ') })}</b>
+          </p>
         )}
-        {made.length > 0 && <div className="notice warn">{t('sent.warn')}</div>}
         {results.map((r) =>
           r.link ? (
             <div key={r.link.id} className="secret">
@@ -219,7 +219,10 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
               </div>
               <Secret label={t('sent.link')} name={r.pick.reviewer.label} text={r.link.url} />
               <Secret label={t('sent.password')} name={r.pick.reviewer.label} text={r.link.password} mono />
-              {r.link.ends_at && <p className="hint">{t('sent.ends', { at: when(r.link.ends_at) })}</p>}
+              <p className="hint">
+                {t('sent.warn')}
+                {r.link.ends_at && ` ${t('sent.ends', { at: when(r.link.ends_at) })}.`}
+              </p>
               <HeldList people={r.link.held_people} level={r.link.level} />
             </div>
           ) : (
@@ -251,7 +254,7 @@ function Secret({ label, name, text, mono }: { label: string; name: string; text
         aria-label={t('sent.copyFor', { what: label.toLowerCase(), name })}
         onClick={async () => toast((await copyText(text)) ? t('sent.copied') : t('sent.copyFailed'))}
       >
-        <Icon name="link" />
+        <Icon name="copy" />
         {t('sent.copy')}
       </button>
     </div>
