@@ -31,11 +31,9 @@ Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 
 22. Headless walks of the screens in CI on the fake build (ST).
 23. Request models and generated web types (app/core/contracts) (ST).
 24. `fixtures/cvs/lib/seed.mjs` still writes the old unit and user lists (ST).
-25. Health on the Mac: ruff/lock platform rows 3, 4, 8 fail locally (baseline 9 Dec); `pyright.app` 98 over ceiling 29 locally. Decide whether to fix the lock platforms or run these rows in CI only.
 26. No SQL test for `guest_view_cv` (ST).
 27. Plain client step 5 flaked once in three on a cold local stack (job page lagged the API 6 s) (ST).
 28. Guest body scan and contrast/px page-eval script for U7 are not yet scripts (GATES U7).
-29. Stack from a worktree: `deploy/proxy.Dockerfile` copies `.git/refs`; make the copy optional or add a helper script (three builders each made their own workaround, 9 Dec).
 30. Health row 6 `ts.as-casts` counts the English word "as" inside a string (two builders hit it, 9 Dec).
 31. `tests/ux`: the bundled Chromium is missing; builders used system Chrome (`channel: 'chrome'`). Pin or install it.
 
