@@ -123,27 +123,29 @@ ${['init', 'jobs', 'ai', 'mocks'].map(svc).join('')}  proxy:
 /** @param {string} name @param {string[]} rest */
 function cmdPr(name, rest) {
   const p = needTree(name);
+  const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
   /** @param {string} k */
   const opt = (k) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
-  run('git', ['push', '-u', 'origin', name], p); // plain push: never --force
-  const existing = tryOut('gh', ['pr', 'list', '--head', name, '--state', 'open', '--json', 'url', '-q', '.[0].url'], p);
+  run('git', ['push', '-u', 'origin', branch], p); // plain push: never --force
+  const existing = tryOut('gh', ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'url', '-q', '.[0].url'], p);
   if (existing) return console.log(existing);
   const title = opt('--title') ?? out('git', ['log', '-1', '--format=%s'], p);
   const body = opt('--body-file') ?? join(p, '.github', 'pull_request_template.md');
-  console.log(out('gh', ['pr', 'create', '--base', 'main', '--head', name, '--title', title, '--body-file', body], p));
+  console.log(out('gh', ['pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body-file', body], p));
 }
 
 /** @param {string} name */
 function cmdDone(name) {
   const p = needTree(name);
+  const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
   run('git', ['fetch', 'origin'], main);
-  if (spawnSync('git', ['merge-base', '--is-ancestor', name, 'origin/main'], { cwd: main }).status !== 0)
-    die(`refused: branch ${name} is not merged into origin/main`);
+  if (spawnSync('git', ['merge-base', '--is-ancestor', branch, 'origin/main'], { cwd: main }).status !== 0)
+    die(`refused: branch ${branch} is not merged into origin/main`);
   run('docker', ['compose', '-p', project(name), 'down', '-v'], main);
   for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
   run('git', ['worktree', 'remove', p], main);
-  run('git', ['branch', '-D', name], main); // merged into origin/main was proved above
-  console.log(`removed ${p} and branch ${name}`);
+  run('git', ['branch', '-D', branch], main); // merged into origin/main was proved above
+  console.log(`removed ${p} and branch ${branch}`);
 }
 
 function cmdList() {
