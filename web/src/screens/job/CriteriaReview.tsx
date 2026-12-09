@@ -237,8 +237,9 @@ function Group(props: { must?: boolean; title: string; count: string; bad?: bool
       <ol className="crit-list">
         {lines.map((l) => (
           <li key={l.key}>
-            <input
+            <textarea
               id={`crit-${l.key}`}
+              rows={1}
               className="input crit-text"
               value={l.text}
               maxLength={90}
@@ -247,10 +248,10 @@ function Group(props: { must?: boolean; title: string; count: string; bad?: bool
               onChange={(e) => edit(l.key, { text: e.target.value })}
               onKeyDown={(e) => {
                 // Enter adds the next line in the same group, so a list can be typed without the mouse.
-                if (e.key === 'Enter' && l.text.trim()) {
-                  e.preventDefault();
-                  props.add();
-                }
+                // A criterion is one line: Enter never adds a line break.
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (l.text.trim()) props.add();
               }}
             />
             <select className="input crit-kind" value={l.kind} aria-label={t('crit.kind')} onChange={(e) => edit(l.key, { kind: kindOf(e.target.value), level: '' })}>

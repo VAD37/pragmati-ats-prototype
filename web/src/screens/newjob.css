@@ -75,7 +75,7 @@
   display: grid; grid-template-columns: minmax(280px, 1fr) 150px 160px auto; grid-template-areas: 'text kind level tools';
   gap: 8px; align-items: center; padding: 4px 0;
 }
-.crit-page .crit-text { grid-area: text; }
+.crit-page .crit-text { grid-area: text; field-sizing: content; resize: none; min-height: 40px; height: auto; padding: 8px 12px; line-height: 1.4; overflow-wrap: anywhere; }
 .crit-page .crit-kind { grid-area: kind; }
 .crit-page .crit-level { grid-area: level; min-width: 0; }
 .crit-page .crit-tools { grid-area: tools; display: flex; gap: 2px; }
@@ -86,7 +86,7 @@
 .crit-add { margin: 6px 16px 14px; }
 @container (max-width: 719px) {
   .crit-page .crit-list li {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: 'text text text' 'kind level tools';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: 'text text tools' 'kind level level';
     padding: 10px 0; border-bottom: 1px solid var(--line-soft);
   }
   .crit-page .crit-list li:last-child { border-bottom: 0; }
