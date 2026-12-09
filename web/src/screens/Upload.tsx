@@ -230,7 +230,7 @@ export function Upload() {
                   {error}
                 </p>
               ) : (
-                <p className="intake-note">{files.length || toClose ? t('up.after') : t('up.chooseFirst')}</p>
+                <p className="intake-note" role="status">{busy ? t('up.keepOpen') : files.length || toClose ? t('up.after') : t('up.chooseFirst')}</p>
               )}
               <div className="intake-acts">
                 <Link className="btn ghost" to={`/jobs/${j.id}`}>

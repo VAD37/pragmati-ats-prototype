@@ -58,14 +58,15 @@ function Card({ s, i, primary }: { s: ShortlistRow; i: number; primary: boolean 
   const { rows, older } = latestLinks(s.sent_to);
   const sent = rows.length > 0;
   // Unanswered on the newest live link per reviewer, not summed over every link ever sent.
-  const open = rows.filter((l) => l.state === 'waiting' || l.state === 'answered').reduce((x, l) => x + Math.max(0, l.total - l.decided), 0);
+  const live = rows.filter((l) => l.state === 'waiting' || l.state === 'answered');
+  const open = live.reduce((x, l) => x + Math.max(0, l.total - l.decided), 0);
   return (
     <li className="panel sl-card" style={stagger(i)}>
       <div className="panel-head">
         <h2>
           <Link to={`/jobs/${s.job.id}`}>{s.job.title}</Link>
         </h2>
-        {sent && <span className={`lstate ${open > 0 ? 'waiting' : 'answered'}`}>{open > 0 ? tn('sl.waiting', open) : t('sl.allIn')}</span>}
+        {live.length > 0 && <span className={`lstate ${open > 0 ? 'waiting' : 'answered'}`}>{open > 0 ? tn('sl.waiting', open) : t('sl.allIn')}</span>}
       </div>
       <div className="sl-body">
         <div className="sl-side">

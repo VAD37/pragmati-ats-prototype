@@ -55,8 +55,10 @@ All three: the client's colour (`--brand`) fills the one primary; light and dark
 3. **Close**: `ui/CloseButton.tsx` only. 36 px square (40 on phones), X drawn at 20 px, the last control in the top-right corner of its header, with `aria-label` and `title`. Escape closes the topmost layer. Every panel, dialog, drawer, preview and popover has exactly one.
 4. **Drawer** (`.drawer`; the candidate panel is `.ql-over`): from the right; 640 px (760 at 1920); full width under 768. Header: title, actions, close. Content scrolls inside it.
 5. **Dialog** (`Dialog` in `ui/kit.tsx`): centred, 520 px (wider with `.send-body` or `.wide-body`), title and close in one row, footer actions right with the primary last. Under 768 px a full-height sheet whose footer buttons fill the row. Never a dialog on a dialog.
-6. **Toast** (`toast()`): bottom centre, above the phone tabs, never takes a click, 3.5 s, `role=status`, at most 8 words. Errors stay inline, not in toasts.
-7. **Tabs** (`.tabs`, views of one thing): text with a 2 px underline in `--act`. **Seg** (`.seg`, a setting or filter): joined buttons, pressed is `--act-soft`. **Chips** (`.chip`): facts, never buttons. **Lists**: rows of 48 px or more, the whole row opens, its actions at the right. **Tables**: inside `.tablewrap`, which scrolls sideways itself; class `stack` on the table turns rows into blocks under 768 px. The page itself never scrolls sideways.
+6. **Toast** (`toast()`): top centre, 16 px from the top (on phones under the top bar, full width), never takes a click, 3.5 s, `role=status`, at most 8 words. At the top it never meets a sticky action bar, the phone tabs or a bottom button. Errors stay inline, not in toasts.
+7. **Long forms** (new job, criteria, upload): the form's actions sit in one `.intake-bar` at the end of the form, sticky to the bottom while the form is taller than the window (above the phone tabs), note left, primary rightmost. No other sticky bottom bars.
+8. **Menus** (`Menu`): from a kebab (`aria-haspopup="menu"`) the menu's right edge lines up with the button's right edge, below it or above when there is no room; from a right click, at the pointer. Never off-screen.
+9. **Tabs** (`.tabs`, views of one thing): text with a 2 px underline in `--act`. **Seg** (`.seg`, a setting or filter): joined buttons, pressed is `--act-soft`. **Chips** (`.chip`): facts, never buttons. **Lists**: rows of 48 px or more, the whole row opens, its actions at the right. **Tables**: inside `.tablewrap`, which scrolls sideways itself; class `stack` on the table turns rows into blocks under 768 px. The page itself never scrolls sideways.
 
 ## Responsive rules
 
@@ -83,7 +85,7 @@ Done on this branch: shell, sign-in ("Open a client"; slogan and pilot line gone
 
 - `CloseButton` (`ui/CloseButton.tsx`): the one close; props `onClick`, `label`, `testId`.
 - `Dialog` (`ui/kit.tsx`): title + close row, body, footer; `modal` hides the close and ignores Escape.
-- Drawer: `<aside className="drawer" role="dialog">` with `.drawer-head` (title, actions, `CloseButton` last) and `.drawer-body`; wire Escape.
+- Drawer: `<aside className="drawer" role="dialog">` is a column: `.drawer-head` stays fixed (title, actions, `CloseButton` last), `.drawer-body` scrolls; wire Escape. Each `.page` is a size container (`@container page`), so parts beside a docked drawer follow their own width.
 - `Tabs` (`ui/kit.tsx`): `items {id,label,n?,testId?}`, `value`, `onChange`, `label`; arrow keys move.
 - `.seg`: joined buttons for a setting or filter, `aria-pressed`.
 - `.chip`: a fact. `BandChip`: the fit word with its dot. `.strip` + `.strip-cells i.<result>`: must-have cells, shaped by the world.

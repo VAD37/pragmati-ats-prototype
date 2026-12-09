@@ -164,7 +164,7 @@ export const en = {
   'sys.toastBtn': 'Toast',
   'sys.icons': 'Icons',
   'sys.dialogH': 'Send shortlist',
-  'sys.dialogP': 'No names, contact details or employers. She sees the skills and the CV lines that match the job.',
+  'sys.dialogP': 'An anonymous link: no names, contact details or employers. She sees the skills and the CV lines that match the job.',
   'shell.skip': 'Skip to content',
   'acct.title': 'Account',
   'acct.more': 'More pages',

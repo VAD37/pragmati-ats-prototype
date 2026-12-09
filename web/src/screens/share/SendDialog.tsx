@@ -229,6 +229,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
       }
     >
       <div className="send-body">
+        {made.length > 0 && <p className="hint sent-box-hint">{t('sent.boxHint')}</p>}
         {results.map((r) =>
           r.link ? (
             <section key={r.link.id} className="secret" aria-label={nameOf(r.pick.reviewer.label)}>
