@@ -14,9 +14,9 @@ export const ShareBar = (p: ComponentProps<typeof ShareBarLazy>) => (
     <ShareBarLazy {...p} />
   </Suspense>
 );
-export const AnswersPanel = () => (
-  <Suspense fallback={null}>
-    <AnswersPanelLazy />
+export const AnswersPanel = (p: ComponentProps<typeof AnswersPanelLazy>) => (
+  <Suspense fallback={<Loading rows={3} />}>
+    <AnswersPanelLazy {...p} />
   </Suspense>
 );
 export const LinksPage = () => (

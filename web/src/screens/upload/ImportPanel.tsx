@@ -66,7 +66,7 @@ export function ImportPanel({ jobId }: { jobId: string }) {
             </div>
             {m.installed !== false && (
               <button
-                className="btn"
+                className="btn outline"
                 disabled={busy !== null || off || empty}
                 aria-label={sample ? undefined : t('imp.importFrom', { title: m.title })}
                 onClick={() => void go(m)}

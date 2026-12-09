@@ -21,6 +21,7 @@ export function Home() {
   const h = home.data;
   const todo = needs(jobs.data.items, runs.data.items);
   const live = runs.data.items.filter((r) => r.status === 'running');
+  const recruiter = me.user.role === 'recruiter';
 
   return (
     <div className="page">
@@ -35,69 +36,41 @@ export function Home() {
         </Link>
       </div>
 
-      <GlowGroup className="ledger stagger" style={{}}>
-        <Num label={t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
+      <AnswersPanel extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
+
+      {live.length > 0 && (
+        <section className="panel" aria-label={t('home.running')} style={{ marginBottom: 16 }}>
+          <h2 className="panel-title">{t('home.running')}</h2>
+          <ul className="todo">
+            {live.slice(0, 3).map((r) => (
+              <li key={r.id} style={{ padding: '6px 16px 10px' }}>
+                <div className="row" style={{ marginBottom: 6 }}>
+                  <Link to={r.job ? `/jobs/${r.job.id}` : '/jobs'} className="clip grow">
+                    <b>{t('home.upl', { job: r.job?.title || t('home.run'), done: r.stages.done, total: r.total })}</b>
+                  </Link>
+                  <span className="hint nowrap">
+                    {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
+                  </span>
+                </div>
+                <Track run={r} small />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Below the fold: the numbers behind the list. A recruiter sees three of them, in their own words. */}
+      <GlowGroup className="ledger stagger" style={recruiter ? { gridTemplateColumns: 'repeat(3, 1fr)' } : {}}>
+        <Num label={recruiter ? t('home.cvsLib') : t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
         <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
-        <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />
-        <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />
-        <Num label={t('home.answers')} n={h.answers_waiting} to="/links" later={t('home.later')} />
+        {!recruiter && <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />}
+        {!recruiter && <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />}
+        <Num label={t('home.answers')} n={h.answers_waiting} to={recruiter ? '/shortlists' : '/links'} later={t('home.later')} />
       </GlowGroup>
 
-      <AnswersPanel />
-
       <div className="homegrid">
-        <section className="panel">
-          <h2 className="panel-title">{t('home.needs')}</h2>
-          {todo.length === 0 ? (
-            <p className="muted" style={{ padding: '0 16px 16px' }}>
-              {t('home.nothing')}
-            </p>
-          ) : (
-            <ul className="todo stagger">
-              {todo.map((x, i) => (
-                <li key={i}>
-                  <Link to={x.to}>
-                    <span className="grow">
-                      <b className="clip" style={{ display: 'block' }}>
-                        {x.what}
-                      </b>
-                      <span className="hint clip" style={{ display: 'block' }}>
-                        {x.sub}
-                      </span>
-                    </span>
-                    <span className="btn small">{x.act}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {live.length > 0 && (
-            <>
-              <h2 className="panel-title" style={{ paddingTop: 4 }}>
-                {t('home.running')}
-              </h2>
-              <ul className="todo">
-                {live.slice(0, 3).map((r) => (
-                  <li key={r.id} style={{ padding: '6px 16px 10px' }}>
-                    <div className="row" style={{ marginBottom: 6 }}>
-                      <Link to={`/runs/${r.id}`} className="clip grow">
-                        <b>{r.job?.title || t('home.run')}</b>
-                      </Link>
-                      <span className="hint nowrap">
-                        {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
-                      </span>
-                    </div>
-                    <Track run={r} small />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-        <div className="stack" style={{ minWidth: 0 }}>
-          <DayChart days={h.cvs_by_day} />
-          <FitBar b={h.bands} />
-        </div>
+        <DayChart days={h.cvs_by_day} />
+        <FitBar b={h.bands} />
       </div>
     </div>
   );
@@ -118,19 +91,36 @@ function Num({ label, n, to, later }: { label: string; n: number | null; to?: st
   );
 }
 
-type Todo = { what: string; sub: string; act: string; to: string };
+type Todo = { what: string; sub: string; act: string; to: string; dupOf?: string };
+function todoLine(x: Todo, i: number) {
+  return (
+    <li key={i} className="need">
+      <Link to={x.to}>
+        <span className="grow">
+          <b className="clip" style={{ display: 'block' }}>
+            {x.what}
+          </b>
+          <span className="hint clip" style={{ display: 'block' }}>
+            {x.sub}
+          </span>
+        </span>
+        <span className="btn small">{x.act}</span>
+      </Link>
+    </li>
+  );
+}
 function needs(jobs: Job[], runs: Run[]): Todo[] {
   const out: Todo[] = [];
   for (const j of jobs) {
     if (j.status !== 'draft') continue;
     const s = jobState(j);
-    if (s.tone === 'todo') out.push({ what: j.title, sub: t('home.todo.drafted'), act: t('home.todo.check'), to: `/jobs/${j.id}` });
+    if (s.tone === 'todo') out.push({ what: j.title, sub: t('home.todo.drafted'), act: t('home.todo.check'), to: `/jobs/${j.id}`, dupOf: j.title });
     if (s.tone === 'bad') out.push({ what: j.title, sub: t('home.todo.failed'), act: t('home.todo.write'), to: `/jobs/${j.id}` });
   }
   for (const r of runs) {
     if (!['upload', 'rescreen', 'reapply'].includes(r.kind)) continue;
-    if (r.kind === 'upload' && r.failed > 0) out.push({ what: tn('home.todo.notRead', r.failed, { job: r.job?.title || '' }), sub: t('home.todo.askAgain', { source: r.source?.name || t('home.todo.upload'), ago: ago(r.started_at) }), act: t('home.todo.seeFiles'), to: `/runs/${r.id}` });
-    if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.open'), to: `/runs/${r.id}` });
+    if (r.kind === 'upload' && r.failed > 0) out.push({ what: tn('home.todo.notRead', r.failed, { job: r.job?.title || '' }), sub: t('home.todo.askAgain', { source: r.source?.name || t('home.todo.upload'), ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
+    if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
   }
   for (const j of jobs) {
     if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: tn('home.todo.strong', j.counts.by_band.strong, { cvs: tn('home.cvsN', j.counts.cvs) }), act: t('home.todo.review'), to: `/jobs/${j.id}` });

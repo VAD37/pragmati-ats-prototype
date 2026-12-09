@@ -123,17 +123,16 @@ export function NewJob() {
     }
   };
 
-  /** Makes the job. `fromTpl`: the "Make job from this" button of a template card makes it at once, with nothing else asked. */
-  const make = async (fromTpl?: string) => {
+  /** Makes the job from what the form holds. The template cards only pick; "Create job" is the one primary button. */
+  const make = async () => {
     setTried(true);
     setError(null);
-    const miss = missing.filter((k) => !(fromTpl && k === 'template'));
+    const miss = missing;
     if (miss.length) {
       document.getElementById(miss[0] === 'ref' ? 'nj-ref' : miss[0] === 'unit' ? 'nj-unit' : '')?.focus();
       return;
     }
-    const tplId = fromTpl || tpl;
-    if (fromTpl) setTpl(fromTpl);
+    const tplId = tpl;
     const tplTitle = tplList.find((x) => x.id === tplId)?.title;
     const name = (titleEdited ? title : picked?.title || (made === 'template' ? tplTitle : '') || '').slice(0, TITLE_MAX);
     await send(
@@ -313,7 +312,7 @@ export function NewJob() {
               <GlowGroup as="ul" className="tplcards stagger">
                 {tplList.map((x) => (
                   <li key={x.id} className="tplitem">
-                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} onClick={() => (setTpl(x.id), setError(null))}>
+                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} style={{ paddingBottom: 14 }} onClick={() => (setTpl(x.id), setError(null))}>
                       <b>{x.title}</b>
                       <span className="meta">
                         {x.level ? `${cap(x.level)}, ` : ''}
@@ -330,9 +329,6 @@ export function NewJob() {
                         </ul>
                       )}
                       {tpl === x.id && <span className="pick">{t('nj.picked')}</span>}
-                    </button>
-                    <button type="button" className="btn small primary tpl-make" disabled={busy} aria-label={t('nj.makeFromAria', { title: x.title })} onClick={() => void make(x.id)}>
-                      {busy && tpl === x.id ? t('nj.makingFrom') : t('nj.makeFrom')}
                     </button>
                   </li>
                 ))}
