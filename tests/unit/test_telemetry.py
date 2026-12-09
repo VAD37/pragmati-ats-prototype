@@ -135,3 +135,60 @@ def test_carbon_flow_events_and_tenant_pick():
     assert telemetry.envelope(_row("link.made", d), "silico")["event"] == "guest.link_sent"
     assert telemetry.envelope(_row("review.answered", {"value": "yes", "comment_chars": 0}, role="guest"), "carbon")["event"] == "decision.logged"
     assert telemetry.envelope(_row("link.opened", {"level": "masked", "first": True}, role="guest"), "carbon")["event"] == "link.opened"
+
+
+U = "3f2b8c1e-aaaa-bbbb-cccc-0123456789ab"
+
+
+@pytest.mark.parametrize("ev", [
+    {"event": "reason.opened", "props": {"subject_key": "NguyenVanAn"}},
+    {"event": "reason.opened", "props": {"subject_key": "nguyen_van_an"}},
+    {"event": "reason.opened", "props": {"subject_key": "Nguyen.Van.An"}},
+    {"event": "reason.opened", "props": {"subject_key": "Tran-Thi-Mai"}},
+    {"event": "reason.opened", "props": {"subject_key": "jane.doe_at_gmail"}},
+    {"event": "reason.opened", "props": {"subject_key": "pw:Xk93-aa"}},
+    {"event": "reason.opened", "props": {"subject_key": "dGhpcyBpcyBhIHNlY3JldA"}},
+    {"event": "reason.opened", "props": {"job_id": "Nguyen", "subject_key": "VanAn"}},   # a name split across two props
+    {"event": "rating.given", "props": {"score": 912345678}},
+    {"event": "rating.given", "props": {"score": 0}},
+    {"event": "rating.given", "props": {"score": 4.5}},
+    {"event": "band.viewed", "props": {"position": 912345678}},
+    {"event": "band.viewed", "props": {"ms": "0912345"}},
+    {"event": "band.viewed", "props": {"ms": -1}},
+    {"event": "shortlist.added", "props": {"count": 1000000}},
+    {"event": "error.shown", "props": {"reason": "NguyenVanAn"}},
+    {"event": "error.shown", "props": {"screen": "tran-thi-mai"}},
+    {"event": "inspector.toggled", "props": {"screen": "Nguyen.Van.An"}},
+])
+def test_bypasses_of_the_first_filter_are_refused(ev):
+    with pytest.raises(reg.Rejected):
+        reg.validate_ui(ev)
+
+
+def test_closed_lists_and_bounds_accept_their_own_values():
+    for ev in [
+        {"event": "rating.given", "props": {"score": 5, "screen": "list"}},
+        {"event": "error.shown", "props": {"reason": "timeout", "screen": "jobs"}},
+        {"event": "band.viewed", "props": {"position": 10000, "job_id": U, "subject_key": U, "ms": 1520.5}},
+        {"event": "shortlist.added", "props": {"count": 100000}},
+    ]:
+        reg.validate_ui(ev)
+
+
+def test_refusals_show_by_their_reason():
+    assert reg.refusal_event("budget") == "budget.held"
+    assert reg.refusal_event("tenant_budget") == "budget.held"
+    assert reg.refusal_event("switch_off") == "ai.off"
+    assert reg.refusal_event("fault_timeout") == "ai.fallback"
+    assert reg.refusal_event("fault_invalid") == "ai.fallback"
+    assert reg.refusal_event(None) == "budget.held"
+    e = telemetry.envelope(_row("ai.call_refused", {"reason": "switch_off", "purpose": "screen_cv"}, role="ai"), "silico")
+    assert e["event"] == "ai.off"
+
+
+def test_a_recruiter_row_has_no_cost_model_or_ids_and_an_admin_row_keeps_them():
+    d = {"total": 1, "ok": 1, "failed": 0, "seconds": 1, "ai_calls": 3, "cost_usd": 0.02}
+    rec = telemetry.envelope(_row("run.finished", d, run_id="3f2b8c1e-aaaa-bbbb-cccc-0123456789ab"), "silico", admin=False)
+    adm = telemetry.envelope(_row("run.finished", d, run_id="3f2b8c1e-aaaa-bbbb-cccc-0123456789ab"), "silico", admin=True)
+    assert not ({"cost_usd", "ai_calls", "model", "run_id", "job_id", "subject_key"} & set(rec["props"]))
+    assert {"cost_usd", "ai_calls", "run_id"} <= set(adm["props"])

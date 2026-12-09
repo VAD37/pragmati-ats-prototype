@@ -1,6 +1,7 @@
-.insp-btn { position: fixed; right: 14px; bottom: 14px; z-index: 900; width: 36px; height: 36px; border-radius: 50%;
+.insp-btn[hidden] { display: none; }
+.insp-btn { position: fixed; right: 14px; bottom: 14px; z-index: 58; width: 36px; height: 36px; border-radius: 50%;
   border: 1px solid var(--line, #ccc); background: var(--surface, #fff); color: inherit; font: 600 15px/1 ui-monospace, monospace; cursor: pointer; }
-.insp { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 901; display: flex; flex-direction: column;
+.insp { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 59; display: flex; flex-direction: column;
   background: var(--surface, #fff); border-left: 1px solid var(--line, #ccc); box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
 .insp-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line, #ccc); }
 .insp-head b { flex: 1; }

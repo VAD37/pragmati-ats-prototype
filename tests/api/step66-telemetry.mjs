@@ -100,4 +100,18 @@ test('telemetry', async (check) => {
   check(ce.some((/** @type {any} */ e) => e.event === 'link.opened' && e.flow === 'carbon_review'), 'Carbon link.opened is in carbon_review');
   check((await post(cb, [{ event: 'hcm.checked', props: { result: 'missing' } }])).status === 202, 'hcm.checked is accepted');
   check((await post(cb, [{ event: 'hcm.checked', props: { result: 'Tran Van B' } }])).status === 422, 'hcm.checked with a name is refused');
+
+  // U6: a recruiter's rows carry no cost, model or row ids; an admin's do
+  const strip = ['cost_usd', 'ai_calls', 'model', 'run_id', 'job_id', 'subject_key'];
+  const rec = (await si.ok('GET', '/api/telemetry/stream?limit=500')).items;
+  check(rec.length > 0 && rec.every((/** @type {any} */ e) => strip.every((k) => !(k in e.props))), 'recruiter rows have no cost, model or ids');
+  const adm = await Client.as('u_si_admin_jason');
+  const arows = (await adm.ok('GET', '/api/telemetry/stream?limit=500')).items;
+  check(arows.some((/** @type {any} */ e) => e.event === 'screen.run.done' && 'cost_usd' in e.props && 'run_id' in e.props), 'admin rows keep cost and ids');
+
+  // UI events stay out of the activity list (and so the Bell) unless asked for by name
+  const act = await si.ok('GET', '/api/events?limit=200');
+  check(act.items.every((/** @type {any} */ e) => e.name !== 'ui.event'), 'ui.event is not in /api/events');
+  const named = await si.ok('GET', '/api/events?name=ui.event&limit=5');
+  check(named.total > 0, `ui.event is there by name (${named.total})`);
 });

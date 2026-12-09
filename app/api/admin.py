@@ -116,14 +116,14 @@ def activity(
     job = uid(job_id) if job_id else None  # a null job means every job
     with user_tx(facts) as cur:
         cur.execute(
-            "select count(*) as n from events e where e.run_id is null and (%s::uuid is null or e.job_id = %s)",
+            "select count(*) as n from events e where e.run_id is null and e.name <> 'ui.event' and (%s::uuid is null or e.job_id = %s)",
             (job, job),
         )
         no_run = cur.fetchone()["n"]
         if by == "stage":
             cur.execute(
                 """select e.stage, count(*) as events, count(distinct e.run_id) as runs, max(e.at) as last_at
-                            from events e where (%s::uuid is null or e.job_id = %s) group by e.stage""",
+                            from events e where e.name <> 'ui.event' and (%s::uuid is null or e.job_id = %s) group by e.stage""",
                 (job, job),
             )
             rows = {r["stage"]: r for r in cur.fetchall()}

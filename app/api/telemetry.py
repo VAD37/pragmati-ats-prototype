@@ -83,7 +83,36 @@ def post_events(body: BatchIn, facts: dict = Depends(current)):
     return {"accepted": len(clean)}
 
 
-def envelope(row: dict, tenant: str) -> dict:
+# U6: a recruiter never sees AI cost, model or row ids. These prop keys are dropped from every row for a non-admin.
+HIDDEN_FROM_RECRUITER = {
+    "cost_usd",
+    "ai_calls",
+    "model",
+    "input_tokens",
+    "output_tokens",
+    "usage_id",
+    "job_id",
+    "run_id",
+    "subject_key",
+    "decision_id",
+    "source_id",
+    "receipt_id",
+    "tag_id",
+    "spent_usd",
+    "warn_usd",
+    "old_usd",
+    "new_usd",
+}
+
+
+def envelope(row: dict, tenant: str, admin: bool = True) -> dict:
+    e = _envelope(row, tenant)
+    if not admin:
+        e["props"] = {k: v for k, v in e["props"].items() if k not in HIDDEN_FROM_RECRUITER}
+    return e
+
+
+def _envelope(row: dict, tenant: str) -> dict:
     """One stored event as {id, ts, tenant, role, event, flow, step, props, metrics}. Ids, counts and codes only."""
     d = dict(row["details"] or {})
     base = {
@@ -100,7 +129,8 @@ def envelope(row: dict, tenant: str) -> dict:
     if not names:  # a stored event the registry does not map: shown as it is, with no metric
         return {**base, "event": row["name"], "flow": "server", "step": "other", "props": d, "metrics": []}
     want = reg.TENANT_FLOW.get(tenant)  # one stored name can feed a flow of each tenant: the tenant's own flow wins
-    name = next((n for n in names if reg.REGISTRY[n]["flow"] == want), names[0])
+    name = reg.refusal_event(d.get("reason")) if row["name"] == "ai.call_refused" else None
+    name = name or next((n for n in names if reg.REGISTRY[n]["flow"] == want), names[0])
     if row["name"] == "shortlist.changed":
         name = "shortlist.added" if d.get("on") else "shortlist.removed"
     for old, new in reg.RENAME.get(row["name"], {}).items():
@@ -137,5 +167,5 @@ def stream(since: int = 0, limit: int = 100, facts: dict = Depends(current)):
                 (limit,),
             )
             rows = cur.fetchall()[::-1]
-    items = [envelope(r, tenant) for r in rows]
+    items = [envelope(r, tenant, facts.get("role") == "admin") for r in rows]
     return {"items": items, "cursor": items[-1]["id"] if items else since}

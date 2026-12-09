@@ -44,6 +44,30 @@ ENUMS = {
     "level": {"anonymous", "masked", "original"},
     "result": {"pass", "missing"},
 }
+ENUMS.update(
+    {
+        "screen": {
+            "home",
+            "jobs",
+            "job",
+            "cvs",
+            "list",
+            "shortlists",
+            "links",
+            "runs",
+            "activity",
+            "settings",
+            "other",
+        },
+        "reason": {"network", "timeout", "server", "validation", "permission", "unknown"},
+        "kind": {"upload", "rescreen", "reapply", "template", "scratch"},
+        "purpose": {"criteria_draft", "screen_cv", "rescreen", "other"},
+    }
+)
+# Ids are UUIDs, nothing else: a name or a token cannot ride in an id prop.
+UUID_PROPS = {"job_id", "run_id", "subject_key"}
+# Each number prop has its own bound (inclusive): a phone number cannot ride in a number prop.
+NUM_BOUNDS = {"count": (0, 100000), "ms": (0, 3600000), "people": (0, 1000), "position": (0, 10000), "score": (1, 5)}
 ENVELOPE_KEYS = ("event", "flow", "step")  # stored in details next to the props
 
 FLOW = _fl.FLOW  # the first client's critical path: job to guest answer
@@ -144,7 +168,8 @@ _E = {
         source="ui", step="any", props=["on", "screen"], metrics=["HEART.adoption", "KPI.transparency_use"]
     ),
     "ai.off": dict(
-        source="ui",
+        server="ai.call_refused",
+        source="both",
         step="any",
         props=["on", "screen"],
         metrics=["EES.effectiveness.manual_fallback", "KPI.reliability"],
@@ -256,6 +281,16 @@ def looks_personal(v: str) -> str | None:
     return None
 
 
+def refusal_event(reason: object) -> str:
+    """The registry name of a stored `ai.call_refused` by its reason: a budget hold, the tenant's switch, or an injected fault."""
+    r = reason if isinstance(reason, str) else ""
+    if r == "switch_off":
+        return "ai.off"
+    if r.startswith("fault_"):
+        return "ai.fallback"
+    return "budget.held"  # budget, tenant_budget and any older reason
+
+
 def server_names() -> dict[str, list[str]]:
     """stored event name -> registry names that read it."""
     out: dict[str, list[str]] = {}
@@ -290,15 +325,21 @@ def validate_ui(ev: object) -> dict:
         if v is None:
             continue
         if t == "num":
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or abs(v) > 1e9:
-                raise Rejected("bad_value", f"{name}.{k} must be a number")
+            lo, hi = NUM_BOUNDS[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
+                raise Rejected("bad_value", f"{name}.{k} must be a number from {lo} to {hi}")
+            if k != "ms" and v != int(v):
+                raise Rejected("bad_value", f"{name}.{k} must be a whole number")
         elif t == "bool":
             if not isinstance(v, bool):
                 raise Rejected("bad_value", f"{name}.{k} must be true or false")
         else:
             if not isinstance(v, str):
                 raise Rejected("bad_value", f"{name}.{k} must be a short code")
-            if k in ENUMS and v not in ENUMS[k]:
+            if k in UUID_PROPS:
+                if not _UUID.match(v):
+                    raise Rejected("bad_value", f"{name}.{k} must be an id")
+            elif k not in ENUMS or v not in ENUMS[k]:
                 raise Rejected("bad_value", f"{name}.{k} not an allowed value")
             why = looks_personal(v)
             if why:
@@ -320,6 +361,8 @@ def export() -> dict:
         "rate_per_min": RATE_PER_MIN,
         "max_len": MAX_LEN,
         "prop_types": PROP_TYPES,
+        "enums": {k: sorted(v) for k, v in ENUMS.items()},
+        "num_bounds": NUM_BOUNDS,
         "critical_path": CRITICAL_PATH,
         "second_path": SECOND_PATH,
         "tenant_flow": TENANT_FLOW,

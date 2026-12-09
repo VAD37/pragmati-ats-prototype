@@ -558,6 +558,8 @@ def events(run_id: str | None = None, job_id: str | None = None, name: str | Non
            limit: int = 50, offset: int = 0, facts: dict = Depends(current)):
     limit, offset = page(limit, offset)
     where, args = [], []
+    if not name:  # the Inspector's UI events (telemetry) are read by name only: 200 of them would crowd the Bell
+        where.append("e.name <> 'ui.event'")
     if run_id:
         where.append("e.run_id = %s"), args.append(uid(run_id))
     if job_id:
