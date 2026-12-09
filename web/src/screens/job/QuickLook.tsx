@@ -7,6 +7,7 @@ import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LAB
 import { likelyLine, summary } from './Screened';
 import { CvReader } from './CvReader';
 import { ref } from '../../ui/sameName';
+import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 
@@ -95,6 +96,7 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
         </div>
       ) : (
       <div className="ql-body">
+        {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} />}
         <div className="row wrap" style={{ gap: 6 }}>
           {row.person_band && row.person_band !== row.band ? (
             <>
@@ -137,6 +139,64 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
         )}
       </div>
       )}
+    </div>
+  );
+}
+
+function CopyBtn({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      className="btn small"
+      aria-label={label}
+      onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
+    >
+      {done ? t('ct.copied') : t('ct.copy')}
+    </button>
+  );
+}
+
+// After "Add to shortlist": how to reach the person, on the same screen (signed-in recruiters only; the guest view never has it).
+function ContactPanel({ q, name, jobTitle }: { q: QuickLook | null; name: string; jobTitle: string }) {
+  const email = q?.person.email || '';
+  const phone = q?.person.phone || '';
+  return (
+    <div className="panel contact" role="region" aria-label={t('ct.title')} style={{ marginBottom: 10 }}>
+      <h3 className="ql-sub" style={{ marginTop: 0 }}>{t('ct.title')}</h3>
+      {!q ? (
+        <Loading rows={2} />
+      ) : !email && !phone ? (
+        <p className="hint">{t('ct.none')}</p>
+      ) : (
+        <dl className="kv">
+          {!email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="hint">{t('ct.noEmail')}</dd>
+            </>
+          )}
+          {email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: givenName(name) })}</a>
+                <span className="hint">{email}</span>
+                <CopyBtn text={email} label={t('ct.copyEmail')} />
+              </dd>
+            </>
+          )}
+          {phone && (
+            <>
+              <dt>{t('ct.phone')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
+                <CopyBtn text={phone} label={t('ct.copyPhone')} />
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
+      {q && (email || phone) && <p className="hint">{t('ct.next', { name: givenName(name) })}</p>}
     </div>
   );
 }
