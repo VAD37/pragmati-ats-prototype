@@ -6,7 +6,7 @@
 ## Tier 1 (≤3, above the fold at 1366×768, known in 20 s)
 1. **Needs you**: one list, newest first, each row "what + why + one button" (criteria to check, client answered, files that could not be read, strong fits waiting). Merges today's separate "Answers waiting for you" panel into it.
 2. **New job** (the one primary button, top right).
-3. **Uploads in progress**: per job one line "DevOps Engineer: 12 of 40 ready", a link to the job (not to the run).
+3. **Uploads in progress**: per job one line "DevOps Engineer: 12 of 40 ready", a link to the job (not to the run). Shown only while something is being read; when nothing is, the line is absent (no empty box).
 
 ## Next stage
 - Primary "New job" → New job. Budget **1**. A "Needs you" row button is the way into stage 10 (client answered) and stays secondary in style.
