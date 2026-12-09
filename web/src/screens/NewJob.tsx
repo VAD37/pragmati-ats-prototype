@@ -23,7 +23,6 @@ type Field = 'ref' | 'unit' | 'title' | 'template' | 'text' | 'file';
 // The shortest pasted text taken as a job description (agent-set; d995f05:.agents/decisions.md).
 const MIN_TEXT = 40;
 // How many must-haves a template card shows (agent-set; d995f05:.agents/decisions.md).
-const CARD_MUSTS = 3;
 
 // The stored cap on a job title (AI contract), so the form stops there too.
 export const TITLE_MAX = 80;
@@ -312,23 +311,12 @@ export function NewJob() {
               <GlowGroup as="ul" className="tplcards stagger">
                 {tplList.map((x) => (
                   <li key={x.id} className="tplitem">
-                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} style={{ paddingBottom: 14 }} onClick={() => (setTpl(x.id), setError(null))}>
+                    <button type="button" className="tplcard glow" aria-pressed={tpl === x.id} onClick={() => (setTpl(x.id), setError(null))}>
                       <b>{x.title}</b>
                       <span className="meta">
                         {x.level ? `${cap(x.level)}, ` : ''}
                         {tn('nj.critCount', x.criteria_count)}
                       </span>
-                      {x.criteria && x.criteria.length > 0 && (
-                        <ul>
-                          {x.criteria
-                            .filter((c) => c.must)
-                            .slice(0, CARD_MUSTS)
-                            .map((c, i) => (
-                              <li key={i}>{c.text}</li>
-                            ))}
-                        </ul>
-                      )}
-                      {tpl === x.id && <span className="pick">{t('nj.picked')}</span>}
                     </button>
                   </li>
                 ))}

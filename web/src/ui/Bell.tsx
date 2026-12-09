@@ -5,6 +5,7 @@ import type { Event } from '../api/types';
 import { t, tn } from '../i18n';
 import { ago, useLoad } from './kit';
 import { store } from './store';
+import { useMe } from '../session';
 import { useNeeds } from '../screens/share/useNeeds';
 import { NeedLine } from '../screens/share/NeedLine';
 
@@ -49,6 +50,7 @@ function line(e: Event): Line | null {
 
 export function Bell({ userCode }: { userCode: string }) {
   const loc = useLocation();
+  const recruiter = useMe().user.role === 'recruiter';
   const key = `recentSeen:${userCode}`;
   const [seen, setSeen] = useState(() => store.get(key) || '');
   const [since, setSince] = useState(seen); // what was seen before this opening: those lines are not marked new
@@ -89,6 +91,25 @@ export function Bell({ userCode }: { userCode: string }) {
   useEffect(() => {
     if (open) ref.current?.querySelector<HTMLElement>('.recent')?.focus(); // the panel takes the keyboard when it opens
   }, [open]);
+
+  const icon = (
+    <>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.3 15.5a2.5 2.5 0 0 0 4.6 0Z" fill="currentColor" />
+        </svg>
+        {fresh > 0 && <span className="bell-n num">{fresh > 9 ? '9+' : fresh}</span>}
+      {needs.length > 0 && <span className="bell-n num">{needs.length > 9 ? '9+' : needs.length}</span>}
+    </>
+  );
+  // A recruiter has one "Needs you": the bell goes to it on Home. Admins keep the recent-events panel.
+  if (recruiter)
+    return (
+      <div className="bell">
+        <Link className="bell-btn" to="/" aria-label={needs.length ? tn('recent.new', needs.length) : t('ny.bell')}>
+          {icon}
+        </Link>
+      </div>
+    );
 
   return (
     <div className="bell" ref={ref} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>

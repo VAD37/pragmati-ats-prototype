@@ -39,8 +39,5 @@ export const modulesVi: Record<keyof typeof modulesEn, string> = {
   'jobs.upload': 'Tải CV lên',
   'jobs.openList': 'Mở danh sách',
   'jobs.th.actions': 'Thao tác',
-  'nj.makeFrom': 'Tạo vị trí từ mẫu này',
-  'nj.makeFromAria': 'Tạo ngay vị trí từ {title}',
-  'nj.makingFrom': 'Đang tạo vị trí...',
   'nj.tplOneClick': 'Một cú bấm tạo vị trí từ mẫu và mở nó ra. Muốn đổi tên hoặc nội dung, dùng biểu mẫu bên dưới.',
 };
