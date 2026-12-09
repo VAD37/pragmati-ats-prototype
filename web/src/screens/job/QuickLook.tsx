@@ -3,7 +3,7 @@ import { onForget } from '../../api/signout';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
-import { lowWhy } from './why';
+import { lowWhy, whyHead, whyLine } from './why';
 import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
 import { summary } from './Screened';
 import { CvReader } from './CvReader';
@@ -11,6 +11,7 @@ import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 import { Icon } from '../../ui/Icon';
+import { MustStrip } from './MustStrip';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
@@ -71,17 +72,19 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
           </button>
         )}
         <button
-          className="btn small"
+          className="btn small icon"
           aria-haspopup="menu"
+          aria-label={t('act.for', { name: row.card.name })}
+          title={t('act.actions')}
           onClick={(e) => {
             const b = e.currentTarget.getBoundingClientRect();
             onMenu(b.right - 230, b.bottom + 4);
           }}
         >
-          {t('act.actions')}
+          <Icon name="more" size={18} />
         </button>
-        <button className="btn small ghost" data-testid="ql-close" onClick={onClose} aria-label={t('ql.close')}>
-          {t('common.close')}
+        <button className="btn small ghost icon" data-testid="ql-close" onClick={onClose} aria-label={t('ql.close')} title={t('ql.close')}>
+          <Icon name="close" size={18} />
         </button>
       </div>
       <div className="seg ql-tabs" role="tablist" aria-label={t('ql.label')}>
@@ -99,7 +102,8 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
       ) : (
       <div className="ql-body">
         {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} onSend={onSend} />}
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <MustStrip results={row.results} crit={crit} big />
           {row.person_band && row.person_band !== row.band ? (
             <>
               <span className="hint">{t('scr.you')}:</span> <BandChip band={row.person_band} person />
@@ -109,9 +113,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
             <BandChip band={row.band} />
           )}
           {row.decision && <span className={`dec ${row.decision}`}>{DECISION_LABEL[row.decision]}</span>}
-          <span className="hint">
-            {t('ql.met', { a: s.must.length - s.missing.length - s.partly.length, b: s.must.length, c: s.niceMet, d: s.nice.length })}
-          </span>
+          <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit)}</span>
         </div>
         {row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
         {row.card.instruction_flag ? (
@@ -152,7 +154,7 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
       aria-label={label}
       onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
     >
-      <Icon name="files" />
+      <Icon name={done ? 'check' : 'copy'} />
       {done ? t('ct.copied') : t('ct.copy')}
     </button>
   );

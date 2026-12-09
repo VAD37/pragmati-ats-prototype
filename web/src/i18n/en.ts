@@ -117,6 +117,7 @@ export const en = {
   'signin.title': 'Which client are you opening?',
   'signin.none': 'Nothing to open yet. Try again shortly.',
   'signin.open': 'Open {name}',
+  'signin.go': 'Open',
   'signin.opening': 'Opening',
 
   'recent.title': 'Recent',
@@ -260,6 +261,7 @@ export const en = {
   'scr.order': 'Order',
   'scr.best': 'Best fit first',
   'scr.missingFirst': 'Missing must-haves first',
+  'scr.readingEmpty': 'CVs show up here when each one is read.',
   'scr.noMatch': 'No CVs match these filters.',
   'scr.clear': 'Clear filters',
   'scr.list': 'CVs, best fit first',

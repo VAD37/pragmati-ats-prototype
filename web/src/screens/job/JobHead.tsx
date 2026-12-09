@@ -8,6 +8,7 @@ import { toast } from '../../ui/kit';
 import { NotesDialog } from '../../ui/Notes';
 import { TagsDialog } from '../../ui/Tags';
 import { TITLE_MAX } from '../NewJob';
+import { Icon } from '../../ui/Icon';
 import { useMe } from '../../session';
 
 // DONE 79: the job page shows the title and the full description; both can be edited (PATCH /api/jobs/{id}).
@@ -43,6 +44,7 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
     <div className="head" style={{ marginBottom: 10 }}>
       <div className="grow" style={{ minWidth: 0 }}>
         <Link className="crumb" to="/jobs">
+          <Icon name="back" />
           {t('nav.jobs')}
         </Link>
         {editing ? (
@@ -73,8 +75,8 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
         ) : (
           <div className="title-row">
             <h1 className="clip">{job.title}</h1>
-            <button className="linkbtn" onClick={() => (setTitle(job.title), setEditing(true))} aria-label={t('job.editTitle')}>
-              {t('common.edit')}
+            <button className="btn small ghost icon" onClick={() => (setTitle(job.title), setEditing(true))} aria-label={t('job.editTitle')} title={t('job.editTitle')}>
+              <Icon name="edit" />
             </button>
           </div>
         )}
@@ -104,11 +106,12 @@ export function JobTags({ job, onChange }: { job: Job; onChange: (j: Job) => voi
               {x.name}
             </span>
           ))}
-          {job.tags.length === 0 && <span className="hint">{t('job.tagsNone')}</span>}
-          <button className="linkbtn" onClick={() => setTagging(true)} aria-label={t('job.tagsEdit')}>
+          <button className="btn small ghost" onClick={() => setTagging(true)} aria-label={t('job.tagsEdit')}>
+            <Icon name="tag" />
             {t('act.tag')}
           </button>
-          <button className="linkbtn" onClick={() => setNoting(true)} aria-label={t('job.notesOpen')}>
+          <button className="btn small ghost" onClick={() => setNoting(true)} aria-label={t('job.notesOpen')}>
+            <Icon name="note" />
             {job.note_count > 0 ? t('notes.btnN', { n: job.note_count }) : t('notes.btn')}
           </button>
         </div>
