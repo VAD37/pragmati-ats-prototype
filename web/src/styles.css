@@ -834,6 +834,9 @@ table.links .block { display: block; }
 .g-person h2 { font-size: var(--fs-l); margin: 0; overflow-wrap: anywhere; }
 .g-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
 .g-more { margin-top: 10px; min-height: 44px; }
+.g-skip { position: absolute; left: 8px; top: -60px; z-index: 70; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 6px; padding: 8px 12px; font: inherit; }
+.g-skip:focus { top: 8px; }
+.g-ev-h { font-size: var(--fs-s); color: var(--ink-2); margin: 8px 0 4px; font-family: var(--font); }
 .g-quotes h3 { font-size: var(--fs-s); color: var(--ink-2); margin: 8px 0 4px; font-family: var(--font); }
 .g-quotes q { quotes: none; display: block; }
 .g-answer { border: 0; border-top: 1px solid var(--line-soft); padding: 14px 0 0; margin: 12px 0 0; min-width: 0; }

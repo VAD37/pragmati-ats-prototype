@@ -3,11 +3,15 @@
 // ("DevOps Engineer (16 years)", years must-have 16), upload the Silico CV set to a run on it, wait for the screening,
 // put people on the shortlist, send one guest link, then print the links to open.
 //
-//   node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed]
+//   node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed] [--wait <seconds>] [--expect-real]
 //
+// --wait: limit for the screening (default 180 s in mock mode, 900 s in real mode); progress prints every 15 s.
+// --expect-real: exit 1 if the target's AI answers in mock mode. The AI mode and this reset's AI cost are printed.
 // Only localhost / 127.0.0.1 unless --live. Exit 0 on success; exit 1 with one line on a failed step; exit 2 on bad usage.
 // Reset: `docker compose run --rm init reset` on the stack that publishes the base URL's port (found from its container
-// labels), or the shell command in DEMO_RESET_CMD (use it for a node: e.g. ssh ... "docker compose -p pragmati run --rm init reset").
+// labels), or the shell command in DEMO_RESET_CMD (use it for a node, reached through the PC:
+// DEMO_RESET_CMD="ssh vadpc 'ssh home-pi5 \"cd ~/pragmati-ats-prototype && docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset\"'"
+// DEMO_RESET_CMD must hold no secret: a failed command is printed whole).
 // The seed is scripts/seed-demo.mjs, run as a child. Calls reuse the shape of seed-demo.mjs.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -17,9 +21,13 @@ import { execFileSync, execSync, spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 const live = args.includes('--live');
 const skipSeed = args.includes('--skip-seed');
-const given = args.find((a) => !a.startsWith('--'));
+const expectReal = args.includes('--expect-real');
+const waitIdx = args.indexOf('--wait');
+const waitOpt = waitIdx >= 0 ? Number(args[waitIdx + 1]) : null;
+const given = args.find((a, i) => !a.startsWith('--') && (waitIdx < 0 || i !== waitIdx + 1));
 const die = (code, msg) => { console.error(`demo-reset: ${msg}`); process.exit(code); };
-if (!given) die(2, 'usage: node scripts/demo-reset.mjs <base URL> [--live]');
+if (!given) die(2, 'usage: node scripts/demo-reset.mjs <base URL> [--live] [--skip-seed] [--wait <seconds>] [--expect-real]');
+if (waitOpt !== null && !(waitOpt > 0)) die(2, '--wait needs a number of seconds');
 let url;
 try { url = new URL(given); } catch { die(2, `not a URL: ${given}`); }
 if (!live && !['localhost', '127.0.0.1'].includes(url.hostname)) die(2, `refusing ${url.hostname}: not localhost or 127.0.0.1 (pass --live to allow)`);
@@ -39,7 +47,6 @@ const USER = 'u_si_recruiter';
 const TITLE = 'DevOps Engineer (16 years)';
 const YEARS = 16;
 const WAIT_DRAFT_S = 120;
-const WAIT_RUN_S = 180;
 const SHORTLIST = 3;
 const MUST_SEE = ['si-029', 'si-032'];   // the junior and the senior fixtures
 
@@ -54,7 +61,23 @@ function reset() {
   const files = label('com.docker.compose.project.config_files').split(',').filter(Boolean);
   const cwd = label('com.docker.compose.project.working_dir') || undefined;
   if (!project || !files.length) throw new Error(`container ${id.slice(0, 12)} is not a compose container; set DEMO_RESET_CMD`);
-  execFileSync('docker', ['compose', '-p', project, ...files.flatMap((f) => ['-f', f]), 'run', '--rm', 'init', 'reset'], { stdio: 'pipe', timeout: 300000, cwd });
+  // A real-mode stack was started with passwords and a key in the child environment only: read them back from its
+  // api container (never printed) so `init reset` sees the same values and not the local-only defaults.
+  const env = { ...process.env };
+  for (const id of execFileSync('docker', ['compose', '-p', project, 'ps', '-q'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean)) {
+    let have;
+    try { have = JSON.parse(execFileSync('docker', ['inspect', id, '--format', '{{json .Config.Env}}'], { encoding: 'utf8' })); } catch { throw new Error('docker inspect: env not JSON'); }
+    for (const kv of have) {
+      const i = kv.indexOf('=');
+      if (/^(AI_MODE|POSTGRES_PASSWORD|DB_PASS_(APP|JOBS|AI)|ANTHROPIC_API_KEY|AI_BUDGET(_WARN)?_USD)$/.test(kv.slice(0, i))) env[kv.slice(0, i)] = kv.slice(i + 1);
+    }
+  }
+  try {
+    execFileSync('docker', ['compose', '-p', project, ...files.flatMap((f) => ['-f', f]), 'run', '--rm', 'init', 'reset'], { stdio: 'pipe', timeout: 300000, cwd, env });
+  } catch (e) {
+    const tail = String(e.stderr || '').trim().split('\n').slice(-2).join(' | ');
+    throw new Error(`init reset failed: ${tail}`);
+  }
 }
 
 async function waitReady(limitS = 240) {
@@ -116,6 +139,11 @@ async function main() {
   step('sign in');
   const s = await call('POST', '/api/session', { user_code: USER });
 
+  const ai = (await call('GET', '/api/ai/calls?limit=1')).ai || {};
+  step(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}`);
+  if (expectReal && ai.mode !== 'real') throw new Error(`--expect-real: the target's AI is in ${ai.mode || 'unknown'} mode`);
+  const WAIT_RUN_S = waitOpt ?? (ai.mode === 'real' ? 900 : 180);
+
   step('job');
   const jobsFx = JSON.parse(read('fixtures/jobs/jobs.json').toString('utf8'));
   const fx = (Array.isArray(jobsFx) ? jobsFx : jobsFx.jobs).find((j) => j.id === 'si_devops');
@@ -150,7 +178,13 @@ async function main() {
   for (const x of set) await call('PUT', `/api/runs/${run.id}/files`, undefined, { name: basename(x.file), bytes: read(`fixtures/cvs/${x.file}`) });
   run = await call('POST', `/api/runs/${run.id}/close`);
   step(`closed run ${run.id.slice(0, 8)} with ${set.length} CVs, waiting for screening`);
-  for (const t = Date.now(); run.status === 'running' && Date.now() - t < WAIT_RUN_S * 1000;) { await sleep(2000); run = await call('GET', `/api/runs/${run.id}`); }
+  let lastTick = Date.now();
+  const tScreen = Date.now();
+  for (; run.status === 'running' && Date.now() - tScreen < WAIT_RUN_S * 1000;) {
+    await sleep(2000); run = await call('GET', `/api/runs/${run.id}`);
+    if (Date.now() - lastTick >= 15000) { lastTick = Date.now(); step(`screening: ${run.stage || run.status}, ${Math.round((Date.now() - tScreen) / 1000)} s of ${WAIT_RUN_S} s`); }
+  }
+  const screenS = Math.round((Date.now() - tScreen) / 1000);
   if (run.status !== 'done') throw new Error(`run ${run.id} is ${run.status} at ${run.stage} after ${WAIT_RUN_S} s`);
 
   step('shortlist');
@@ -177,6 +211,11 @@ async function main() {
   const guestUrl = link.url.startsWith('http') ? link.url : BASE + link.url;
 
   const band = (id) => (rows[id] ? bandOf(rows[id]) : 'not found in the list');
+  let cost = null;
+  try {
+    const c = await call('GET', `/api/ai/calls?job_id=${job.id}&limit=1`);
+    cost = c.totals;
+  } catch { /* the route is not there: no cost line */ }
   console.log('');
   console.log(`sign-in user:  ${USER} (${s.user.name})`);
   console.log(`job URL:       ${BASE}/jobs/${job.id}`);
@@ -186,6 +225,8 @@ async function main() {
   console.log(`guest password: ${link.password || '(none)'}`);
   console.log(`band si-029 (junior): ${band('si-029')}`);
   console.log(`band si-032 (senior): ${band('si-032')}`);
+  console.log(`AI mode: ${ai.mode || 'unknown'}${ai.model ? ` (${ai.model})` : ''}; screening of ${set.length} CVs took ${screenS} s`);
+  if (cost) console.log(`AI cost of this reset: $${cost.cost_usd.toFixed(4)} (${cost.calls} calls, ${cost.failed} failed, ${cost.input_tokens} in / ${cost.output_tokens} out tokens)`);
   console.log(`demo-reset: ok against ${BASE} in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 
