@@ -12,7 +12,7 @@
 - After the files are accepted, **go straight to the job's list** with the progress line ([progress.md](progress.md)). Drop today's in-between "files accepted" page and its "Watch this run" button. Budget **3** (choose 2 + upload 1); **1** with "Import sample CVs".
 
 ## Secondary actions (≤2)
-- "Import from LinkedIn (143 new)" / "Import sample CVs" in the side panel (outline buttons, not blue).
+- "Import from LinkedIn (143 new)" / "Import sample CVs" in the side panel (outline buttons, not blue). Both end like Upload: a toast, then the job's list with the progress line.
 - "Cancel" (back to the job).
 
 ## Tier 2

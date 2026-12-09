@@ -26,7 +26,7 @@ Files: `web/src/ui/kit.tsx` (`Track`), `web/src/screens/job/Screened.tsx` (live 
 - Every 4–5 s the numbers move; when a CV is ready it appears in the list with a short flash. On finish: toast "All 40 ready. Next: open the top CV." Stop: "Stopped. 18 were ready; the rest were not read."
 
 ## States
-- Starting: "Getting your 40 files ready" with an empty bar. AI slow: "Reading is slower than usual; nothing is lost." Failed run: "Reading stopped at 18 of 40. Upload the rest again." Done: line collapses to "40 CVs, read <time ago>".
+- Starting: "Reading 40 CVs…" (the count the upload just sent) until the server total is above 0; never an empty bar with no number. AI slow: "Reading is slower than usual; nothing is lost." Failed run: "Reading stopped at 18 of 40. Upload the rest again." Done: line collapses to "40 CVs, read <time ago>".
 
 ## Words
 - Use exactly three: **ready to review**, **still reading**, **could not be read**. Banned: received, read (as a stage), identity hidden, screened, done, run, AI calls, cost, mock.

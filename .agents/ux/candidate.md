@@ -7,7 +7,7 @@ Files: `web/src/screens/job/QuickLook.tsx`, `job/actions.tsx`, `job/CvReader.tsx
 ## Tier 1 (≤3)
 1. Name, title, years, fit label, and **why** in one line ("Meets 5 of 6 must-haves. Short: Linux administration.").
 2. Must-haves with the line quoted from the CV and its page; a years must-have shows numbers: **"Needs 16 years in DevOps · CV shows 3.2"**.
-3. Primary **"Add to shortlist"**; once on it: the **contact block** (email, phone, each with "Copy"; "Email Khoa" opens the mail app with the job title as subject).
+3. Primary **"Add to shortlist"**; once on it: the **contact block** (email, phone, each with "Copy"; "Email Khoa" opens the mail app with the job title as subject). While this panel is open it owns the one primary; the shortlist bar's send button is plain. Toasts sit in the top strip and never cover a content row.
 
 ## Next stage
 - Add (1) → contact block appears in place within 1 s → "Email Khoa" (1) or "Next: send the shortlist" link → send dialog. Budget **2**.
