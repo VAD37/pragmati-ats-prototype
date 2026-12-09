@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walk } from './walk.mjs';
-import { measure, watchProgress, assertNotError, report, isLocal } from './screen-check.mjs';
+import { measure, watchProgress, langProblem, assertNotError, report, isLocal } from './screen-check.mjs';
 import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -99,6 +99,7 @@ try {
   const code = report([{ id: 'guest', status: 'unreached', error: 'x', rows: [] }]);
   console.log = logged;
   expect('an unreached screen makes the exit code 2', code === 2, code);
+  expect('--lang: only en and vi are accepted (EN, fr, a typo exit 2)', !langProblem('en') && !langProblem('vi') && /must be en or vi/.test(langProblem('EN')) && !!langProblem('fr') && !!langProblem(''), langProblem('EN'));
   expect('a non-local base is not local', isLocal('http://localhost:18730') && isLocal('http://127.0.0.1:1') && !isLocal('https://pragmati-demo.vad37.com'), 'isLocal');
   // budgets only go down: each demo path stays within the flow.md stage sums
   const flow = fs.readFileSync(path.join(HERE, '../../.agents/ux/flow.md'), 'utf8');
