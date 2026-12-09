@@ -15,6 +15,8 @@ export function Shell() {
   const loc = useLocation();
   // Read again on each page change. No polling here.
   const running = useLoad(() => api.runs({ status: 'running', limit: 1 }), [loc.pathname]);
+  // A recruiter sees only the five screens of the daily job; the rest stay for managers and admins and open by address.
+  const recruiter = me.user.role === 'recruiter';
   const runningCount = running.data?.total ?? 0;
   return (
     <div className="shell branded" style={brandVars(me.client)}>
@@ -30,17 +32,21 @@ export function Shell() {
           <NavLink to="/jobs">{t('nav.jobs')}</NavLink>
           <NavLink to="/cvs">{t('nav.cvs')}</NavLink>
           <NavLink to="/shortlists">{t('nav.shortlists')}</NavLink>
-          <NavLink to="/links">{t('nav.links')}</NavLink>
-          <NavLink to="/runs">
-            <span>{t('nav.runs')}</span>
-            {runningCount > 0 && <span className="count">{t('nav.running', { n: runningCount })}</span>}
-          </NavLink>
-          <div className="nav-sep" />
-          <NavLink to="/activity">{t('nav.activity')}</NavLink>
-          <NavLink to="/cost">{t('nav.cost')}</NavLink>
-          <NavLink to="/ai-check">{t('nav.aiCheck')}</NavLink>
-          <NavLink to="/ops">{t('nav.ops')}</NavLink>
-          <NavLink to="/modules">{t('nav.modules')}</NavLink>
+          {!recruiter && (
+            <>
+              <NavLink to="/links">{t('nav.links')}</NavLink>
+              <NavLink to="/runs">
+                <span>{t('nav.runs')}</span>
+                {runningCount > 0 && <span className="count">{t('nav.running', { n: runningCount })}</span>}
+              </NavLink>
+              <div className="nav-sep" />
+              <NavLink to="/activity">{t('nav.activity')}</NavLink>
+              <NavLink to="/cost">{t('nav.cost')}</NavLink>
+              <NavLink to="/ai-check">{t('nav.aiCheck')}</NavLink>
+              <NavLink to="/ops">{t('nav.ops')}</NavLink>
+              <NavLink to="/modules">{t('nav.modules')}</NavLink>
+            </>
+          )}
           <NavLink to="/settings">{t('nav.settings')}</NavLink>
         </nav>
         <div className="me">
