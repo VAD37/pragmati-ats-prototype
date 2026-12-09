@@ -10,6 +10,7 @@ import { levelHint, levelName, kindsList, msg, stateName } from './words';
 import { SendDialog } from './SendDialog';
 import { BeforeAfter } from './BeforeAfter';
 import { HeldList } from './Held';
+import { Icon } from '../../ui/Icon';
 
 /** The shortlist on the job page: the count, "Hide identity" in one click, the before and after, and "Send for review". */
 export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Job; openSend?: number; quiet?: boolean }) {
@@ -75,6 +76,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
         <button className={n > 0 && !sentSame && !quiet ? 'btn primary' : 'btn'} data-testid="send-open" disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
+          <Icon name="send" />
           {n === 0 ? t('sh.sendNone') : sentSame ? t('sh.sendAgain') : sentOld ? tn('sh.sendUpdated', n) : tn('sh.sendN', n)}
         </button>
         {sentSame && <span className="sb-status" role="status">{status}</span>}
@@ -129,7 +131,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
         </div>
       )}
       {hidden && <HeldList people={hidden.held_people} />}
-      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} />}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} showSent={!sentSame} />}
       {send && (
         <SendDialog
           job={job}
@@ -148,7 +150,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
 }
 
 /** Who is on the shortlist, to whom it went, and what still waits (DONE 91). */
-function Who({ job, n, refresh, links }: { job: Job; n: number; refresh: number; links: LinkRow[] }) {
+function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refresh: number; links: LinkRow[]; showSent: boolean }) {
   const [rows, setRows] = useState<ApplicationRow[]>([]);
   useEffect(() => {
     let live = true;
@@ -166,17 +168,19 @@ function Who({ job, n, refresh, links }: { job: Job; n: number; refresh: number;
           </li>
         ))}
       </ul>
-      <p className="hint">
-        <b>{t('sl.sentTo')}: </b>
-        {links.length === 0
-          ? t('sl.notSent')
-          : links.map((l, i) => (
-              <span key={l.id}>
-                {i > 0 && '; '}
-                <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
-              </span>
-            ))}
-      </p>
+      {showSent && (
+        <p className="hint">
+          <b>{t('sl.sentTo')}: </b>
+          {links.length === 0
+            ? t('sl.notSent')
+            : links.map((l, i) => (
+                <span key={l.id}>
+                  {i > 0 && '; '}
+                  <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
+                </span>
+              ))}
+        </p>
+      )}
     </div>
   );
 }

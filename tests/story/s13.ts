@@ -14,7 +14,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
   await openJobList(c);
   await page.getByRole('button', { name: 'Send for review' }).first().click();
   const dlg = page.getByRole('dialog');
-  await dlg.getByText('Who checks it').waitFor();
+  await dlg.getByText('Who gets it').waitFor();
   // the reviewers come filled in from the unit's review route; set what each one sees
   const want = LEVEL_WORD[linkLevelOf(c)] ?? 'Masked';
   const selects = dlg.locator('select').filter({ has: page.locator('option', { hasText: want }) });
@@ -24,7 +24,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
     if (opts.some(o => o.includes(want))) await s.selectOption({ label: opts.find(o => o.includes(want))});
   }
   await dlg.getByRole('button', { name: /^Send to \d+ (person|people)$/ }).click();
-  await dlg.getByText('Sent. Keep these now.').waitFor({ timeout: 30000 });
+  await dlg.getByText('Sent: copy now').waitFor({ timeout: 30000 });
   const blocks = dlg.locator('.secret');
   await blocks.first().waitFor({ timeout: 15000 });
   await sleep(300);

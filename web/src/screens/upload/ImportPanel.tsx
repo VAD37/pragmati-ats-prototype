@@ -4,6 +4,7 @@ import { admin, type ImportResult, type WaitingSource } from '../../api/admin';
 import { HttpError } from '../../api/client';
 import { Loading, ago, toast, useLoad } from '../../ui/kit';
 import { t, tn } from '../../i18n';
+import { Icon } from '../../ui/Icon';
 
 // Beside the upload area: each import module shows how many new CVs wait in its outside source and pulls them on one click
 // (defaults 82, 83, 88). The sample-CV module has no count that matters; its button is safe to click many times.
@@ -46,44 +47,30 @@ export function ImportPanel({ jobId }: { jobId: string }) {
 
   return (
     <aside className="panel panel-pad stack import-panel" aria-labelledby="imp-h">
-      <div>
-        <h2 id="imp-h">{t('imp.h2')}</h2>
-        <p className="hint">{t('imp.lede')}</p>
-      </div>
+      <h2 id="imp-h">{t('imp.h2')}</h2>
       {load.data.items.map((m) => {
         const sample = m.pick === 'count';
         const off = m.installed === false || !m.up;
-        const empty = !off && (m.waiting ?? 0) === 0;
+        const n = m.waiting ?? 0;
+        const empty = !off && n === 0;
+        const status =
+          busy === m.module ? t('imp.busy') : m.installed === false ? t('imp.off') : !m.up ? t('imp.downShort') : empty ? t('imp.zero') : t(sample ? 'imp.ready' : 'imp.new', { n });
+        const id = `${m.module} ${m.title}`.toLowerCase();
+        const mark = id.includes('linkedin') ? 'linkedin' : /mail/.test(id) ? 'mail' : 'files';
+        const tip = [t('imp.tip'), m.last ? t('imp.last', { count: m.last.count, at: ago(m.last.at) }) : ''].filter(Boolean).join(' ');
         return (
-          <div key={m.module} className="import-row">
-            <div className="grow">
-              <b>{m.title}</b>
-              <div className="hint">
-                {m.installed === false
-                  ? t('imp.notInstalled')
-                  : !m.up
-                    ? t('imp.down')
-                    : empty
-                      ? t('imp.nothing')
-                      : sample
-                        ? t('imp.sampleHint')
-                        : `${tn('imp.waiting', m.waiting ?? 0)}. ${t('imp.does')}`}
-              </div>
-              {m.last && (
-                <div className="hint">{t('imp.last', { count: m.last.count, at: ago(m.last.at) })}</div>
-              )}
-            </div>
-            {m.installed !== false && (
-              <button
-                className="btn outline"
-                disabled={busy !== null || off || empty}
-                aria-label={sample ? undefined : t('imp.importFrom', { title: m.title })}
-                onClick={() => void go(m)}
-              >
-                {busy === m.module ? t('imp.busy') : sample ? t('imp.sample') : t('imp.import')}
-              </button>
-            )}
-          </div>
+          <button
+            key={m.module}
+            className="btn outline import-row"
+            data-testid={`import-${m.module}`}
+            disabled={busy !== null || off || empty}
+            aria-label={sample ? t('imp.ariaAny', { title: m.title }) : t('imp.aria', { n, title: m.title })}
+            title={tip}
+            onClick={() => void go(m)}
+          >
+            <Icon name={mark} />
+            {t('imp.row', { title: m.title, status })}
+          </button>
         );
       })}
       {error && (

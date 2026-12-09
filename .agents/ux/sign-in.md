@@ -6,7 +6,7 @@
 ## Tier 1 (≤3, known in 20 s)
 1. "Which client are you opening?"
 2. Three client cards, each with its logo and name.
-3. One line: pilot sign-in; each client will sign in with its own company account.
+3. One line: "Pilot sign-in. Company accounts come later."
 
 ## Next stage
 - One primary per card is acceptable here **only because each card is a choice of the same action**; colour the button in the client's brand. Target: Home. Budget **1** click, reached in under 10 s.

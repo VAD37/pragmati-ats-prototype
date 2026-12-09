@@ -1,4 +1,4 @@
-// screen-check.mjs: one command for GATES rows U1, U4, U6, U7, U10 (and the guest no-leak text) on the demo-path screens.
+// screen-check.mjs: one command for GATES rows U1, U4, U6, U7, U10, U11 (and the guest no-leak text) on the demo-path screens.
 // Usage: node screen-check.mjs --base <url> [--user u_si_recruiter] [--screen <id>...] [--out <dir>] [--lang vi]
 //        [--job <url>] [--guest <url> --password <pw>] [--reset] [--live [--write]]   (--reset runs scripts/demo-reset.mjs first and reads its links)
 // Exit 0 all PASS, 1 any FAIL, 2 a screen could not be reached. Facts per screen: screens.json. Docs: CLAUDE.md.
@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
  * @typedef {{ role?: string, name?: string, text?: string, css?: string }} Loc
  * @typedef {{ label: string, locator: Loc, optional?: boolean }} Tier1
  * @typedef {{ id: string, contract: string, persona: string, route: string, via?: string, clickBudget: number, primary: string, primaryChoice?: string, primaryMax?: number, primaryMin?: number, primaryName?: string, cvPreview?: boolean, noLeak?: boolean, tier1: Tier1[], neverShown: string[] }} Screen
- * @typedef {{ viewport: { width: number, height: number }, limits: { tier1Max: number, primaryExactly: number, minFontPx: number, minContrast: number, maxCls: number }, screens: Screen[] }} Spec
+ * @typedef {{ viewport: { width: number, height: number }, limits: { tier1Max: number, primaryExactly: number, minFontPx: number, minContrast: number, maxCls: number, importWordsMax: number, importWordsMaxVi: number }, screens: Screen[] }} Spec
  * @typedef {{ gate: string, pass: boolean | null, text: string }} Row
  * @typedef {{ id: string, status: 'ok' | 'unreached', error?: string, shot?: string, rows: Row[] }} Result
  * @typedef {{ base: string, user: string, out: string, lang: string, screen: string[], job?: string, guest?: string, password?: string, reset: boolean, live: boolean, write: boolean }} Opts
@@ -93,7 +93,7 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
     const choice = arg.primaryChoice ? el.matches(arg.primaryChoice) : false;
     const filled = choice || el.classList.contains('primary') || getComputedStyle(el).backgroundColor === actFill;
     if (!filled) continue;
-    primaries.push({ name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), choice });
+    primaries.push({ icon: [...el.querySelectorAll('svg[aria-hidden="true"]')].some((v) => v.children.length > 0), name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), choice });
   }
   let smallest = { px: 999, text: '' };
   /** @type {{ ratio: number, text: string }[]} */ const contrast = [];
@@ -118,6 +118,13 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
   const dlWords = [...document.querySelectorAll('a, button, [role=button]')].filter(shown).map((e) => (e.textContent || '').trim()).filter((t) => /\bdownload\b|tải xuống|tải về/i.test(t)).map((t) => t.slice(0, 40));
   return {
     text: document.body.innerText + '\n' + [...document.querySelectorAll('[placeholder],[title],[aria-label],img[alt],input[value]')].map((e) => [e.getAttribute('placeholder'), e.getAttribute('title'), e.getAttribute('aria-label'), e.getAttribute('alt'), /** @type {HTMLInputElement} */ (e).value].filter(Boolean).join(' ')).join('\n'),
+    importPanel: (() => { // U11: words in the import panel (tokens holding a letter or digit) and its rows without an svg
+      const p = document.querySelector('.import-panel');
+      if (!p || !shown(p)) return null;
+      const words = (/** @type {HTMLElement} */ (p).innerText.match(/\S+/g) || []).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+      const rows = [...p.querySelectorAll('.import-row')];
+      return { words, rows: rows.length, bare: rows.filter((r) => ![...r.querySelectorAll('svg[aria-hidden="true"]')].some((v) => v.children.length > 0)).length };
+    })(),
     shortlisted: Boolean(document.querySelector('.cv-sl.on')),
     sentBar: Boolean(document.querySelector('.sb-status')), // the "Sent to ..." status of the shortlist bar
     scrollWidth: document.documentElement.scrollWidth,
@@ -201,6 +208,17 @@ export async function measure(spec, sc, page, shotPath, o) {
   const wrongName = en && sc.primaryName && !sc.primaryChoice ? d.primaries.filter((p) => !new RegExp(sc.primaryName ?? '', 'i').test(p.name)).map((p) => p.name.slice(0, 32)) : [];
   const u4ok = count >= lo && count <= hi && wrongName.length === 0;
   rows.push({ gate: 'U4', pass: u4ok, text: `${count} primary: ${names.join(' | ') || 'none'}${wrongName.length ? `; not the contract's "${sc.primaryName}": ${wrongName.join(' | ')}` : ''}` });
+
+  // U11: every visible primary button holds an aria-hidden svg; the import panel is short and every row has a mark
+  const noIcon = d.primaries.filter((p) => !p.choice && !p.icon).map((p) => p.name.slice(0, 32));
+  const cap = en ? L.importWordsMax : L.importWordsMaxVi;
+  const ip = d.importPanel;
+  const u11bad = [];
+  if (noIcon.length) u11bad.push(`primary without icon: ${noIcon.join(' | ')}`);
+  if (ip && ip.words > cap) u11bad.push(`import panel ${ip.words} words, cap ${cap}`);
+  if (sc.id === 'upload' && (!ip || ip.rows === 0)) u11bad.push(ip ? 'import panel has no .import-row' : 'no .import-panel on the upload screen');
+  if (ip && ip.bare > 0) u11bad.push(`${ip.bare} import row(s) without icon`);
+  rows.push({ gate: 'U11', pass: u11bad.length === 0, text: u11bad.length ? u11bad.join('; ') : `${d.primaries.length ? 'every primary has an icon' : 'no primary'}${ip ? `; import panel ${ip.words} words (cap ${cap}), ${ip.rows} rows with icon` : ''}` });
 
   // U6: never-shown words in visible text
   const hits = [];
@@ -389,7 +407,7 @@ export function report(results) {
   let code = 0;
   console.log('screen      gate    result  detail');
   for (const r of results) {
-    if (r.status === 'unreached') { for (const g of ['U1', 'U4', 'U6', 'U7']) console.log(`${r.id.padEnd(11)} ${g.padEnd(7)} UNREACHED ${r.error}`); code = 2; continue; }
+    if (r.status === 'unreached') { for (const g of ['U1', 'U4', 'U6', 'U7', 'U11']) console.log(`${r.id.padEnd(11)} ${g.padEnd(7)} UNREACHED ${r.error}`); code = 2; continue; }
     for (const row of r.rows) {
       const v = row.pass === null ? 'n/a' : row.pass ? 'PASS' : 'FAIL';
       console.log(`${r.id.padEnd(11)} ${row.gate.padEnd(7)} ${v.padEnd(7)} ${row.text}`);

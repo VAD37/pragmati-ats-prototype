@@ -4,7 +4,7 @@
 - **Came to:** get every CV for this job into the system without babysitting it.
 
 ## Tier 1 (≤3)
-1. The drop area: "Choose files, or drop PDF, Word or a ZIP here."
+1. The drop area: "Choose files", then "or drop PDF, Word or ZIP" (size limits in a tooltip).
 2. The count and size once chosen: "40 files, 1.2 MB".
 3. Primary **"Upload 40 files"**.
 
@@ -12,7 +12,8 @@
 - After the files are accepted, **go straight to the job's list** with the progress line ([progress.md](progress.md)). Drop today's in-between "files accepted" page and its "Watch this run" button. Budget **3** (choose 2 + upload 1); **1** with "Import sample CVs".
 
 ## Secondary actions (≤2)
-- "Import from LinkedIn (143 new)" / "Import sample CVs" in the side panel (outline buttons, not blue). Both end like Upload: a toast, then the job's list with the progress line.
+- Import panel, one outline button per source, the whole row clicks (heading "Import"): `[in] LinkedIn · 143 new` and `[files] Sample CVs · 49 ready`. Nothing to import: disabled, "LinkedIn · nothing new". Long text is in the button's tooltip and `aria-label`. Both end like Upload: a toast, then the job's list with the progress line.
+- Import panel: source mark + title + status of ≤2 words per row; ≤10 words in the whole panel (≤15 in Vietnamese).
 - "Cancel" (back to the job).
 
 ## Tier 2

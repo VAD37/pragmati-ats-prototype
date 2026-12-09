@@ -40,7 +40,7 @@ export async function step12(c: Ctx): Promise<string> {
     await page.locator('ul.cvlist li').filter({ has: page.locator('.cv-l1 b', { hasText: n }) }).first().getByRole('button', { name: `Add ${n} to the shortlist` }).click();
     await sleep(400);
   }
-  await waitText(page, /5\s+people on the shortlist/, 10000, 'shortlist count');
+  await waitText(page, /5\s+on the shortlist/, 10000, 'shortlist count');
 
   // one click hides identity at the level this client sends
   const seg = page.getByRole('button', { name: word(level), exact: true });

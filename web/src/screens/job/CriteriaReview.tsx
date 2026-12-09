@@ -7,6 +7,7 @@ import { Dialog, toast } from '../../ui/kit';
 import { JobSteps } from './steps';
 import { JobHead, JobText } from './JobHead';
 import { t, tn, type Key } from '../../i18n';
+import { Icon } from '../../ui/Icon';
 
 const KINDS: { k: CriterionKind; label: Key }[] = [
   { k: 'skill', label: 'crit.kind.skill' },
@@ -108,6 +109,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
               </button>
             )}
             <button className="btn primary" data-testid="confirm-criteria" onClick={() => void confirm()} disabled={busy || tooMany || blank || !lines.length}>
+              <Icon name="check" />
               {t('crit.confirm')}
             </button>
           </div>
@@ -129,7 +131,8 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           </span>
         ) : (
           <span>
-            <b>{tn('crit.next', lines.length)}</b> {job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')} {t('crit.noneBefore')}
+            <b>{tn('crit.next', lines.length)}</b> {t('crit.noneBefore')}{' '}
+            <span className="chip">{job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')}</span>
           </span>
         )}
       </div>

@@ -36,7 +36,7 @@ async function tryPassword(g: Page, pw: string): Promise<string> {
     await g.locator('#g-pw-msg, .g-msg.bad').first().waitFor({ timeout: 15000 });
     await sleep(250);
     said = ((await g.locator('#g-pw-msg').first().innerText().catch(() => '')) || (await g.locator('.g-msg.bad').first().innerText())).trim();
-    if (!/Too many tries just now/.test(said)) break;
+    if (!/Too many tries/.test(said)) break;
     await sleep(6500);
   }
   return said;

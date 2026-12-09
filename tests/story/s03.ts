@@ -44,8 +44,8 @@ export async function step3(c: Ctx): Promise<string> {
   const n = await cards.count();
   ok('the two files of the person are listed', n === 2, n);
   await cards.first().click();
-  await page.getByText('Came from').waitFor();
-  const from = page.locator('dl.kv dt', { hasText: 'Came from' }).locator('xpath=following-sibling::dd[1]/span');
+  await page.getByText('Source', { exact: true }).waitFor();
+  const from = page.locator('dl.kv dt', { hasText: /^Source$/ }).locator('xpath=following-sibling::dd[1]/span');
   const sources = await from.count();
   ok('one person found in two sources or more', sources >= 2, sources);
   const list = (await c.api('GET', `/api/cvs?q=${encodeURIComponent(who.merged)}&limit=10`)).items;

@@ -9,6 +9,7 @@ import { EntryButton } from '../ui/Entry';
 import { useMe } from '../session';
 import { t } from '../i18n';
 import type { Key } from '../i18n';
+import { Icon } from '../ui/Icon';
 
 export function jobState(j: Job): { label: string; tone: 'todo' | 'wait' | 'open' | 'closed' | 'bad' } {
   if (j.status === 'closed') return { label: t('jobs.state.closed'), tone: 'closed' };
@@ -42,6 +43,7 @@ export function Jobs() {
           <h1>{t('nav.jobs')}</h1>
         </div>
         <Link className="btn primary" to="/jobs/new">
+          <Icon name="plus" />
           {t('jobs.new')}
         </Link>
       </div>
@@ -61,7 +63,7 @@ export function Jobs() {
           d.items.length ? null : q ? (
             <Empty title={t('jobs.noMatch')}>{t('jobs.noMatchLong')}</Empty>
           ) : (
-            <Empty title={t('jobs.none')} action={<Link className="btn primary" to="/jobs/new">{t('jobs.new')}</Link>}>
+            <Empty title={t('jobs.none')} action={<Link className="btn primary" to="/jobs/new"><Icon name="plus" />{t('jobs.new')}</Link>}>
               {t('jobs.noneLong')}
             </Empty>
           )

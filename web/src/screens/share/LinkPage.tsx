@@ -4,6 +4,7 @@ import { share, type Confirmed } from '../../api/share';
 import { useMe } from '../../session';
 import { t, tn } from '../../i18n';
 import { stagger } from '../../ui/motion';
+import { Icon } from '../../ui/Icon';
 import { Failed, Loading, ago, toast, useLoad, when } from '../../ui/kit';
 import { answerName, levelName, msg, stateHint, stateName } from './words';
 
@@ -95,6 +96,7 @@ export default function LinkPage() {
             <p>{t('lp.rule', { stage })}</p>
             <div className="row" style={{ marginTop: 12 }}>
               <button className="btn primary" onClick={confirm} disabled={busy}>
+                <Icon name="check" />
                 {busy ? t('lp.confirming') : yes > 0 ? tn('lp.confirm', yes, { stage }) : t('lp.confirm0')}
               </button>
             </div>
