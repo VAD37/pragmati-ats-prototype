@@ -124,10 +124,10 @@ export function Upload() {
       <div className="head">
         <div className="grow">
           <Link className="crumb" to={`/jobs/${j.id}`}>
+            <Icon name="back" />
             {j.title}
           </Link>
           <h1>{t('up.h1')}</h1>
-          <p className="muted">{t('up.lede')}</p>
         </div>
       </div>
       {j.status === 'confirmed' && <JobSteps now={2} />}
@@ -152,8 +152,10 @@ export function Upload() {
             }}
           >
             <input ref={input} id="cvfiles" type="file" multiple accept=".pdf,.doc,.docx,.zip" className="sr" onChange={(e) => add(e.target.files)} disabled={busy} />
+            <span className="drop-ico" aria-hidden="true">
+              <Icon name="upload" size={22} />
+            </span>
             <label htmlFor="cvfiles" className="btn">
-              <Icon name="upload" />
               {t('up.choose')}
             </label>
             <span className={files.length ? '' : 'hint'}>

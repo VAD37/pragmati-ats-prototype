@@ -5,9 +5,9 @@ import type { PickUser } from '../api/types';
 import { useSession } from '../session';
 import { Show, useLoad } from '../ui/kit';
 import { Logo, brandVars } from '../ui/brand';
-import { GlowGroup } from '../ui/motion';
 import { Prefs } from '../ui/prefs';
 import { t } from '../i18n';
+import { Icon } from '../ui/Icon';
 
 // DONE 60 (revised 4 Dec): two large choices, one per client. One click signs in as that client's one recruiter
 // (`primary` on GET /api/session/users). No personas, no list of other people.
@@ -47,11 +47,15 @@ export function SignIn() {
 
   return (
     <div className="signin">
+      <aside className="signin-side">
+        <span className="signin-mark">{t('signin.mark')}</span>
+        <p className="signin-line">{t('signin.line')}</p>
+        <p className="signin-foot">{t('signin.foot')}</p>
+      </aside>
       <div className="signin-prefs">
         <Prefs />
       </div>
       <div className="signin-box">
-        <span className="signin-mark">{t('signin.mark')}</span>
         <h1>{t('signin.title')}</h1>
         {ended && (
           <p className="notice" role="status" style={{ marginTop: 16 }}>
@@ -65,26 +69,22 @@ export function SignIn() {
         )}
         <Show load={users} empty={(d) => (d.items.length ? null : <p className="muted" style={{ marginTop: 24 }}>{t('signin.none')}</p>)}>
           {(d) => (
-            <GlowGroup className="clients">
+            <div className="clients">
               {byClient(d.items).map((c, i) => (
                 <div key={c.name} className="branded" style={{ ...brandVars(c.brand), ['--i' as string]: i }}>
-                  <button className="client-card glow" onClick={() => pick(c.user)} disabled={!!busy} style={{ ['--i' as string]: i }}>
-                    <span className="wm" aria-hidden="true">
-                      <Logo brand={c.brand} name={c.name} size={220} />
-                    </span>
-                    <Logo brand={c.brand} name={c.name} size={56} />
+                  <button className="client-card" onClick={() => pick(c.user)} disabled={!!busy} aria-label={busy === c.user.code ? t('signin.opening') : t('signin.open', { name: c.name })}>
+                    <Logo brand={c.brand} name={c.name} size={40} />
                     <span className="cname">{c.name}</span>
-                    <span className="bar" />
-                    <span className="go">{busy === c.user.code ? t('signin.opening') : t('signin.open', { name: c.name })}</span>
+                    <span className="go" aria-hidden="true">
+                      {busy === c.user.code ? t('signin.opening') : t('signin.go')}
+                      <Icon name="arrow" />
+                    </span>
                   </button>
                 </div>
               ))}
-            </GlowGroup>
+            </div>
           )}
         </Show>
-        <p className="hint" style={{ marginTop: 24 }}>
-          {t('signin.foot')}
-        </p>
       </div>
     </div>
   );

@@ -44,7 +44,7 @@ export const shareEn = {
   'sh.title': 'Shortlist',
   'sh.count.one': '{n} person on the shortlist',
   'sh.count.other': '{n} people on the shortlist',
-  'sh.empty': 'No one is on the shortlist yet. Use "Shortlist" on a CV in the list below.',
+  'sh.empty': 'Star a CV below to shortlist it.',
   'sh.add': 'Shortlist',
   'ct.none': 'No contact details found in this CV. Read the CV.',
   'ct.noEmail': 'No email in this CV.',
@@ -134,7 +134,7 @@ export const shareEn = {
   'send.nobody': 'Pick at least one person to send to.',
   'send.goTo': 'Send to {name}',
   'send.removeBtn': 'Remove',
-  'sent.line': 'Sent to {name}. They see no names or contact details.',
+  'sent.line': 'Sent to {name}. No names or contact details.',
   'sent.next': 'Next: {who} answers show on Home under Needs you.',
   'sent.nextWho': "{name}'s",
   'sent.nextThey': 'their',
@@ -158,7 +158,7 @@ export const shareEn = {
 
   // after sending
   'sent.title': 'Sent. Keep these now.',
-  'sent.warn': 'The password shows here once. It is not kept anywhere it can be read back.',
+  'sent.warn': 'The password shows only here, once.',
   'sent.link': 'Link',
   'sent.password': 'Password',
   'sent.copy': 'Copy',

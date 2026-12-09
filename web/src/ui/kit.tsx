@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import type { Band, Result, Run, Stage } from '../api/types';
 import { HttpError, inBackground } from '../api/client';
 import { Num } from './motion';
+import { Icon } from './Icon';
 import { getLang, isKey, locale, t, type Key } from '../i18n';
 
 // ---------- words: one name for one thing ----------
@@ -145,10 +146,11 @@ export function BandChip({ band, person }: { band: Band | null; person?: boolean
   );
 }
 export function Mark({ r }: { r: Result }) {
-  const sym = r === 'met' ? '✓' : r === 'likely' ? '~' : r === 'partly' ? '½' : r === 'not_found' ? '✕' : '?';
+  // Drawn marks, not glyphs: met a check, short a dash, likely a wave, not found a cross, not checked a question mark.
+  const sym = r === 'met' ? 'check' : r === 'likely' ? 'wave' : r === 'partly' ? 'minus' : r === 'not_found' ? 'close' : 'question';
   return (
-    <span className={`mark ${r}`} aria-label={t(`ql.res.${r}`)} title={t(`ql.res.${r}`)}>
-      {sym}
+    <span className={`mark ${r}`} role="img" aria-label={t(`ql.res.${r}`)} title={t(`ql.res.${r}`)}>
+      <Icon name={sym} size={14} weight={2.75} />
     </span>
   );
 }

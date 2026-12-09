@@ -1,6 +1,8 @@
-/* Upload: the files on the left, the import modules beside them. One column under 900 px. */
-.upload-grid { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+/* Upload: the files on the left, the import sources beside them as one button each. One column under 900 px. */
+.upload-grid { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 @media (max-width: 900px) { .upload-grid { grid-template-columns: minmax(0, 1fr); } }
-.import-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
-.import-row:first-of-type { border-top: 0; padding-top: 0; }
-.import-row .grow { flex: 1 1 100%; }
+.import-panel { display: flex; flex-direction: column; gap: 8px; }
+.import-panel > * + * { margin-top: 0; }
+.import-panel h2 { font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); margin: 0 0 2px; }
+.import-row.btn { width: 100%; justify-content: flex-start; height: 44px; gap: 10px; padding: 0 14px; font-weight: 500; }
+.import-row.btn .ico { width: 20px; height: 20px; }

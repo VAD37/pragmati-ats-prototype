@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Home as HomeData, Job, Run } from '../api/types';
 import { useMe } from '../session';
 import { BAND_LABEL, Failed, Loading, Track, ago, useLoad } from '../ui/kit';
-import { locale, t, tn } from '../i18n';
+import { t, tn } from '../i18n';
 import { jobState } from './Jobs';
-import { Logo, unitsLine } from '../ui/brand';
-import { GlowGroup, Num as Count } from '../ui/motion';
+import { unitsLine } from '../ui/brand';
+import { Num as Count } from '../ui/motion';
 import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
 import { Icon } from '../ui/Icon';
@@ -28,7 +27,6 @@ export function Home() {
   return (
     <div className="page">
       <div className="head">
-        <Logo brand={me.client} name={me.client.name} size={52} />
         <div className="grow">
           <h1>{me.client.name}</h1>
           <p className="muted">{unitsLine(me.units)}</p>
@@ -62,19 +60,17 @@ export function Home() {
         </section>
       )}
 
-      {/* Below the fold: the numbers behind the list. A recruiter sees three of them, in their own words. */}
-      <GlowGroup className="ledger stagger" style={recruiter ? { gridTemplateColumns: 'repeat(3, 1fr)' } : {}}>
-        <Num label={recruiter ? t('home.cvsLib') : t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
-        <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
-        {!recruiter && <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />}
-        {!recruiter && <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />}
-        <Num label={t('home.answers')} n={h.answers_waiting} to={recruiter ? '/shortlists' : '/links'} later={t('home.later')} />
-      </GlowGroup>
-
-      <div className="homegrid">
-        <DayChart days={h.cvs_by_day} />
+      {/* Below the list: the numbers behind it, in one quiet strip. A recruiter sees three of them, in their own words. */}
+      <section className="homestats" aria-label={t('home.fit.h')}>
+        <div className="ledger" style={recruiter ? { gridTemplateColumns: 'repeat(3, auto)' } : {}}>
+          <Num label={recruiter ? t('home.cvsLib') : t('home.cvsHeld')} n={h.cvs_held} to="/cvs" />
+          <Num label={t('home.jobsOpen')} n={h.jobs_open} to="/jobs" />
+          {!recruiter && <Num label={t('home.runsGoing')} n={h.runs_running} to="/runs" />}
+          {!recruiter && <Num label={t('home.linksWaiting')} n={h.links_waiting} to="/links" later={t('home.later')} />}
+          <Num label={t('home.answers')} n={h.answers_waiting} to={recruiter ? '/shortlists' : '/links'} later={t('home.later')} />
+        </div>
         <FitBar b={h.bands} />
-      </div>
+      </section>
     </div>
   );
 }
@@ -88,7 +84,7 @@ function Num({ label, n, to, later }: { label: string; n: number | null; to?: st
     </>
   );
   return (
-    <div className="ledger-i glow">
+    <div className="ledger-i">
       {to ? <Link to={to}>{body}</Link> : <span>{body}</span>}
     </div>
   );
@@ -131,44 +127,6 @@ function needs(jobs: Job[], runs: Run[]): Todo[] {
   return out.slice(0, 6);
 }
 
-function DayChart({ days }: { days: HomeData['cvs_by_day'] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(1, ...days.map((d) => d.count));
-  const total = days.reduce((s, d) => s + d.count, 0);
-  const W = 100 / days.length;
-  const label = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
-  return (
-    <section className="panel panel-pad">
-      <div className="row" style={{ marginBottom: 8 }}>
-        <h2 className="grow">{t('home.chart.h')}</h2>
-        <span className="muted num">{tn('home.cvsN', total)}</span>
-      </div>
-      <div className="daychart" role="img" aria-label={days.map((d) => `${label(d.day)}: ${d.count}`).join(', ')} onMouseLeave={() => setHover(null)}>
-        <span className="gl" style={{ bottom: '100%' }}>
-          <span>{max}</span>
-        </span>
-        <span className="gl" style={{ bottom: '50%' }}>
-          <span>{Math.round(max / 2)}</span>
-        </span>
-        {days.map((d, i) => (
-          <div key={d.day} className="col" style={{ width: `${W}%` }} onMouseEnter={() => setHover(i)}>
-            {d.count > 0 && <i style={{ height: `${(d.count / max) * 100}%` }} className={hover === i ? 'on' : ''} />}
-            {hover === i && (
-              <span className="tip" style={{ bottom: `${(d.count / max) * 100}%` }}>
-                {label(d.day)}: {tn('home.cvsN', d.count)}
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="row hint" style={{ justifyContent: 'space-between', marginTop: 4 }}>
-        <span>{label(days[0].day)}</span>
-        <span>{t('home.chart.today')}</span>
-      </div>
-    </section>
-  );
-}
-
 function FitBar({ b }: { b: HomeData['bands'] }) {
   const total = b.strong + b.good + b.partial + b.low;
   const parts = [
@@ -178,7 +136,7 @@ function FitBar({ b }: { b: HomeData['bands'] }) {
     { k: 'low', label: t('home.fit.short.low'), full: BAND_LABEL.low, n: b.low },
   ];
   return (
-    <section className="panel panel-pad">
+    <div className="homefit">
       <div className="row" style={{ marginBottom: 8 }}>
         <h2 className="grow">{t('home.fit.h')}</h2>
         <span className="muted num">{tn('home.fit.screened', total)}</span>
@@ -199,6 +157,6 @@ function FitBar({ b }: { b: HomeData['bands'] }) {
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }

@@ -118,6 +118,8 @@ export const vi: Dict = {
   'signin.title': 'Bạn muốn mở khách hàng nào?',
   'signin.none': 'Chưa có gì để mở. Dữ liệu thí điểm đang được nạp, bạn thử lại sau ít phút.',
   'signin.open': 'Mở {name}',
+  'signin.go': 'Mở',
+  'signin.line': 'AI đọc mọi CV. Bạn quyết định gọi ai.',
   'signin.opening': 'Đang mở',
   'signin.foot': 'Đăng nhập thí điểm. Mỗi khách hàng sẽ đăng nhập bằng tài khoản công ty của mình.',
 

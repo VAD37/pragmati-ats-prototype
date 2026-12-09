@@ -45,7 +45,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sh.title': 'Danh sách chọn',
   'sh.count.one': '{n} người trong danh sách chọn',
   'sh.count.other': '{n} người trong danh sách chọn',
-  'sh.empty': 'Chưa có ai trong shortlist. Bấm "Đưa vào shortlist" ở một CV trong danh sách bên dưới.',
+  'sh.empty': 'Bấm ngôi sao ở một CV bên dưới để chọn.',
   'sh.add': 'Chọn',
   'ct.none': 'Không tìm thấy thông tin liên hệ trong CV này. Hãy đọc CV.',
   'ct.noEmail': 'CV này không có email.',

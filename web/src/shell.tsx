@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Boundary } from './ui/Boundary';
 import { api, FAKE } from './api/client';
@@ -7,9 +8,17 @@ import { Logo, brandVars, unitsLine } from './ui/brand';
 import { Bell } from './ui/Bell';
 import { Prefs } from './ui/prefs';
 import { t } from './i18n';
+import { Icon, type IconName } from './ui/Icon';
 
 export function Shell() {
   const me = useMe();
+  // Dialogs, menus and the CV panel render into <body>, outside .branded: give the root the same client colour.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const vars = Object.entries(brandVars(me.client));
+    for (const [k, v] of vars) root.style.setProperty(k, String(v));
+    return () => vars.forEach(([k]) => root.style.removeProperty(k));
+  }, [me.client]);
   const { signOut } = useSession();
   const nav = useNavigate();
   const loc = useLocation();
@@ -22,16 +31,27 @@ export function Shell() {
     <div className="shell branded" style={brandVars(me.client)}>
       <aside className="side">
         <div className="brand">
-          <Logo brand={me.client} name={me.client.name} size={44} />
-          <b>{me.client.name}</b>
+          <Logo brand={me.client} name={me.client.name} size={32} />
+          <b className="clip grow" title={me.client.name}>{me.client.name}</b>
+          <Bell userCode={me.user.code} />
         </div>
         <nav className="nav" aria-label={t('nav.main')}>
           <NavLink to="/" end>
+            <Ico name="home" />
             {t('nav.home')}
           </NavLink>
-          <NavLink to="/jobs">{t('nav.jobs')}</NavLink>
-          <NavLink to="/cvs">{t('nav.cvs')}</NavLink>
-          <NavLink to="/shortlists">{t('nav.shortlists')}</NavLink>
+          <NavLink to="/jobs">
+            <Ico name="briefcase" />
+            {t('nav.jobs')}
+          </NavLink>
+          <NavLink to="/cvs">
+            <Ico name="doc" />
+            {t('nav.cvs')}
+          </NavLink>
+          <NavLink to="/shortlists">
+            <Ico name="list" />
+            {t('nav.shortlists')}
+          </NavLink>
           {!recruiter && (
             <>
               <NavLink to="/links">{t('nav.links')}</NavLink>
@@ -47,33 +67,42 @@ export function Shell() {
               <NavLink to="/modules">{t('nav.modules')}</NavLink>
             </>
           )}
-          <NavLink to="/settings">{t('nav.settings')}</NavLink>
+          <NavLink to="/settings">
+            <Ico name="settings" />
+            {t('nav.settings')}
+          </NavLink>
         </nav>
+        <div className="side-prefs">
+          <Prefs />
+        </div>
         <div className="me">
-          <b>{me.user.name}</b>
-          <span className="t">{me.user.title || me.user.role}</span>
-          <span className="t">{unitsLine(me.units)}</span>
+          <span className="me-who" title={`${me.user.title || me.user.role} · ${unitsLine(me.units)}`}>
+            <b className="clip">{me.user.name}</b>
+            <span className="t clip">{me.user.title || me.user.role}</span>
+          </span>
           <button
-            className="linkbtn"
+            className="btn ghost icon"
+            aria-label={t('nav.switch')}
+            title={t('nav.switch')}
             onClick={async () => {
               await signOut();
               nav('/sign-in');
             }}
           >
-            {t('nav.switch')}
+            <Icon name="logout" />
           </button>
         </div>
       </aside>
       <div className="main">
         {FAKE && <div className="fakebar">{t('shell.sample')}</div>}
-        <header className="topbar">
-          <Bell userCode={me.user.code} />
-          <Prefs />
-        </header>
         <Boundary key={loc.pathname}>
           <Outlet />
         </Boundary>
       </div>
     </div>
   );
+}
+
+function Ico({ name }: { name: IconName }) {
+  return <Icon name={name} size={18} />;
 }

@@ -117,6 +117,8 @@ export const en = {
   'signin.title': 'Which client are you opening?',
   'signin.none': 'Nothing to open yet. The pilot data is being loaded; try again shortly.',
   'signin.open': 'Open {name}',
+  'signin.go': 'Open',
+  'signin.line': 'The AI reads every CV. You decide who to call.',
   'signin.opening': 'Opening',
   'signin.foot': 'Pilot sign-in. Each client will sign in with its own company account.',
 
