@@ -1,12 +1,12 @@
 {
-  "task": "Stage 4 to 5: import the sample CVs and see the job's list with the progress line (7 so far + Import sample CVs 1)",
+  "task": "Stage 4 to 5: choose 3 CV files, Upload, and see the job's list with the progress line (7 so far + choose files 2 + Upload 1)",
   "step": "demo-4",
   "userType": "recruiter",
   "client": "silico",
   "budget": {
-    "clicks": 8
+    "clicks": 10
   },
-  "shortest": 8,
+  "shortest": 10,
   "steps": 4,
   "start": "/",
   "actions": [
@@ -55,22 +55,31 @@
     },
     {
       "wait": {
-        "role": "button",
-        "name": "Import sample CVs"
+        "text": "Choose files"
       },
       "timeout": 10000
+    },
+    {
+      "upload": {
+        "text": "Choose files"
+      },
+      "files": [
+        "../../../fixtures/cvs/files/silico/si-001_dang-mai-ha-resume.pdf",
+        "../../../fixtures/cvs/files/silico/si-002_CV_Rachel_Whitfield.pdf",
+        "../../../fixtures/cvs/files/silico/si-003_Pham_Quoc_Phong_CV_final.pdf"
+      ]
     },
     {
       "click": {
         "role": "button",
-        "name": "Import sample CVs"
+        "name": "Upload 3 files"
       }
     },
     {
       "wait": {
-        "text": "ready to review"
+        "css": ".cvrow-main"
       },
-      "timeout": 10000
+      "timeout": 15000
     },
     {
       "screen": "progress"

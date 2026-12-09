@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /**
  * @typedef {{ role?: string, name?: string, text?: string, css?: string }} Loc
  * @typedef {{ label: string, locator: Loc, optional?: boolean }} Tier1
- * @typedef {{ id: string, contract: string, persona: string, route: string, via?: string, clickBudget: number, primary: string, primaryChoice?: string, primaryMax?: number, cvPreview?: boolean, noLeak?: boolean, tier1: Tier1[], neverShown: string[] }} Screen
+ * @typedef {{ id: string, contract: string, persona: string, route: string, via?: string, clickBudget: number, primary: string, primaryChoice?: string, primaryMax?: number, primaryMin?: number, primaryName?: string, cvPreview?: boolean, noLeak?: boolean, tier1: Tier1[], neverShown: string[] }} Screen
  * @typedef {{ viewport: { width: number, height: number }, limits: { tier1Max: number, primaryExactly: number, minFontPx: number, minContrast: number, maxCls: number }, screens: Screen[] }} Spec
  * @typedef {{ gate: string, pass: boolean | null, text: string }} Row
  * @typedef {{ id: string, status: 'ok' | 'unreached', error?: string, shot?: string, rows: Row[] }} Result
@@ -127,7 +127,7 @@ const CLS_INIT = `window.__cls = 0; try { new PerformanceObserver((l) => { for (
 /** @param {Spec} spec @param {Screen} sc @param {import('playwright').Page} page @param {string} shotPath @param {{ lang: string }} o @returns {Promise<Row[]>} */
 export async function measure(spec, sc, page, shotPath, o) {
   const L = spec.limits;
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(sc.id === 'progress' ? 300 : 1000); // the progress line is short-lived: look at once
   await page.screenshot({ path: shotPath });
   const d = await page.evaluate(inPage, { primaryChoice: sc.primaryChoice ?? null });
   /** @type {Row[]} */ const rows = [];
@@ -152,8 +152,11 @@ export async function measure(spec, sc, page, shotPath, o) {
   // U4: exactly one visible, enabled, non-inert primary (a choice set such as the sign-in cards counts as one)
   const names = d.primaries.map((p) => p.name.slice(0, 32));
   const count = d.primaries.filter((p) => !p.choice).length + (d.primaries.some((p) => p.choice) ? 1 : 0);
-  const u4ok = sc.primaryMax != null ? count <= sc.primaryMax : count === L.primaryExactly;
-  rows.push({ gate: 'U4', pass: u4ok, text: `${count} primary: ${names.join(' | ') || 'none'}` });
+  const lo = sc.primaryMin ?? sc.primaryMax ?? L.primaryExactly;
+  const hi = sc.primaryMax ?? L.primaryExactly;
+  const wrongName = sc.primaryName && !sc.primaryChoice ? d.primaries.filter((p) => !new RegExp(sc.primaryName ?? '', 'i').test(p.name)).map((p) => p.name.slice(0, 32)) : [];
+  const u4ok = count >= lo && count <= hi && wrongName.length === 0;
+  rows.push({ gate: 'U4', pass: u4ok, text: `${count} primary: ${names.join(' | ') || 'none'}${wrongName.length ? `; not the contract's "${sc.primaryName}": ${wrongName.join(' | ')}` : ''}` });
 
   // U6: never-shown words in visible text
   const hits = [];
@@ -205,7 +208,7 @@ export async function run(o) {
   let page = await ctx.newPage();
   const want = (/** @type {string} */ id) => o.screen.length === 0 || o.screen.includes(id);
   /** @type {Result[]} */ const results = [];
-  const state = { newJob: '' , demoJob: o.job ?? '' };
+  const state = { newJob: '', pick: /** @type {string[]} */ ([]), demoJob: o.job ?? '' };
   const url = (/** @type {string} */ p) => (p.startsWith('http') ? p : o.base + p);
   const clientName = { si: 'Silico', cb: 'Carbon', nr: 'Northwind' }[/** @type {'si'} */ (o.user.split('_')[1] ?? 'si')] ?? 'Silico';
   const wait = (/** @type {import('playwright').Locator} */ l, ms = 15000) => l.first().waitFor({ state: 'visible', timeout: ms });
@@ -237,16 +240,19 @@ export async function run(o) {
       state.newJob = page.url().replace(/\/(upload)?$/, '');
     },
     upload: async () => {
+      const cvs = path.join(HERE, '../../fixtures/cvs/files/silico');
+      const pick = fs.readdirSync(cvs).filter((f) => f.endsWith('.pdf')).slice(0, 12).map((f) => path.join(cvs, f));
+      state.pick = pick;
       await byRole('button', /^Confirm criteria/i).click();
       await page.waitForTimeout(2500);
       if (!/\/upload/.test(page.url())) await page.goto(state.newJob + '/upload');
-      await wait(page.locator('.btn.primary'));
+      await wait(page.locator('#cvfiles'), 15000).catch(() => {});
+      await page.locator('#cvfiles').setInputFiles(state.pick);
+      await wait(page.getByRole('button', { name: /^Upload \d+/i }));
     },
     progress: async () => {
-      await page.getByRole('button', { name: /Import sample CVs/i }).first().click();
-      await page.waitForTimeout(2500);
-      if (/\/upload/.test(page.url()) || /\/runs\//.test(page.url())) await page.goto(state.newJob);
-      await page.getByText(/ready to review|still reading|reading/i).first().waitFor({ timeout: 20000 }).catch(() => {});
+      await page.getByRole('button', { name: /^Upload/i }).first().click();
+      await page.getByText(/Starting to read|\d+ of \d+ ready to review|still reading/i).first().waitFor({ timeout: 30000 });
     },
     job: async () => {
       if (!state.demoJob) {
@@ -262,6 +268,11 @@ export async function run(o) {
       const idx = await page.evaluate(() => Math.max(0, [...document.querySelectorAll('.cv-sl')].findIndex((b) => !b.classList.contains('on'))));
       await page.locator('.cvrow-main').nth(idx).click();
       await page.getByText(/Read the CV/i).first().waitFor({ timeout: 15000 });
+    },
+    'candidate-added': async () => {
+      await page.getByRole('tab', { name: /^Summary/i }).or(page.getByRole('button', { name: /^Summary/i })).first().click().catch(() => {});
+      await page.getByRole('button', { name: /^Add to (the )?shortlist/i }).first().click();
+      await page.getByRole('link', { name: /^Email /i }).first().waitFor({ timeout: 10000 });
     },
     send: async () => {
       await page.keyboard.press('Escape');
@@ -298,12 +309,13 @@ export async function run(o) {
       }
     } catch (e) {
       r.status = 'unreached';
+      await page.screenshot({ path: path.join(o.out, `${sc.id}--unreached.png`) }).catch(() => {});
       r.error = String(/** @type {Error} */ (e).message).split('\n')[0];
     }
     if (want(sc.id)) results.push(r);
   }
   await browser.close();
-  fs.writeFileSync(path.join(o.out, 'screen-check.json'), JSON.stringify({ base: o.base, when: new Date().toISOString(), results }, null, 2));
+  fs.writeFileSync(path.join(o.out, 'screen-check.json'), JSON.stringify({ base: o.base, job: o.job, guest: o.guest, password: o.password, when: new Date().toISOString(), results }, null, 2));
   return results;
 }
 

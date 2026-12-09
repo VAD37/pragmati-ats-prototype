@@ -37,7 +37,7 @@
     {
       "click": {
         "role": "button",
-        "name": "Send shortlist"
+        "name": "Send updated shortlist"
       }
     },
     {
