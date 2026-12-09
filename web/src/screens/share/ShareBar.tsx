@@ -27,6 +27,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
   const [more, setMore] = useState(false);
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [addedAt, setAddedAt] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState({ links: false, lists: false }); // the "sent to" line waits for both reads, else it flips twice and moves the list
   useEffect(() => {
     if (openSend > 0) setSend(true); // asked from the candidate panel: no remount, so the level and the hidden state stay
   }, [openSend]);
@@ -37,8 +38,9 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
   useEffect(() => setHidden(null), [n]);
   useEffect(() => {
     let live = true;
-    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {});
-    void share.shortlists().then((l) => live && setAddedAt(l.items.find((x) => x.job.id === job.id)?.at ?? null), () => {});
+    const done = (k: 'links' | 'lists') => () => live && setLoaded((x) => ({ ...x, [k]: true }));
+    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {}).then(done('links'));
+    void share.shortlists().then((l) => live && setAddedAt(l.items.find((x) => x.job.id === job.id)?.at ?? null), () => {}).then(done('lists'));
     return () => {
       live = false;
     };
@@ -131,7 +133,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
         </div>
       )}
       {hidden && <HeldList people={hidden.held_people} />}
-      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} showSent={!sentSame} />}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} showSent={!sentSame} ready={loaded.links && loaded.lists} />}
       {send && (
         <SendDialog
           job={job}
@@ -150,7 +152,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
 }
 
 /** Who is on the shortlist, to whom it went, and what still waits (DONE 91). */
-function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refresh: number; links: LinkRow[]; showSent: boolean }) {
+function Who({ job, n, refresh, links, showSent, ready }: { job: Job; n: number; refresh: number; links: LinkRow[]; showSent: boolean; ready: boolean }) {
   const [rows, setRows] = useState<ApplicationRow[]>([]);
   useEffect(() => {
     let live = true;
@@ -168,8 +170,8 @@ function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refres
           </li>
         ))}
       </ul>
-      {showSent && (
-        <p className="hint">
+      <p className="hint sb-sent">
+        {showSent && ready && (<>
           <b>{t('sl.sentTo')}: </b>
           {links.length === 0
             ? t('sl.notSent')
@@ -179,8 +181,8 @@ function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refres
                   <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
                 </span>
               ))}
-        </p>
-      )}
+        </>)}
+      </p>
     </div>
   );
 }

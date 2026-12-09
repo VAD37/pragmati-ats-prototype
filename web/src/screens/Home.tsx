@@ -10,6 +10,7 @@ import { Logo, unitsLine } from '../ui/brand';
 import { GlowGroup, Num as Count } from '../ui/motion';
 import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
+import { useNeeds } from './share/useNeeds';
 import { Icon } from '../ui/Icon';
 
 export function Home() {
@@ -17,9 +18,10 @@ export function Home() {
   const home = useLoad(() => api.home(), []);
   const jobs = useLoad(() => api.jobs({ limit: 50 }), []);
   const runs = useLoad(() => api.runs({ limit: 20 }), []);
+  const needsNow = useNeeds(null);
 
   if (home.error) return <div className="page"><Failed error={home.error} retry={home.reload} /></div>;
-  if (!home.data || !jobs.data || !runs.data) return <div className="page"><Loading rows={6} /></div>;
+  if (!home.data || !jobs.data || !runs.data || !needsNow.ready) return <div className="page"><Loading rows={6} /></div>;
   const h = home.data;
   const todo = needs(jobs.data.items, runs.data.items);
   const live = runs.data.items.filter((r) => r.status === 'running');
@@ -39,7 +41,7 @@ export function Home() {
         </Link>
       </div>
 
-      <AnswersPanel extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
+      <AnswersPanel items={needsNow.items} extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
 
       {live.length > 0 && (
         <section className="panel" aria-label={t('home.running')} style={{ marginBottom: 16 }}>
