@@ -1,0 +1,65 @@
+{
+  "task": "Stage 8: on the demo job, send the shortlist (sign-in 1 + Jobs 1 + job 1 + Send shortlist 1 + Send to 1; flow budget 2 plus 3 to reach the job)",
+  "step": "demo-6",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 5
+  },
+  "shortest": 5,
+  "steps": 3,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "Jobs",
+        "exact": true
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "DevOps Engineer (16 years)"
+      }
+    },
+    {
+      "wait": {
+        "css": ".cvrow-main"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Send shortlist"
+      }
+    },
+    {
+      "screen": "send",
+      "main": {
+        "role": "button",
+        "name": "Send to "
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Send to "
+      }
+    },
+    {
+      "expect": {
+        "text": "Sent to"
+      }
+    },
+    {
+      "screen": "sent"
+    }
+  ]
+}

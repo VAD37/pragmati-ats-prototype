@@ -1,0 +1,40 @@
+{
+  "task": "Stage 1 to 2: sign in as Silico and land on Home",
+  "step": "demo-1",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 1
+  },
+  "shortest": 1,
+  "steps": 1,
+  "start": "/",
+  "actions": [
+    {
+      "screen": "sign-in",
+      "main": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "wait": {
+        "role": "link",
+        "name": "New job"
+      }
+    },
+    {
+      "screen": "home",
+      "main": {
+        "role": "link",
+        "name": "New job"
+      }
+    }
+  ]
+}

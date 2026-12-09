@@ -113,7 +113,7 @@ export async function walk(p, opts) {
   const base = opts.base ?? process.env.UX_BASE ?? p.base;
   if (!base) throw new Error('no address: pass --base, set UX_BASE, or put base in the path file');
 
-  const browser = await chromium.launch({ headless: !opts.headed });
+  const browser = await chromium.launch({ headless: !opts.headed }).catch(() => chromium.launch({ headless: !opts.headed, channel: 'chrome' })); // system Chrome when the bundled Chromium is missing
   const context = await browser.newContext({
     viewport: VIEWPORT, deviceScaleFactor: 1, locale: p.locale ?? 'en-US',
     ...(opts.video ? { recordVideo: { dir: out, size: VIEWPORT } } : {}),

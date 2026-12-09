@@ -1,0 +1,61 @@
+{
+  "task": "Stage 6: on the demo job, open a person and add them to the shortlist (sign-in 1 + Jobs 1 + job 1 + open 1 + Add 1; flow budget 2 plus 3 to reach the job)",
+  "step": "demo-5",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 5
+  },
+  "shortest": 5,
+  "steps": 3,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "Jobs",
+        "exact": true
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "DevOps Engineer (16 years)"
+      }
+    },
+    {
+      "wait": {
+        "css": ".cvrow-main"
+      }
+    },
+    {
+      "screen": "job",
+      "main": {
+        "css": ".cvrow-main"
+      }
+    },
+    {
+      "click": {
+        "css": ".cvrow-main",
+        "nth": 3
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Add to the shortlist"
+      }
+    },
+    {
+      "expect": {
+        "text": "on the shortlist"
+      }
+    }
+  ]
+}

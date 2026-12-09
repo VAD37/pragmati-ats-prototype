@@ -3,6 +3,7 @@
 Headless Chromium walks run by the `checker` agent for GATES rows U3 to U7 (`.agents/GATES.md`). Playwright drives the page over CDP, so clicks are real input events at 1366 by 768, zoom 100%.
 
 - [walk.mjs](walk.mjs): runs one or more path files and prints each walk check as pass, FAIL or n/a. Exit 0 all pass, 1 a check failed, 2 a walk did not finish.
+- [screen-check.mjs](screen-check.mjs) + [screens.json](screens.json): one command for GATES U1, U4, U6, U7, U10 on the 11 demo-path screens. Facts per screen (tier 1, primary, never-shown words, click budget) come from `.agents/ux/*.md`; change a contract, change `screens.json`.
 - [probe.js](probe.js): loaded into every page. Counts clicks, dead clicks, keys, mouse travel, long jumps, scrolls, screens, back and forward, layout shift, pop-ups, new tabs. Also works pasted by hand into a real Chrome.
 - [selftest.mjs](selftest.mjs): proves the walk catches what it claims, on the pages in `fixture/`. Run it after any change here.
 - [paths/CLAUDE.md](paths/CLAUDE.md): one path file per task, user type and client.
@@ -20,6 +21,30 @@ node walk.mjs paths/<file>.json --base http://localhost:<port> --out ../../.agen
 Options: `--base` (or `UX_BASE`), `--out` (default `.agents/local/user-tester/latest`), `--prev` (last round's folder, for checks 2, 5 and 6), `--reset "<command>"` (run before the walk), `--shot` (screenshot at the end plus the controls on screen now), `--video`, `--headed`.
 
 Each walk writes `<path name>.json` (numbers, click log, checks), a screenshot per `screen` action, and a video if asked.
+
+## Screen check (U1, U4, U6, U7, U10)
+
+```
+node scripts/demo-reset.mjs http://localhost:<port>          # prepares the job and the guest link, prints them
+cd tests/ux
+node screen-check.mjs --base http://localhost:<port> --reset   # or pass --job <url> --guest <url> --password <pw>
+```
+
+Options: `--screen <id>...` (sign-in home new-job criteria upload progress job candidate send sent guest), `--user u_si_recruiter` (picks the client card), `--out <dir>`, `--lang vi` (U1 and U6 become n/a: the contract words are English), `--reset` (runs demo-reset first and reads its links).
+It walks the demo path in one browser at 1366 by 768 (bundled Chromium, else system Chrome), saves one png per screen, prints one line per screen and gate, and writes screen-check.json. Exit 0 all PASS, 1 any FAIL, 2 a screen could not be reached. It creates one new job and imports sample CVs on the stack, and sends the demo shortlist once more.
+- U1: every non-optional tier-1 locator is visible and fully above 768 px; at most 3 listed.
+- U4: visible, enabled buttons or links filled with the primary colour (`--act-fill`) outside an `inert` or `aria-hidden` subtree; exactly 1 (the sign-in cards count as one choice; progress allows 0 or 1). Names are printed.
+- U6: the screen's `neverShown` regexes against the page's visible text.
+- U7: `scrollWidth` at most 1366, smallest text at least 14 px, worst 3 text contrasts (at least 4.5, light mode only), layout shift at most 0.1 while the screen settles. Keyboard path and dark mode are not covered.
+- U10: no download link or "download" button in the CV preview; the guest screen also checks visible text for `@` and phone-like runs.
+A tier-1 FAIL can mean the words moved: check `screens.json` against the contract before blaming the screen.
+
+## Demo path walks (U3)
+
+```
+cd tests/ux && node walk.mjs paths/demo-*.json --base http://localhost:<port>
+```
+Six files, one per stage group, each cumulative from sign-in because every walk starts signed out. Budgets: flow.md stage budgets summed. `demo-5` and `demo-6` run on the demo job (run `demo-reset` first; `demo-5` adds the 4th person, so it fails to find "Add to the shortlist" on a second run). `demo-4` finishes only when the upload hands off to the job list by itself, as `upload.md` asks.
 
 ## Cold walk, one step at a time
 

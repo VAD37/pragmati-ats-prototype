@@ -1,0 +1,71 @@
+{
+  "task": "Stage 3b to 4: confirm the criteria and reach the upload screen (6 so far + Confirm criteria 1)",
+  "step": "demo-3",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 7
+  },
+  "shortest": 7,
+  "steps": 3,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "New job"
+      }
+    },
+    {
+      "select": {
+        "css": "select"
+      },
+      "option": "SG Logistics Platform (Lion City Freight)"
+    },
+    {
+      "click": {
+        "css": ".tplcard",
+        "nth": 2
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Create job"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Confirm criteria"
+      },
+      "timeout": 120000
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Confirm criteria"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Import sample CVs"
+      },
+      "timeout": 10000
+    },
+    {
+      "screen": "upload",
+      "main": {
+        "role": "button",
+        "name": "Import sample CVs"
+      }
+    }
+  ]
+}

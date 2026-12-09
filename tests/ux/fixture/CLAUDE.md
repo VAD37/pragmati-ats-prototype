@@ -4,3 +4,4 @@ Pages for `../selftest.mjs`. Not part of the product.
 
 - `one.html`, `two.html`: built to fail: a late banner that pushes content down, a button that does nothing, a browser pop-up, a far-away button, a main action below the fold. `?move=1` moves "Add job" 40 px.
 - `clean.html`: built to pass every check.
+- `screen-bad.html`, `screen-clean.html`: for the screen-check part of the self-test. Bad: two primary buttons, the word "run", 11 px light text, a CV download link. Clean: one primary (plus a disabled one and one in an `inert` panel that must not count).

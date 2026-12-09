@@ -1,0 +1,65 @@
+{
+  "task": "Stage 2 to 3b: from sign-in, make a job from a saved job (sign-in 1 + New job 1 + pod 2 + saved job 1 + Create job 1)",
+  "step": "demo-2",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 6
+  },
+  "shortest": 6,
+  "steps": 2,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "New job"
+      }
+    },
+    {
+      "screen": "new-job",
+      "main": {
+        "role": "button",
+        "name": "Create job"
+      }
+    },
+    {
+      "select": {
+        "css": "select"
+      },
+      "option": "SG Logistics Platform (Lion City Freight)"
+    },
+    {
+      "click": {
+        "css": ".tplcard",
+        "nth": 2
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Create job"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Confirm criteria"
+      },
+      "timeout": 120000
+    },
+    {
+      "screen": "criteria",
+      "main": {
+        "role": "button",
+        "name": "Confirm criteria"
+      }
+    }
+  ]
+}

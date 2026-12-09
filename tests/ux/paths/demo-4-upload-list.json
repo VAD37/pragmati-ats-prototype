@@ -1,0 +1,79 @@
+{
+  "task": "Stage 4 to 5: import the sample CVs and see the job's list with the progress line (7 so far + Import sample CVs 1)",
+  "step": "demo-4",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 8
+  },
+  "shortest": 8,
+  "steps": 4,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "New job"
+      }
+    },
+    {
+      "select": {
+        "css": "select"
+      },
+      "option": "SG Logistics Platform (Lion City Freight)"
+    },
+    {
+      "click": {
+        "css": ".tplcard",
+        "nth": 2
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Create job"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Confirm criteria"
+      },
+      "timeout": 120000
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Confirm criteria"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Import sample CVs"
+      },
+      "timeout": 10000
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Import sample CVs"
+      }
+    },
+    {
+      "wait": {
+        "text": "ready to review"
+      },
+      "timeout": 10000
+    },
+    {
+      "screen": "progress"
+    }
+  ]
+}

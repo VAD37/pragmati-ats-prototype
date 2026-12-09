@@ -1,0 +1,117 @@
+{
+  "_doc": "Facts per demo-path screen, copied from the contracts in .agents/ux/. Read by screen-check.mjs. Locators: {role,name} (name is a regex source, case-insensitive), {text} (regex source) or {css}. optional=true: skipped when absent (a line that exists only in some states).",
+  "viewport": { "width": 1366, "height": 768 },
+  "limits": { "tier1Max": 3, "primaryExactly": 1, "minFontPx": 14, "minContrast": 4.5, "maxCls": 0.1 },
+  "screens": [
+    {
+      "id": "sign-in", "contract": ".agents/ux/sign-in.md", "persona": "P1 Huy", "route": "/sign-in",
+      "clickBudget": 1, "primary": "Open <client> (one card per client; the cards are one choice, so they count as one)", "primaryChoice": ".client-card",
+      "tier1": [
+        { "label": "Which client are you opening?", "locator": { "css": "h1" } },
+        { "label": "Three client cards", "locator": { "css": ".client-card" } },
+        { "label": "Pilot sign-in line", "locator": { "text": "pilot" }, "optional": true }
+      ],
+      "neverShown": ["\\btenant\\b", "login as", "\\bsession\\b", "\\bpod\\b", "mock AI", "\\bu_[a-z]+_[a-z]+\\b"]
+    },
+    {
+      "id": "home", "contract": ".agents/ux/home.md", "persona": "P1 Huy", "route": "/", "via": "click the Silico card",
+      "clickBudget": 1, "primary": "New job",
+      "tier1": [
+        { "label": "Needs you list", "locator": { "text": "Needs you" } },
+        { "label": "New job button", "locator": { "role": "link", "name": "^New job$" } },
+        { "label": "Uploads in progress", "locator": { "text": "uploads? in progress" } }
+      ],
+      "neverShown": ["\\bruns?\\b", "AI cost", "AI check", "Activity", "Operations", "Modules", "pipeline", "links waiting", "CVs held"]
+    },
+    {
+      "id": "new-job", "contract": ".agents/ux/new-job.md", "persona": "P1 Huy", "route": "/jobs/new", "via": "Home, New job",
+      "clickBudget": 4, "primary": "Create job",
+      "tier1": [
+        { "label": "Steps strip", "locator": { "text": "Make the job" } },
+        { "label": "Start from", "locator": { "css": ".from-tile" } },
+        { "label": "Client pod picker", "locator": { "css": "select" } }
+      ],
+      "neverShown": ["template id", "job_ref", "\\bunit\\b", "requisition", "\\bprompt\\b"]
+    },
+    {
+      "id": "criteria", "contract": ".agents/ux/criteria.md", "persona": "P1 Huy", "route": "/jobs/:id (draft)", "via": "New job, pick a saved job, Create job",
+      "clickBudget": 1, "primary": "Confirm criteria",
+      "tier1": [
+        { "label": "Next line: check, then Confirm criteria", "locator": { "text": "Next: check these" } },
+        { "label": "Must-haves with numbers", "locator": { "text": "must-have" } },
+        { "label": "Confirm criteria", "locator": { "role": "button", "name": "^Confirm criteria" } }
+      ],
+      "neverShown": ["rubric", "weights", "criteria state", "draft v3", "drafted by model", "\\bprompt\\b"]
+    },
+    {
+      "id": "upload", "contract": ".agents/ux/upload.md", "persona": "P1 Huy", "route": "/jobs/:id/upload", "via": "Confirm criteria",
+      "clickBudget": 3, "primary": "Upload N files",
+      "tier1": [
+        { "label": "Drop area", "locator": { "text": "Choose files|drop PDF" } },
+        { "label": "Count and size", "locator": { "text": "\\d+ files?, " }, "optional": true },
+        { "label": "Upload button", "locator": { "role": "button", "name": "^Upload" } }
+      ],
+      "neverShown": ["\\brun\\b", "batch closed", "ingest", "consent basis", "accepted in \\d+ ?ms", "batch id"]
+    },
+    {
+      "id": "progress", "contract": ".agents/ux/progress.md", "persona": "P1 Huy", "route": "/jobs/:id (progress line)", "via": "Import sample CVs",
+      "clickBudget": 0, "primary": "none of its own (0 or 1 primary is allowed here)", "primaryMax": 1,
+      "tier1": [
+        { "label": "N of M ready to review", "locator": { "text": "ready to review" } },
+        { "label": "N still reading", "locator": { "text": "still reading" } },
+        { "label": "N could not be read", "locator": { "text": "could not be read" }, "optional": true }
+      ],
+      "neverShown": ["\\bRun\\b", "identity hidden", "\\bscreened\\b", "AI calls", "AI cost", "\\bmock\\b", "rescreen", "reapply"]
+    },
+    {
+      "id": "job", "contract": ".agents/ux/job.md", "persona": "P1 Huy", "route": "/jobs/:id (confirmed)", "via": "demo job link",
+      "clickBudget": 3, "primary": "Send shortlist (n)",
+      "tier1": [
+        { "label": "Ranked list, top row", "locator": { "css": ".cvrow-main" } },
+        { "label": "Shortlist bar with Send shortlist", "locator": { "role": "button", "name": "^Send (updated )?shortlist" } },
+        { "label": "Progress line", "locator": { "text": "ready to review|still reading" }, "optional": true }
+      ],
+      "neverShown": ["AI cost", "AI calls?", "\\bref\\s+[0-9A-F]{6}\\b", "Inside each fit", "\\bscreened\\b", "screen again", "\\bband\\b", "\\bdecision\\b", "\\bpartly\\b"]
+    },
+    {
+      "id": "candidate", "contract": ".agents/ux/candidate.md", "persona": "P1 Huy", "route": "/jobs/:id (panel over the list)", "via": "open the top row",
+      "clickBudget": 2, "primary": "Add to shortlist", "cvPreview": true,
+      "tier1": [
+        { "label": "Name, fit and why", "locator": { "text": "Meets \\d+ of \\d+" } },
+        { "label": "Needs ... CV shows", "locator": { "text": "Needs .* CV shows|No line found|must-have" } },
+        { "label": "Add to shortlist / On the shortlist", "locator": { "role": "button", "name": "Add to (the )?shortlist|On the shortlist|off the shortlist" } }
+      ],
+      "neverShown": ["quick look", "\\bpartly\\b", "not_checked", "likely:", "\\bref\\s+[0-9A-F]{6}\\b", "criterion id"]
+    },
+    {
+      "id": "send", "contract": ".agents/ux/send.md", "persona": "P1 Huy", "route": "/jobs/:id (dialog)", "via": "Send shortlist (n) in the bar",
+      "clickBudget": 2, "primary": "Send to <name>",
+      "tier1": [
+        { "label": "Who gets it", "locator": { "css": "[role=dialog]" } },
+        { "label": "What she sees: no names or contact details", "locator": { "text": "No names, contact details" } },
+        { "label": "Send to <name>", "locator": { "role": "button", "name": "^Send to " } }
+      ],
+      "neverShown": ["Identity is not hidden yet", "Hide identity now", "identity hidden", "redaction", "mask level", "\\btoken\\b", "review route"]
+    },
+    {
+      "id": "sent", "contract": ".agents/ux/send.md", "persona": "P1 Huy", "route": "/jobs/:id (dialog, sent view)", "via": "Send to <name>",
+      "clickBudget": 2, "primary": "Done",
+      "tier1": [
+        { "label": "Sent to <name>", "locator": { "text": "Sent to " } },
+        { "label": "Link and password with Copy", "locator": { "role": "button", "name": "^Copy" } },
+        { "label": "Next: her answers show on Home", "locator": { "text": "answers show on Home" } }
+      ],
+      "neverShown": ["identity hidden", "redaction", "mask level", "\\btoken\\b", "review route"]
+    },
+    {
+      "id": "guest", "contract": ".agents/ux/guest.md", "persona": "P3 Olivia", "route": "/r/#code", "via": "guest link + password",
+      "clickBudget": 2, "primary": "Send answer", "noLeak": true,
+      "tier1": [
+        { "label": "Shortlist for <job> from <client>", "locator": { "text": "Shortlist for" } },
+        { "label": "Person 1 of N", "locator": { "text": "Person 1" } },
+        { "label": "Yes / Maybe / No", "locator": { "text": "^Yes$|^Maybe$|^No$" } }
+      ],
+      "neverShown": ["anonymous level", "\\bmasked\\b", "\\btoken\\b", "shortlist id", "\\bband\\b", "AI score", "\\bref\\s+[0-9A-F]{6}\\b"]
+    }
+  ]
+}
