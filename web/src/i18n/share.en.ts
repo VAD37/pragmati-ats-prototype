@@ -306,6 +306,7 @@ export const shareEn = {
   'lk.for': 'For {job}',
   'lk.showAll': 'Show all',
   'lk.toShortlists': 'Shortlists',
+  'lk.sentOn': 'sent {at}',
   'lk.endedOn': 'closed {at}',
   'lk.openedAgo': 'opened {ago}',
   'lk.ended': 'Closed',

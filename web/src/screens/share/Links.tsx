@@ -84,6 +84,7 @@ export default function Links() {
                         </span>
                         <span className="hint lk-facts">
                           <span className="num">{t('sh.answered', { a: r.decided, b: r.total })}</span>
+                          <span>{t('lk.sentOn', { at: day(r.sent_at) })}</span>
                           <span>{live ? t('sl.ends', { at: day(r.ends_at) }) : t('lk.endedOn', { at: day(r.taken_back_at || r.ends_at) })}</span>
                           <span>{r.opened_at ? t('lk.openedAgo', { ago: ago(r.opened_at) }) : t('lk.notOpened')}</span>
                           <span>{levelName(r.level)}</span>

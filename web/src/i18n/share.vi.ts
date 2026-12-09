@@ -299,6 +299,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'lk.for': 'Của {job}',
   'lk.showAll': 'Xem tất cả',
   'lk.toShortlists': 'Danh sách chọn',
+  'lk.sentOn': 'gửi {at}',
   'lk.endedOn': 'đóng {at}',
   'lk.openedAgo': 'đã mở {ago}',
   'lk.ended': 'Đã đóng',
