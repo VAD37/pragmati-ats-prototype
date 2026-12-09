@@ -41,7 +41,7 @@ export const en = {
   'bandHint.low': 'A must-have not found in the CV',
   'result.met': 'Met',
   'result.likely': 'Not stated, likely',
-  'result.partly': 'Short of the need',
+  'result.partly': 'Short',
   'result.not_found': 'Not found',
   'result.not_checked': 'Not checked',
   'stage.received': 'Received',

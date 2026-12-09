@@ -38,7 +38,7 @@ export const vi: Dict = {
   'band.low': 'Ít phù hợp',
   'bandHint.strong': 'Đạt mọi tiêu chí bắt buộc và từ một nửa tiêu chí cộng điểm trở lên',
   'bandHint.good': 'Đạt mọi tiêu chí bắt buộc, ít tiêu chí cộng điểm hơn',
-  'bandHint.partial': 'Thiếu một tiêu chí bắt buộc',
+  'bandHint.partial': 'Chưa đủ một tiêu chí bắt buộc',
   'bandHint.low': 'Có tiêu chí bắt buộc không thấy trong CV',
   'result.met': 'Đạt',
   'result.likely': 'Không ghi, có thể có',

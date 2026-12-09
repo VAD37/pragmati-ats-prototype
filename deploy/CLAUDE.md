@@ -18,6 +18,6 @@ CI (`.github/workflows/ci.yml`) moves the `live` branch to a `main` commit only 
 
     ssh home-pi5 "cd ~/pragmati-ats-prototype && (grep -q '^DEPLOY_BRANCH=' .env && sed -i 's/^DEPLOY_BRANCH=.*/DEPLOY_BRANCH=live/' .env || echo DEPLOY_BRANCH=live >> .env) && docker compose --env-file .env -f deploy/compose.yml -p pragmati up -d deployer"
 
-A dump of the node's database before a push that changes `db/schema.sql` (such a push rebuilds it): `ssh home-pi5 "docker compose -p pragmati exec -T db sh -c 'pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Fc'" > pragmati-$(date +%F).dump` (back in with `pg_restore --clean -d`; CI also runs the API tests against the whole stack before `live` moves).
+A dump of the node's database before a push that changes `db/schema.sql` or `db/seed/*` (such a push rebuilds it): `ssh home-pi5 "docker compose -p pragmati exec -T db sh -c 'pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Fc'" > pragmati-$(date +%F).dump` (back in with `pg_restore --clean -d`; CI also runs the API tests against the whole stack before `live` moves).
 
 Back: the same with `main`. A push to `main` reaches the site only after CI is green (CI takes about 5 minutes, 4 min 47 s on 5 Dec with the cache warm, down from 9 to 10; a docs-only push under 1 minute; the build on the node about 8 minutes).
