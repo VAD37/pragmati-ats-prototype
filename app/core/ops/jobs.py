@@ -124,7 +124,7 @@ def make_job(cur, facts: dict, body: dict) -> str:
     rule = _job_ref(cur)
     if ref and len(ref) > REF_MAX:
         raise _bad(f"{rule.get('label') or 'The reference'} is over {REF_MAX} characters. Shorten it.", "external_ref")
-    # The modules look first: one that asks about a missing reference (HCM) turns the refusal into a question, and
+    # The modules look first: one that asks about a missing reference turns the refusal into a question, and
     # "continue anyway" (confirmed: true) goes on. With no module asking, a required reference is refused.
     values, answered = _check(cur, facts, "job.make", {"external_ref": ref, "unit_id": str(unit_id), "made_from": made_from},
                               allowed=("pay_band", "external_ref"), confirmed=body.get("confirmed") is True)

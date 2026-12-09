@@ -33,8 +33,8 @@ What a module may define, each optional:
 
 Every module package declares who it is (app/modules/__init__.py finds it by these; nothing else registers it):
 
-    NAME = "hcm"                          the code, the same as the folder; the rows of `client_modules` name it
-    TITLE = "HCM"                         a short name for a page
+    NAME = "my_module"                   the code, the same as the folder; the rows of `client_modules` name it
+    TITLE = "My module"                   a short name for a page
     DESCRIPTION = "one plain line of what it does"
     LAST = {"event.name": "plain line"}   optional: events that show what the module last did, each with its line
 
