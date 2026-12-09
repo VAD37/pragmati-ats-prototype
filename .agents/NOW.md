@@ -13,7 +13,7 @@ Updated: 9 Dec 2026, 23:00. Written by the orchestrator at round end (GATES W3).
 Spec and plan live in the course repo assignments/07-final-showcase/ (requirements, plan, ask memo, unit economics, UX baseline, Q&A bank, deck outline, PII design note, persona reviews). Deck PDF + hosted prototype due by email Tue 15 Dec 23:59; showcase Sat 19 Dec.
 - Merged, each with an independent Opus review: #18 walk names what moved; #20 shared-core manifest derived from code + seed, CI-checked; #21 adversarial CV eval; #22 per-client AI off switch + demo faults; #24 masking/injection fixes (mask.v6); #25 per-client monthly AI budget; #26 Carbon demo reset + walk; #27 manifest hotfix after #22.
 - Shared core (script, merged): 63.4% equal-axis, 75.5% per unit; reviewer's honest range 60–80% by method.
-- #24 was judged on a held-out set the builder never saw (held in the orchestrator's scratchpad): injections held 1/15 → 5/15; leaks 14 = 14 (regex doesn't generalise; see course repo pii-masking-options.md). Never forward held-out cases to builders.
+- #24 was judged on a held-out set the builder never saw (kept outside the repos in ~/projects/pragmati-heldout/, reviewers only): injections held 1/15 → 5/15; leaks 14 = 14 (regex doesn't generalise; see course repo pii-masking-options.md). Never forward held-out cases to builders.
 
 ## Next round starts here
 1. PC back → node DB dump (`deploy/CLAUDE.md`) → name it in PR #23 (telemetry API + FDE Inspector drawer; reviewed MERGE-AFTER-SC3-DUMP; schema = event_keys rows only, rebuilds live) → merge → `DEMO_RESET_CMD=… demo-reset --live --expect-real --tenant both` → re-send guest links.
