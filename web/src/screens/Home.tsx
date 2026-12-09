@@ -10,6 +10,7 @@ import { Logo, unitsLine } from '../ui/brand';
 import { GlowGroup, Num as Count } from '../ui/motion';
 import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
+import { Icon } from '../ui/Icon';
 
 export function Home() {
   const me = useMe();
@@ -33,6 +34,7 @@ export function Home() {
           <p className="muted">{unitsLine(me.units)}</p>
         </div>
         <Link className="btn primary" to="/jobs/new">
+          <Icon name="plus" />
           {t('home.newJob')}
         </Link>
       </div>

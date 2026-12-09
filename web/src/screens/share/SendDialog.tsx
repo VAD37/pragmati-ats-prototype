@@ -8,6 +8,7 @@ import { Dialog, toast, when } from '../../ui/kit';
 import { copyText, levelHint, levelName, msg } from './words';
 import { EndPicker } from './EndPicker';
 import { HeldList } from './Held';
+import { Icon } from '../../ui/Icon';
 
 type Pick = { reviewer: Reviewer; level: string; step?: number; sent?: string };
 const firstName = (label: string) => label.split(' ')[0];
@@ -92,6 +93,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
             {t('common.cancel')}
           </button>
           <button className="btn primary" data-testid="send-confirm" onClick={go} disabled={busy || !picks?.length || !levels.length}>
+            <Icon name="send" />
             {busy ? t('send.sending') : !picks ? t('send.loading') : picks.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks.length)}
           </button>
         </>
@@ -195,6 +197,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
             </Link>
           )}
           <button className="btn primary" data-testid="sent-done" onClick={onClose}>
+            <Icon name="check" />
             {t('sent.done')}
           </button>
         </>
@@ -247,6 +250,7 @@ function Secret({ label, name, text, mono }: { label: string; name: string; text
         aria-label={t('sent.copyFor', { what: label.toLowerCase(), name })}
         onClick={async () => toast((await copyText(text)) ? t('sent.copied') : t('sent.copyFailed'))}
       >
+        <Icon name="link" />
         {t('sent.copy')}
       </button>
     </div>

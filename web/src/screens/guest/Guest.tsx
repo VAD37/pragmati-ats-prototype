@@ -9,6 +9,7 @@ import { Prefs } from '../../ui/prefs';
 import { Mark, RESULT_LABEL } from '../../ui/kit';
 import { yearsNeeded } from './years';
 import { levelHint, levelName, answerName, msg } from '../share/words';
+import { Icon } from '../../ui/Icon';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
 // the colour and the name come from what the guest routes send. It shows only what the link's level shows.
@@ -183,6 +184,7 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
             </p>
           )}
           <button className="btn primary g-big" data-testid="guest-open" disabled={busy || closed}>
+            <Icon name="eye" />
             {busy ? t('g.pw.opening') : t('g.pw.go')}
           </button>
         </form>
@@ -466,6 +468,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
             </p>
           )}
           <button type="button" data-testid="guest-send" className={`btn g-big${first ? ' primary' : ''}`} onClick={send} disabled={busy}>
+            <Icon name="send" />
             {busy ? t('g.sending') : t('g.send')}
           </button>
         </fieldset>

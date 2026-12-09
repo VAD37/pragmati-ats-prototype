@@ -10,6 +10,7 @@ import { CvReader } from './CvReader';
 import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
+import { Icon } from '../../ui/Icon';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
@@ -65,6 +66,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
         </div>
         {onShortlist && (
           <button data-testid="ql-shortlist" className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
+            <Icon name={row.shortlisted ? 'star-off' : 'star'} />
             {row.shortlisted ? t('sh.on') : t('sh.addMenu')}
           </button>
         )}
@@ -153,6 +155,7 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
       aria-label={label}
       onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
     >
+      <Icon name="files" />
       {done ? t('ct.copied') : t('ct.copy')}
     </button>
   );
@@ -183,7 +186,10 @@ function ContactPanel({ q, name, jobTitle, onSend }: { q: QuickLook | null; name
             <>
               <dt>{t('ct.email')}</dt>
               <dd className="row wrap" style={{ gap: 6 }}>
-                <a className="btn small primary" href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: givenName(name) })}</a>
+                <a className="btn small primary" href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>
+                  <Icon name="mail" />
+                  {t('ct.emailName', { name: givenName(name) })}
+                </a>
                 <span className="hint">{email}</span>
                 <CopyBtn text={email} label={t('ct.copyEmail')} />
               </dd>
@@ -205,6 +211,7 @@ function ContactPanel({ q, name, jobTitle, onSend }: { q: QuickLook | null; name
           {(email || phone) && `${t('ct.next', { name: givenName(name) })} `}
           {onSend && (
             <button className={mainOn === 'send' ? 'btn small primary' : 'linkbtn'} onClick={onSend}>
+              {mainOn === 'send' && <Icon name="send" />}
               {t('ct.send')}
             </button>
           )}

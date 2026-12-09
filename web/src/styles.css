@@ -735,7 +735,7 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 .sharebar.flash { animation: flash 400ms ease-out; }
 .cv-sl { height: 30px; }
 .cv-sl.on { background: var(--strong-soft); color: var(--strong-ink); border-color: var(--good-line); font-weight: 600; }
-.cv-sl.on::before { content: '\2713'; }
+.import-row { width: 100%; justify-content: flex-start; }
 
 .dialog:has(.send-body) { width: 640px; }
 .dialog:has(.wide-body) { width: 920px; }

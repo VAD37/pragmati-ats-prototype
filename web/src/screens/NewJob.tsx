@@ -11,6 +11,7 @@ import { t, tn } from '../i18n';
 import { unitLabel, unitTree } from '../ui/brand';
 import { GlowGroup } from '../ui/motion';
 import { JobSteps, markNew } from './job/steps';
+import { Icon } from '../ui/Icon';
 
 // DONE 66: "New job" offers the templates by name, a pasted text, or one of the client's outside references (when it has a list).
 // After "Create job" the user lands on the job's page. Every step says in one line what happens next.
@@ -387,6 +388,7 @@ export function NewJob() {
             {t('common.cancel')}
           </Link>
           <button className="btn primary" data-testid="create-job" disabled={busy}>
+            <Icon name="plus" />
             {busy ? t('nj.creating') : t('nj.create')}
           </button>
         </div>
