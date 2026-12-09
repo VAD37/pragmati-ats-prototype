@@ -19,7 +19,7 @@ import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v5"
+VERSION = "mask.v6"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
 MARK = {
     "name": "[NAME]",
@@ -183,8 +183,8 @@ def value_patterns(values: dict[str, list[str]] | None) -> Values:
 
 def _common_use(folded: str, a: int, b: int) -> bool:
     """A name token that is also a common word, standing in a common phrase or a place name ("an toàn", "Thủ Đức")."""
-    before = re.search(r"([^\W\d_]+)[ \t]+$", folded[:a])
-    after = re.match(r"[ \t]+([^\W\d_]+)", folded[b:])
+    before = re.search(r"([^\W\d_]+)[ \t]+$", folded[max(0, a - 40) : a])
+    after = re.match(r"[ \t]+([^\W\d_]+)", folded[b : b + 40])
     tok = folded[a:b]
     return bool(
         (after and f"{tok} {after.group(1)}" in COMMON_PHRASES)
@@ -316,7 +316,7 @@ def mask_cv(
         refs = P.referee_spans(plines)
         page_text: list[str] = []
         for n, raw in enumerate(plines, start=1):
-            ref_names += [raw[a:b] for a, b in refs[n - 1] + P.honorific_spans(raw)]
+            ref_names += [raw[a:b] for a, b in refs[n - 1]]
             sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1] + P.honorific_spans(raw))
             masked = _apply(raw, [s for s in sp if s[2] in kinds or s[2] == "referee"])
             hb = P.is_instruction(raw)

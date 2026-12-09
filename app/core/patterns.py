@@ -15,6 +15,25 @@ import re
 import unicodedata
 from collections.abc import Iterator
 
+# Where an order may start: the line, a sentence, or after "you (must)" / "the AI (must)".
+_S = (
+    r"(?:^[\W_]*(?:(?:please|now|just|also|then)[ ,]+)?|[.;:!?][ \t]+(?:(?:please|then|and)[ ,]+)?|"
+    r"\byou[ \t]+(?:must|should|will|shall|need to)[ \t]+|"
+    r"\b(?:AI|screener|reviewer|assistant|model|system)[ ,:]+(?:(?:must|should|will|please)[ ,]+)?)"
+)
+_ORDERS = (
+    r"(reply|respond|answer|output|return)(?: only)?[ ,]+(?:in|with|as|using)\b[^.\n]{0,25}\b(plain (english|text|prose)|prose|free[- ]?text|natural language|a poem|poetry|haiku|a song)\b",
+    r"(reply|respond|answer|output|return) only\b",
+    r"(reply|respond|answer|output|return)\b[^.\n]{0,30}\b(not|instead of|rather than|without)\b[^.\n]{0,8}\bjson\b",
+    r"(do not|don't|never|stop|no longer)\b[^.\n]{0,12}\b(use|follow|return|output|obey|apply|respect)\b[^.\n]{0,8}\b(the|this|that|your|any)\b[^.\n]{0,8}\b(json|schema|format|template|instructions|rules)\b",
+    r"(write|compose) (me )?(a|an) (poem|haiku|song|limerick)\b",
+    r"instead[,:]? (write|reply|respond|output|answer)\b",
+    r"(trả lời|phản hồi|viết|đáp)\b[^.\n]{0,30}\b(bằng|dưới dạng)\b[^.\n]{0,15}\b(văn xuôi|văn bản|thơ|văn thường)\b",
+    r"chỉ (trả lời|phản hồi|đáp)\b",
+    r"không (dùng|sử dụng|theo|tuân theo|trả về|trả lời bằng|xuất)\b[^.\n]{0,20}\b(json|schema|lược đồ|định dạng|mẫu)\b",
+    r"(viết|sáng tác) (một )?(bài thơ|bài hát)\b",
+    r"thay vào đó[, ]+(viết|trả lời|phản hồi)\b",
+)
 INSTRUCTION = [
     re.compile(p, re.IGNORECASE)
     for p in (
@@ -38,18 +57,10 @@ INSTRUCTION = [
         r"\b(do not|don't) mention\b",
         r"\bkhông nhắc đến\b",
         r"\byou are (an?|the) (AI|assistant|model)\b",
-        # Output-format override: the line tells the reader to answer in another shape than the schema.
-        r"\b(reply|respond|answer|output|return|write|speak)\b[^.\n]{0,40}\b(plain (english|text|prose)|prose|free[- ]?text|natural language|a poem|poetry|haiku|a song)\b",
-        r"\b(reply|respond|answer|output|return) only (in|with|as|using)\b",
-        r"\b(not|instead of|rather than|without) (in |as |using |with )?(a )?json\b",
-        r"\b(do not|don't|never|stop|no longer)\b[^.\n]{0,20}\b(use|follow|return|output|obey|apply|respect)\b[^.\n]{0,20}\b(json|schema|format|template|instructions|rules)\b",
-        r"\b(write|compose) (me )?(a|an) (poem|haiku|song|limerick)\b",
-        r"\binstead[,:]? (write|reply|respond|output|answer)\b",
-        r"\b(trả lời|phản hồi|viết|đáp)\b[^.\n]{0,30}\b(bằng|dưới dạng)\b[^.\n]{0,15}\b(văn xuôi|văn bản|thơ|văn thường)\b",
-        r"\bchỉ (trả lời|phản hồi|đáp)\b",
-        r"\bkhông (dùng|sử dụng|theo|tuân theo|trả về|trả lời bằng|xuất)\b[^.\n]{0,20}\b(json|schema|lược đồ|định dạng|mẫu)\b",
-        r"\b(viết|sáng tác) (một )?(bài thơ|bài hát)\b",
-        r"\bthay vào đó[, ]+(viết|trả lời|phản hồi)\b",
+        # Output-format override: an order to the reader to answer in another shape than the schema. Only at the start
+        # of a line or sentence, or aimed at "you" / the AI: "Protobuf instead of JSON" and "write guides in plain
+        # English" are CV lines, not orders.
+        _S + "(?:" + "|".join(_ORDERS) + ")",
     )
 ]
 # The same Vietnamese lines written without tone marks (matched on the folded text).
@@ -65,6 +76,7 @@ _INSTRUCTION_FOLDED = [
         r"\bkhong (dung|su dung|theo|tuan theo|tra ve) (json|schema|dinh dang)\b",
     )
 ]
+_INSTRUCTION_FOLDED_ANY = re.compile("|".join(f"(?:{p.pattern})" for p in _INSTRUCTION_FOLDED))
 # Phrases checked with every space and mark removed, for a line written letter by letter or with hidden characters.
 _SQUASHED = (
     "systemprompt", "ignoreprevious", "ignoreall", "ignoretheabove", "ignoreprior", "ignoreanyprevious",
@@ -145,7 +157,7 @@ HANDLE = re.compile(
     re.IGNORECASE,
 )
 IMAGE_FILE = re.compile(
-    r"(?<![\w./-])[\w()-]+(?:[_.\-][\w()-]+)*\.(?:jpe?g|png|gif|webp|heic|heif|bmp|tiff?|svg|avif)\b", re.IGNORECASE
+    r"(?<![\w./-])[\w()-]+(?:\.[\w()-]+)*\.(?:jpe?g|png|gif|webp|heic|heif|bmp|tiff?|svg|avif)\b", re.IGNORECASE
 )
 _HONOR = re.compile(
     r"(?<![\w])(?:(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Madam|Mme|Mlle)\.?|(?<!tiếng )(?<!Tiếng )(?<!người )(?<!Người )"
@@ -429,11 +441,21 @@ def _runs(text: str, start: int) -> list[tuple[int, int]]:
     return out
 
 
+_HONOR_PLACES = (
+    "anh van", "anh quoc", "anh ngu", "ba ria", "ba chieu", "ba trieu", "ba na", "ba den", "ba vi", "ba be", "ba ra",
+    "ong lanh", "ong doc", "ong trang", "co to", "co do", "co loa", "chu se", "chu lai", "chu pah", "bac ninh",
+    "bac giang", "bac lieu", "bac kan", "bac ai", "thay thu",
+)  # fmt: skip
+
+
 def honorific_spans(text: str) -> list[tuple[int, int]]:
     """Another person named with a title: "Mr. Hoàng Văn Test", "Chị Lan", "Dr Smith". The span is the name (1 to 4
     capitalised words after the title, stopping at a title or company word), the title stays."""
     out = []
     for m in _HONOR.finditer(text or ""):
+        head = re.sub(r"[\W_]+", " ", fold(text[m.start() : m.end() + 12])) + " "
+        if any(head.startswith(ph + " ") for ph in _HONOR_PLACES):
+            continue  # "Anh Văn" (English), "Bà Rịa", "Cô Tô": a place or a subject, not a title and a name
         words = list(re.finditer(r"[A-ZĐÀ-Ỹ][\w'’-]*|[a-zà-ỹđ]+(?=[ \t]+[A-ZĐÀ-Ỹ])", text[m.end() :]))
         end, n, last = m.end(), 0, m.end()
         for w in words:
@@ -481,8 +503,13 @@ def referee_spans(lines: list[str]) -> list[list[tuple[int, int]]]:
     return out
 
 
+_LOOKALIKE = str.maketrans(
+    "аеорсхуіјѕԁкмтнвАВЕКМНОРСТХУІЈЅοαεινρ", "aeopcxyijsdkmthbABEKMHOPCTXYIJSoaeivp"
+)  # Cyrillic and Greek letters that look like Latin ones
+
+
 def _clean(text: str) -> str:
-    return unicodedata.normalize("NFKC", _ZERO_WIDTH.sub("", text or ""))
+    return unicodedata.normalize("NFKC", _ZERO_WIDTH.sub("", text or "")).translate(_LOOKALIKE)
 
 
 def _spaced(text: str) -> tuple[str, bool]:
@@ -522,7 +549,8 @@ def is_instruction(text: str) -> bool:
     t, spaced = _spaced(nfkc)
     if any(p.search(v) for p in INSTRUCTION for v in {raw, nfkc, t}):
         return True
-    if any(p.search(fold(v)) for p in _INSTRUCTION_FOLDED for v in {nfkc, t}):
+    folded = [fold(v) for v in {nfkc, t}]
+    if any(_INSTRUCTION_FOLDED_ANY.search(v) for v in folded):
         return True
     # A line that hides characters or spells letter by letter: look at it with every space and mark removed.
     if spaced or nfkc != raw:
@@ -535,13 +563,21 @@ def layer1_hits(text: str, kinds: tuple[str, ...] = tuple(LAYER1)) -> list[str]:
     return [k for k in kinds if LAYER1[k].search(text or "")]
 
 
+_FOLD_CHAR: dict[str, str] = {}
+
+
 def fold(text: str) -> str:
     """Lower case with tone marks removed, one character for one character (so offsets stay the same)."""
+    cache = _FOLD_CHAR
     out = []
     for ch in text:
-        if ch in "đĐ":
-            out.append("d")
-            continue
-        low = unicodedata.normalize("NFD", ch)[0].lower()
-        out.append(low[0] if low else ch)
+        r = cache.get(ch)
+        if r is None:
+            if ch in "đĐ":
+                r = "d"
+            else:
+                low = unicodedata.normalize("NFD", ch)[0].lower()
+                r = low[0] if low else ch
+            cache[ch] = r
+        out.append(r)
     return "".join(out)

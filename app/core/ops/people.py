@@ -3,6 +3,7 @@
 Free text (a reason, a note) goes on add-only rows tied to the person, never into an event: the event holds its
 length only (d995f05:.agents/conflicts.md 1; events.md section 1).
 """
+
 from __future__ import annotations
 
 import psycopg
@@ -30,17 +31,32 @@ def decide(cur, facts: dict, app_id: str, body: dict) -> str:
         raise Refused(422, "reason_too_short", "The reason needs 20 characters or more. Add a few words.", "reason")
     if len(reason) > 2000:
         raise _bad("The reason is over 2,000 characters. Shorten it.", "reason")
-    cur.execute("select a.*, c.event_key from applications a join cvs c on c.id = a.cv_id where a.id = %s"
-                " for update of a", (uid(app_id),))
+    cur.execute(
+        "select a.*, c.event_key from applications a join cvs c on c.id = a.cv_id where a.id = %s for update of a",
+        (uid(app_id),),
+    )
     a = cur.fetchone()
     if not a:
         raise NOT_FOUND
     old = (a["person_band"] or a["band"]) if field == "band" else a["decision"]
-    cur.execute("""insert into decisions (client_id, application_id, job_id, cv_id, person_id, field, old, new, reason,
+    cur.execute(
+        """insert into decisions (client_id, application_id, job_id, cv_id, person_id, field, old, new, reason,
                                           by_kind, by_role, by_user)
                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'user', %s, %s) returning id""",
-                (facts["client_id"], a["id"], a["job_id"], a["cv_id"], a["person_id"], field, old, value, reason,
-                 facts["role"], facts["user_id"]))
+        (
+            facts["client_id"],
+            a["id"],
+            a["job_id"],
+            a["cv_id"],
+            a["person_id"],
+            field,
+            old,
+            value,
+            reason,
+            facts["role"],
+            facts["user_id"],
+        ),
+    )
     did = str(cur.fetchone()["id"])
     col = "person_band" if field == "band" else "decision"
     cur.execute(f"update applications set {col} = %s where id = %s", (value, a["id"]))
@@ -103,15 +119,22 @@ def type_name(cur, facts: dict, person_id: str, name: str) -> int:
     if not p:
         raise NOT_FOUND
     cur.execute("update persons set name = %s where id = %s", (name, p["id"]))
-    cur.execute("select c.id, c.run_id, i.no from cvs c left join run_items i on i.cv_id = c.id and i.run_id = c.run_id"
-                " where c.person_id = %s and c.state = 'failed' and c.fail_code = 'no_name_found'", (p["id"],))
+    cur.execute(
+        "select c.id, c.run_id, i.no from cvs c left join run_items i on i.cv_id = c.id and i.run_id = c.run_id"
+        " where c.person_id = %s and c.state = 'failed' and c.fail_code = 'no_name_found'",
+        (p["id"],),
+    )
     rows = cur.fetchall()
     cur.execute("select (extract(epoch from clock_timestamp()) * 1000)::bigint as t")
     t = cur.fetchone()["t"]
     for r in rows:
-        queue.add(cur, "mask", f"mask:{r['id']}:named:{t}",
-                  {"cv_id": str(r["id"]), **({"item_no": r["no"]} if r["no"] else {})},
-                  str(r["run_id"]) if r["run_id"] else None)
+        queue.add(
+            cur,
+            "mask",
+            f"mask:{r['id']}:named:{t}",
+            {"cv_id": str(r["id"]), **({"item_no": r["no"]} if r["no"] else {})},
+            str(r["run_id"]) if r["run_id"] else None,
+        )
     event(cur, "person.name_typed", {}, subject_key=str(p["event_key"]))
     return len(rows)
 
@@ -151,8 +174,12 @@ def _unit(cur, facts: dict, kind: str, unit_id: str | None) -> str | None:
 
 def _unit_refused(cur, e: Exception) -> Refused:
     word = words.any_unit(cur)
-    return _bad(f"Pick the {word} this belongs to." if "unit_required" in str(e)
-                else f"That {word} is not one of yours. Pick one from the list.", "unit_id")
+    return _bad(
+        f"Pick the {word} this belongs to."
+        if "unit_required" in str(e)
+        else f"That {word} is not one of yours. Pick one from the list.",
+        "unit_id",
+    )
 
 
 def add_note(cur, facts: dict, body: dict) -> str:
@@ -162,11 +189,23 @@ def add_note(cur, facts: dict, body: dict) -> str:
     t = _target(cur, kind, body.get("target_id"))
     try:
         cur.execute("savepoint n")
-        cur.execute("""insert into notes (client_id, unit_id, target_kind, person_id, cv_id, job_id, application_id,
+        cur.execute(
+            """insert into notes (client_id, unit_id, target_kind, person_id, cv_id, job_id, application_id,
                                           body, by_user, by_role)
                        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id, unit_id, job_id""",
-                    (facts["client_id"], _unit(cur, facts, kind, body.get("unit_id")), kind, t.get("person_id"),
-                     t.get("cv_id"), t.get("job_id"), t.get("application_id"), text, facts["user_id"], facts["role"]))
+            (
+                facts["client_id"],
+                _unit(cur, facts, kind, body.get("unit_id")),
+                kind,
+                t.get("person_id"),
+                t.get("cv_id"),
+                t.get("job_id"),
+                t.get("application_id"),
+                text,
+                facts["user_id"],
+                facts["role"],
+            ),
+        )
         n = cur.fetchone()
         cur.execute("release savepoint n")
     except psycopg.errors.CheckViolation as e:
@@ -180,8 +219,11 @@ def make_tag(cur, facts: dict, name: str) -> str:
     name = " ".join(str(name or "").split())
     if not name or len(name) > 60:
         raise _bad("Tag name is empty or over 60 characters.", "name")
-    cur.execute("insert into tags (client_id, name) values (%s, %s) on conflict (client_id, name) do update"
-                " set name = excluded.name returning id", (facts["client_id"], name))
+    cur.execute(
+        "insert into tags (client_id, name) values (%s, %s) on conflict (client_id, name) do update"
+        " set name = excluded.name returning id",
+        (facts["client_id"], name),
+    )
     return str(cur.fetchone()["id"])
 
 
@@ -191,8 +233,9 @@ def set_tags(cur, facts: dict, kind: str, target_id: str, tag_ids: list, unit_id
     unit = _unit(cur, facts, kind, unit_id)
     want = {uid(x) for x in tag_ids or []}
     col = {"job": "job_id", "application": "application_id", "cv": "cv_id", "person": "person_id"}[kind]
-    cur.execute(f"select id, tag_id::text, unit_id, job_id from tag_links where target_kind = %s and {col} = %s",
-                (kind, t[col]))
+    cur.execute(
+        f"select id, tag_id::text, unit_id, job_id from tag_links where target_kind = %s and {col} = %s", (kind, t[col])
+    )
     have = {r["tag_id"]: r for r in cur.fetchall()}
     for tag_id in want - set(have):
         cur.execute("select id from tags where id = %s", (tag_id,))
@@ -200,20 +243,41 @@ def set_tags(cur, facts: dict, kind: str, target_id: str, tag_ids: list, unit_id
             raise _bad("A tag is not in the list. Reload the page and try again.")
         try:
             cur.execute("savepoint t")
-            cur.execute("""insert into tag_links (client_id, unit_id, tag_id, target_kind, person_id, cv_id, job_id,
+            cur.execute(
+                """insert into tag_links (client_id, unit_id, tag_id, target_kind, person_id, cv_id, job_id,
                                                   application_id, by_user)
                            values (%s, %s, %s, %s, %s, %s, %s, %s, %s) returning unit_id, job_id""",
-                        (facts["client_id"], unit, tag_id, kind, t.get("person_id"), t.get("cv_id"),
-                         t.get("job_id"), t.get("application_id"), facts["user_id"]))
+                (
+                    facts["client_id"],
+                    unit,
+                    tag_id,
+                    kind,
+                    t.get("person_id"),
+                    t.get("cv_id"),
+                    t.get("job_id"),
+                    t.get("application_id"),
+                    facts["user_id"],
+                ),
+            )
             r = cur.fetchone()
             cur.execute("release savepoint t")
         except psycopg.errors.CheckViolation as e:
             cur.execute("rollback to savepoint t")
             raise _unit_refused(cur, e)
-        event(cur, "tag.set", {"target_kind": kind, "tag_id": tag_id, "on": True}, job_id=r["job_id"],
-              unit_id=r["unit_id"])
+        event(
+            cur,
+            "tag.set",
+            {"target_kind": kind, "tag_id": tag_id, "on": True},
+            job_id=r["job_id"],
+            unit_id=r["unit_id"],
+        )
     for tag_id in set(have) - want:
         r = have[tag_id]
         cur.execute("delete from tag_links where id = %s", (r["id"],))
-        event(cur, "tag.set", {"target_kind": kind, "tag_id": tag_id, "on": False}, job_id=r["job_id"],
-              unit_id=r["unit_id"])
+        event(
+            cur,
+            "tag.set",
+            {"target_kind": kind, "tag_id": tag_id, "on": False},
+            job_id=r["job_id"],
+            unit_id=r["unit_id"],
+        )

@@ -62,5 +62,11 @@ def spend(cur) -> dict:
     own = cur.fetchone()
     cur.execute("select coalesce(sum(cost_usd), 0) as outside from keep.ai_usage where client_id is null")
     outside = cur.fetchone()["outside"]
-    return {"calls": own["calls"], "reused": own["reused"], "refused": own["refused"], "failed": own["failed"],
-            "own_usd": float(own["own"]), "outside_product_usd": float(outside)}
+    return {
+        "calls": own["calls"],
+        "reused": own["reused"],
+        "refused": own["refused"],
+        "failed": own["failed"],
+        "own_usd": float(own["own"]),
+        "outside_product_usd": float(outside),
+    }
