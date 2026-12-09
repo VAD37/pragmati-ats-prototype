@@ -1,5 +1,5 @@
 {
-  "_doc": "Facts per demo-path screen, copied from the contracts in .agents/ux/. Read by screen-check.mjs. Locators: {role,name} (name is a regex source, case-insensitive), {text} (regex source) or {css}. optional=true: skipped when absent (a line that exists only in some states).",
+  "_doc": "Facts per demo-path screen, copied from the contracts in .agents/ux/. Read by screen-check.mjs. Locators: {role,name} (name is a regex source, case-insensitive), {text} (regex source) or {css}. optional=true: skipped when absent (a line that exists only in some states). primaryName/primaryMin/primaryMax set the U4 rule; the job page rule is by state (code). Click budgets live in .agents/ux/flow.md and tests/ux/paths.",
   "viewport": {
     "width": 1366,
     "height": 768
@@ -17,7 +17,6 @@
       "contract": ".agents/ux/sign-in.md",
       "persona": "P1 Huy",
       "route": "/sign-in",
-      "clickBudget": 1,
       "primary": "Open <client> (one card per client; the cards are one choice, so they count as one)",
       "primaryChoice": ".client-card",
       "tier1": [
@@ -56,7 +55,6 @@
       "persona": "P1 Huy",
       "route": "/",
       "via": "click the Silico card",
-      "clickBudget": 1,
       "primary": "New job",
       "tier1": [
         {
@@ -76,7 +74,8 @@
           "label": "Uploads in progress",
           "locator": {
             "text": "uploads? in progress"
-          }
+          },
+          "optional": true
         }
       ],
       "neverShown": [
@@ -98,7 +97,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/new",
       "via": "Home, New job",
-      "clickBudget": 4,
       "primary": "Create job",
       "tier1": [
         {
@@ -135,7 +133,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (draft)",
       "via": "New job, pick a saved job, Create job",
-      "clickBudget": 1,
       "primary": "Confirm criteria",
       "tier1": [
         {
@@ -174,7 +171,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id/upload",
       "via": "Confirm criteria",
-      "clickBudget": 3,
       "primary": "Upload N files",
       "tier1": [
         {
@@ -215,7 +211,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (progress line)",
       "via": "Import sample CVs",
-      "clickBudget": 0,
       "primary": "none of its own (0 or 1 primary is allowed here)",
       "primaryMax": 1,
       "tier1": [
@@ -258,8 +253,7 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (confirmed)",
       "via": "demo job link",
-      "clickBudget": 3,
-      "primary": "Send shortlist (n) or Send updated shortlist (n); none when nobody is shortlisted or the sent list is unchanged",
+      "primary": "Send shortlist (n) or Send updated shortlist (n) when someone is on the shortlist and the bar does not say Sent to; otherwise none",
       "tier1": [
         {
           "label": "Ranked list, top row",
@@ -291,9 +285,9 @@
         "screen again",
         "\\bband\\b",
         "\\bdecision\\b",
-        "\\bpartly\\b"
+        "\\bpartly\\b",
+        "(^|\\n)\\s*[½✓✗]\\s*(\\n|$)"
       ],
-      "primaryMin": 0,
       "primaryName": "^Send (updated )?shortlist"
     },
     {
@@ -302,7 +296,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (panel over the list)",
       "via": "open the top row",
-      "clickBudget": 2,
       "primary": "Add to shortlist",
       "cvPreview": true,
       "tier1": [
@@ -315,7 +308,7 @@
         {
           "label": "Needs ... CV shows",
           "locator": {
-            "text": "Needs .* CV shows|No line found|must-have"
+            "text": "CV shows|No line found"
           }
         },
         {
@@ -332,7 +325,11 @@
         "not_checked",
         "likely:",
         "\\bref\\s+[0-9A-F]{6}\\b",
-        "criterion id"
+        "criterion id",
+        "@[a-z0-9-]+\\.",
+        "\\+?\\d[\\d\\s().-]{7,}\\d",
+        "\\bmodel\\b",
+        "\\$\\d"
       ],
       "primaryName": "^Add to (the )?shortlist"
     },
@@ -342,7 +339,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (panel, person added)",
       "via": "Add to the shortlist in the panel",
-      "clickBudget": 2,
       "primary": "Email <given name>; the bar's Send shortlist must not be a second primary",
       "primaryName": "^Email ",
       "cvPreview": false,
@@ -384,13 +380,12 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (dialog)",
       "via": "Send shortlist (n) in the bar",
-      "clickBudget": 2,
       "primary": "Send to <name>",
       "tier1": [
         {
           "label": "Who gets it",
           "locator": {
-            "css": "[role=dialog]"
+            "text": "Engineering manager|Hartley|Morita"
           }
         },
         {
@@ -414,7 +409,9 @@
         "redaction",
         "mask level",
         "\\btoken\\b",
-        "review route"
+        "review route",
+        "\\bDelete\\b",
+        "\\bcode\\b"
       ],
       "primaryName": "^Send to "
     },
@@ -424,7 +421,6 @@
       "persona": "P1 Huy",
       "route": "/jobs/:id (dialog, sent view)",
       "via": "Send to <name>",
-      "clickBudget": 2,
       "primary": "Done",
       "tier1": [
         {
@@ -462,7 +458,6 @@
       "persona": "P3 Olivia",
       "route": "/r/#code",
       "via": "guest link + password",
-      "clickBudget": 2,
       "primary": "Send answer",
       "noLeak": true,
       "tier1": [
@@ -481,7 +476,7 @@
         {
           "label": "Yes / Maybe / No",
           "locator": {
-            "text": "^Yes$|^Maybe$|^No$"
+            "text": "^Maybe$"
           }
         }
       ],
@@ -492,7 +487,12 @@
         "shortlist id",
         "\\bband\\b",
         "AI score",
-        "\\bref\\s+[0-9A-F]{6}\\b"
+        "\\bref\\s+[0-9A-F]{6}\\b",
+        "\\b(strong|good|partial|low) fit\\b",
+        "linkedin|github\\.com",
+        "salary|\\bVND\\b|\\$\\d",
+        "\\bnotes?\\b",
+        "\\btags?\\b"
       ],
       "primaryName": "^Send answer"
     }

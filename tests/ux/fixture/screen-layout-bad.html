@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- screen-check self-test page built to fail U1, U4 and U7: a tier-1 item below the fold, a missing one, two primaries styled only by --act-fill (no class), faint 16 px text, a 2000 px wide bar. -->
+<html lang="en"><head><meta charset="utf-8"><title>Layout bad</title>
+<style>:root{--act-fill:#3b5bdb} body{font:16px sans-serif;margin:0;padding:16px} button{font:16px sans-serif} .cta{background:var(--act-fill);color:#fff;border:0;padding:8px 14px} .faint{color:#999}</style></head>
+<body>
+<h1>Tier one</h1>
+<button class="cta">Upload files</button>
+<button class="cta">Other thing</button>
+<p class="faint">Faint text at sixteen pixels</p>
+<div style="width:2000px;height:4px;background:#ccc"></div>
+<p id="far" style="margin-top:900px">Far tier-one item</p>
+</body></html>

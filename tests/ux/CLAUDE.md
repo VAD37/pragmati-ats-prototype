@@ -30,6 +30,7 @@ cd tests/ux
 node screen-check.mjs --base http://localhost:<port> --reset   # or pass --job <url> --guest <url> --password <pw>
 ```
 
+Safety: a base that is not localhost or 127.0.0.1 is refused unless `--live`; with `--live` only the read screens run (sign-in, home, new-job, job, candidate, guest) and the rest report UNREACHED unless `--write` is added too (it creates a job, imports CVs, shortlists a person and sends). `--reset` is local only. An error page ("did not load", "did not work", "Nothing found") is never measured: the screen is UNREACHED.
 Options: `--screen <id>...` (sign-in home new-job criteria upload progress job candidate candidate-added send sent guest), `--user u_si_recruiter` (picks the client card), `--out <dir>`, `--lang vi` (U1 and U6 become n/a: the contract words are English), `--reset` (runs demo-reset first and reads its links).
 It walks the demo path in one browser at 1366 by 768 (bundled Chromium, else system Chrome), saves one png per screen, prints one line per screen and gate, and writes screen-check.json. Exit 0 all PASS, 1 any FAIL, 2 a screen could not be reached. It creates one new job and imports sample CVs on the stack, and sends the demo shortlist once more.
 - U1: every non-optional tier-1 locator is visible and fully above 768 px; at most 3 listed.
