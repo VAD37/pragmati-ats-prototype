@@ -128,7 +128,7 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
 
 const CLS_INIT = `window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) { void e; }`;
 
-export const ERROR_PAGE = /did not load|did not work|went wrong|nothing found|page not found|404|try again\.|không tải được|không tìm thấy/i;
+export const ERROR_PAGE = /did not load|did not work|went wrong|nothing found|page not found|404|try again\.|không tải được|^không tìm thấy\.?$/im;
 /** A reach step is not done until the page is not an error page: throws when one is showing. @param {import('playwright').Page} page */
 export async function assertNotError(page) {
   const t = await page.evaluate(() => document.body.innerText);
@@ -234,6 +234,9 @@ export async function measure(spec, sc, page, shotPath, o) {
   }
   return rows;
 }
+
+/** One line of complaint when --lang is not `en` or `vi` (a typo would run the English checks on another language), else ''. @param {string} lang */
+export const langProblem = (lang) => (lang === 'en' || lang === 'vi' ? '' : `--lang must be en or vi, got "${lang}"`);
 
 /** @param {string} base */
 export const isLocal = (base) => { try { return /^(localhost|127\.0\.0\.1)$/.test(new URL(base).hostname); } catch { return false; } };
@@ -399,6 +402,8 @@ export function report(results) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const o = parseArgs(process.argv.slice(2));
   if (!o.base) { console.error('usage: node screen-check.mjs --base <url> [--user u] [--screen id...] [--out dir] [--lang vi] [--job url] [--guest url --password pw] [--reset] [--live [--write]]'); process.exit(2); }
+  const bad = langProblem(o.lang);
+  if (bad) { console.error(bad); process.exit(2); }
   const results = await run(o);
   const code = report(results);
   console.log(`\nshots and screen-check.json in ${o.out}`);

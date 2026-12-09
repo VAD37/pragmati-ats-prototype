@@ -7,7 +7,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
 
   'nav.shortlists': 'Danh sách chọn',
   'sl.allLinks': 'Tất cả liên kết',
-  'sl.title': 'Shortlist',
+  'sl.title': 'Danh sách chọn',
   'sl.sub': 'Mọi shortlist đang chờ, ở tất cả các vị trí: ai có trong đó, đã gửi cho ai, và còn gì chưa được trả lời.',
   'sl.none': 'Không có shortlist nào đang chờ.',
   'sl.noneLong': 'Hãy đưa người vào shortlist của một vị trí từ danh sách CV. Shortlist sẽ hiện ở đây khi có người.',
@@ -45,7 +45,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sh.title': 'Danh sách chọn',
   'sh.count.one': '{n} người trong danh sách chọn',
   'sh.count.other': '{n} người trong danh sách chọn',
-  'sh.empty': 'Chưa có ai trong shortlist. Bấm "Đưa vào shortlist" ở một CV trong danh sách bên dưới.',
+  'sh.empty': 'Chưa có ai trong shortlist. Bấm "Chọn" ở một CV trong danh sách bên dưới.',
   'sh.add': 'Chọn',
   'ct.none': 'Không tìm thấy thông tin liên hệ trong CV này. Hãy đọc CV.',
   'ct.noEmail': 'CV này không có email.',
