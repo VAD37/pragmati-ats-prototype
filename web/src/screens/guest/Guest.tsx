@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPage, type GuestPerson } from '../../api/share';
+import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPage, type GuestPerson, type GuestResult } from '../../api/share';
 import { guestPagePath } from '../../api/pageimg';
 import { PageImage } from '../../ui/PageImage';
 import { locale, t, tn } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
 import { Prefs } from '../../ui/prefs';
 import { Mark, RESULT_LABEL } from '../../ui/kit';
+import { yearsNeeded } from './years';
 import { levelHint, levelName, answerName, msg } from '../share/words';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
@@ -86,6 +87,11 @@ export default function Guest() {
   const accent = client?.accent || NEUTRAL.accent;
   return (
     <div className="branded guest" style={brandVars({ accent })}>
+      {list && list.people.some((p) => !p.answer) && (
+        <button type="button" className="g-skip" onClick={() => skipToAnswers(list)}>
+          {t('g.skip')}
+        </button>
+      )}
       <header className="g-head">
         <div className="g-brand">
           {client ? <Logo brand={client} name={client.name} size={40} /> : <span className="g-lock" aria-hidden="true">&#128274;</span>}
@@ -102,6 +108,15 @@ export default function Guest() {
       </main>
     </div>
   );
+}
+
+/** "Skip to the answers": move the focus to the first person with no answer. (An `#anchor` href would replace the link's code.) */
+function skipToAnswers(list: GuestList) {
+  const p = list.people.find((x) => !x.answer);
+  const el = p && document.getElementById(`g-ans-${p.token}`);
+  if (!el) return;
+  el.focus();
+  el.scrollIntoView({ block: 'start' });
 }
 
 function Password({ code, note, onOpen }: { code: string; note: Why | null; onOpen: () => Promise<boolean> }) {
@@ -196,10 +211,11 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
   return (
     <>
       <section className="g-top">
-        <h1>{list.job_title}</h1>
-        <p className="muted">
-          {list.client?.name && list.ends_at ? t('g.from', { who: list.client.name, date: day(list.ends_at) }) : list.ends_at ? t('g.ends', { at: day(list.ends_at) }) : ''}
-        </p>
+        <h1>
+          {[list.client?.name ? t('g.fromWho', { who: list.client.name }) : null, list.job_title, total > 0 ? tn('g.people', total) : null, list.ends_at ? t('g.by', { date: day(list.ends_at) }) : null]
+            .filter(Boolean)
+            .join(' · ')}
+        </h1>
         {total > 0 && (
           <div className="g-progress" role="status">
             <span className="bar" aria-hidden="true">
@@ -276,6 +292,40 @@ const guestAnswer = (v: string) => (v === 'hold' ? t('g.maybe') : answerName(v))
 const VALUES = ['yes', 'hold', 'no'] as const;
 const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
 
+const TOP = 3;
+/** The must-haves a card shows without a click (the years one first, then in the job's order); the rest opens with "Show more". */
+function splitEvidence(rs: GuestResult[]): [GuestResult[], GuestResult[]] {
+  const musts = rs.filter((r) => r.must).sort((a, b) => Number(b.kind === 'years') - Number(a.kind === 'years'));
+  const top = musts.slice(0, TOP);
+  return [top, rs.filter((r) => !top.includes(r))];
+}
+
+/** "Needs 16 years · CV shows 8.2": the number the job asks for (read from the must-have's own words) next to the years on the card. */
+function yearsLine(r: GuestResult, have: number | null): string | null {
+  const need = r.kind === 'years' ? yearsNeeded(r.text) : null;
+  return need && have != null ? t('g.need', { need, have: have.toLocaleString(locale(), { maximumFractionDigits: 1 }) }) : null;
+}
+
+function Evidence({ list, years }: { list: GuestResult[]; years: number | null }) {
+  return (
+    <ul className="ev">
+      {list.map((r, i) => (
+        <li key={i} className={`ev-item ${r.result}`}>
+          <Mark r={r.result} />
+          <div className="grow">
+            <div className="ev-c">
+              <span>{r.text}</span>
+              <span className="hint nowrap">{r.must ? t('ql.must') : t('ql.nice')}</span>
+            </div>
+            {yearsLine(r, years) && <div className="hint">{yearsLine(r, years)}</div>}
+            {r.quote ? <q className="ba-q">{r.quote}</q> : <div className="ev-none">{RESULT_LABEL[r.result]}</div>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: number; first: boolean; level: string; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
   const [more, setMore] = useState(false);
   const [detail, setDetail] = useState<GuestPerson | null>(null);
@@ -284,8 +334,9 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The evidence shows without a click, so each card reads its person at once.
   useEffect(() => {
-    if (!more || detail) return;
+    if (detail) return;
     guest.person(card.token).then(setDetail, (e) => {
       const w = whyOf(e);
       if (w !== 'other') lost(w);
@@ -295,7 +346,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
   // A page still being made is asked for again every 3 seconds, 20 times at most.
   const [polls, setPolls] = useState(0);
   useEffect(() => {
-    if (!detail || polls >= POLLS || !detail.pages.some((x) => x.state === 'pending')) return;
+    if (!more || !detail || polls >= POLLS || !detail.pages.some((x) => x.state === 'pending')) return;
     const id = setTimeout(() => {
       guest.person(card.token).then(
         (d) => (setDetail(d), setPolls((x) => x + 1)),
@@ -307,7 +358,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
       );
     }, 3000);
     return () => clearTimeout(id);
-  }, [detail, polls, card.token, lost]);
+  }, [more, detail, polls, card.token, lost]);
 
   const send = async () => {
     if (!v) return setError(t('g.pick'));
@@ -328,8 +379,9 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
   };
 
   // The server decides what a level shows: its label when it sends one (masked level), else "Person n"; employer and town when it sends them.
+  const [top, rest] = detail ? splitEvidence(detail.results) : [[], []];
   const name = card.label || t('g.person', { n });
-  const sub = [card.title, card.years != null ? tn('cv.years', card.years) : null, card.employer, card.place].filter(Boolean).join(', ');
+  const sub = [card.title || t('g.noRole'), card.years != null ? tn('cv.years', card.years) : null, card.employer, card.place].filter(Boolean).join(', ');
   return (
     <li id={`g-p-${card.token}`} className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
       <div className="g-p-head">
@@ -341,6 +393,12 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
           {sub && <p className="muted">{sub}</p>}
         </div>
       </div>
+      {detail && detail.results.length > 0 && (
+        <>
+          <h3 className="g-ev-h">{t('g.checks')}</h3>
+          <Evidence list={top} years={detail.years} />
+        </>
+      )}
       <button className="linkbtn g-more" aria-expanded={more} onClick={() => setMore(!more)}>
         {more ? t('g.less') : t('g.more')}
       </button>
@@ -351,25 +409,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
           ) : (
             <>
               {detail.pages.length > 0 && <CvPages token={card.token} pages={detail.pages} level={level} gaveUp={polls >= POLLS} again={() => setPolls(0)} />}
-              {detail.results.length > 0 && (
-                <>
-                  <h3>{t('g.checks')}</h3>
-                  <ul className="ev">
-                    {detail.results.map((r, i) => (
-                      <li key={i} className={`ev-item ${r.result}`}>
-                        <Mark r={r.result} />
-                        <div className="grow">
-                          <div className="ev-c">
-                            <span>{r.text}</span>
-                            <span className="hint nowrap">{r.must ? t('ql.must') : t('ql.nice')}</span>
-                          </div>
-                          {r.quote ? <q className="ba-q">{r.quote}</q> : <div className="ev-none">{RESULT_LABEL[r.result]}</div>}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              {rest.length > 0 && <Evidence list={rest} years={detail.years} />}
               {detail.body?.kind === 'short' && detail.body.roles.length > 0 && (
                 <>
                   <h3>{t('g.work')}</h3>
@@ -406,7 +446,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
           {card.answer.comment && <p>{card.answer.comment}</p>}
         </div>
       ) : (
-        <fieldset className="g-answer">
+        <fieldset className="g-answer" id={`g-ans-${card.token}`} tabIndex={-1}>
           <legend>{t('g.q')}</legend>
           <div className="g-choices" role="radiogroup" aria-label={t('g.q')}>
             {VALUES.map((x) => (
