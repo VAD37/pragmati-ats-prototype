@@ -12,7 +12,7 @@ export const shareEn = {
   'sl.people.other': '{n} people',
   'sl.waiting.one': '{n} still unanswered',
   'sl.waiting.other': '{n} still unanswered',
-  'sl.allIn': 'All answered',
+  'sl.allIn': 'Nothing is waiting',
   'sl.notSent': 'Not sent yet.',
   'sl.sentTo': 'Sent to',
   'sl.answerWaiting': 'Waiting',

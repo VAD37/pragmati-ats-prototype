@@ -27,7 +27,7 @@
 - Some refused → the toast says "38 uploaded and being read, 2 could not be taken: see which" and the progress line keeps that count.
 
 ## States
-- Sending: per-file state only if it takes over 3 s. Busy server: "Server busy. Nothing was lost. Try again.". Empty: drop area only.
+- Sending: per-file state only if it takes over 3 s. Busy server: "Server busy. Nothing was lost; your files are still here. Try again." Hint under the buttons: "Keep this page open until the files are sent." while files are being sent, else "Reading goes on if you leave." Empty: drop area only.
 
 ## Words
 - Use: "upload", "uploaded", "being read", "could not be taken". Banned: "received" (as in progress.md), "run", "batch closed", "ingest", "consent basis".

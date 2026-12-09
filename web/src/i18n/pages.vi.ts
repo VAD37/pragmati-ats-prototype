@@ -32,6 +32,7 @@ export const pagesVi: Record<keyof typeof pagesEn, string> = {
   'up.closeAgain': 'Thử lại để hoàn tất',
   'up.cancel': 'Hủy',
   'up.chooseFirst': 'Chọn file trước.',
+  'up.stay': 'Giữ trang này mở đến khi gửi xong file.',
   'up.after': 'Rời trang thì việc đọc vẫn tiếp tục.',
   'up.send': 'Tải lên',
   'up.send.one': 'Tải lên {n} file',

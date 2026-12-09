@@ -15,14 +15,14 @@ export function readingCounts(run: Run) {
 }
 
 /** Before the server has a count: the number the recruiter just sent ("Reading 12 CVs…"), else the plain starting line. */
-export function ReadingStart({ n }: { n?: number }) {
+export function ReadingStart({ n, leave }: { n?: number; leave?: boolean }) {
   return (
     <div className="readline" role="status">
       <p className="readline-text">{n ? tn('up.reading', n) : t('read.starting')}</p>
       <div className="readbar" aria-hidden="true">
         <span className="ok" style={{ width: '0%' }} />
       </div>
-      <p className="hint">{t('read.leave')}</p>
+      {leave && <p className="hint">{t('read.leave')}</p>}
     </div>
   );
 }
@@ -32,7 +32,7 @@ export function ReadingLine({ run, problems, expect, leave }: { run: Run; proble
   const { total, ready, failed, still } = readingCounts(run);
   // The server counts files only once reading has begun: until then total is 0. Never show "0 of 0".
   if (run.status === 'running' && total === 0) {
-    return <ReadingStart n={expect} />;
+    return <ReadingStart n={expect} leave={leave} />;
   }
   const pct = total ? (ready / total) * 100 : 0;
   const bad = total ? (failed / total) * 100 : 0;

@@ -14,7 +14,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sl.people.other': '{n} người',
   'sl.waiting.one': 'Còn {n} chưa trả lời',
   'sl.waiting.other': 'Còn {n} chưa trả lời',
-  'sl.allIn': 'Đã trả lời hết',
+  'sl.allIn': 'Không còn gì đang chờ',
   'sl.notSent': 'Chưa gửi.',
   'sl.sentTo': 'Đã gửi cho',
   'sl.answerWaiting': 'Đang chờ',

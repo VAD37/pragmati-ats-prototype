@@ -217,7 +217,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
               <div className="secret-h">
                 <b>{r.pick.reviewer.label}</b> <span className="hint">{levelName(r.link.level)}</span>
               </div>
-              <p className="hint">{levelSees(r.link.level, firstName(r.pick.reviewer.label))}</p>
+              <p className="hint">{levelSees(r.link.level, givenName(r.pick.reviewer.label.split(',')[0] ?? ''))}</p>
               <Secret label={t('sent.link')} name={r.pick.reviewer.label} text={r.link.url} />
               <Secret label={t('sent.password')} name={r.pick.reviewer.label} text={r.link.password} mono />
               <p className="hint">

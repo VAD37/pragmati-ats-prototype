@@ -33,6 +33,7 @@ export const pagesEn = {
   'up.cancel': 'Cancel',
   'up.send': 'Upload',
   'up.chooseFirst': 'Choose files first.',
+  'up.stay': 'Keep this page open until the files are sent.',
   'up.after': 'Reading goes on if you leave.',
   'up.send.one': 'Upload {n} file',
   'up.send.other': 'Upload {n} files',

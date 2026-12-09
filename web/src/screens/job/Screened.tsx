@@ -151,7 +151,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       )}
       {job.status === 'confirmed' && <ShareBar job={job} openSend={sendReq} quiet={!!selected} />}
 
-      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} /></div> : null}
+      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} leave /></div> : null}
       {liveRun && (
         <div className="liverun">
           <ReadingLine run={liveRun} expect={expect} leave problems={{ to: `/runs/${liveRun.id}` }} />
