@@ -2,16 +2,19 @@
 // Worktree + pull request flow. No dependencies. Usage: node scripts/wt.mjs <command> ... (see USAGE).
 // Never prunes docker, never kills by pattern, never skips the hook, never force-pushes.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const USAGE = `node scripts/wt.mjs <command>
   new <name>          worktree ../pragmati-wt-<name> on branch <name> from origin/main, installs deps
   sync <name>         merge origin/main into the branch (refuses a dirty tree)
-  stack <name> <port> compose project pragmati-<name>, proxy on 127.0.0.1:<port>, mock AI
+  stack <name> <port> [--real]  compose project pragmati-<name>, proxy on 127.0.0.1:<port>, mock AI (--real: real AI, see below)
   pr <name> [--title t] [--body-file f]   push and open the pull request against main
   done <name>         after the merge: stack down, worktree and branch removed (refuses if not merged)
+  (--real reads ANTHROPIC_API_KEY, POSTGRES_PASSWORD, AI_BUDGET_USD, AI_BUDGET_WARN_USD from the main clone's .env and
+   keeps random DB_PASS_APP/JOBS/AI in <worktree>/.agents/local/real-<name>.env (mode 600). Values are never printed.)
   list                worktrees, branch, ahead/behind origin/main, PR and CI, stack`;
 
 /** @param {string} cmd @param {string[]} args @param {string} [cwd] */
@@ -102,11 +105,45 @@ function makeContext(p) {
   return ctx;
 }
 
-/** @param {string} name @param {string} port */
-async function cmdStack(name, port) {
+/** Values for a real-AI stack, for the compose child's environment only. Never printed, logged or put in an error. */
+/** @param {string} name @param {string} p @returns {Record<string, string>} */
+function realEnv(name, p) {
+  const envFile = join(main, '.env');
+  if (!existsSync(envFile)) die(`--real needs ${envFile} (ANTHROPIC_API_KEY, POSTGRES_PASSWORD); not found`);
+  /** @type {Record<string, string>} */
+  const mine = {};
+  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    if (m && m[1]) mine[m[1]] = (m[2] ?? '').replace(/^(['"])(.*)\1$/, '$2');
+  }
+  const key = mine.ANTHROPIC_API_KEY ?? '', dbPass = mine.POSTGRES_PASSWORD ?? '';
+  if (!key) die(`--real refused: ANTHROPIC_API_KEY is missing or empty in ${envFile}`);
+  if (!dbPass) die(`--real refused: POSTGRES_PASSWORD is missing or empty in ${envFile}`);
+  const saved = join(p, '.agents', 'local', `real-${name}.env`);
+  /** @type {Record<string, string>} */
+  const pass = {};
+  if (existsSync(saved)) for (const line of readFileSync(saved, 'utf8').split('\n')) { const i = line.indexOf('='); if (i > 0) pass[line.slice(0, i)] = line.slice(i + 1); }
+  const names = ['DB_PASS_APP', 'DB_PASS_JOBS', 'DB_PASS_AI'];
+  if (names.some((k) => !pass[k])) {
+    for (const k of names) pass[k] = randomBytes(18).toString('hex');
+    mkdirSync(dirname(saved), { recursive: true });
+    writeFileSync(saved, names.map((k) => `${k}=${pass[k]}`).join('\n') + '\n', { mode: 0o600 });
+    chmodSync(saved, 0o600);
+  }
+  /** @type {Record<string, string>} */
+  const env = { AI_MODE: 'real', ANTHROPIC_API_KEY: key, POSTGRES_PASSWORD: dbPass };
+  for (const k of ['AI_BUDGET_USD', 'AI_BUDGET_WARN_USD']) if (mine[k]) env[k] = String(mine[k]);
+  for (const k of names) env[k] = String(pass[k]);
+  if (dbPass.startsWith('local-only') || names.some((k) => env[k] === dbPass)) die('--real refused: POSTGRES_PASSWORD in the main .env is a local-only default or equals another password');
+  return env;
+}
+
+/** @param {string} name @param {string} port @param {boolean} real */
+async function cmdStack(name, port, real) {
   const p = needTree(name);
   ownStackOnly(name, p);
   if (!/^\d+$/.test(port ?? '')) die('port must be a number', 2);
+  const env = real ? realEnv(name, p) : { AI_MODE: 'mock' };
   const ctx = makeContext(p);
   const app = `pragmati-app:${name}`, proxy = `pragmati-proxy:${name}`;
   // Own image tags: the root compose.yml names one shared tag, which two stacks would overwrite.
@@ -127,9 +164,9 @@ ${['init', 'jobs', 'ai', 'mocks'].map(svc).join('')}  proxy:
 `;
   const file = join(p, '.agents', 'local', `stack-${name}.yml`);
   writeFileSync(file, override);
-  run('docker', ['compose', '-p', project(name), '-f', 'compose.yml', '-f', file, 'up', '--build', '-d'], p, { AI_MODE: 'mock' });
+  run('docker', ['compose', '-p', project(name), '-f', 'compose.yml', '-f', file, 'up', '--build', '-d'], p, env);
   for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok) { console.log(`up: http://127.0.0.1:${port}`); return; } } catch { /* not yet */ }
+    try { if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok) { console.log(`up: http://127.0.0.1:${port} (AI ${real ? 'real' : 'mock'})`); return; } } catch { /* not yet */ }
     await new Promise((r) => setTimeout(r, 3000));
   }
   die(`no /api/health answer on ${port} after 180 s; docker compose -p ${project(name)} logs`);
@@ -203,7 +240,7 @@ const a = ['new', 'sync', 'stack', 'pr', 'done'].includes(String(cmd)) ? needNam
 switch (cmd) {
   case 'new': cmdNew(a); break;
   case 'sync': cmdSync(a); break;
-  case 'stack': await cmdStack(a, b); break;
+  case 'stack': await cmdStack(a, b, rest.includes('--real')); break;
   case 'pr': cmdPr(a, [b, ...rest]); break;
   case 'done': cmdDone(a); break;
   case 'list': cmdList(); break;
