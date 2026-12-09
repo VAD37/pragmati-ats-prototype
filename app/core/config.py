@@ -1,4 +1,5 @@
 """Settings from the environment. Each part gets only the names it needs (compose.yml)."""
+
 import os
 from pathlib import Path
 
@@ -34,6 +35,11 @@ def dsn(user: str, password: str, app_name: str) -> str:
     from psycopg.conninfo import make_conninfo
 
     return make_conninfo(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=user, password=password,
-        application_name=app_name, connect_timeout=5,
+        host=DB_HOST,
+        port=DB_PORT,
+        dbname=DB_NAME,
+        user=user,
+        password=password,
+        application_name=app_name,
+        connect_timeout=5,
     )
