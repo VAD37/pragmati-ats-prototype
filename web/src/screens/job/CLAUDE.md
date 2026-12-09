@@ -3,7 +3,8 @@
 The parts of one job page.
 
 - `CriteriaReview.tsx`: the drafted criteria; edit, move between must-have and nice-to-have, confirm.
-- `Screened.tsx`: the screened list. Band strip that is also the filter, filters, list of CV rows, live-run strip.
+- `Screened.tsx`: the ranked list (one why-line per row from `why.ts`), band strip that is also the filter, one "Filter" and one "Job criteria" button, live-run strip.
+- `why.ts`: `whyLine(row, crit)`, the plain "Meets 5 of 6 must-haves. Short: ..." line.
 - `JobHead.tsx`: the job's title (editable) and meta line, and `JobText`, the full description (editable); refusals show beside the field.
 - `QuickLook.tsx`: the side panel for one CV. Summary tab (criteria with the quoted line, pages read, sources, other jobs) and "Read the CV" tab.
 - `CvReader.tsx`: the CV's read text, page by page, quoted lines marked. No download.

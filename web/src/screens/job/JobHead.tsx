@@ -17,15 +17,12 @@ const DESC_MAX = 20000; // the job text cap (api.md, text_too_long)
 /** The job text: `description`, or `text` until the server sends it under one name. */
 export const descOf = (j: Job) => j.description ?? j.text ?? null;
 
-export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: (j: Job) => void; children?: ReactNode; sub?: ReactNode }) {
+export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; onChange: (j: Job) => void; children?: ReactNode; sub?: ReactNode; hideTags?: boolean }) {
   const me = useMe();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(job.title);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [tagging, setTagging] = useState(false);
-  const [noting, setNoting] = useState(false);
-
   const save = async () => {
     const v = title.trim();
     if (!v) return setErr(t('job.titleEmpty'));
@@ -88,6 +85,19 @@ export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: 
           {job.place ? `, ${job.place}` : ''}
           {sub}
         </p>
+        {!hideTags && <JobTags job={job} onChange={onChange} />}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Tags and notes of a job, with their dialogs. Under the meta line on the draft page; behind "Job criteria" on the list. */
+export function JobTags({ job, onChange }: { job: Job; onChange: (j: Job) => void }) {
+  const [tagging, setTagging] = useState(false);
+  const [noting, setNoting] = useState(false);
+  return (
+    <>
         <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
           {job.tags.map((x) => (
             <span key={x.id} className="chip on">
@@ -117,9 +127,7 @@ export function JobHead({ job, onChange, children, sub }: { job: Job; onChange: 
           />
         )}
         {noting && <NotesDialog kind="job" id={job.id} name={job.title} unitId={job.unit.id} onClose={() => setNoting(false)} onChanged={(n) => onChange({ ...job, note_count: n })} />}
-      </div>
-      {children}
-    </div>
+    </>
   );
 }
 
