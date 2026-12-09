@@ -27,7 +27,7 @@ Files: `web/src/screens/job/Screened.tsx`, `job/JobHead.tsx`, `share/ShareBar.ts
 - "AI cost added $0.00", AI call counts, the ½ / ✓ / ✗ icon strings without words, "ref B6B178", sort-rule hint ("Inside each fit: more nice-to-haves met first…").
 
 ## After each action
-- Fit filter → list and count change in under 1 s, "Showing 3 strong fits. Show all". Shortlist from a row → toast "Khoa is on the shortlist (2). Contact details are in his panel." Send → [send.md](send.md).
+- Fit filter → list and count change in under 1 s, "Showing 3 strong fits. Show all". Shortlist from a row → toast "Khoa is on the shortlist" Send → [send.md](send.md).
 
 ## States
 - Loading: 8 grey rows. Empty (no CVs): steps strip + "Next: upload CVs" + one primary "Upload CVs" (exists, keep). No match for filters: "No CVs match. Clear the filters." Error: "The list did not load. Try again."

@@ -181,7 +181,7 @@ export function Upload() {
           )}
           {busy && readingN > 0 && !error && (
             <p className="readline-text" role="status">
-              {tn('up.reading', readingN)} {t('up.readingNext')}
+              {tn('up.reading', readingN)}
             </p>
           )}
           {error && (

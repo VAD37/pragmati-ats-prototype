@@ -129,9 +129,6 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
             return <Evidence key={r.criterion_id} c={c} r={r} />;
           })}
         </ul>
-        <p className="hint" style={{ marginTop: 6 }}>
-          {t('ql.quotesNote')}
-        </p>
 
         {ql.error ? (
           <Failed error={ql.error} retry={ql.reload} />

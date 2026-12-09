@@ -228,7 +228,6 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
             </div>
           ),
         )}
-        {made.length > 0 && <p className="hint">{t('sent.msgs')}</p>}
         {made.length > 0 && (
           <p role="status">
             <b>{t('sent.next', { who: made.length === 1 ? t('sent.nextWho', { name: firstName(made[0].pick.reviewer.label) }) : t('sent.nextThey') })}</b>

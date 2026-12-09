@@ -82,9 +82,6 @@ export function SignIn() {
             </GlowGroup>
           )}
         </Show>
-        <p className="hint" style={{ marginTop: 24 }}>
-          {t('signin.foot')}
-        </p>
       </div>
     </div>
   );

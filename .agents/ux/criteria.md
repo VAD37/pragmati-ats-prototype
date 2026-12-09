@@ -4,7 +4,7 @@
 - **Came to:** make sure the AI will judge CVs on what the client really asked for.
 
 ## Tier 1 (≤3)
-1. "Check these 9 lines, then confirm." with "No CV is checked before you confirm." (exists; where the lines came from is a tooltip)
+1. "Check these 9 lines, then confirm." with "Reading starts after you confirm." (exists; where the lines came from is a tooltip)
 2. Must-haves, each with its kind and its number where there is one ("Years · 4").
 3. Primary **"Confirm criteria"**.
 
@@ -21,10 +21,10 @@
 - Criterion ids, kinds as code ("years", "skill" in lower case), "drafted by model …".
 
 ## After each action
-- Edit a line → saved quietly, "Saved" beside it. Confirm → toast "Criteria confirmed. Next: upload CVs." and the upload screen.
+- Edit a line → saved quietly, "Saved" beside it. Confirm → toast "Criteria confirmed" and the upload screen (the screen is the next step, so the toast does not repeat it).
 
 ## States
-- Drafting: "The AI is drafting the criteria from the job text, about 10 seconds." Failed draft: "The AI could not draft criteria. Write them here." Error on confirm: inline, criteria kept.
+- Drafting: "The AI is drafting the criteria from the job text, about 10 seconds." Failed draft: "The AI could not draft criteria." + "Write them below, then confirm." Error on confirm: inline, criteria kept.
 
 ## Words
 - Use: "must-have", "nice-to-have", "years". Banned: "rubric", "weights", "criteria state", "draft v3".

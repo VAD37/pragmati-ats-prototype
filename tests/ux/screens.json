@@ -35,7 +35,7 @@
           }
         },
         {
-          "label": "Pilot sign-in line",
+          "label": "Pragmati pilot mark",
           "locator": {
             "text": "pilot"
           },
