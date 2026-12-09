@@ -11,10 +11,9 @@ Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 
 6. `screen-check.mjs` and the demo walks are not in CI; dark mode, the keyboard path and the four states are unchecked (PR #7).
 7. Guest page images cannot be scanned as text; the test only asserts "a PNG or refused" (PR #11). `step12` compares only the email with the CV text; `step14` restores `level_hides` on every run.
 8. No web unit-test runner: `givenName`, `yearsNeeded`, `whyLine` are checked by hand. Seed data shows English on Vietnamese screens.
-
-9. Story run (GATES C6) not run since #14 changed its locators (`tests/story/s02, s03, s09, s12 to s15`); it needs its own reset stack.
+9. Story tests (`tests/story/`, GATES C6) not run since the wording and theme changes; `s13`, `s15`, `s18` locators were edited blind; needs its own reset stack.
 10. Gate U11 fails on a client with no import source (Northwind); it runs on Silico only today.
-11. No gate for the text budgets in `.agents/ux/design.md` (T1 to T7); navigation, long error text on shortlists and links, and the admin screens were not cut. The Vietnamese text has had no native reader.
+11. No gate for the text budgets in `.agents/ux/design.md` (T1 to T7); navigation, long error text on shortlists and links, and the admin screens were not cut. Native-sounding Vietnamese pass done for the demo path only (#15); admin, aicalls and names files not reviewed for wording, in English or Vietnamese.
 12. Guest page: a cold reader did not name the send-answer step (persona quiz on #14); unchecked whether the button shows before an answer is picked.
 13. `demo-6` alone after a demo reset does not finish (it needs `demo-5` first): run the walks as one `walk.mjs paths/demo-*.json` call.
 
@@ -42,13 +41,20 @@ Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 
 32. Guest body scan and contrast/px page-eval script for U7 are not yet scripts (GATES U7).
 33. Health row 6 `ts.as-casts` counts the English word "as" inside a string (two builders hit it, 9 Dec).
 34. `tests/ux`: the bundled Chromium is missing; builders used system Chrome (`channel: 'chrome'`). Pin or install it.
+35. Recruiter app does not fit a phone: at 390 px the side rail does not collapse (same before Celadon). Fixed on branch `overhaul`, not on main.
+36. Import button count can promise more than one click imports (seen: "50 ready", 10 imported). Server side.
+37. Two candidates with the same "6 of 7 must-haves" show "Partial fit" and "Low fit"; a cold reader could not tell why. Show the rule or the deciding reason.
+38. Per-file run page counts "Already in your library" files under "Could not be read".
+39. Progress screen shows "No CVs match these filters." while 0 CVs are ready.
+40. Guest page: after Yes / Maybe / No nothing says the answer was saved (fixed on `overhaul`: "Send answer" then "Sent: Yes").
+41. Walk console error (1 per run) and the check-4 pointer shift (0.012 to 0.013) still appear on main; branch `ptr` is on it.
+42. Celadon follow-ups: dead CSS (`.topbar`, `.bell-n:has(+ .bell-n)`); class names `glow`, `stagger`, `sb-sent` with no rules; "Choose files" label lost its icon; `ShareBar` passes only the latest link per reviewer to the "Sent to" line (confirm intended).
 
 ## Closed old INBOX items (default taken)
 - IN1 1,000-CV run on live: stays a local result; the demo says so.
-- IN2 Stray `D:\sc.out`: left; the owner deletes it.
+- IN2 Stray `D:\sc.out`: left; the owner deletes it. IN7 Docker networks: not recreated by agents.
 - IN3 Story recording: saved under `.agents/local/stories/`.
 - IN4 Real AI on live: on since 9 Dec (owner). Live and the demo stack run `claude-haiku-5-5`; tests keep the mock.
 - IN5 Week 3 page `.agents/docs/delivery/site/index.html`: stays local, unpublished.
 - IN6 Employer names reach the AI (not a leak, stated as fact); `ui_trigger` and collision-block event shown as missing; bench and payroll simulators out.
-- IN7 Docker networks: not recreated by agents.
 - IN8 Round 007: live with the mock AI, local Haiku stack as fallback, pitch Silico shared vs private pools.

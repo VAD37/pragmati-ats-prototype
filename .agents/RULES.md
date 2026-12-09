@@ -31,6 +31,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 - A branch older than `origin/main` runs `node scripts/wt.mjs sync <name>` before its PR (a branch cut before a fix cannot commit until it has it).
 - A stack from a worktree: `node scripts/wt.mjs stack <name> <port>` (own project `pragmati-<name>`, mock AI, no tracked file edited; `--real` only for the demo stack, started by the orchestrator). `done` removes only that project, by name.
 - Never touch a worktree that is not yours. Never `git stash`, `git reset --hard` or `git checkout -- <file>` on files you do not own. Commit with explicit paths: `git commit -m "..." -- <paths>`; never `git add -A`. Never `git push --force`.
+- Never use git stash: worktrees share one stash stack. Commit work in progress to your branch.
 - Batch code pushes (each one costs CI and, on `main`, a rebuild on the node). Sync with `git pull --no-rebase --no-edit` or `wt.mjs sync`.
 - CI moves the `live` branch only when green on `main`. The node follows `live` if `DEPLOY_BRANCH=live` is set in its `.env`, else `main` (`deploy/deployer.sh`). A docs-only push (everything under `.agents/`, `docs/`, `sources/` or `*.md`) skips the rebuild.
 - Once per clone: `npm run setup` (sets `core.hooksPath .githooks`; the pre-commit hook refuses a commit that raises a code-health count). `wt.mjs new` installs the packages of each new worktree.
