@@ -46,6 +46,29 @@ const PATHS = {
   wave: 'M5 13.5c2.3-3 4.7-3 7 0s4.7 3 7 0',
   question: 'M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.7.4-1.2 1-1.2 1.8v.6M12 17.6h.01',
   refresh: 'M20 6v5h-5M4 18v-5h5M18.5 9A7 7 0 0 0 6 7.5M5.5 15A7 7 0 0 0 18 16.5',
+  // added 9 Dec (overhaul): navigation, reader, time, state
+  'chevron-left': 'M15 5l-7 7 7 7',
+  'chevron-right': 'M9 5l7 7-7 7',
+  'chevron-up': 'M5 15l7-7 7 7',
+  'chevron-down': 'M5 9l7 7 7-7',
+  'page-prev': 'M17 5l-7 7 7 7M7 5v14',
+  'page-next': 'M7 5l7 7-7 7M17 5v14',
+  'zoom-in': 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8M10.5 7.5v6M7.5 10.5h6',
+  'zoom-out': 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8M7.5 10.5h6',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4',
+  clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  x: 'M6 6l12 12M18 6L6 18',
+  kebab: 'M12 5.5h.01M12 12h.01M12 18.5h.01',
+  'more-h': 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+  alert: 'M12 4L2.5 20h19zM12 10v4.5M12 17.5h.01',
+  info: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5.5M12 7.8h.01',
+  inbox: 'M4 13l2.5-8h11l2.5 8v6H4zM4 13h5l1 2.5h4l1-2.5h5',
+  chart: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+  coins: 'M5 7a7 3 0 1 0 14 0a7 3 0 1 0-14 0zM5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  activity: 'M3 12h4l3-8 4 16 3-8h4',
 } as const;
 
 export type IconName = keyof typeof PATHS | 'linkedin';
@@ -61,7 +84,7 @@ export function Icon({ name, size = 16, weight }: { name: IconName; size?: numbe
     );
   }
   return (
-    <svg {...common} fill={name === 'star-filled' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={weight ?? (name === 'more' ? 3 : 1.75)} strokeLinecap="round" strokeLinejoin="round">
+    <svg {...common} fill={name === 'star-filled' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={weight ?? (name === 'more' || name === 'kebab' || name === 'more-h' ? 3 : 1.75)} strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[name]} />
     </svg>
   );

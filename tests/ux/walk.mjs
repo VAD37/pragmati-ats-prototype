@@ -40,10 +40,12 @@ async function act(page, a, ctx) {
     await T('select').selectOption({ label: a.option });
     ctx.extraClicks++; // choosing the option in the open list is a second click
   } else if (a.upload) {
+    // read the control before the click: once files are chosen a screen may rename it ("Choose files" becomes "Add more")
+    const isLabel = await T('upload').evaluate((/** @type {Element} */ el) => el.tagName === 'LABEL');
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), T('upload').click()]);
     await chooser.setFiles(a.files.map((f) => path.resolve(ctx.pathDir, f)));
     // picking the files in the system dialog; a <label> click already shows as two clicks in the probe (label, then its input)
-    if (await T('upload').evaluate((/** @type {Element} */ el) => el.tagName !== 'LABEL')) ctx.extraClicks++;
+    if (!isLabel) ctx.extraClicks++;
   } else if (a.press) { await page.keyboard.press(a.press); }
   else if (a.wait) { await T('wait').waitFor({ state: a.gone ? 'hidden' : 'visible', timeout: a.timeout ?? 15000 }); }
   else if (a.expect) {

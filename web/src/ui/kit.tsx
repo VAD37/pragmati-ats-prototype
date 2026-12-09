@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
+import { CloseButton } from './CloseButton';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Band, Result, Run, Stage } from '../api/types';
 import { HttpError, inBackground } from '../api/client';
 import { Num } from './motion';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { getLang, isKey, locale, t, type Key } from '../i18n';
 
 // ---------- words: one name for one thing ----------
@@ -100,9 +101,12 @@ export function Loading({ rows = 4 }: { rows?: number }) {
     </div>
   );
 }
-export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function Empty({ title, children, action, icon = 'inbox' }: { title: string; children?: ReactNode; action?: ReactNode; icon?: IconName }) {
   return (
     <div className="panel state">
+      <span className="state-ico" aria-hidden="true">
+        <Icon name={icon} size={22} />
+      </span>
       <h2>{title}</h2>
       {children && <p>{children}</p>}
       {action}
@@ -112,6 +116,9 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function Failed({ error, retry, back }: { error: HttpError; retry?: () => void; back?: { to: string; label: string } }) {
   return (
     <div className="panel state error" role="alert">
+      <span className="state-ico" aria-hidden="true">
+        <Icon name="alert" size={22} />
+      </span>
       <h2>{error.status === 404 ? t('state.notFound') : t('state.failed')}</h2>
       <p>{error.status === 404 ? t('state.notFoundLong') : error.message}</p>
       {error.status === 404 && (
@@ -233,10 +240,20 @@ export type MenuItem = { label: string; onPick?: () => void; disabled?: boolean;
 export function Menu({ x, y, items, onClose, label }: { x: number; y: number; items: MenuItem[]; onClose: () => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x, y });
+  // Opened from a menu button (aria-haspopup="menu", focused by the click or the key): the menu's right edge lines up with
+  // the button's right edge, below it, or above it when there is no room below. From a right click: at the pointer.
+  const [opener] = useState(() => {
+    const a = document.activeElement;
+    return a instanceof HTMLElement && a.getAttribute('aria-haspopup') === 'menu' ? a : null;
+  });
   useLayoutEffect(() => {
     const el = ref.current!;
     const r = el.getBoundingClientRect();
-    setPos({ x: Math.min(x, window.innerWidth - r.width - 8), y: Math.min(y, window.innerHeight - r.height - 8) });
+    const b = opener?.getBoundingClientRect();
+    if (b) {
+      const below = b.bottom + 4 + r.height <= window.innerHeight - 8;
+      setPos({ x: Math.max(8, Math.min(b.right - r.width, window.innerWidth - r.width - 8)), y: below ? b.bottom + 4 : Math.max(8, b.top - r.height - 4) });
+    } else setPos({ x: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)), y: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) });
     (el.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus({ preventScroll: true });
   }, [x, y]);
   useEffect(() => {
@@ -339,6 +356,7 @@ export function Dialog({ title, children, onClose, footer, modal }: { title: str
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={ref} tabIndex={-1}>
         <header>
           <h2 id="dlg-title">{title}</h2>
+          {!modal && <CloseButton onClick={() => close.current()} label={t('common.close')} testId="dialog-close" />}
         </header>
         <div className="body">{children}</div>
         <footer>{footer}</footer>
@@ -370,4 +388,26 @@ export function Toaster() {
       {msg}
     </div>
   ) : null;
+}
+
+/** Tabs for views of one thing (DESIGN.md "Tabs"): text with an underline, arrow keys move, the count after the word. */
+export function Tabs<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string; n?: number; testId?: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+  const key = (e: React.KeyboardEvent, i: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const next = items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
+    onChange(next.id);
+    const box = e.currentTarget.parentElement;
+    box?.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
+  };
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {items.map((x, i) => (
+        <button key={x.id} role="tab" type="button" data-tab={x.id} data-testid={x.testId} aria-selected={x.id === value} tabIndex={x.id === value ? 0 : -1} onClick={() => onChange(x.id)} onKeyDown={(e) => key(e, i)}>
+          {x.label}
+          {x.n !== undefined && <span className="tab-n num">{x.n}</span>}
+        </button>
+      ))}
+    </div>
+  );
 }

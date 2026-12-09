@@ -24,7 +24,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
     if (opts.some(o => o.includes(want))) await s.selectOption({ label: opts.find(o => o.includes(want))});
   }
   await dlg.getByRole('button', { name: /^Send to \d+ (person|people)$/ }).click();
-  await dlg.getByText('Sent', { exact: true }).waitFor({ timeout: 30000 });
+  await dlg.getByRole('heading', { name: /^Sent to / }).waitFor({ timeout: 30000 });
   const blocks = dlg.locator('.secret');
   await blocks.first().waitFor({ timeout: 15000 });
   await sleep(300);
@@ -84,10 +84,11 @@ export async function step13(c: Ctx): Promise<string> {
   ok('the box holds a link message and a password message', /Password message/.test(txt));
 
   // the Waiting list: per reviewer: sent, opened, answered, when it ends
-  const row = page.getByRole('row').filter({ hasText: j.title }).first();
+  // the Links page is a list of rows (overhaul): one row per link, its facts in words instead of table columns
+  const row = page.locator('.lk-rows > li').filter({ hasText: j.title }).first();
   const rt = (await row.innerText()).replace(/\s+/g, ' ');
-  ok('the Links page lists the link, state Waiting, with its end', /Waiting/.test(rt) && /Not opened/.test(rt), rt);
-  for (const h of ['Reviewer', 'Sent', 'Opened', 'Answered', 'Ends']) ok(`the Links page has the column ${h}`, (await page.getByRole('columnheader', { name: h }).count()) > 0);
+  ok('the Links page lists the link, state Waiting, with its end', /Waiting/.test(rt) && /not opened/i.test(rt), rt);
+  for (const [h, re] of [['Reviewer', new RegExp(sent[0]?.label.split(',')[0] ?? '.')], ['Sent', /sent \d/], ['Opened', /not opened|opened /], ['Answered', /\d+ of \d+ answered/], ['Ends', /ends \d/]] as const) ok(`the Links page row shows ${h}`, re.test(rt), rt);
   await sleep(0);
   void fail;
   return `${sent.length} link(s) at the ${level} level to ${sent.map(s => s.label).join(', ')}; link and password shown once; ${sent.length * 2} messages in the box; stored link holds neither password nor code; Waiting list shows sent, opened, answered, ends`;

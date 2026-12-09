@@ -1,0 +1,30 @@
+/* Settings (design lead). Sections as a list on the left from 1024 px; a row of tabs above under 1024 px. */
+.settings-page { max-width: 1180px; }
+.set-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.set-nav { position: sticky; top: var(--sp-4); display: flex; flex-direction: column; gap: 2px; }
+.set-nav button { display: flex; align-items: center; min-height: 40px; text-align: left; border: 0; background: none; cursor: pointer; padding: 0 12px; border-radius: var(--r-m); color: var(--ink-2); font-weight: 500; }
+.set-nav button:hover { background: var(--hover); color: var(--ink); }
+.set-nav button[aria-current='page'] { background: var(--act-soft); color: var(--act-ink); font-weight: 650; box-shadow: none; }
+@media (max-width: 1023px) {
+  .set-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .set-nav { position: sticky; top: 0; z-index: 5; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; background: var(--canvas); border-bottom: 1px solid var(--line); margin: 0 -4px; padding: 0 4px; }
+  .set-nav button { flex: none; border-radius: 0; min-height: 44px; }
+  .set-nav button[aria-current='page'] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--act); }
+}
+@media (max-width: 767px) {
+  .set-nav { top: var(--bar-h); }
+}
+/* unit rows wrap: name and kind on the first line, the managers line under them */
+.urow { flex-wrap: wrap; }
+.urow .name { text-align: left; }
+.urow .meta { flex: 1 1 100%; padding-left: 38px; }
+.settings-page input[type='search'], .settings-page .add-form .input { max-width: 100%; }
+@media (max-width: 1279px) {
+  .set-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .set-nav { position: sticky; top: 0; z-index: 5; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; background: var(--canvas); border-bottom: 1px solid var(--line); }
+  .set-nav button { flex: none; border-radius: 0; min-height: 44px; }
+  .set-nav button[aria-current='page'] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--act); }
+}
+.add-form label { min-width: 0; max-width: 100%; flex: 1 1 200px; }
+.add-form .sel, .add-form .input { width: 100% !important; max-width: 100%; }
+.settings-page table.plain { display: block; max-width: 100%; overflow-x: auto; }

@@ -3,15 +3,14 @@ import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
 import { useAiTrouble } from '../../ui/aiTrouble';
-import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
+import { BAND_HINT, BAND_LABEL, DECISION_LABEL, Pager, toast, useLoad, usePoll } from '../../ui/kit';
 import { ReadingLine, ReadingStart } from '../../ui/Progress';
 import { QuickLookPanel } from './QuickLook';
-import { Over } from './Over';
+import { Over, useWide } from './Over';
 import { useCvActions } from './actions';
 import { JobSteps } from './steps';
-import { Num, stagger, useChanged } from '../../ui/motion';
+import { Num } from '../../ui/motion';
 import { JobHead, JobTags, JobText } from './JobHead';
-import { whyLine } from './why';
 import { TagFilter } from '../../ui/TagPicker';
 import { tellApart } from '../../ui/sameName';
 import { t, tn } from '../../i18n';
@@ -19,7 +18,7 @@ import { ShareBar } from '../share';
 import { setShortlist } from '../share/toggle';
 import { msg } from '../share/words';
 import { Icon } from '../../ui/Icon';
-import { MustStrip } from './MustStrip';
+import { CvRow, RowsSkeleton } from './CvRow';
 
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
@@ -33,9 +32,10 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
   const [critOpen, setCritOpen] = useState(false);
   const [sendReq, setSendReq] = useState(0);
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
-  const [meta, setMeta] = useState<{ total: number; bands: Record<Band, number>; ai: { calls_added: number; cost_added_usd: number } } | null>(null);
+  const [meta, setMeta] = useState<{ total: number; bands: Record<Band, number> } | null>(null);
   const [error, setError] = useState<HttpError | null>(null);
   const [n, setN] = useState(0);
+  const docked = useWide(1366);
   const sources = useLoad(() => api.sources(), []);
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
   const running = useLoad(() => api.runs({ job_id: job.id, status: 'running', limit: 5 }), [job.id, n]);
@@ -61,21 +61,21 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       (d) => {
         if (!live) return;
         setRows(d.items);
-        setMeta({ total: d.total, bands: { ...d.bands }, ai: d.ai });
+        setMeta({ total: d.total, bands: { ...d.bands } });
       },
       (e) => live && setError(e),
     );
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [job.id, f, offset, n]);
+  }, [job.id, f, offset, n, touched]);
 
   const set = (p: Partial<AppQuery>) => {
     setTouched(true);
     setOffset(0);
     setF((x) => ({ ...x, ...p }));
   };
+  const clear = () => set({ band: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined });
   const crit = useMemo(() => new Map(job.criteria.map((c) => [c.id!, c])), [job.criteria]);
   const saved = (r: ApplicationRow) => (setRows((rs) => rs && rs.map((x) => (x.id === r.id ? r : x))), setN((x) => x + 1)); // and again after a decision
   // Step 12: one person on the shortlist or off it; the job's count is read again.
@@ -99,10 +99,26 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
     setSel(null);
     setSendReq((k) => k + 1);
   };
-  const selected = rows?.find((r) => r.id === sel) || null;
+  const at = rows ? rows.findIndex((r) => r.id === sel) : -1;
+  const selected = at >= 0 && rows ? rows[at] : null;
   const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
   const filtered = !!(f.band || f.decision || f.source_id || f.tag || f.q);
+  const extra = !!(f.decision || f.source_id || f.tag || f.q || f.sort === 'missing_first');
+  const empty = !!meta && totalCvs === 0 && !liveRun;
   const apart = useMemo(() => tellApart((rows || []).map((r) => ({ card: r.card, extra: { sources: r.sources } }))), [rows]);
+
+  /** Move the open person (or the focus, with no drawer open) d rows down the list. */
+  const listRef = useRef<HTMLUListElement>(null);
+  const step = (from: number, d: number) => {
+    if (!rows) return;
+    const i = Math.min(rows.length - 1, Math.max(0, from + d));
+    if (i === from) return;
+    const btn = listRef.current?.querySelectorAll<HTMLElement>('.cvrow-main')[i];
+    const inList = !!document.activeElement?.closest('.cvlist');
+    if (sel || !inList) setSel(rows[i].id);
+    if (inList) btn?.focus();
+    btn?.scrollIntoView({ block: 'nearest' });
+  };
 
   const rescreen = async () => {
     try {
@@ -114,28 +130,22 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
     }
   };
 
+  const confirmed = job.status === 'confirmed';
   return (
-    <div className="page wide">
+    <div className={`page wide results${selected && docked ? ' with-drawer' : ''}`}>
       <JobHead
         hideTags
         job={job}
         onChange={onChange}
-        sub={job.counts.by_source.length > 0 && <>. {t('scr.from', { list: job.counts.by_source.map((s) => `${s.name} ${s.count}`).join(', ') })}</>}
+        sub={job.counts.by_source.length > 0 && <> {'·'} {t('scr.from', { list: job.counts.by_source.map((s) => `${s.name} ${s.count}`).join(', ') })}</>}
       >
-        {job.status === 'confirmed' && (
-          <div className="row" style={{ alignSelf: 'flex-start' }}>
-            {totalCvs > 0 && (
-              <button className={`btn ghost${filtered ? ' is-on' : ''}`} aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
-                <Icon name="filter" />
-                {t('scr.filter')}
-                {filtered ? ' \u2022' : ''}
-              </button>
-            )}
-            <button className="btn ghost" aria-expanded={critOpen} aria-controls="job-criteria" onClick={() => setCritOpen(!critOpen)}>
+        {confirmed && (
+          <div className="head-actions">
+            <button className={`btn ghost${critOpen ? ' is-on' : ''}`} aria-expanded={critOpen} aria-controls="job-criteria" onClick={() => setCritOpen(!critOpen)}>
               <Icon name="criteria" />
               {t('scr.criteria')}
             </button>
-            <Link className="btn" to={`/jobs/${job.id}/upload`}>
+            <Link className={`btn${empty ? ' primary' : ''}`} to={`/jobs/${job.id}/upload`}>
               <Icon name="upload" />
               {t('scr.upload')}
             </Link>
@@ -143,25 +153,20 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
         )}
       </JobHead>
       {critOpen && (
-        <section id="job-criteria" className="stack" aria-label={t('scr.criteria')} style={{ marginBottom: 10 }}>
-          <JobText job={job} onChange={onChange} open />
+        <section id="job-criteria" className="res-crit" aria-label={t('scr.criteria')}>
           <JobAsks criteria={job.criteria} />
+          <JobText job={job} onChange={onChange} />
           <JobTags job={job} onChange={onChange} />
         </section>
       )}
-      {job.status === 'confirmed' && <ShareBar job={job} openSend={sendReq} quiet={!!selected} />}
+      {confirmed && !empty && <ShareBar job={job} openSend={sendReq} quiet={!!selected} />}
 
-      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} leave /></div> : null}
+      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} /></div> : null}
       {liveRun && (
         <div className="liverun">
-          <ReadingLine run={liveRun} expect={expect} leave problems={{ to: `/runs/${liveRun.id}` }} />
-          <div className="row" style={{ marginTop: 6 }}>
-            <Link to={`/runs/${liveRun.id}`} className="nowrap">
-              {t('scr.seeRun')}
-            </Link>
-          </div>
+          <ReadingLine run={liveRun} expect={expect} problems={{ to: `/runs/${liveRun.id}` }} files={`/runs/${liveRun.id}`} />
           {trouble && (
-            <p className="hint" role="status" style={{ marginTop: 6 }}>
+            <p className="hint" role="status">
               {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}
             </p>
           )}
@@ -169,24 +174,26 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       )}
 
       {error ? (
-        <Failed error={error} retry={() => setN((x) => x + 1)} />
+        <div className="panel state error res-state" role="alert">
+          <span className="state-ico" aria-hidden="true"><Icon name="alert" size={22} /></span>
+          <h2>{t('scr.failed')}</h2>
+          <p>{error.message}</p>
+          <button className="btn" onClick={() => setN((x) => x + 1)}>
+            <Icon name="refresh" />
+            {t('common.retry')}
+          </button>
+        </div>
       ) : !rows || !meta ? (
-        <Loading rows={8} />
-      ) : totalCvs === 0 && !liveRun ? (
-        <>
+        <RowsSkeleton />
+      ) : empty ? (
+        <div className="panel res-empty">
           <JobSteps now={2} />
-          <div className="nextline" role="status">
-            <span>
-              <b>{t('scr.nextUpload')}</b>
-            </span>
-          </div>
-          <Empty title={t('scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}><Icon name="upload" />{t('scr.upload')}</Link>}>
-            {t('scr.noneLong')}
-          </Empty>
-        </>
+          <h2>{t('scr.none')}</h2>
+          <p className="hint">{t('scr.noneLong')}</p>
+        </div>
       ) : (
         <>
-          <div className="row" style={{ marginBottom: 8, alignItems: 'stretch' }}>
+          <div className="res-bar">
             <div className="bandbar" role="group" aria-label={t('scr.showFit')}>
               <button className="all" aria-pressed={!f.band} onClick={() => set({ band: undefined })}>
                 <span className="n"><Num value={totalCvs} /></span>
@@ -195,80 +202,106 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
               {BANDS.map((b) => (
                 <button key={b} className={b} aria-pressed={f.band === b} title={BAND_HINT[b]} onClick={() => set({ band: f.band === b ? undefined : b })}>
                   <span className="n"><Num value={meta.bands[b]} /></span>
-                  <span className="l">{BAND_LABEL[b]}</span>
+                  <span className="l">{t(`scr.fit.${b}`)}</span>
                 </button>
               ))}
             </div>
-          </div>
-          {filterOpen && (
-          <div id="job-filters" className="filters row wrap" role="group" aria-label={t('scr.filters')}>
-            <select className="input" aria-label={t('scr.decision')} value={f.decision || ''} onChange={(e) => set({ decision: e.target.value || undefined })}>
-              <option value="">{t('scr.anyDecision')}</option>
-              <option value="none">{t('scr.noDecision')}</option>
-              <option value="hold">{DECISION_LABEL.hold}</option>
-              <option value="reject">{DECISION_LABEL.reject}</option>
-            </select>
-            <select className="input" aria-label={t('scr.source')} value={f.source_id || ''} onChange={(e) => set({ source_id: e.target.value || undefined })}>
-              <option value="">{t('scr.anySource')}</option>
-              {(sources.data?.items || []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <TagFilter tags={tags.data?.items || []} value={f.tag} onChange={(tag) => set({ tag })} width={200} />
-            <SearchBox value={f.q || ''} onChange={(q) => set({ q: q || undefined })} />
-            <div className="seg" role="group" aria-label={t('scr.order')} style={{ marginLeft: 'auto' }}>
-              <button aria-pressed={f.sort === 'best_first'} onClick={() => set({ sort: 'best_first' })}>
-                {t('scr.best')}
-              </button>
-              <button aria-pressed={f.sort === 'missing_first'} onClick={() => set({ sort: 'missing_first' })}>
-                {t('scr.missingFirst')}
-              </button>
-            </div>
-            <button className="btn small ghost" onClick={rescreen}>
-              {t('scr.screenAgain')}
+            <button className={`btn ghost res-filter${extra ? ' is-on' : ''}`} aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
+              <Icon name="filter" />
+              {t('scr.filter')}
+              {extra && <span className="res-dot" aria-label={t('scr.filterOn')} />}
             </button>
           </div>
+          {filterOpen && (
+            <div id="job-filters" className="res-filters" role="group" aria-label={t('scr.filters')}>
+              <SearchBox value={f.q || ''} onChange={(q) => set({ q: q || undefined })} />
+              <select className="input" aria-label={t('scr.decision')} value={f.decision || ''} onChange={(e) => set({ decision: e.target.value || undefined })}>
+                <option value="">{t('scr.anyDecision')}</option>
+                <option value="none">{t('scr.noDecision')}</option>
+                <option value="hold">{DECISION_LABEL.hold}</option>
+                <option value="reject">{DECISION_LABEL.reject}</option>
+              </select>
+              <select className="input" aria-label={t('scr.source')} value={f.source_id || ''} onChange={(e) => set({ source_id: e.target.value || undefined })}>
+                <option value="">{t('scr.anySource')}</option>
+                {(sources.data?.items || []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <TagFilter tags={tags.data?.items || []} value={f.tag} onChange={(tag) => set({ tag })} width={200} />
+              <div className="seg small" role="group" aria-label={t('scr.order')}>
+                <button aria-pressed={f.sort === 'best_first'} onClick={() => set({ sort: 'best_first' })}>
+                  {t('scr.best')}
+                </button>
+                <button aria-pressed={f.sort === 'missing_first'} onClick={() => set({ sort: 'missing_first' })}>
+                  {t('scr.missingFirst')}
+                </button>
+              </div>
+              <button className="btn small ghost res-again" onClick={rescreen} title={t('scr.screenAgainHint')}>
+                <Icon name="refresh" />
+                {t('scr.screenAgain')}
+              </button>
+            </div>
+          )}
+          {filtered && rows.length > 0 && (
+            <p className="res-status" role="status">
+              <span className="num">{t('scr.shown', { n: meta.total, of: totalCvs })}</span>
+              <button className="linkbtn" onClick={clear}>
+                {t('scr.showAll')}
+              </button>
+            </p>
           )}
 
-          <div>
-            <div className="split-list">
-              {rows.length === 0 ? (
-                liveRun && !filtered ? (
-                  <Empty title={t('scr.readingEmpty')} />
-                ) : (
-                <Empty title={t('scr.noMatch')}>
-                  <button className="linkbtn" onClick={() => set({ band: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined })}>
-                    {t('scr.clear')}
-                  </button>
-                </Empty>
-                )
-              ) : (
-                <ul className="cvlist" aria-label={t('scr.list')}>
-                  {rows.map((r, i) => (
-                    <CvRow
-                      key={r.id}
-                      i={i}
-                      r={r}
-                      crit={crit}
-                      apart={apart.get(r.card.cv_id)}
-                      on={r.id === sel}
-                      onOpen={() => setSel(r.id)}
-                      onMenu={(x, y) => actions.open(r, x, y)}
-                      onShortlist={() => toggleShortlist(r)}
-                    />
-                  ))}
-                </ul>
-              )}
-              <Pager total={meta.total} offset={offset} limit={LIMIT} onPage={setOffset} />
-            </div>
-            {selected && (
-              <Over onClose={() => setSel(null)}>
-                <QuickLookPanel row={selected} job={job} crit={crit} apart={apart.get(selected.card.cv_id)} onSend={openSend} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
-              </Over>
-            )}
-          </div>
+          {rows.length === 0 ? (
+            liveRun && !filtered ? (
+              <div className="panel state res-state">
+                <span className="state-ico" aria-hidden="true"><Icon name="inbox" size={22} /></span>
+                <h2>{t('scr.readingEmpty')}</h2>
+              </div>
+            ) : (
+              <div className="panel state res-state">
+                <span className="state-ico" aria-hidden="true"><Icon name="filter" size={22} /></span>
+                <h2>{t('scr.noMatch')}</h2>
+                <button className="btn" onClick={clear}>
+                  {t('scr.clear')}
+                </button>
+              </div>
+            )
+          ) : (
+            <ul className="cvlist" ref={listRef} aria-label={t('scr.list')}>
+              {rows.map((r, i) => (
+                <CvRow
+                  key={r.id}
+                  i={i}
+                  r={r}
+                  crit={crit}
+                  apart={apart.get(r.card.cv_id)}
+                  on={r.id === sel}
+                  onOpen={() => setSel(r.id)}
+                  onMenu={(x, y) => actions.open(r, x, y)}
+                  onShortlist={() => toggleShortlist(r)}
+                  onStep={(d) => step(i, d)}
+                />
+              ))}
+            </ul>
+          )}
+          <Pager total={meta.total} offset={offset} limit={LIMIT} onPage={setOffset} />
+          {selected && rows && (
+            <Over docked={docked} onClose={() => setSel(null)} onPrev={at > 0 ? () => step(at, -1) : undefined} onNext={at < rows.length - 1 ? () => step(at, 1) : undefined}>
+              <QuickLookPanel
+                row={selected}
+                job={job}
+                crit={crit}
+                apart={apart.get(selected.card.cv_id)}
+                nav={{ pos: offset + at + 1, total: meta.total, prev: at > 0 ? () => step(at, -1) : undefined, next: at < rows.length - 1 ? () => step(at, 1) : undefined }}
+                onSend={openSend}
+                onMenu={(x, y) => actions.open(selected, x, y)}
+                onClose={() => setSel(null)}
+                onShortlist={() => toggleShortlist(selected)}
+              />
+            </Over>
+          )}
         </>
       )}
       {actions.element}
@@ -278,115 +311,19 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
 
 function SearchBox({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const [v, setV] = useState(value);
+  const live = useRef(onChange);
+  live.current = onChange;
   useEffect(() => setV(value), [value]);
   useEffect(() => {
     if (v === value) return;
-    const t = setTimeout(() => onChange(v), 350);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v]);
-  return <input className="input" type="search" style={{ width: 200 }} placeholder={t('scr.searchPh')} aria-label={t('scr.search')} value={v} onChange={(e) => setV(e.target.value)} />;
-}
-
-export function summary(r: ApplicationRow, crit: Map<string, Criterion>) {
-  const name = (id: string) => crit.get(id)?.text || '';
-  const must = r.results.filter((x) => crit.get(x.criterion_id)?.must);
-  const nice = r.results.filter((x) => !crit.get(x.criterion_id)?.must);
-  const missing = must.filter((x) => x.result === 'not_found').map((x) => name(x.criterion_id));
-  const partly = must.filter((x) => x.result === 'partly').map((x) => name(x.criterion_id));
-  const unchecked = must.filter((x) => x.result === 'not_checked').map((x) => name(x.criterion_id));
-  const niceMet = nice.filter((x) => x.result === 'met').length;
-  const likely = must.filter((x) => x.result === 'likely').map((x) => likelyLine(name(x.criterion_id), x.likely));
-  return { must, nice, missing, partly, unchecked, niceMet, likely };
-}
-
-/** score.v2: "React not stated, likely: Vue for 8 years. Confirm in an interview." */
-export function likelyLine(c: string, l?: { name: string; years: number } | null) {
-  return l ? t('scr.likely', { c, via: l.name, n: l.years }) : `${c}: ${t('result.likely')}`;
-}
-
-function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void; onShortlist: () => void }) {
-  // After a move or a decision, the row flashes once and the changed chip flips in.
-  const changed = useChanged(`${r.person_band}|${r.decision}`);
+    const id = setTimeout(() => live.current(v), 350);
+    return () => clearTimeout(id);
+  }, [v, value]);
   return (
-    <li
-      className={`cvrow${on ? ' on' : ''}${r.decision === 'reject' ? ' rejected' : ''}${changed ? ' flash' : ''}`}
-      style={stagger(i)}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onOpen();
-        onMenu(e.clientX, e.clientY);
-      }}
-    >
-      <span className="cv-strip" onClick={onOpen}>
-        <MustStrip results={r.results} crit={crit} />
-      </span>
-      <button
-        className="cvrow-main"
-        onClick={onOpen}
-        aria-current={on || undefined}
-        onKeyDown={(e) => {
-          if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
-            e.preventDefault();
-            const b = e.currentTarget.getBoundingClientRect();
-            onMenu(b.left + 40, b.top + 30);
-          }
-        }}
-      >
-        <span className="cv-l1">
-          <b className="clip">{r.card.name}</b>
-          <span className="muted clip">
-            {r.card.title}
-            {r.card.years != null ? `, ${tn('cv.years', r.card.years)}` : ''}
-          </span>
-        </span>
-        {apart && <span className="cv-apart clip">{apart}</span>}
-        {r.card.instruction_flag ? (
-          <span className="cv-l2 clip part">{t('scr.flag')}</span>
-        ) : (
-          <span className="cv-l2">{whyLine(r, crit, false)}</span>
-        )}
-      </button>
-      <span className="cv-right">
-        {r.person_band && r.person_band !== r.band ? (
-          <>
-            <span className="who-band">
-              <span className="hint">{t('scr.you')}</span>
-              <span className="flip" key={r.person_band}>
-                <BandChip band={r.person_band} person />
-              </span>
-            </span>
-            <span className="who-band">
-              <span className="hint">{t('scr.ai')}</span>
-              <BandChip band={r.band} />
-            </span>
-          </>
-        ) : (
-          <BandChip band={r.band} />
-        )}
-        {r.decision && (
-          <span className={`dec ${r.decision} flip`} key={r.decision}>
-            {DECISION_LABEL[r.decision]}
-          </span>
-        )}
-        <button className={`btn small cv-sl${r.shortlisted ? ' on' : ''}`} aria-pressed={r.shortlisted} aria-label={t(r.shortlisted ? 'sh.removeFor' : 'sh.addFor', { name: r.card.name })} onClick={onShortlist}>
-          <Icon name={r.shortlisted ? 'star-filled' : 'star'} />
-          {r.shortlisted ? t('sh.on') : t('sh.add')}
-        </button>
-      </span>
-      <button
-        className="btn small ghost icon cv-more"
-        aria-label={t('act.for', { name: r.card.name })}
-        title={t('act.for', { name: r.card.name })}
-        aria-haspopup="menu"
-        onClick={(e) => {
-          const b = e.currentTarget.getBoundingClientRect();
-          onMenu(b.right - 230, b.bottom + 4);
-        }}
-      >
-        <Icon name="more" size={18} />
-      </button>
-    </li>
+    <span className="res-search">
+      <Icon name="search" />
+      <input className="input" type="search" placeholder={t('scr.searchPh')} aria-label={t('scr.search')} value={v} onChange={(e) => setV(e.target.value)} />
+    </span>
   );
 }
 
@@ -394,20 +331,27 @@ function JobAsks({ criteria }: { criteria: Criterion[] }) {
   const must = criteria.filter((c) => c.must);
   const nice = criteria.filter((c) => !c.must);
   return (
-    <div className="panel panel-pad">
-      <h2>{t('scr.asks')}</h2>
-      <h3 className="ql-sub">{t('crit.must')}</h3>
-      <ul className="plain">
-        {must.map((c) => (
-          <li key={c.id}>{c.text}</li>
-        ))}
-      </ul>
-      <h3 className="ql-sub">{t('crit.nice')}</h3>
-      <ul className="plain">
-        {nice.map((c) => (
-          <li key={c.id}>{c.text}</li>
-        ))}
-      </ul>
+    <div className="panel panel-pad res-asks">
+      <div>
+        <h3 className="ql-sub">
+          {t('crit.must')} <span className="num">{must.length}</span>
+        </h3>
+        <ul className="plain">
+          {must.map((c) => (
+            <li key={c.id}>{c.text}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 className="ql-sub">
+          {t('crit.nice')} <span className="num">{nice.length}</span>
+        </h3>
+        <ul className="plain">
+          {nice.map((c) => (
+            <li key={c.id}>{c.text}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { ReadingStart } from '../ui/Progress';
 import { CriteriaReview } from './job/CriteriaReview';
 import { Screened } from './job/Screened';
 import { t } from '../i18n';
+import './job/job.css';
 
 export function JobPage() {
   const { id = '' } = useParams();
@@ -15,7 +16,7 @@ export function JobPage() {
   usePoll(job.data?.criteria_state === 'drafting' || job.data?.criteria_state === 'none', 3000, () => api.job(id).then(job.set, () => {}));
   if (job.error) return <div className="page"><Failed error={job.error} retry={job.reload} back={{ to: '/jobs', label: t('job.back') }} /></div>;
   // Right after an upload the count is known before the job loads: show it at once.
-  if (!job.data) return <div className="page">{expect && <div className="liverun"><ReadingStart n={expect} leave /></div>}<Loading rows={6} /></div>;
+  if (!job.data) return <div className="page">{expect && <div className="liverun"><ReadingStart n={expect} /></div>}<Loading rows={6} /></div>;
   const j = job.data;
   return j.status === 'draft' ? <CriteriaReview job={j} onChange={job.set} /> : <Screened job={j} onChange={job.set} expect={expect} />;
 }

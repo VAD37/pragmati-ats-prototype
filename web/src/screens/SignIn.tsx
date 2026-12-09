@@ -5,7 +5,7 @@ import type { PickUser } from '../api/types';
 import { useSession } from '../session';
 import { Show, useLoad } from '../ui/kit';
 import { Logo, brandVars } from '../ui/brand';
-import { Prefs } from '../ui/prefs';
+import { Prefs, WorldSwitch } from '../ui/prefs';
 import { t } from '../i18n';
 import { Icon } from '../ui/Icon';
 
@@ -47,44 +47,46 @@ export function SignIn() {
 
   return (
     <div className="signin">
-      <aside className="signin-side">
+      <header className="signin-band">
         <span className="signin-mark">{t('signin.mark')}</span>
-      </aside>
-      <div className="signin-prefs">
-        <Prefs />
-      </div>
-      <div className="signin-box">
+        <div className="signin-prefs">
+          <Prefs />
+        </div>
+      </header>
+      <main className="signin-box">
         <h1>{t('signin.title')}</h1>
         {ended && (
-          <p className="notice" role="status" style={{ marginTop: 16 }}>
+          <p className="notice" role="status">
             {t('signin.ended')}
           </p>
         )}
         {error && (
-          <div className="notice bad" role="alert" style={{ marginTop: 16 }}>
+          <div className="notice bad" role="alert">
             {error}
           </div>
         )}
-        <Show load={users} empty={(d) => (d.items.length ? null : <p className="muted" style={{ marginTop: 24 }}>{t('signin.none')}</p>)}>
+        <Show load={users} empty={(d) => (d.items.length ? null : <p className="muted">{t('signin.none')}</p>)}>
           {(d) => (
-            <div className="clients">
-              {byClient(d.items).map((c, i) => (
-                <div key={c.name} className="branded" style={{ ...brandVars(c.brand), ['--i' as string]: i }}>
-                  <button className="client-card" onClick={() => pick(c.user)} disabled={!!busy} aria-label={busy === c.user.code ? t('signin.opening') : t('signin.open', { name: c.name })}>
-                    <Logo brand={c.brand} name={c.name} size={40} />
+            <ul className="clients">
+              {byClient(d.items).map((c) => (
+                <li key={c.name} className="branded" style={brandVars(c.brand)}>
+                  <button className="client-card" data-testid="client-card" onClick={() => pick(c.user)} disabled={!!busy} aria-label={busy === c.user.code ? t('signin.opening') : t('signin.open', { name: c.name })}>
+                    <Logo brand={c.brand} name={c.name} size={44} />
                     <span className="cname">{c.name}</span>
                     <span className="go" aria-hidden="true">
                       {busy === c.user.code ? t('signin.opening') : t('signin.go')}
                       <Icon name="arrow" />
                     </span>
                   </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </Show>
-      </div>
+        <div className="signin-look">
+          <WorldSwitch />
+        </div>
+      </main>
     </div>
   );
 }
-

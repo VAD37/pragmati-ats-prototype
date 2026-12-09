@@ -4,7 +4,7 @@
 - **Came to:** get every CV for this job into the system without babysitting it.
 
 ## Tier 1 (≤3)
-1. The drop area: "Choose files", then "or drop PDF, Word or ZIP" (size limits in a tooltip).
+1. Heading "Add CVs"; the drop area: "Drop CVs here", "PDF, Word or ZIP", "Choose files" (size limits in a tooltip).
 2. The count and size once chosen: "40 files, 1.2 MB".
 3. Primary **"Upload 40 files"**.
 

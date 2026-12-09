@@ -13,7 +13,7 @@ async function openNewJob(c: Ctx): Promise<void> {
   const { page } = c;
   await menu(page, 'Jobs').click();
   await page.getByRole('link', { name: 'New job' }).or(page.getByRole('button', { name: 'New job' })).first().click();
-  await page.getByRole('button', { name: /Job text/ }).waitFor();
+  await page.getByLabel('Job text').waitFor();
 }
 async function pickPlace(c: Ctx, re: RegExp): Promise<string> {
   const sel = c.page.locator('select.input').first();
@@ -25,7 +25,6 @@ async function pickPlace(c: Ctx, re: RegExp): Promise<string> {
 export async function newJobFromText(c: Ctx, title: string, text: string, place: RegExp): Promise<string> {
   const { page } = c;
   await openNewJob(c);
-  await page.getByRole('button', { name: /Job text/ }).click();
   const where = await pickPlace(c, place);
   await page.getByLabel('Job text').fill(text);
   await page.getByLabel('Job title').fill(title);
@@ -40,9 +39,8 @@ export async function newJobFromText(c: Ctx, title: string, text: string, place:
 export async function newJobFromFile(c: Ctx, title: string, file: string, place: RegExp): Promise<string> {
   const { page } = c;
   await openNewJob(c);
-  await page.getByRole('button', { name: /Job text/ }).click();
   const where = await pickPlace(c, place);
-  await page.getByRole('button', { name: /Upload a file instead/ }).click();
+  await page.getByRole('button', { name: /Use a file/ }).click();
   await page.locator('input[type=file]').setInputFiles(path.join(ROOT, 'fixtures', 'jobs', file));
   await page.getByLabel('Job title').fill(title);
   await page.getByRole('button', { name: 'Create job' }).click();
@@ -75,7 +73,7 @@ export async function step1(c: Ctx): Promise<string> {
   c.state.jobId = jobId; c.state.jobTitle = title;
   await page.getByRole('button', { name: 'Confirm criteria' }).waitFor({ timeout: 90000 });
   const head = await bodyText(page);
-  ok('page says nothing is screened before confirm', /No CV is screened before you confirm/.test(head));
+  ok('page says nothing is checked before confirm', /No CV is checked before you confirm/.test(head));
   const before = await readCriteria(c);
   ok('drafted criteria shown, one line each', before.must.length > 0 && before.nice.length > 0, before);
   ok('every line has text', [...before.must, ...before.nice].every(x => x.trim().length > 0));
@@ -117,10 +115,9 @@ export async function step1(c: Ctx): Promise<string> {
   const tpls = (await c.api('GET', '/api/job-templates')).items;
   if (tpls.length) {
     await openNewJob(c);
-    await page.getByRole('button', { name: /Saved job/ }).click();
     await pickPlace(c, c.client.picks.tpl);
-    const make = page.getByRole('button', { name: /Make a job from .* now/ }).first();
-    await make.click();
+    await page.locator('.tplcard').first().click();
+    await page.getByRole('button', { name: 'Create job' }).click();
     await page.waitForURL(/\/jobs\/[0-9a-f-]{36}/);
     await page.getByRole('button', { name: 'Confirm criteria' }).waitFor({ timeout: 30000 });
     const tc = await readCriteria(c);

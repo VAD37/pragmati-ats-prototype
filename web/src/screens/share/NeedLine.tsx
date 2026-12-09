@@ -8,7 +8,8 @@ import { Icon } from '../../ui/Icon';
 /** One line for one thing that waits for the recruiter. */
 export function NeedLine({ n, i = 0 }: { n: Need; i?: number }) {
   const job = n.job?.title || '';
-  const who = n.reviewer || '';
+  // the reviewer's name only: the label also carries role and company, which the line does not need
+  const who = (n.reviewer || '').split(',')[0];
   return (
     <li style={stagger(i)} className="need">
       <Link to={n.to}>
@@ -16,7 +17,7 @@ export function NeedLine({ n, i = 0 }: { n: Need; i?: number }) {
           <Icon name={n.kind === 'answer' ? 'mail' : n.kind === 'criteria' ? 'criteria' : 'link'} />
         </span>
         <span className="grow">
-          <b style={{ display: 'block' }}>
+          <b className="need-what">
             {n.kind === 'answer'
               ? t('ny.answer', { who, job, yes: n.yes, hold: n.hold, no: n.no, a: n.decided, b: n.total })
               : n.kind === 'criteria'

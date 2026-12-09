@@ -85,10 +85,10 @@ export async function step15(c: Ctx): Promise<string> {
   await D.g.getByRole('button', { name: 'Open the shortlist', exact: true }).click();
   await waitText(D.g, /0 of 5 answered/, 20000, 'the third link opens');
   await menu(c.page, 'Links').click();
-  const row = c.page.getByRole('row').filter({ hasText: j.title }).filter({ has: c.page.getByRole('button', { name: /^Take back the link/ }) }).first();
+  const row = c.page.locator('.lk-rows > li').filter({ hasText: j.title }).filter({ has: c.page.getByRole('button', { name: /^Take back the link/ }) }).first();
   await row.getByRole('button', { name: /^Take back the link/ }).click();
   await c.page.getByRole('dialog').getByRole('button', { name: 'Take back', exact: true }).click();
-  await waitText(c.page, /Link taken back\./, 10000, 'taken back toast');
+  await waitText(c.page, /Link taken back/, 10000, 'taken back toast');
   await sleep(500);
   const open = await D.gctx.request.get(c.base + '/api/guest/shortlist', { headers: HEADERS });
   eq('the open page after take back: status', open.status(), 403);
@@ -112,7 +112,7 @@ export async function step15(c: Ctx): Promise<string> {
   eq('wrong-password events', dl('link.wrong_password'), 5);
   ok('the refusal events hold no password', !JSON.stringify(e1).includes('wrong-password-1-x') && !JSON.stringify(e1).includes(a.password));
   await menu(c.page, 'Links').click();
-  const rows = (await c.page.getByRole('row').filter({ hasText: j.title }).allInnerTexts()).join('\n');
+  const rows = (await c.page.locator('.lk-rows > li').filter({ hasText: j.title }).allInnerTexts()).join('\n');
   for (const st of ['Locked', 'Ended', 'Taken back']) ok(`the Links page shows a link as ${st}`, rows.includes(st), rows.slice(0, 200));
   return `5 wrong passwords: tries 1-4 "did not work", 5th and the right one "locked"; a link past 72 hours ("ended"); a link taken back; each refused in plain words, 0 rows returned, events locked 2, ended 1, taken back 1, wrong password 5; the Links page shows Locked, Ended, Taken back`;
 }

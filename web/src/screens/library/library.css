@@ -1,0 +1,46 @@
+/* CVs page (Owner 1). One search line, then one row per CV, the same row language as the job list;
+   a row opens the shared drawer (job.css). The list is a size container: columns when wide, stacked when narrow. */
+.lib-tabs { margin-bottom: var(--sp-4); }
+.lib-held { max-width: 860px; }
+.lib-held .sel, .lib-held select { max-width: 100%; min-width: 0 !important; }
+.lib-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
+.lib-search { position: relative; display: flex; flex: 1 1 320px; min-width: 0; max-width: 520px; }
+.lib-search .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.lib-search .input { padding-left: 36px; }
+.lib-bar .lib-age { width: auto; max-width: 100%; }
+@media (max-width: 767px) {
+  .lib-bar > :not(.sr), .lib-bar .tagpick { flex: 1 1 100%; max-width: none; width: 100% !important; }
+  .lib-bar .lib-age { width: 100%; }
+}
+.lib-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; font-size: var(--fs-s); color: var(--ink-2); }
+
+.liblist { container: lib / inline-size; list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
+.liblist > li { border-bottom: 1px solid var(--line-soft); }
+.liblist > li:last-child { border-bottom: 0; }
+.librow {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'who' 'line' 'meta'; gap: 4px; align-items: center;
+  width: 100%; min-height: 60px; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+button.librow:hover { background: var(--hover); }
+.librow.on { background: var(--act-soft); }
+.librow:focus-visible { outline-offset: -2px; }
+.lib-who { grid-area: who; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lib-who b { font-weight: 650; overflow-wrap: anywhere; }
+.lib-sub { color: var(--ink-2); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.lib-who .cv-apart { font-size: var(--fs-s); }
+.lib-line { grid-area: line; min-width: 0; color: var(--ink-2); font-size: var(--fs-s); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.lib-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-s); color: var(--ink-3); }
+.lib-age-t.old { color: var(--partial-ink); }
+@container lib (min-width: 720px) {
+  .librow { grid-template-columns: minmax(180px, 1fr) minmax(0, 1.6fr) minmax(96px, auto); grid-template-areas: 'who line meta'; gap: 8px 20px; }
+  .lib-meta { justify-content: flex-end; text-align: right; }
+}
+
+.lib-short { margin: 0 0 12px; color: var(--ink-2); }
+.lib-quote { display: block; overflow-wrap: anywhere; }
+.lib-tools { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.lib-tool { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ql-over .fit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ql-over .fit-row a { white-space: normal; overflow-wrap: anywhere; }
+.ql-over .ql-sec > .ql-sub:first-child { margin-top: 0; }
+.liblist .skel { display: block; }

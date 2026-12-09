@@ -10,12 +10,20 @@ import { copyText, levelName, levelSees, msg } from './words';
 import { EndPicker } from './EndPicker';
 import { HeldList } from './Held';
 import { Icon } from '../../ui/Icon';
+import './share.css';
 
 type Pick = { reviewer: Reviewer; level: string; step?: number; sent?: string };
-const firstName = (label: string) => label.split(' ')[0];
 type Result = { pick: Pick; link?: MadeLink; error?: string };
+/** "Kenji Morita, Engineering manager, Lion City Freight": the name, then the rest. */
+const nameOf = (label: string) => label.split(',')[0]?.trim() || label;
+const restOf = (r: Reviewer) => {
+  const rest = r.label.split(',').slice(1).join(',').trim();
+  return rest || [r.role_label, r.unit?.name].filter(Boolean).join(', ');
+};
+/** The word to call a reviewer by: "Kenji", or "Hà" in Vietnamese order. */
+const callName = (label: string) => givenName(nameOf(label)) || nameOf(label);
 
-/** "Send for review": the reviewers come filled in from the unit's review route; the level from the client's settings (api.md, step 13). */
+/** Send the shortlist: who gets it (filled from the unit's review route), what each sees, how long the link works. One primary: "Send to Kenji". */
 export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: boolean; hide: () => Promise<boolean>; onClose: () => void }) {
   const me = useMe();
   const [levels, setLevels] = useState<string[]>(me.client.link_levels || []);
@@ -59,7 +67,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
 
   const unit = me.units.find((u) => u.id === job.unit.id)?.name || job.unit.name;
   const rest = all.filter((r) => !(picks || []).some((p) => p.reviewer.id === r.id));
-  const laterNames = later.map((s) => s.reviewer.label).join(', ');
+  const laterNames = later.map((s) => nameOf(s.reviewer.label)).join(', ');
   const set = (i: number, patch: Partial<Pick>) => setPicks((ps) => ps && ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
 
   const go = async () => {
@@ -95,81 +103,95 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
           </button>
           <button className="btn primary" data-testid="send-confirm" onClick={go} disabled={busy || !picks?.length || !levels.length}>
             <Icon name="send" />
-            {busy ? t('send.sending') : !picks ? t('send.loading') : picks.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks.length)}
+            {busy ? t('send.sending') : !picks ? t('send.loading') : picks.length === 1 ? t('send.goTo', { name: callName(picks[0].reviewer.label) }) : tn('send.go', picks.length)}
           </button>
         </>
       }
     >
       <div className="send-body">
-        <h3>{t('send.who')}</h3>
         {loadError ? (
           <div className="notice bad" role="alert">
             {loadError}
           </div>
         ) : !picks ? (
-          <p className="hint">{t('send.loading')}</p>
+          <p className="hint" role="status">
+            {t('send.loading')}
+          </p>
         ) : (
           <>
-            {picks.length === 0 || fromRoute === 0 ? (
-              <div className="notice warn" role="status">
-                <span>
-                  {t('send.noRoute', { unit })} <Link to="/settings">{t('send.settings')}</Link>
-                </span>
-              </div>
-            ) : (
-              <p className="hint">{t('send.fromRoute', { unit })}</p>
-            )}
-            <HeldList people={held} />
-            {sentAlready && <p className="hint">{t('send.again')}</p>}
-            {later.length > 0 && <p className="hint">{t('send.later', { names: laterNames })}</p>}
-            <ul className="picks">
-              {picks.map((p, i) => (
-                <li key={p.reviewer.id} className="pick">
-                  <div className="pick-who">
-                    <b>{p.reviewer.label}</b>
-                    <span className="hint">{[p.reviewer.role_label, p.reviewer.unit?.name].filter(Boolean).join(', ')}</span>
-                  </div>
-                  <label className="pick-level">
-                    <span className="sr">{t('send.levelFor', { name: p.reviewer.label })}</span>
-                    <select className="input" value={p.level} onChange={(e) => set(i, { level: e.target.value })} aria-label={t('send.levelFor', { name: p.reviewer.label })}>
-                      {levels.map((l) => (
-                        <option key={l} value={l}>
-                          {levelName(l)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button className="btn small ghost" onClick={() => setPicks((ps) => ps && ps.filter((_, j) => j !== i))} aria-label={t('send.remove', { name: p.reviewer.label })}>
-                    {t('send.removeBtn')}
-                  </button>
-                  <span className="hint pick-hint">{levelSees(p.level, givenName(p.reviewer.label.split(',')[0] ?? ''))}</span>
-                </li>
-              ))}
-            </ul>
-            {rest.length > 0 && (
-              <label className="field" style={{ marginTop: 8 }}>
-                <span>{t('send.add')}</span>
-                <select
-                  className="input"
-                  value=""
-                  onChange={(e) => {
-                    const r = rest.find((x) => x.id === e.target.value);
-                    if (r) setPicks((ps) => [...(ps || []), { reviewer: r, level: levels[0] || '' }]);
-                  }}
-                >
-                  <option value="">{t('send.addPick')}</option>
-                  {rest.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {[r.label, r.unit?.name].filter(Boolean).join(', ')}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <EndPicker days={days} onChange={setDays} />
+            <section className="sd-part" aria-labelledby="sd-to">
+              <h3 className="sd-l" id="sd-to">
+                {t('send.who')}
+              </h3>
+              {(picks.length === 0 || fromRoute === 0) && (
+                <p className="notice warn" role="status">
+                  <span>
+                    {t('send.noRoute', { unit })} <Link to="/settings">{t('send.settings')}</Link>
+                  </span>
+                </p>
+              )}
+              <ul className="picks">
+                {picks.map((p, i) => (
+                  <li key={p.reviewer.id} className="pick">
+                    <div className="pick-who">
+                      <b>{nameOf(p.reviewer.label)}</b>
+                      {restOf(p.reviewer) && <span className="hint">{restOf(p.reviewer)}</span>}
+                    </div>
+                    <div className="pick-end">
+                      {levels.length > 1 ? (
+                        <select className="input pick-level" value={p.level} onChange={(e) => set(i, { level: e.target.value })} aria-label={t('send.levelFor', { name: nameOf(p.reviewer.label) })}>
+                          {levels.map((l) => (
+                            <option key={l} value={l}>
+                              {levelName(l)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="chip">{levelName(p.level)}</span>
+                      )}
+                      <button className="btn small ghost" onClick={() => setPicks((ps) => ps && ps.filter((_, j) => j !== i))} aria-label={t('send.remove', { name: nameOf(p.reviewer.label) })}>
+                        {t('send.removeBtn')}
+                      </button>
+                    </div>
+                    <p className="pick-sees">
+                      <Icon name="eye" />
+                      <span>{levelSees(p.level, callName(p.reviewer.label))}</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              {rest.length > 0 && (
+                <label className="sd-add">
+                  <span className="sr">{t('send.add')}</span>
+                  <Icon name="plus" />
+                  <select
+                    className="input"
+                    value=""
+                    onChange={(e) => {
+                      const r = rest.find((x) => x.id === e.target.value);
+                      if (r) setPicks((ps) => [...(ps || []), { reviewer: r, level: levels[0] || '' }]);
+                    }}
+                  >
+                    <option value="">{t('send.addPick')}</option>
+                    {rest.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {[r.label, r.unit?.name].filter(Boolean).join(', ')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {sentAlready && <p className="hint">{t('send.again')}</p>}
+              {later.length > 0 && <p className="hint">{t('send.later', { names: laterNames })}</p>}
+              <HeldList people={held} />
+            </section>
+            <section className="sd-part">
+              <EndPicker days={days} onChange={setDays} />
+            </section>
             {!levels.length && <p className="field-msg bad">{t('send.nolevels')}</p>}
-            <p className="hint" style={{ marginTop: 10 }}>
-              {t('send.how')}
+            <p className="sd-how">
+              <Icon name="lock" />
+              <span>{t('send.how')}</span>
             </p>
           </>
         )}
@@ -185,15 +207,17 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
 
 function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) {
   const made = results.filter((r) => r.link);
+  const one = made.length === 1 ? callName(made[0].pick.reviewer.label) : '';
   return (
     <Dialog
-      title={t('sent.title')}
+      title={made.length === 0 ? t('sent.none') : one ? t('sent.titleTo', { name: one }) : tn('sent.titleN', made.length)}
       onClose={onClose}
       modal
       footer={
         <>
           {made.length > 0 && (
             <Link className="btn ghost" to="/links#box" onClick={onClose}>
+              <Icon name="inbox" />
               {t('sent.box')}
             </Link>
           )}
@@ -205,36 +229,43 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
       }
     >
       <div className="send-body">
-        {made.length > 0 && (
-          <p className="sent-line" role="status">
-            <Icon name="check" size={18} weight={2.25} />
-            <b>{t('sent.line', { name: made.map((r) => r.pick.reviewer.label.split(',')[0]).join(', ') })}</b>
-          </p>
-        )}
+        {made.length > 0 && <p className="hint sent-box-hint">{t('sent.boxHint')}</p>}
         {results.map((r) =>
           r.link ? (
-            <div key={r.link.id} className="secret">
+            <section key={r.link.id} className="secret" aria-label={nameOf(r.pick.reviewer.label)}>
               <div className="secret-h">
-                <b>{r.pick.reviewer.label}</b> <span className="hint">{levelName(r.link.level)}</span>
+                <b>{nameOf(r.pick.reviewer.label)}</b> <span className="hint">{levelName(r.link.level)}</span>
               </div>
-              <p className="hint">{levelSees(r.link.level, givenName(r.pick.reviewer.label.split(',')[0] ?? ''))}</p>
-              <Secret label={t('sent.link')} name={r.pick.reviewer.label} text={r.link.url} />
-              <Secret label={t('sent.password')} name={r.pick.reviewer.label} text={r.link.password} mono />
-              <p className="hint">
-                {t('sent.warn')}
-                {r.link.ends_at && ` ${t('sent.ends', { at: when(r.link.ends_at) })}.`}
+              <p className="secret-sees" role="status">
+                <Icon name="check" />
+                <span>{levelSees(r.link.level, callName(r.pick.reviewer.label))}</span>
+              </p>
+              <Secret label={t('sent.link')} name={nameOf(r.pick.reviewer.label)} text={r.link.url} testId="sent-link" />
+              <div className="secret-pw">
+                <p className="secret-once">
+                  <Icon name="lock" />
+                  <span>
+                    <b>{t('sent.warn')}</b> {t('sent.lost')}
+                  </span>
+                </p>
+                <Secret label={t('sent.password')} name={nameOf(r.pick.reviewer.label)} text={r.link.password} testId="sent-password" mono />
+              </div>
+              <p className="hint secret-foot">
+                {t('sent.msgs')}
+                {r.link.ends_at && ` ${t('sent.ends', { at: when(r.link.ends_at) })}`}
               </p>
               <HeldList people={r.link.held_people} level={r.link.level} />
-            </div>
+            </section>
           ) : (
             <div key={r.pick.reviewer.id} className="notice bad" role="alert">
-              {t('sent.failed', { name: r.pick.reviewer.label, why: r.error || '' })}
+              {t('sent.failed', { name: nameOf(r.pick.reviewer.label), why: r.error || '' })}
             </div>
           ),
         )}
         {made.length > 0 && (
-          <p role="status">
-            <b>{t('sent.next', { who: made.length === 1 ? t('sent.nextWho', { name: firstName(made[0].pick.reviewer.label) }) : t('sent.nextThey') })}</b>
+          <p className="sent-next">
+            <Icon name="inbox" />
+            <span>{t('sent.next', { who: one ? t('sent.nextWho', { name: one }) : t('sent.nextThey') })}</span>
           </p>
         )}
       </div>
@@ -242,20 +273,26 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
   );
 }
 
-function Secret({ label, name, text, mono }: { label: string; name: string; text: string; mono?: boolean }) {
+/** One value to copy: the label, the value (selectable), and a Copy button that stays "Copied" once it worked. */
+function Secret({ label, name, text, mono, testId }: { label: string; name: string; text: string; mono?: boolean; testId: string }) {
+  const [done, setDone] = useState(false);
   return (
-    <div className="secret-row">
+    <div className={`secret-row${done ? ' is-copied' : ''}`}>
       <span className="secret-l">{label}</span>
-      <code className={`secret-v${mono ? ' mono' : ''}`} tabIndex={0}>
+      <code className={`secret-v${mono ? ' mono' : ''}`} tabIndex={0} data-testid={testId}>
         {text}
       </code>
       <button
-        className="btn small"
+        className="btn small secret-copy"
         aria-label={t('sent.copyFor', { what: label.toLowerCase(), name })}
-        onClick={async () => toast((await copyText(text)) ? t('sent.copied') : t('sent.copyFailed'))}
+        onClick={async () => {
+          const ok = await copyText(text);
+          setDone(ok);
+          toast(ok ? t('sent.copied') : t('sent.copyFailed'));
+        }}
       >
-        <Icon name="copy" />
-        {t('sent.copy')}
+        <Icon name={done ? 'check' : 'copy'} />
+        {done ? t('sent.copiedBtn') : t('sent.copy')}
       </button>
     </div>
   );

@@ -1,6 +1,62 @@
-/* Reading line: one sentence and one bar for a batch (ui/Progress.tsx). */
-.readline { margin: var(--sp-3) 0; }
-.readline-text { font-size: var(--fs-l); font-weight: 500; margin: 0 0 8px; letter-spacing: -0.01em; }
-.readbar { display: flex; height: 6px; background: var(--line-soft); border-radius: 3px; overflow: hidden; gap: 1px; }
-.readbar .ok { background: var(--strong); transition: width 0.4s; }
+/* Owner 2 (intake). The reading line (ReadingLine, ReadingStart), the setup steps (Steps) and the intake action bar, all from ui/Progress.tsx. Tokens only. */
+
+/* ---------- reading line: the count first, one bar, then what is still coming and what failed ---------- */
+.readline { margin: 0; }
+.readline-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
+.readline-text { flex: 1 1 220px; min-width: 0; margin: 0; font-size: var(--fs-l); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+.readline-text b { font-weight: 700; font-size: var(--fs-xl); line-height: 1; }
+.readline-text .ico { color: var(--strong); }
+.readline-files { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--fs-s); font-weight: 500; white-space: nowrap; }
+.readline-files .ico { transition: transform 150ms var(--ease); }
+.readline-files:hover .ico { transform: translateX(2px); }
+
+.readbar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line-soft); }
+.readbar > span { display: block; height: 100%; min-width: 0; }
+.readbar .ok { background: var(--strong); transition: width 400ms var(--ease); }
 .readbar .bad { background: var(--error); }
+/* What is still being read moves slowly, so the bar never looks stuck; motion stops when asked. */
+.readbar .rest { flex: 1; background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--act) 18%, transparent) 6px 12px); background-size: 34px 100%; animation: read-move 1.2s linear infinite; }
+.readbar.wait .rest { background-color: color-mix(in srgb, var(--act) 6%, transparent); }
+@keyframes read-move { to { background-position: 34px 0; } }
+@media (prefers-reduced-motion: reduce) { .readbar .rest { animation: none; } }
+
+.readline-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 10px 0 0; font-size: var(--fs-s); color: var(--ink-2); }
+.readline-sub b { font-weight: 650; color: var(--ink); }
+.readline-sub .miss, .readline-sub .miss b { color: var(--error-ink); }
+.readline-sub .miss a, .readline-sub .miss .linkbtn { margin-left: 4px; min-height: 0; font-size: inherit; }
+.readline-hint { color: var(--ink-3); }
+
+/* ---------- setup steps: four segments; under 560 px of room, four bars and one line naming the step ---------- */
+.setup { container-type: inline-size; margin: 0 0 var(--sp-5); }
+.setup ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.setup li { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--line); color: var(--ink-3); font-size: var(--fs-s); font-weight: 500; line-height: 1.25; min-width: 0; }
+.setup li.done { border-top-color: var(--strong); color: var(--ink-2); }
+.setup li.now { border-top-color: var(--act); color: var(--ink); font-weight: 650; }
+.setup-n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 650; font-family: var(--font-fig); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
+.setup li.done .setup-n { background: var(--strong); color: #fff; box-shadow: none; }
+.setup li.now .setup-n { background: var(--act-fill); color: #fff; box-shadow: none; }
+.setup-l { min-width: 0; overflow-wrap: anywhere; }
+.setup-now { display: none; margin: 8px 0 0; font-size: var(--fs-s); color: var(--ink-2); }
+.setup-now b { color: var(--ink); font-weight: 650; }
+@container (max-width: 560px) {
+  .setup li { padding-top: 0; border-top-width: 4px; border-radius: 2px; }
+  .setup-n, .setup-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .setup-now { display: block; }
+}
+
+/* ---------- intake action bar: the screen's one primary at the end of the form, stuck to the bottom while the form is longer than the window ---------- */
+.intake-bar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+  padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--line);
+}
+.panel > .intake-bar { border-radius: 0 0 var(--r-l) var(--r-l); }
+.intake-bar.free { margin-top: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-1); }
+.intake-note { flex: 1 1 220px; min-width: 0; margin: 0; color: var(--ink-2); font-size: var(--fs-s); line-height: 1.35; }
+.intake-note.bad { color: var(--error-ink); }
+.intake-acts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+@media (max-width: 767px) {
+  .intake-bar { bottom: calc(var(--bar-h) + 6px + env(safe-area-inset-bottom)); padding: 10px 14px; }
+  .intake-acts { width: 100%; }
+  .intake-acts .btn { flex: 1 1 auto; }
+  .intake-acts .btn.primary { flex: 2 1 auto; }
+}

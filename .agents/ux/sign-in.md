@@ -4,7 +4,7 @@
 - **Came to:** get into their own client's workspace.
 
 ## Tier 1 (≤3, known in 20 s)
-1. "Which client are you opening?"
+1. "Open a client" (overhaul, 9 Dec: heading of 3 words or fewer)
 2. Three client cards, each with its logo and name.
 3. The "Pragmati pilot" mark above the title. No other pilot line, no tagline ([voice.md](voice.md) V3, V6).
 

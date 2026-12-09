@@ -23,7 +23,7 @@
       "primaryChoice": ".client-card",
       "tier1": [
         {
-          "label": "Which client are you opening?",
+          "label": "Open a client",
           "locator": {
             "css": "h1"
           }
@@ -73,9 +73,9 @@
           }
         },
         {
-          "label": "Uploads in progress",
+          "label": "Reading now",
           "locator": {
-            "text": "uploads? in progress"
+            "text": "reading now|uploads? in progress"
           },
           "optional": true
         }
@@ -108,9 +108,9 @@
           }
         },
         {
-          "label": "Start from",
+          "label": "Start from: job text or a saved job",
           "locator": {
-            "css": ".from-tile"
+            "text": "Or a saved job"
           }
         },
         {
@@ -138,9 +138,9 @@
       "primary": "Confirm criteria",
       "tier1": [
         {
-          "label": "Line: check these N lines, then confirm",
+          "label": "Line: check these N criteria, then confirm",
           "locator": {
-            "text": "Check these \\d+ criteria"
+            "text": "Check these \\d+ criteria|Check this criterion"
           }
         },
         {
@@ -178,7 +178,7 @@
         {
           "label": "Drop area",
           "locator": {
-            "text": "Choose files|drop PDF"
+            "text": "Choose files|drop PDF|Drop (CVs|more) here"
           }
         },
         {

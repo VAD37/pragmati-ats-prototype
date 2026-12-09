@@ -5,7 +5,7 @@
 
 ## Tier 1 (≤3)
 1. Steps strip: 1 Make the job · 2 Confirm criteria · 3 Upload CVs · 4 See who fits (exists).
-2. "Start from": a saved job (template) or the client's job text (paste or file).
+2. "Job text" (paste, or "Use a file") with "Or a saved job" beside it; the last one touched is used (overhaul, 9 Dec).
 3. "Client pod" picker and, for a template, which one.
 
 ## Next stage

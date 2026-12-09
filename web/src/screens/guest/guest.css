@@ -1,0 +1,123 @@
+/* The reviewer's page (Owner 3): no sign-in, no shell, most often opened on a phone. The client's colour is --brand,
+   set from what the guest routes send. Moved here from styles.css "sharing a shortlist" on 9 Dec (see the commit). */
+.guest { min-height: 100%; background: var(--canvas); }
+.guest-wait { min-height: 100vh; }
+
+.g-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.g-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.g-brand .logo { flex: none; }
+.g-brand-t { display: flex; flex-direction: column; min-width: 0; }
+.g-brand b { font-family: var(--font-head); font-size: var(--fs-m); font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.g-sub { font-size: var(--fs-s); color: var(--ink-2); }
+.g-lock { display: inline-flex; flex: none; width: 36px; height: 36px; border-radius: var(--r-m); align-items: center; justify-content: center; background: var(--act-fill); color: #fff; }
+.g-head .prefs { flex: none; }
+.guest .prefs .seg button { min-height: 36px; }
+
+.g-main { max-width: 720px; margin: 0 auto; padding: 28px 20px 56px; }
+.g-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 20px 24px; margin-top: 16px; }
+
+/* the shortlist in one look: role, sender, how many, by when */
+.g-top h1 { font-size: var(--fs-num); line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.g-top h1:focus { outline: none; }
+.g-facts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--ink-2); }
+.g-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.g-facts .ico { color: var(--ink-3); }
+
+/* the count stays in view while the reader scrolls: one segment per person, filled once their answer is sent */
+.g-progress { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; margin: 16px -20px 0; padding: 10px 20px; background: var(--canvas); border-bottom: 1px solid var(--line-soft); }
+.g-progress b { white-space: nowrap; }
+.g-said { display: inline-flex; align-items: center; gap: 6px; color: var(--strong-ink); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
+.g-said .ico { color: currentColor; }
+.g-progress .bar { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.g-progress .bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); transition: background-color 200ms var(--ease); }
+.g-progress .bar i.on { background: var(--act-fill); }
+.g-progress .bar i.on.yes { background: var(--strong-fill); }
+.g-progress .bar i.on.hold { background: var(--partial); }
+.g-progress .bar i.on.no { background: var(--error); }
+.g-done { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 16px 20px; border-radius: var(--r-l); background: var(--strong-soft); color: var(--strong-ink); border: 1px solid var(--good-line); }
+.g-done:focus { outline: none; }
+.g-done p { color: var(--ink-2); font-size: var(--fs-s); margin-top: 2px; }
+.g-done-ico { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--strong-fill); color: #fff; }
+
+/* a person */
+.g-people { list-style: none; margin: 0; padding: 0; }
+.g-person { scroll-margin-top: 64px; }
+.g-p-head { display: flex; gap: 12px; align-items: flex-start; }
+.g-person h2 { font-size: var(--fs-l); margin: 0; overflow-wrap: anywhere; }
+.g-of { font-weight: 400; color: var(--ink-3); font-size: var(--fs-m); }
+.g-person .g-p-head .muted { margin-top: 2px; overflow-wrap: anywhere; }
+.g-saved { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: var(--fs-s); font-weight: 600; white-space: nowrap; background: var(--line-soft); color: var(--ink-2); }
+.g-saved .ico { color: currentColor; }
+.g-saved.yes { background: var(--strong-soft); color: var(--strong-ink); }
+.g-saved.hold { background: var(--partial-soft); color: var(--partial-ink); }
+.g-saved.no { background: var(--error-soft); color: var(--error-ink); }
+.g-ev-h { font-family: var(--font); font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); margin: 16px 0 4px; }
+.g-q { display: block; margin-top: 4px; padding: 6px 10px; border-radius: var(--r-s); background: var(--well); color: var(--ink); font-size: var(--fs-s); font-style: normal; quotes: none; overflow-wrap: anywhere; }
+.redact { display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--line-soft); color: var(--ink-3); font-style: normal; letter-spacing: 0.02em; }
+.g-more { margin-top: 6px; min-height: 44px; }
+.g-more .ico { color: currentColor; }
+.g-quotes h3 { font-family: var(--font); font-size: var(--fs-s); color: var(--ink-2); margin: 8px 0 4px; }
+.g-quotes q { quotes: none; display: block; }
+
+/* the answer: three choices as one control, an optional comment, then Send answer with what is still unsent */
+.g-answer { border: 0; border-top: 1px solid var(--line-soft); padding: 16px 0 0; margin: 10px 0 0; min-width: 0; }
+.g-answer:focus { outline: none; }
+.g-answer:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.g-answer legend { float: left; width: 100%; font-size: var(--fs-m); font-weight: 650; padding: 0; margin-bottom: 10px; }
+.g-answer legend + * { clear: both; }
+.g-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.g-choice {
+  min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  padding: 8px 14px; border-radius: var(--r-m); border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  cursor: pointer; text-align: left; transition: border-color 150ms, background-color 150ms;
+}
+.g-choice b { font-size: var(--fs-l); }
+.g-choice span { font-size: var(--fs-s); color: var(--ink-2); line-height: 1.3; }
+.g-choice:hover { background: var(--hover); }
+.g-choice.on.yes { border-color: var(--strong-fill); background: var(--strong-soft); box-shadow: inset 0 0 0 1px var(--strong-fill); }
+.g-choice.on.hold { border-color: var(--partial); background: var(--partial-soft); box-shadow: inset 0 0 0 1px var(--partial); }
+.g-choice.on.no { border-color: var(--error); background: var(--error-soft); box-shadow: inset 0 0 0 1px var(--error); }
+.g-label { display: block; font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.g-label .hint { font-weight: 400; }
+.g-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
+.g-draft { color: var(--ink-3); font-size: var(--fs-s); }
+.g-answer:has(.g-choice.on) .g-draft { color: var(--partial-ink); font-weight: 600; }
+.g-big { height: 48px; padding: 0 24px; font-size: var(--fs-m); }
+.g-send .g-big { min-width: 200px; }
+.g-answered { margin-top: 8px; color: var(--ink-2); font-size: var(--fs-s); }
+.g-answered p { margin-top: 4px; padding: 6px 10px; border-radius: var(--r-s); background: var(--well); color: var(--ink); font-size: var(--fs-m); }
+.g-person.is-answered .g-p-head { align-items: center; }
+.g-msg { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-m); background: var(--act-soft); }
+.g-msg.bad { background: var(--error-soft); color: var(--error-ink); }
+
+/* the gate: password, or a link that can no longer open */
+.g-gate { max-width: 440px; margin: 8vh auto 0; padding: 28px 28px 24px; display: flex; flex-direction: column; }
+.g-gate-ico { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--act-soft); color: var(--act-ink); margin-bottom: 14px; }
+.g-gate h1 { font-size: var(--fs-xl); margin-bottom: 4px; }
+.g-lede { color: var(--ink-2); margin-bottom: 18px; text-wrap: wrap; }
+.g-pw-row { display: flex; gap: 8px; }
+.g-pw-row .input { height: 48px; font-size: var(--fs-l); flex: 1; min-width: 0; letter-spacing: 0.04em; }
+.g-show { height: 48px; flex: none; }
+.g-gate .g-big { width: 100%; margin-top: 16px; }
+.g-closed .g-gate-ico { background: var(--error-soft); color: var(--error-ink); }
+.g-closed p { color: var(--ink-2); }
+
+.g-only { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 32px; color: var(--ink-3); font-size: var(--fs-s); text-align: center; }
+.g-only .ico { color: currentColor; }
+.g-skip { position: absolute; left: 8px; top: -60px; z-index: 70; background: var(--surface); color: var(--ink); border: 2px solid var(--focus); border-radius: 6px; padding: 8px 12px; font: inherit; }
+.g-skip:focus { top: 8px; }
+
+@media (max-width: 767px) {
+  .g-head { padding: 8px 12px; }
+  .g-main { padding: 18px 14px 40px; }
+  .g-top h1 { font-size: var(--fs-xl); }
+  .g-progress { margin: 14px -14px 0; padding: 10px 14px; }
+  .g-card { padding: 16px; }
+  .g-choices { gap: 6px; }
+  .g-choice { min-height: 60px; padding: 8px 10px; }
+  .g-choice b { font-size: var(--fs-m); }
+  .g-send { flex-direction: column; align-items: stretch; }
+  .g-progress:has(.g-said) .bar { display: none; }
+  .g-send .g-big { width: 100%; }
+  .g-gate { margin-top: 12px; padding: 22px 18px; }
+}
