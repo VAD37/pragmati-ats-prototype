@@ -217,6 +217,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
               <div className="secret-h">
                 <b>{r.pick.reviewer.label}</b> <span className="hint">{levelName(r.link.level)}</span>
               </div>
+              <p className="hint">{levelSees(r.link.level, givenName(r.pick.reviewer.label.split(',')[0] ?? ''))}</p>
               <Secret label={t('sent.link')} name={r.pick.reviewer.label} text={r.link.url} />
               <Secret label={t('sent.password')} name={r.pick.reviewer.label} text={r.link.password} mono />
               <p className="hint">
@@ -231,7 +232,6 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
             </div>
           ),
         )}
-        {made.length > 0 && <p className="hint">{t('sent.msgs')}</p>}
         {made.length > 0 && (
           <p role="status">
             <b>{t('sent.next', { who: made.length === 1 ? t('sent.nextWho', { name: firstName(made[0].pick.reviewer.label) }) : t('sent.nextThey') })}</b>

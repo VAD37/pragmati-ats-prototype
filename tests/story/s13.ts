@@ -12,7 +12,7 @@ const LEVEL_WORD: Record<string, string> = { masked: 'Masked', anonymous: 'Anony
 export async function sendForReview(c: Ctx): Promise<Sent[]> {
   const { page } = c;
   await openJobList(c);
-  await page.getByRole('button', { name: 'Send for review' }).first().click();
+  await page.getByRole('button', { name: /^Send (updated )?shortlist/ }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByText('Who gets it').waitFor();
   // the reviewers come filled in from the unit's review route; set what each one sees
@@ -24,7 +24,7 @@ export async function sendForReview(c: Ctx): Promise<Sent[]> {
     if (opts.some(o => o.includes(want))) await s.selectOption({ label: opts.find(o => o.includes(want))});
   }
   await dlg.getByRole('button', { name: /^Send to \d+ (person|people)$/ }).click();
-  await dlg.getByText('Sent: copy now').waitFor({ timeout: 30000 });
+  await dlg.getByText('Sent', { exact: true }).waitFor({ timeout: 30000 });
   const blocks = dlg.locator('.secret');
   await blocks.first().waitFor({ timeout: 15000 });
   await sleep(300);

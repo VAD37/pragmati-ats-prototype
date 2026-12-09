@@ -184,7 +184,7 @@ export function Upload() {
           )}
           {busy && readingN > 0 && !error && (
             <p className="readline-text" role="status">
-              {tn('up.reading', readingN)} {t('up.readingNext')}
+              {tn('up.reading', readingN)}
             </p>
           )}
           {error && (
@@ -194,7 +194,7 @@ export function Upload() {
           )}
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <p className="hint grow" style={{ margin: 0 }}>
-              {!files.length && !toClose ? t('up.chooseFirst') : t('up.after')}
+              {!files.length && !toClose ? t('up.chooseFirst') : busy ? t('up.stay') : t('up.after')}
             </p>
             <Link className="btn ghost" to={`/jobs/${j.id}`}>
               {t('up.cancel')}

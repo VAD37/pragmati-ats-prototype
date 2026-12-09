@@ -334,7 +334,6 @@ table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }
 .signin { min-height: 100vh; display: grid; grid-template-columns: minmax(280px, 36%) 1fr; background: var(--canvas); position: relative; }
 .signin-side { background: var(--side-bg); color: var(--rail-ink); display: flex; flex-direction: column; justify-content: space-between; padding: 40px 44px; }
 .signin-mark { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
-.signin-foot { color: var(--rail-ink-2); font-size: var(--fs-s); max-width: 34ch; margin-top: auto; }
 .signin-box { width: 640px; max-width: 100%; align-self: center; justify-self: center; padding: 64px 32px; }
 .signin-box h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.025em; }
 .clients { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }

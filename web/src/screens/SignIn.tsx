@@ -49,7 +49,6 @@ export function SignIn() {
     <div className="signin">
       <aside className="signin-side">
         <span className="signin-mark">{t('signin.mark')}</span>
-        <p className="signin-foot">{t('signin.foot')}</p>
       </aside>
       <div className="signin-prefs">
         <Prefs />

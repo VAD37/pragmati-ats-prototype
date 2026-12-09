@@ -26,7 +26,7 @@
 - Pick a template → card shows "Picked", Next line updates. Create → toast "Job made: DevOps Engineer" and the criteria screen with step 2 lit, within 1 s (drafting from text shows "Drafting the criteria, about 10 seconds").
 
 ## States
-- Loading: tiles grey. Empty templates: "No saved jobs yet. Paste the job text instead." Error: "The job was not saved. Try again." with the form kept.
+- Loading: tiles grey. Empty templates: "No saved jobs yet. Paste the job text." Error: "The job was not saved. Try again." with the form kept.
 
 ## Words
 - Use: "saved job", "client pod", "criteria". Banned: "template id", "job_ref", "unit", "requisition".

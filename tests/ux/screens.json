@@ -35,7 +35,7 @@
           }
         },
         {
-          "label": "Pilot sign-in line",
+          "label": "Pragmati pilot mark",
           "locator": {
             "text": "pilot"
           },
@@ -140,7 +140,7 @@
         {
           "label": "Line: check these N lines, then confirm",
           "locator": {
-            "text": "Check these \\d+ lines"
+            "text": "Check these \\d+ criteria"
           }
         },
         {

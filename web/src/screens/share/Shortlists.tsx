@@ -14,7 +14,6 @@ export default function Shortlists() {
       <div className="head">
         <div className="grow">
           <h1>{t('sl.title')}</h1>
-          <p className="muted">{t('sl.sub')}</p>
         </div>
         <Link to="/links" className="nowrap">
           {t('sl.allLinks')}

@@ -25,7 +25,7 @@ Files: `web/src/screens/job/QuickLook.tsx`, `job/actions.tsx`, `job/CvReader.tsx
 - The contact block never reaches the guest page, its API or the shared CV text (guest no-leak test).
 
 ## After each action
-- Add → button becomes "On the shortlist ✓", toast "Khoa is on the shortlist (2).", contact block slides in with "Next: email Khoa, or send the shortlist to the client." Copy → "Copied." Take off → contact block goes, "Khoa is off the shortlist."
+- Add → button becomes "On the shortlist ✓", toast "Khoa is on the shortlist", contact block slides in with "Next: email Khoa, or send the shortlist to the client." Copy → "Copied." Take off → contact block goes, "Khoa is off the shortlist."
 - No email in the CV → "No email in this CV. Phone: …" or "No contact details found in this CV. Read the CV."
 
 ## States

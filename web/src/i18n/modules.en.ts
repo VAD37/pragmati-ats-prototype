@@ -37,5 +37,5 @@ export const modulesEn = {
   'jobs.upload': 'Upload CVs',
   'jobs.openList': 'Open list',
   'jobs.th.actions': 'Actions',
-  'nj.tplOneClick': 'One click makes the job from a template and opens it. For a different title or text, use the form below.',
+  'nj.tplOneClick': 'One click makes the job from a saved job and opens it. For a different title or text, use the form below.',
 } as const;
