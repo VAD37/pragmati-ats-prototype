@@ -346,7 +346,7 @@ export const pagesEn = {
   'chk.withinOne': 'Within one fit',
   'chk.withinOneNote': 'For example, good where the best model said strong.',
   'chk.criterion': 'Each criterion',
-  'chk.criterionNote': 'Met, partly met or not found, the same as the best model.',
+  'chk.criterionNote': 'Met, short or not found, the same as the best model.',
   'chk.hidden': 'CVs with a hidden instruction',
   'chk.hiddenOf': '{kept} of {total}',
   'chk.hiddenNote': 'Kept the same fit as the best model.',

@@ -115,11 +115,11 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
   }
   contrast.sort((a, b) => a.ratio - b.ratio);
   const downloads = [...document.querySelectorAll('a[download], a[href$=".pdf"], a[href$=".docx"], a[href$=".doc"], a[href*="/file"], a[href*="download"], iframe[src*=".pdf"], embed')].filter(shown).map((a) => (a.textContent || a.getAttribute('href') || '').trim().slice(0, 40));
-  const dlWords = [...document.querySelectorAll('a, button, [role=button]')].filter(shown).map((e) => (e.textContent || '').trim()).filter((t) => /\bdownload\b/i.test(t)).map((t) => t.slice(0, 40));
+  const dlWords = [...document.querySelectorAll('a, button, [role=button]')].filter(shown).map((e) => (e.textContent || '').trim()).filter((t) => /\bdownload\b|tải xuống|tải về/i.test(t)).map((t) => t.slice(0, 40));
   return {
     text: document.body.innerText + '\n' + [...document.querySelectorAll('[placeholder],[title],[aria-label],img[alt],input[value]')].map((e) => [e.getAttribute('placeholder'), e.getAttribute('title'), e.getAttribute('aria-label'), e.getAttribute('alt'), /** @type {HTMLInputElement} */ (e).value].filter(Boolean).join(' ')).join('\n'),
     shortlisted: Boolean(document.querySelector('.cv-sl.on')),
-    sentBar: /\bSent to\b/.test(document.body.innerText),
+    sentBar: Boolean(document.querySelector('.sb-status')), // the "Sent to ..." status of the shortlist bar
     scrollWidth: document.documentElement.scrollWidth,
     primaries, smallest, worst: contrast.slice(0, 3), downloads: [...new Set([...downloads, ...dlWords])],
     cls: /** @type {any} */ (window).__cls ?? 0,
@@ -128,12 +128,38 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
 
 const CLS_INIT = `window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) { void e; }`;
 
-export const ERROR_PAGE = /did not load|did not work|went wrong|nothing found|page not found|404|try again\./i;
+export const ERROR_PAGE = /did not load|did not work|went wrong|nothing found|page not found|404|try again\.|không tải được|không tìm thấy/i;
 /** A reach step is not done until the page is not an error page: throws when one is showing. @param {import('playwright').Page} page */
 export async function assertNotError(page) {
   const t = await page.evaluate(() => document.body.innerText);
   const m = ERROR_PAGE.exec(t);
   if (m) throw new Error(`error page on screen: "${m[0]}"`);
+}
+
+/** Polls the reading line from the moment it is called (right after the Upload click): notes which tier-1 items showed fully above the fold,
+ * shoots the first frame with the line, stops once the contract's first item (the "Reading N CVs…" start line or the numbered line) was seen
+ * and a short while more (1.5 s) for the numbered items. The line is found by its `.readline` hook, not by words, so it works in Vietnamese.
+ * @param {import('playwright').Page} page @param {Screen | undefined} sc @param {Spec} spec @param {string} shotPath @param {number} [maxMs] */
+export async function watchProgress(page, sc, spec, shotPath, maxMs = 25000) {
+  const seen = new Set();
+  let shot = false;
+  let firstAt = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    const line = (await page.locator('.readline').count()) > 0 && (await page.locator('.readline').first().isVisible().catch(() => false));
+    for (const t of line ? sc?.tier1 ?? [] : []) {
+      const loc = locate(page, t.locator);
+      const box = (await loc.count()) ? await loc.boundingBox().catch(() => null) : null;
+      if (box && box.y >= 0 && box.y + box.height <= spec.viewport.height && (await loc.isVisible().catch(() => false))) seen.add(t.label);
+    }
+    if (line && !shot) { await page.screenshot({ path: shotPath }); shot = true; firstAt = Date.now(); }
+    if (shot && seen.size >= (sc?.tier1.length ?? 1)) break; // every item seen
+    if (shot && !line) break;
+    if (shot && Date.now() - firstAt > 1500) break;
+    await page.waitForTimeout(100);
+  }
+  if (!shot) throw new Error(`no reading line appeared within ${Math.round(maxMs / 1000)} s of Upload`);
+  return { seen, shot };
 }
 
 /** @param {Spec} spec @param {Screen} sc @param {import('playwright').Page} page @param {string} shotPath @param {{ lang: string, seen?: Set<string>, shotDone?: boolean }} o @returns {Promise<Row[]>} */
@@ -172,7 +198,7 @@ export async function measure(spec, sc, page, shotPath, o) {
   // the job page owes the "Send shortlist" primary when someone is on the shortlist and nothing was sent; otherwise it has none
   const lo = sc.id === 'job' ? (d.shortlisted && !d.sentBar ? 1 : 0) : sc.primaryMin ?? sc.primaryMax ?? L.primaryExactly;
   const hi = sc.primaryMax ?? L.primaryExactly;
-  const wrongName = sc.primaryName && !sc.primaryChoice ? d.primaries.filter((p) => !new RegExp(sc.primaryName ?? '', 'i').test(p.name)).map((p) => p.name.slice(0, 32)) : [];
+  const wrongName = en && sc.primaryName && !sc.primaryChoice ? d.primaries.filter((p) => !new RegExp(sc.primaryName ?? '', 'i').test(p.name)).map((p) => p.name.slice(0, 32)) : [];
   const u4ok = count >= lo && count <= hi && wrongName.length === 0;
   rows.push({ gate: 'U4', pass: u4ok, text: `${count} primary: ${names.join(' | ') || 'none'}${wrongName.length ? `; not the contract's "${sc.primaryName}": ${wrongName.join(' | ')}` : ''}` });
 
@@ -191,10 +217,9 @@ export async function measure(spec, sc, page, shotPath, o) {
   rows.push({ gate: 'U7', pass: bad.length === 0, text: `${bad.length ? bad.join(', ') + '; ' : ''}scrollW ${d.scrollWidth}, smallest ${d.smallest.px}px "${d.smallest.text}", cls ${d.cls.toFixed(3)}, worst contrast ${w3}` });
 
   if (sc.cvPreview) {
-    const tab = page.getByRole('tab', { name: /read the cv/i }).first();
-    const tab2 = page.getByRole('button', { name: /read the cv/i }).first();
+    const tab = page.getByTestId('ql-tab-cv');
     let opened = false;
-    for (const t of [tab, tab2]) { if (await t.count()) { await t.click().catch(() => {}); opened = true; break; } }
+    if (await tab.count()) { await tab.click().catch(() => {}); opened = true; }
     await page.waitForTimeout(800);
     const d2 = await page.evaluate(inPage, { primaryChoice: null });
     if (!opened) rows.push({ gate: 'U10', pass: false, text: 'no "Read the CV" tab to open' });
@@ -251,50 +276,37 @@ export async function run(o) {
     home: async () => {
       if (!(await page.locator('.client-card').count())) await reach['sign-in']?.();
       await page.locator('.client-card', { hasText: clientName }).first().click();
-      await seen(page.getByRole('link', { name: /^New job$/i }));
-      await seen(page.getByText(/Needs you/i));
+      await seen(page.locator('a[href="/jobs/new"]')); // the New job link, found by its address
     },
     'new-job': async () => {
-      await page.getByRole('link', { name: /^New job$/i }).first().click();
+      await page.locator('a[href="/jobs/new"]').first().click();
       await seen(page.locator('.tplcard'));
-      await seen(byRole('button', /^Create job/i));
+      await seen(page.getByTestId('create-job'));
     },
     criteria: async () => {
       const pod = (await page.locator('select option').allTextContents()).find((t) => /Lion City|SG Logistics/.test(t));
       if (pod) await page.locator('select').first().selectOption({ label: pod });
       await page.locator('.tplcard', { hasText: /DevOps Engineer, Platform/ }).first().click();
-      await byRole('button', /^Create job/i).click();
-      await seen(byRole('button', /^Confirm criteria/i), 120000);
+      await page.getByTestId('create-job').click();
+      await seen(page.getByTestId('confirm-criteria'), 120000);
       state.newJob = page.url().replace(/\/(upload)?$/, '');
     },
     upload: async () => {
       const cvs = path.join(HERE, '../../fixtures/cvs/files/silico');
       state.pick = fs.readdirSync(cvs).filter((f) => f.endsWith('.pdf')).slice(0, 40).map((f) => path.join(cvs, f));
-      await byRole('button', /^Confirm criteria/i).click();
+      await page.getByTestId('confirm-criteria').click();
       await page.waitForTimeout(2500);
       if (!/\/upload/.test(page.url())) await page.goto(state.newJob + '/upload');
       await page.locator('#cvfiles').setInputFiles(state.pick);
-      await seen(page.getByRole('button', { name: /^Upload \d+ files?/i }));
+      await seen(page.locator('[data-testid=upload-submit]:not([disabled])'));
     },
     progress: async () => {
       const sc = spec.screens.find((x) => x.id === 'progress');
-      await page.getByRole('button', { name: /^Upload \d+ files?/i }).first().click();
+      await page.getByTestId('upload-submit').click();
       // the reading line is short-lived: poll from the click, note which tier-1 items showed above the fold, shoot the first good frame
-      state.seen = new Set();
-      const t0 = Date.now();
-      while (Date.now() - t0 < 25000) {
-        for (const t of sc?.tier1 ?? []) {
-          const loc = locate(page, t.locator);
-          const box = (await loc.count()) ? await loc.boundingBox().catch(() => null) : null;
-          if (box && box.y >= 0 && box.y + box.height <= spec.viewport.height && (await loc.isVisible().catch(() => false))) state.seen.add(t.label);
-        }
-        const line = await page.getByText(/Starting to read|ready to review|still reading/i).count();
-        if (line && !state.shot) { await page.screenshot({ path: path.join(o.out, 'progress.png') }); state.shot = true; }
-        if (state.seen.size >= 2) break;
-        if (state.shot && !line) break;
-        await page.waitForTimeout(120);
-      }
-      if (!state.shot) throw new Error('no reading line appeared within 25 s of Upload');
+      const w = await watchProgress(page, sc, spec, path.join(o.out, 'progress.png'));
+      state.seen = w.seen;
+      state.shot = w.shot;
     },
     job: async () => {
       if (!state.demoJob) {
@@ -304,42 +316,40 @@ export async function run(o) {
       }
       await page.goto(url(state.demoJob));
       await seen(page.locator('.cvrow-main'), 30000);
-      await seen(page.getByText(/on the shortlist/i));
     },
     candidate: async () => {
       // the top person who is not on the shortlist yet: the panel then offers "Add to the shortlist"
       const idx = await page.evaluate(() => Math.max(0, [...document.querySelectorAll('.cv-sl')].findIndex((b) => !b.classList.contains('on'))));
       await page.locator('.cvrow-main').nth(idx).click();
-      await seen(page.getByRole('button', { name: /^Close$/i }));
-      await seen(page.getByRole('button', { name: /^Add to (the )?shortlist/i }));
+      await seen(page.getByTestId('ql-close'));
+      await seen(page.locator('[data-testid=ql-shortlist][aria-pressed=false]'));
     },
     'candidate-added': async () => {
-      await page.getByRole('tab', { name: /^Summary/i }).or(page.getByRole('button', { name: /^Summary/i })).first().click().catch(() => {});
-      await page.getByRole('button', { name: /^Add to (the )?shortlist/i }).first().click();
-      await seen(page.getByRole('link', { name: /^Email /i }));
-      await seen(page.getByRole('button', { name: /^Copy/i }));
+      await page.getByTestId('ql-tab-summary').click().catch(() => {});
+      await page.locator('[data-testid=ql-shortlist][aria-pressed=false]').click();
+      await seen(page.locator('a[href^="mailto:"]'));
+      await seen(page.getByTestId('copy'));
     },
     send: async () => {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
-      await byRole('button', /^Send (updated shortlist|again|shortlist)/i).click();
+      await page.getByTestId('send-open').click();
       await seen(page.locator('[role=dialog]'));
-      await seen(byRole('button', /^Send to /i));
+      await seen(page.getByTestId('send-confirm'));
     },
     sent: async () => {
-      await byRole('button', /^Send to /i).click();
-      await seen(page.getByText(/^Sent to /i), 30000);
-      await seen(byRole('button', /^Done$/i));
+      await page.getByTestId('send-confirm').click();
+      await seen(page.getByTestId('sent-done'), 30000);
     },
     guest: async () => {
       if (!o.guest || !o.password) throw new Error('no --guest and --password (or --reset)');
       const g = await ctx.newPage();
       await g.goto(url(o.guest));
       await g.locator('input').first().fill(o.password);
-      await g.getByRole('button', { name: /Open the shortlist/i }).click();
+      await g.getByTestId('guest-open').click();
       page = g;
       await assertNotError(g);
-      await seen(g.getByRole('button', { name: /^Send answer/i }), 15000);
+      await seen(g.getByTestId('guest-send'), 15000);
     },
   };
 

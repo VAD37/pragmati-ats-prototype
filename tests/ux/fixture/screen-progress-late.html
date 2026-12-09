@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- screen-check self-test page: no reading line at first, the numbered line after 600 ms (the poll must wait for it); ?none=1 never shows one. -->
+<html lang="en"><head><meta charset="utf-8"><title>Progress late</title>
+<style>body{font:16px sans-serif;color:#1c2333;margin:0;padding:16px}</style></head>
+<body>
+<h1>DevOps Engineer</h1>
+<div id="slot"></div>
+<script>
+if (!location.search.includes('none')) setTimeout(() => { document.getElementById('slot').innerHTML = '<div class="readline" role="status"><p class="readline-text"><b>3</b> of 12 ready to review <span> · 9 still reading</span></p></div>'; }, 600);
+</script>
+</body></html>

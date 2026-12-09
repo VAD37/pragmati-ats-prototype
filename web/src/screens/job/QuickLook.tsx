@@ -3,6 +3,7 @@ import { onForget } from '../../api/signout';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
+import { lowWhy } from './why';
 import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
 import { summary } from './Screened';
 import { CvReader } from './CvReader';
@@ -63,7 +64,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
           {apart && <p className="hint">{apart}</p>}
         </div>
         {onShortlist && (
-          <button className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
+          <button data-testid="ql-shortlist" className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
             {row.shortlisted ? t('sh.on') : t('sh.addMenu')}
           </button>
         )}
@@ -77,15 +78,15 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
         >
           {t('act.actions')}
         </button>
-        <button className="btn small ghost" onClick={onClose} aria-label={t('ql.close')}>
+        <button className="btn small ghost" data-testid="ql-close" onClick={onClose} aria-label={t('ql.close')}>
           {t('common.close')}
         </button>
       </div>
       <div className="seg ql-tabs" role="tablist" aria-label={t('ql.label')}>
-        <button role="tab" aria-selected={tab === 'sum'} aria-pressed={tab === 'sum'} onClick={() => setTab('sum')}>
+        <button role="tab" data-testid="ql-tab-summary" aria-selected={tab === 'sum'} aria-pressed={tab === 'sum'} onClick={() => setTab('sum')}>
           {t('ql.summary')}
         </button>
-        <button role="tab" aria-selected={tab === 'cv'} aria-pressed={tab === 'cv'} onClick={() => setTab('cv')}>
+        <button role="tab" data-testid="ql-tab-cv" aria-selected={tab === 'cv'} aria-pressed={tab === 'cv'} onClick={() => setTab('cv')}>
           {t('ql.readCv')}
         </button>
       </div>
@@ -110,6 +111,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
             {t('ql.met', { a: s.must.length - s.missing.length - s.partly.length, b: s.must.length, c: s.niceMet, d: s.nice.length })}
           </span>
         </div>
+        {row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
         {row.card.instruction_flag ? (
           <div className="notice warn" style={{ marginTop: 8 }}>
             {t('ql.flag')}
@@ -147,6 +149,7 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
   return (
     <button
       className="btn small"
+      data-testid="copy"
       aria-label={label}
       onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
     >

@@ -42,7 +42,7 @@ export function Prefs() {
         <button aria-pressed={lang === 'vi'} onClick={() => setLang('vi')} lang="vi" title="Tiếng Việt">
           VI
         </button>
-        <button aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en" title="English">
+        <button aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en" title={t('prefs.langEn')}>
           EN
         </button>
       </div>

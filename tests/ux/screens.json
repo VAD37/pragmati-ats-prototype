@@ -215,16 +215,17 @@
       "primaryMax": 1,
       "tier1": [
         {
-          "label": "N of M ready to review",
+          "label": "Reading line: \"Reading N CVs\u2026\" or \"X of N ready to review\"",
           "locator": {
-            "text": "ready to review"
+            "text": "Reading \\d+ CVs|Starting to read|of \\d+ ready to review"
           }
         },
         {
           "label": "N still reading",
           "locator": {
             "text": "still reading"
-          }
+          },
+          "optional": true
         },
         {
           "label": "N could not be read",

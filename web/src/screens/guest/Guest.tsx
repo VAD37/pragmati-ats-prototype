@@ -182,7 +182,7 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
               {why === 'empty' ? t('g.pw.empty') : why === 'slow' && wait ? t('g.refused.slowN', { n: wait }) : t(`g.refused.${why}` as 'g.refused.wrong')}
             </p>
           )}
-          <button className="btn primary g-big" disabled={busy || closed}>
+          <button className="btn primary g-big" data-testid="guest-open" disabled={busy || closed}>
             {busy ? t('g.pw.opening') : t('g.pw.go')}
           </button>
         </form>
@@ -465,7 +465,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
               {error}
             </p>
           )}
-          <button type="button" className={`btn g-big${first ? ' primary' : ''}`} onClick={send} disabled={busy}>
+          <button type="button" data-testid="guest-send" className={`btn g-big${first ? ' primary' : ''}`} onClick={send} disabled={busy}>
             {busy ? t('g.sending') : t('g.send')}
           </button>
         </fieldset>
