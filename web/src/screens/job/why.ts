@@ -15,7 +15,8 @@ export function whyLine(r: { results: ApplicationRow['results'] }, crit: Map<str
   if (short.length) {
     const named = short.slice(0, SHOWN).map((x) => {
       const y = x.years;
-      return y && y.cv != null && Number.isFinite(y.need) && Number.isFinite(y.cv) ? t('scr.why.years', { need: y.need, cv: y.cv }) : crit.get(x.criterion_id)?.text || '';
+      if (y && Number.isFinite(y.need)) return y.cv != null && Number.isFinite(y.cv) ? t('scr.why.years', { need: y.need, cv: y.cv }) : t('ql.needYears', { need: y.need });
+      return crit.get(x.criterion_id)?.text || '';
     });
     const more = short.length - named.length;
     bits.push(t('scr.why.short', { list: named.filter(Boolean).join('; ') }) + (more > 0 ? ' ' + t('scr.why.more', { n: more }) : ''));
