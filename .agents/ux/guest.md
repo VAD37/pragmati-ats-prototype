@@ -18,7 +18,7 @@
 - Work history, more CV lines ("Show more").
 
 ## Never shown to this persona
-- Name, photo, email, phone, profile links, employers, ID numbers, pay, addresses (anonymous level). The recruiter's notes, tags, fit decisions or Actions. The AI fit label as a verdict (she judges the evidence; the recruiter already did the sorting). Other jobs, other clients, internal ids, "ref". Nothing from the candidate contact block (no-leak test).
+- Anonymous link (Silico): name, photo, email, phone, profile links, employers, ID numbers, pay, addresses. Masked link (Carbon Bank's manager): the name and role history show by design; email, phone, links, ID number and pay never. The page renders what the server sends and adds nothing. The recruiter's notes, tags, fit decisions or Actions. The AI fit label as a verdict (she judges the evidence; the recruiter already did the sorting). Other jobs, other clients, internal ids, "ref". Nothing from the candidate contact block (no-leak test).
 
 ## After each action
 - Password right → page in under 1 s. Wrong: "This link or password did not work. Check both, or ask for a new link." (exists). Send answer → "Answer sent for Person 1. Person 2 of 3 next." Last one → "All answered. Thank you. The recruiter takes it from here." (exists).

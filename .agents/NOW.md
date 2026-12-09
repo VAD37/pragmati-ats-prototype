@@ -23,6 +23,7 @@ Tasks (state):
 - 9 Dec, owner: human gates removed. Agents decide and log. Old STAGES/DONE/INBOX rules that wait for the owner are void.
 - 9 Dec, orchestrator: the old check runner (`tests/checks/run.ts`, guards, stages, steps) is retired; GATES.md rows replace it. `health.ts` stays.
 - 9 Dec, orchestrator: `db/schema.sql` comments still cite old `.agents` paths on purpose; editing the file changes its hash and rebuilds the live DB (`app/init/run.py`).
+- 9 Dec, orchestrator: the `masked` link level now also hides email and links (was ID number, phone, pay only), so contact reaches a guest at no level; the name still shows at `masked` (bank flow). Found by the Opus review of PR #2; needs a reseed.
 - 9 Dec, orchestrator: INBOX defaults taken as decisions (see BACKLOG.md): live stays on mock AI; the 1,000-CV result stays a local result; real-mode secrets are never written by agents.
 
 ## Parked
