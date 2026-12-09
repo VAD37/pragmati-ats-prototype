@@ -1,0 +1,58 @@
+/* Jobs list (Owner 1). A table while it has 700 px of room; under that each job is a block:
+   title and unit, then state, CVs and fit on one line, then when and the row's actions. Titles wrap, never cut. */
+.jobs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--sp-3); }
+.jobs-search { position: relative; display: flex; flex: 0 1 300px; min-width: 0; margin-left: auto; }
+.jobs-search .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.jobs-search .input { padding-left: 36px; }
+@media (max-width: 767px) {
+  .jobs-bar .seg { width: 100%; }
+  .jobs-bar .seg button { flex: 1; justify-content: center; padding: 0 6px; }
+  .jobs-search { flex: 1 1 100%; margin-left: 0; }
+}
+
+.jobs-wrap { container: jobs / inline-size; position: relative; }
+.jobs-t td { vertical-align: middle; }
+.jobs-t .j-job { min-width: 220px; }
+.j-title { display: inline; font-weight: 650; overflow-wrap: anywhere; }
+.j-unit { display: block; margin-top: 2px; color: var(--ink-3); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.jobs-t .badge-new { margin-left: 8px; }
+.j-cvs-l { display: none; }
+.j-fitline { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.j-strong { font-size: var(--fs-s); color: var(--strong-ink); font-weight: 600; }
+.jobs-t .j-act { white-space: nowrap; }
+.jobs-t .j-act > * + * { margin-left: 8px; }
+.jobs-t .j-act .btn { gap: 6px; }
+.jobs-t .jstate { white-space: normal; }
+
+/* Narrower table: when is the first thing to go; the upload button keeps its icon only. */
+@container jobs (max-width: 900px) {
+  .jobs-t .j-when { display: none; }
+  .jobs-t .j-act .btn { width: 32px; padding: 0; }
+  .j-act-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Blocks. */
+@container jobs (max-width: 700px) {
+  .jobs-t, .jobs-t tbody { display: block; }
+  .jobs-t thead { display: none; }
+  .jobs-t tr {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: 'job job job' 'state cvs fit' 'when when act';
+    align-items: center; gap: 6px 14px; padding: 12px 14px; border-bottom: 1px solid var(--line-soft);
+  }
+  .jobs-t tr:last-child { border-bottom: 0; }
+  .jobs-wrap .jobs-t td { display: block; padding: 0; border: 0; text-align: left; }
+  .jobs-t .j-job { grid-area: job; min-width: 0; }
+  .jobs-t .j-state { grid-area: state; }
+  .jobs-t .j-cvs { grid-area: cvs; font-size: var(--fs-s); color: var(--ink-2); }
+  .jobs-t .j-fit { grid-area: fit; min-width: 0; }
+  .jobs-t td.j-when { grid-area: when; display: block; }
+  .jobs-wrap .jobs-t td.j-act { grid-area: act; justify-self: end; display: flex; align-items: center; gap: 12px; }
+  .jobs-t .j-act > * + * { margin-left: 0; }
+  .j-n { display: none; }
+  .j-cvs-l { display: inline; }
+  .jobs-t .mini { width: 72px; }
+  .jobs-t .j-act .btn { width: 40px; height: 40px; }
+}
+
+.jobs-skel { list-style: none; margin: 0; padding: 0; }
+.jobs-skel li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 1px solid var(--line-soft); }
+.jobs-skel li:first-child { border-top: 0; }

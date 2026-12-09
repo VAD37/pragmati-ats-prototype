@@ -5,6 +5,7 @@ import { ReadingStart } from '../ui/Progress';
 import { CriteriaReview } from './job/CriteriaReview';
 import { Screened } from './job/Screened';
 import { t } from '../i18n';
+import './job/job.css';
 
 export function JobPage() {
   const { id = '' } = useParams();

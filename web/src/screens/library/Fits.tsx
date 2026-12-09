@@ -21,7 +21,7 @@ export function Fits({ cvId }: { cvId: string }) {
           {fits.data.items.slice(0, 8).map((f) => (
             <li key={f.job.id} className="fit-row">
               <BandChip band={f.band ?? null} />
-              <Link to={`/jobs/${f.job.id}`} className="clip" style={{ minWidth: 0 }}>
+              <Link to={`/jobs/${f.job.id}`}>
                 {f.job.title}
               </Link>
               <span className="hint">

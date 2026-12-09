@@ -41,12 +41,13 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
   };
 
   return (
-    <div className="head" style={{ marginBottom: 10 }}>
+    <>
+    <Link className="crumb job-crumb" to="/jobs">
+      <Icon name="back" />
+      {t('nav.jobs')}
+    </Link>
+    <div className="head job-head">
       <div className="grow" style={{ minWidth: 0 }}>
-        <Link className="crumb" to="/jobs">
-          <Icon name="back" />
-          {t('nav.jobs')}
-        </Link>
         {editing ? (
           <form
             className="title-edit"
@@ -74,13 +75,13 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
           </form>
         ) : (
           <div className="title-row">
-            <h1 className="clip">{job.title}</h1>
+            <h1>{job.title}</h1>
             <button className="btn small ghost icon" onClick={() => (setTitle(job.title), setEditing(true))} aria-label={t('job.editTitle')} title={t('job.editTitle')}>
               <Icon name="edit" />
             </button>
           </div>
         )}
-        <p className="muted clip">
+        <p className="muted job-meta">
           {job.unit.name}
           {jobRefText(job, me.client.job_ref?.label) ? `, ${jobRefText(job, me.client.job_ref?.label)}` : ''}
           {job.level ? `, ${job.level}` : ''}
@@ -91,6 +92,7 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
       </div>
       {children}
     </div>
+    </>
   );
 }
 
