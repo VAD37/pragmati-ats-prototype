@@ -51,5 +51,15 @@ def read(cur, client_id: str) -> dict:
     }
 
 
-def over(state: dict, worst_usd: float) -> bool:
-    return state["spent_usd"] + worst_usd > state["budget_usd"]
+def floor_usd() -> float:
+    """The lowest budget an admin may set (env AI_TENANT_BUDGET_MIN_USD; code default 0, the live compose sets 5)."""
+    try:
+        return float(os.environ.get("AI_TENANT_BUDGET_MIN_USD", 0))
+    except ValueError:
+        return 0.0
+
+
+def over(state: dict, worst_usd: float = 0.0) -> bool:
+    """At the budget (spent has reached it), or this call's worst case would pass it. The one test for the call
+    guard, the state route and the control view."""
+    return state["spent_usd"] >= state["budget_usd"] or state["spent_usd"] + worst_usd > state["budget_usd"]

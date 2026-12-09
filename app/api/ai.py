@@ -85,7 +85,7 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
         "invalid": "fault_invalid",
         "low_confidence": "fault_low_conf",
     }[ctl["fallback"]]
-    if mode == "ok" and tb["spent_usd"] >= tb["budget_usd"]:
+    if mode == "ok" and tenant_budget.over(tb):
         mode = "budget_off"  # this client is at its monthly AI budget: rules only, the others go on
     return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl, tb)}
 
@@ -107,7 +107,7 @@ def _control_view(ctl: dict, tb: dict | None = None) -> dict:
     }
     if tb:  # this client's month: its own budget and spend (no other client's), no person, no text
         out["tenant_budget"] = tb
-        if tb["spent_usd"] >= tb["budget_usd"] and mode == "ai":
+        if tenant_budget.over(tb) and mode == "ai":
             out["screening"] = "rules_only"
     return out
 

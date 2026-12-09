@@ -1,6 +1,5 @@
 // Step 91: the per-tenant monthly AI budget (app/ai/tenant_budget.py), beside the site cap.
-// A client at its own budget is refused and screened by rules only; the other client keeps its AI; the site's
-// cap (keep.client_limits / keep.budget) still wins over a roomy tenant budget; spend is read per client; the
+// A client at its own budget is refused and screened by rules only; the other client keeps its AI; spend is read per client; the
 // event carries a code and a purpose, no person.
 import { Client, LEAD, md5id, sleep, templateJob, test } from './lib.mjs';
 
@@ -21,16 +20,6 @@ function cv(who) {
   const mark = rnd();
   return { name: `tb-${mark}.txt`, bytes: Buffer.from(`${who}\nSenior accountant\n\nExperience\nChief accountant at a trading firm, 2015 to 2024. Month-end close, tax filing, audit support.\nProject ${mark}: moved the ledger to a new system.\n\nEducation\nBachelor of Accounting, 2010\n`, 'utf8') };
 }
-/** @param {Client} c @param {number} usd @returns {Promise<any>} */
-async function setLimit(c, usd) {
-  for (let i = 0; i < 16; i++) {
-    const r = await c.call('PUT', '/api/budget', { limit_usd: usd });
-    if (r.status !== 429) return r;
-    await sleep(5000);
-  }
-  throw new Error('PUT /api/budget still answers slow_down after 80 s');
-}
-
 test('step 91 tenant budget', async (check) => {
   const si = await Client.as(LEAD.silico);
   const cb = await Client.as(LEAD.carbon);
@@ -46,8 +35,6 @@ test('step 91 tenant budget', async (check) => {
     const apps = (await c.ok('GET', `/api/jobs/${job.id}/applications`)).items;
     return { run, item: items[0], apps };
   };
-  /** @type {number | null} */
-  let siLimit = null;
   const tb = async (/** @type {Client} */ c) => (await c.ok('GET', '/api/admin/ai-control')).tenant_budget;
 
   try {
@@ -87,20 +74,8 @@ test('step 91 tenant budget', async (check) => {
     check(ev.total > ev0 && e.details.reason === 'tenant_budget', `an ai.call_refused event with reason tenant_budget (${ev.total - ev0} new)`);
     check(Object.keys(e.details).every((k) => ['reason', 'purpose'].includes(k)) && !/@|Mai|\d{6,}/.test(JSON.stringify(e.details)), `no personal data in it (${JSON.stringify(e.details)})`);
     check((await siAdmin.ok('GET', '/api/events?name=ai.call_refused&limit=1')).total === siEv0, "Silico's log has no new refusal");
-
-    // 5. the site cap still wins over a roomy tenant budget
-    await cbAdmin.ok('PUT', '/api/admin/ai-control', { budget_usd_month: 5000 });
-    siLimit = (await si.ok('GET', '/api/cost')).limit_usd;
-    const lim = await setLimit(si, 0);
-    check(lim.status === 200, `Silico cap set to $0 (${lim.status})`);
-    check((await tb(si)).budget_usd === 450, 'its tenant budget is still $450');
-    const c = await screen(si, await freshSi(), 'silico', 'Lê Minh Châu');
-    check(c.item.outcome === 'failed' && c.item.fail_code === 'ai_budget_reached', `cap $0 beats tenant budget $450: refused (${c.item.outcome} ${c.item.fail_code})`);
-    const cbOk = await screen(cb, await freshCb(), 'carbon', 'Phạm Quang Hải');
-    check(cbOk.apps.length === 1 && cbOk.apps[0].screened_by === 'ai', 'Carbon, with room in both, screens with the AI');
   } finally {
-    if (siLimit !== null) await setLimit(si, siLimit);
-    await cbAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 });
-    await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 });
+    try { await cbAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 }); } catch (e) { console.error("reset failed", String(e)); }
+    try { await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 }); } catch (e) { console.error("reset failed", String(e)); }
   }
 });

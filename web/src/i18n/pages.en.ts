@@ -278,7 +278,7 @@ export const pagesEn = {
   'run.aiFaultTimeout': "Demo: the AI is set to time out. CVs are read by keyword rules.",
   'run.aiFaultInvalid': "Demo: the AI is set to give bad answers. CVs are read by keyword rules.",
   'run.aiFaultLow': "Demo: the AI is set to low confidence. CVs get no band and wait for a person.",
-  'run.aiBudgetOff': "AI budget for this month is used up for this client. CVs are read by keyword rules and marked 'rules only'.",
+  'run.aiBudgetOff': "This client's AI budget for the month is reached. CVs are read by keyword rules.",
   'run.rowAiRules': 'Read by keyword rules.',
   'run.failedNote.one': 'This run stopped before the end. {n} item finished and is kept. Start it again to finish the rest.',
   'run.failedNote.other': 'This run stopped before the end. {n} items finished and are kept. Start it again to finish the rest.',

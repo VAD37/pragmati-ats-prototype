@@ -7,4 +7,5 @@ services:
       PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
   api:
     environment:
+      AI_TENANT_BUDGET_MIN_USD: ${AI_TENANT_BUDGET_MIN_USD:-5}   # no admin can set a tenant AI budget below this on live
       AI_FAULTS: ${AI_FAULTS:-off}   # the demo fault switch is off on live; turn it on in the node's .env for a demo window

@@ -276,7 +276,7 @@ export const pagesVi: Record<keyof typeof pagesEn, string> = {
   'run.aiFaultTimeout': "Demo: AI được đặt ở chế độ quá hạn. CV được đọc bằng quy tắc từ khóa.",
   'run.aiFaultInvalid': "Demo: AI được đặt ở chế độ trả lời lỗi. CV được đọc bằng quy tắc từ khóa.",
   'run.aiFaultLow': "Demo: AI được đặt ở chế độ độ tin cậy thấp. CV không có hạng và chờ một người xem.",
-  'run.aiBudgetOff': "Ngân sách AI tháng này của khách hàng này đã hết. CV được đọc bằng quy tắc từ khóa và đánh dấu 'chỉ quy tắc'.",
+  'run.aiBudgetOff': "Khách hàng này đã dùng hết ngân sách AI của tháng. CV được đọc bằng quy tắc từ khóa.",
   'run.rowAiRules': 'Đọc bằng quy tắc từ khóa.',
   'run.failedNote.one': 'Đợt chạy này dừng trước khi xong. {n} mục đã xong và được giữ lại. Bạn chạy lại để xong phần còn lại.',
   'run.failedNote.other': 'Đợt chạy này dừng trước khi xong. {n} mục đã xong và được giữ lại. Bạn chạy lại để xong phần còn lại.',
