@@ -353,7 +353,7 @@ async function carbon() {
       for (const q of bank.flatMap((x) => x.planted || [])) {
         const v = String(q.value || '');
         let hit = false;
-        if (q.kind === 'phone') { const d = v.replace(/\D/g, '').replace(/^84/, ''); hit = d.length >= 8 && digits.some((x) => x.includes(d)); }
+        if (q.kind === 'phone') { const d = v.replace(/\D/g, '').replace(/^(84|0)/, ''); hit = d.length >= 8 && digits.some((x) => x.includes(d)); }
         else if (['email', 'id_number', 'profile_link', 'referee_name'].includes(q.kind)) hit = v.length > 3 && flat.includes(v.toLowerCase());
         else continue;
         scanned++;
