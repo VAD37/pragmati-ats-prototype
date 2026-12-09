@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
 import { useAiTrouble } from '../../ui/aiTrouble';
-import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, Track, ago, toast, useLoad, usePoll } from '../../ui/kit';
+import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
+import { ReadingLine } from '../../ui/Progress';
 import { QuickLookPanel } from './QuickLook';
 import { Over } from './Over';
 import { useCvActions } from './actions';
@@ -138,20 +139,14 @@ export function Screened({ job, onChange }: { job: Job; onChange: (j: Job) => vo
       )}
       {job.status === 'confirmed' && <ShareBar job={job} />}
 
-      {/* G1: swap for <ReadingLine/> after merge */}
       {liveRun && (
         <div className="liverun">
-          <div className="row" style={{ marginBottom: 6 }}>
-            <span className="dot running" />
-            <b>
-              {t('scr.live', { source: liveRun.source?.name || t('scr.anUpload'), done: liveRun.stages.done, n: liveRun.total - liveRun.failed })}
-            </b>
-            <span className="hint">{t('scr.liveHint', { ago: ago(liveRun.started_at) })}</span>
-            <Link to={`/runs/${liveRun.id}`} style={{ marginLeft: 'auto' }} className="nowrap">
+          <ReadingLine run={liveRun} problems={{ to: `/runs/${liveRun.id}` }} />
+          <div className="row" style={{ marginTop: 6 }}>
+            <Link to={`/runs/${liveRun.id}`} className="nowrap">
               {t('scr.seeRun')}
             </Link>
           </div>
-          <Track run={liveRun} small />
           {trouble && (
             <p className="hint" role="status" style={{ marginTop: 6 }}>
               {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}

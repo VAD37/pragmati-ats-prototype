@@ -518,7 +518,7 @@ th.stcell { white-space: normal; line-height: 1.2; }
 .from-tile b { font-weight: 600; font-size: var(--fs-m); }
 .from-tile span { color: var(--ink-2); font-size: var(--fs-s); }
 .from-tile[aria-pressed='true'] { border-color: var(--act); background: var(--act-soft); box-shadow: inset 0 0 0 1px var(--act); }
-.tplcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.tplcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 .tplcard { width: 100%; height: 100%; text-align: left; padding: 14px 16px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color 150ms, transform 200ms var(--ease); }
 .tplcard:hover { border-color: var(--act-line); }
 .tplcard[aria-pressed='true'] { border-color: var(--act); box-shadow: inset 0 0 0 1px var(--act); }
@@ -881,9 +881,8 @@ table.links .block { display: block; }
 .modstate.on::before { content: '\2713\00a0'; }
 .modstate.off { background: var(--low-soft); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--low-line); }
 .tplitem { position: relative; }
-.tplitem .tplcard { padding-bottom: 52px; }
-.tplitem .tpl-make { position: absolute; right: 12px; bottom: 10px; }
-.tplitem .pick { min-height: 20px; }
+.tplitem .tplcard { padding: 8px 12px; gap: 2px; }
+.tplitem .tplcard[aria-pressed='true'] { background: var(--act-soft); }
 /* the sign-in page holds as many clients as the server sends: two, three or more, down to a narrow window */
 .signin-box { width: 1100px; }
 .clients { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
