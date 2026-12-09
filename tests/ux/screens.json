@@ -136,9 +136,9 @@
       "primary": "Confirm criteria",
       "tier1": [
         {
-          "label": "Next line: check, then Confirm criteria",
+          "label": "Line: check these N lines, then confirm",
           "locator": {
-            "text": "Next: check these"
+            "text": "Check these \\d+ lines"
           }
         },
         {

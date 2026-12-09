@@ -7,7 +7,7 @@ Files: `web/src/screens/job/Screened.tsx`, `job/JobHead.tsx`, `share/ShareBar.ts
 
 ## Tier 1 (≤3, above the fold at 1366×768)
 1. **The ranked list**: each row = name, title, years · fit label · **one plain why-line** ("Meets 5 of 6 must-haves. Short: 3 of 4 years in DevOps"). Top row visible without scrolling.
-2. **Shortlist bar**: "2 on the shortlist: Khoa, Lan" + the one primary **"Send shortlist (2)"**. With 0: "Open a CV and add the people worth calling." and the button disabled with that reason.
+2. **Shortlist bar**: "2 on the shortlist: Khoa, Lan" + the one primary **"Send shortlist (2)"**. With 0: "Add people worth calling." and the button disabled with that reason.
 3. **Progress line** while reading ([progress.md](progress.md)); gone when done.
 
 ## Next stage

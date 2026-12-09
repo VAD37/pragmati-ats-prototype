@@ -172,7 +172,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           <JobSteps now={2} />
           <div className="nextline" role="status">
             <span>
-              <b>{t('scr.nextUpload')}</b> {tn('scr.nextUploadLong', job.criteria.length)}
+              <b>{t('scr.nextUpload')}</b>
             </span>
           </div>
           <Empty title={t('scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}>{t('scr.upload')}</Link>}>
