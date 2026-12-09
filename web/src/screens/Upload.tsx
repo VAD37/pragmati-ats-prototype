@@ -189,10 +189,13 @@ export function Upload() {
             </div>
           )}
           <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <p className="hint grow" style={{ margin: 0 }}>
+              {!files.length && !toClose ? t('up.chooseFirst') : t('up.after')}
+            </p>
             <Link className="btn ghost" to={`/jobs/${j.id}`}>
               {t('up.cancel')}
             </Link>
-            <button className="btn primary" onClick={submit} disabled={busy || tooBig.length > 0}>
+            <button className="btn primary" onClick={submit} disabled={busy || tooBig.length > 0 || (!files.length && !toClose)}>
               {busy ? t('up.sending', { done: accepted, total: files.length }) : toClose ? t('up.closeAgain') : error && files.length ? t('up.tryAgain') : files.length ? tn('up.send', files.length) : t('up.send')}
             </button>
           </div>
