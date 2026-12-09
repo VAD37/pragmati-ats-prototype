@@ -96,3 +96,10 @@ html[data-world="ochre"] .btn.icon { border-radius: 50%; }
   html[data-world="ochre"] .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   html[data-world="ochre"] .nav a { padding: 0 12px; }
 }
+@media (min-width: 1024px) {
+  html[data-world="ochre"] .nav a { white-space: nowrap; padding: 0 12px; }
+}
+@media (min-width: 1024px) and (max-width: 1365px) {
+  html[data-world="ochre"] .brand { max-width: 200px; }
+  html[data-world="ochre"] .nav { gap: 2px; }
+}

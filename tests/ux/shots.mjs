@@ -50,6 +50,7 @@ const ABOUT = /** @type {Record<string, string>} */ ({
   cv: 'candidate, then the "Read the CV" tab (CV page preview)',
   send: 'job, then the send dialog from the shortlist bar',
   upload: 'the demo job\'s upload page',
+  account: 'Home with the account menu open (theme, language, look)',
 });
 if (o.list) {
   for (const [k, v] of Object.entries(ABOUT)) console.log(`${k.padEnd(11)} ${v}`);
@@ -117,6 +118,7 @@ const STATES = {
   candidate,
   cv: async () => { await candidate(); await page.getByTestId('ql-tab-cv').click(); await page.waitForTimeout(1500); },
   send: async () => { await job(); await page.getByTestId('send-open').click(); await seen(page.locator('[role=dialog]')); },
+  account: async () => { await page.goto(url('/')); await page.getByTestId('account').first().click(); await seen(page.locator('.account-pop')); },
   upload: async () => { await job(); await page.goto(url(demoJob + '/upload')); await seen(page.getByTestId('upload-submit')); },
 };
 

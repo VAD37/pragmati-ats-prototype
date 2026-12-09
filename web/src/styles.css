@@ -987,8 +987,8 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 .pop-head b { font-size: var(--fs-m); }
 .pop-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-s); color: var(--ink-2); }
 .pop-row.col { flex-direction: column; align-items: stretch; gap: 6px; }
-.pop-row.col .seg { width: 100%; }
-.pop-row.col .seg button { flex: 1; justify-content: center; }
+.pop-row.col .seg { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+.pop-row.col .seg button { justify-content: flex-start; white-space: nowrap; border-left: 0; box-shadow: inset 0 0 0 0.5px var(--line); }
 .pop-more { display: flex; flex-direction: column; border-top: 1px solid var(--line-soft); padding-top: 8px; }
 .pop-more a { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px; border-radius: var(--r-s); color: var(--ink); }
 .pop-more a:hover { background: var(--hover); text-decoration: none; }
