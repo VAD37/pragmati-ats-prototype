@@ -9,7 +9,9 @@
 // --expect-real: exit 1 if the target's AI answers in mock mode. The AI mode and this reset's AI cost are printed.
 // Only localhost / 127.0.0.1 unless --live. Exit 0 on success; exit 1 with one line on a failed step; exit 2 on bad usage.
 // Reset: `docker compose run --rm init reset` on the stack that publishes the base URL's port (found from its container
-// labels), or the shell command in DEMO_RESET_CMD (use it for a node: e.g. ssh ... "docker compose -p pragmati run --rm init reset").
+// labels), or the shell command in DEMO_RESET_CMD (use it for a node, reached through the PC:
+// DEMO_RESET_CMD="ssh vadpc 'ssh home-pi5 \"cd ~/pragmati-ats-prototype && docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset\"'"
+// DEMO_RESET_CMD must hold no secret: a failed command is printed whole).
 // The seed is scripts/seed-demo.mjs, run as a child. Calls reuse the shape of seed-demo.mjs.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -63,7 +65,8 @@ function reset() {
   // api container (never printed) so `init reset` sees the same values and not the local-only defaults.
   const env = { ...process.env };
   for (const id of execFileSync('docker', ['compose', '-p', project, 'ps', '-q'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean)) {
-    const have = JSON.parse(execFileSync('docker', ['inspect', id, '--format', '{{json .Config.Env}}'], { encoding: 'utf8' }));
+    let have;
+    try { have = JSON.parse(execFileSync('docker', ['inspect', id, '--format', '{{json .Config.Env}}'], { encoding: 'utf8' })); } catch { throw new Error('docker inspect: env not JSON'); }
     for (const kv of have) {
       const i = kv.indexOf('=');
       if (/^(AI_MODE|POSTGRES_PASSWORD|DB_PASS_(APP|JOBS|AI)|ANTHROPIC_API_KEY|AI_BUDGET(_WARN)?_USD)$/.test(kv.slice(0, i))) env[kv.slice(0, i)] = kv.slice(i + 1);

@@ -132,7 +132,9 @@ function realEnv(name, p) {
   }
   /** @type {Record<string, string>} */
   const env = { AI_MODE: 'real', ANTHROPIC_API_KEY: key, POSTGRES_PASSWORD: dbPass };
-  for (const k of ['AI_BUDGET_USD', 'AI_BUDGET_WARN_USD']) if (mine[k]) env[k] = String(mine[k]);
+  // One $10 for live and the demo together: the demo stack gets a small share unless the shell says otherwise.
+  env.AI_BUDGET_USD = process.env.AI_BUDGET_USD || '2';
+  env.AI_BUDGET_WARN_USD = process.env.AI_BUDGET_WARN_USD || '1.5';
   for (const k of names) env[k] = String(pass[k]);
   if (dbPass.startsWith('local-only') || names.some((k) => env[k] === dbPass)) die('--real refused: POSTGRES_PASSWORD in the main .env is a local-only default or equals another password');
   return env;
@@ -143,7 +145,15 @@ async function cmdStack(name, port, real) {
   const p = needTree(name);
   ownStackOnly(name, p);
   if (!/^\d+$/.test(port ?? '')) die('port must be a number', 2);
+  const modeFile = join(p, '.agents', 'local', `stack-mode-${name}`);
+  const had = existsSync(modeFile) ? readFileSync(modeFile, 'utf8').trim() : null;
+  const hasVolume = (tryOut('docker', ['volume', 'ls', '-q', '--filter', `label=com.docker.compose.project=${project(name)}`]) ?? '').includes('db-data');
+  const want = real ? 'real' : 'mock';
+  if ((had && had !== want) || (real && hasVolume && !had))
+    die(`refused: stack ${name} was made in ${had ?? 'mock'} mode and its database keeps that password. Remove it by name first (docker compose -p ${project(name)} down with the volumes option), then delete ${modeFile}`);
   const env = real ? realEnv(name, p) : { AI_MODE: 'mock' };
+  mkdirSync(dirname(modeFile), { recursive: true });
+  writeFileSync(modeFile, want + '\n');
   const ctx = makeContext(p);
   const app = `pragmati-app:${name}`, proxy = `pragmati-proxy:${name}`;
   // Own image tags: the root compose.yml names one shared tag, which two stacks would overwrite.
@@ -188,8 +198,22 @@ function cmdPr(name, rest) {
   console.log(out('gh', ['pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body-file', body], p));
 }
 
+/** Real stack only, best effort: print its AI spend before the stack and its volumes go. */
+/** @param {string} name @param {string} p */
+async function spentNote(name, p) {
+  if (!existsSync(join(p, '.agents', 'local', `real-${name}.env`))) return;
+  try {
+    const port = out('docker', ['compose', '-p', project(name), 'port', 'proxy', '80']).split(':').pop();
+    const h = { 'X-Requested-With': 'app', 'Content-Type': 'application/json' };
+    const s = await fetch(`http://127.0.0.1:${port}/api/session`, { method: 'POST', headers: h, body: JSON.stringify({ user_code: 'u_si_recruiter' }) });
+    const cookie = s.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    const c = await (await fetch(`http://127.0.0.1:${port}/api/cost`, { headers: { ...h, Cookie: cookie } })).json();
+    console.log(`AI spent on stack ${name}: $${c.spent_usd} (counts against the shared $10)`);
+  } catch { console.log(`AI spend of stack ${name} not read (stack down?)`); }
+}
+
 /** @param {string} name */
-function cmdDone(name) {
+async function cmdDone(name) {
   const p = needTree(name);
   const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
   if (['main', 'live'].includes(branch)) die(`refused: ${branch}`);
@@ -198,6 +222,7 @@ function cmdDone(name) {
   run('git', ['fetch', 'origin'], main);
   if (spawnSync('git', ['merge-base', '--is-ancestor', branch, 'origin/main'], { cwd: main }).status !== 0)
     die(`refused: branch ${branch} is not merged into origin/main`);
+  await spentNote(name, p);
   run('docker', ['compose', '-p', project(name), 'down', '-v'], main);
   for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
   rmSync(ctxPath(name), { recursive: true, force: true });
@@ -242,7 +267,7 @@ switch (cmd) {
   case 'sync': cmdSync(a); break;
   case 'stack': await cmdStack(a, b, rest.includes('--real')); break;
   case 'pr': cmdPr(a, [b, ...rest]); break;
-  case 'done': cmdDone(a); break;
+  case 'done': await cmdDone(a); break;
   case 'list': cmdList(); break;
   default: die(USAGE, 2);
 }
