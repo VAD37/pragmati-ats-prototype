@@ -5,7 +5,7 @@ import type { shareEn } from './share.en';
 export const shareVi: Record<keyof typeof shareEn, string> = {
   'nav.links': 'Liên kết',
 
-  'nav.shortlists': 'Danh sách chọn',
+  'nav.shortlists': 'Đã chọn',
   'sl.allLinks': 'Tất cả liên kết',
   'sl.title': 'Danh sách chọn',
   'sl.none': 'Không có shortlist nào đang chờ',

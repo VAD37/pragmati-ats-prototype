@@ -1057,12 +1057,13 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
   .home-col-a { display: contents; }
 }
 @media (max-width: 1023px) {
-  .home-grid { display: flex; flex-direction: column; gap: 16px; }
+  .home-grid { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
   .home-col-a, .home-col-b { display: contents; }
   .home-needs { order: 1; } .home-live { order: 2; } .home-sent { order: 3; } .home-jobs { order: 4; } .home-nums { order: 5; }
 }
 @media (max-width: 767px) {
   .todo li > a { flex-wrap: wrap; padding: 12px 14px; }
+  .todo li > a > .grow { flex: 1 1 220px; }
   .todo li > a .btn { margin-left: 44px; }
   .home-joblist a { grid-template-columns: minmax(0, 1fr) 48px 48px; padding: 10px 14px; gap: 10px; }
   .hj-fit { grid-column: 1 / -1; grid-row: 2; }
