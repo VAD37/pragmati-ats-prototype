@@ -309,6 +309,56 @@ def held_now(cur, job_id, level: str, st: dict) -> list[dict]:
     return out
 
 
+# Towns and provinces a CV's header line can be mistaken for a role (the reader takes the line above a date range).
+_PLACES = {
+    P.fold(x)
+    for x in (
+        "Hà Nội",
+        "Hồ Chí Minh",
+        "TP. Hồ Chí Minh",
+        "Sài Gòn",
+        "Đà Nẵng",
+        "Hải Phòng",
+        "Cần Thơ",
+        "Huế",
+        "Nha Trang",
+        "Biên Hòa",
+        "Vũng Tàu",
+        "Bình Dương",
+        "Đồng Nai",
+        "Quy Nhơn",
+        "Đà Lạt",
+        "Hải Dương",
+        "Bắc Ninh",
+        "Thái Nguyên",
+        "Vinh",
+        "Buôn Ma Thuột",
+        "Long An",
+        "Quảng Ninh",
+        "Hanoi",
+        "Ho Chi Minh City",
+        "Saigon",
+        "Da Nang",
+        "Vietnam",
+        "Việt Nam",
+        "Singapore",
+        "Remote",
+    )
+}
+
+
+def pick_title(titles: list, place: str | None = None) -> str | None:
+    """The card's role line: the first of `titles` (newest role first) that reads as a role, never a town or the
+    CV's own place. None when there is none: the page then says so in plain words."""
+    here = P.fold(place or "").strip(" ,.")
+    for t in titles:
+        t = (t or "").strip()
+        f = P.fold(t).strip(" ,.")
+        if f and f not in _PLACES and f != here:
+            return t
+    return None
+
+
 def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: dict) -> dict:
     """The shared view of each shortlisted person at each level: what a reviewer sees, made ready, so a guest never
     reads the CV tables. No AI call. One `share.view_made` event per CV and level, with counts by kind. A person
@@ -335,7 +385,12 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                 )
                 continue
             rendered = {x["id"]: x for x in lines}
-            card = {"title": card_in.get("title"), "years": card_in.get("years")}
+            cur.execute(
+                "select title from cv_roles where cv_id = %s order by end_ym desc nulls first, start_ym desc",
+                (p["cv_id"],),
+            )
+            titles = [card_in.get("title")] + [r["title"] for r in cur.fetchall()]
+            card = {"title": pick_title(titles, card_in.get("place")), "years": card_in.get("years")}
             if "employer" not in hidden:
                 card["employer"] = card_in.get("employer")
             if "address" not in hidden:

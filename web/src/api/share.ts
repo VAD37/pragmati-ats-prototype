@@ -146,8 +146,8 @@ export interface GuestClient {
 }
 export interface GuestCard {
   token: string;
-  /** The person's name when the link's level shows it (masked), else ''. */
-  label: string;
+  /** The person's name when the link's level shows it (masked); the server sends null at the anonymous level. */
+  label: string | null;
   title: string | null;
   years: number | null;
   employer: string | null;
@@ -163,6 +163,8 @@ export interface GuestList {
   people: GuestCard[];
 }
 export interface GuestResult {
+  /** `years` for the years must-have; its text holds the number the job asks for ("16 or more years in DevOps"). */
+  kind: string;
   text: string;
   must: boolean;
   result: 'met' | 'partly' | 'not_found' | 'not_checked';
@@ -226,7 +228,7 @@ const results = (v: unknown) =>
     const q = bag(x.quote);
     const res = str(x.result);
     const result: GuestResult['result'] = res === 'met' || res === 'partly' || res === 'not_found' ? res : 'not_checked';
-    return { text: str(x.text) || '', must: x.must === true, result, quote: str(q.text) };
+    return { kind: str(x.kind) || '', text: str(x.text) || '', must: x.must === true, result, quote: str(q.text) };
   });
 const preview = (v: unknown): Preview => {
   const b = bag(v);
@@ -351,7 +353,7 @@ const guestCard = (v: unknown): GuestCard => {
   const val = value(b.answer) ?? value(a.value);
   return {
     token: str(b.token) || '',
-    label: str(b.label) || '',
+    label: str(b.label),
     title: str(c.title) ?? str(b.title),
     years: numOrNull(c.years) ?? numOrNull(b.years),
     employer: str(c.employer) ?? str(b.employer),
