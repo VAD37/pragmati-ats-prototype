@@ -4,10 +4,11 @@ import type { ApplicationRow, Job } from '../../api/types';
 import { share, type Preview } from '../../api/share';
 import { t, tn } from '../../i18n';
 import { Dialog } from '../../ui/kit';
-import { kindName, levelName, msg } from './words';
+import { kindName, levelHint, levelName, msg } from './words';
+import './share.css';
 
 /** What a reviewer sees, beside what the recruiter sees, for each person on the shortlist (api.md, step 12). */
-export function BeforeAfter({ job, level, onClose }: { job: Job; level: string; onClose: () => void }) {
+export function BeforeAfter({ job, level, levels = [], onLevel, onClose }: { job: Job; level: string; levels?: string[]; onLevel?: (l: string) => void; onClose: () => void }) {
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
   const [after, setAfter] = useState<Preview[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,18 @@ export function BeforeAfter({ job, level, onClose }: { job: Job; level: string; 
       }
     >
       <div className="wide-body">
-        <p className="hint">{t('ba.intro', { level: levelName(level) })}</p>
+        <div className="ba-top">
+          <p className="hint">{t('ba.intro', { level: levelName(level) })}</p>
+          {levels.length > 1 && onLevel && (
+            <div className="seg small" role="group" aria-label={t('sh.level')}>
+              {levels.map((l) => (
+                <button key={l} aria-pressed={level === l} onClick={() => onLevel(l)} title={levelHint(l)}>
+                  {levelName(l)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {error ? (
           <div className="notice bad" role="alert">
             {error}
@@ -100,8 +112,8 @@ function Compare({ row, view, n }: { row: ApplicationRow; view: Preview; n: numb
       {fields.map((f) => (
         <div key={f.label} className={`ba-row${f.v.changed ? ' diff' : ''}`}>
           <span className="ba-l">{f.label}</span>
-          <span className="ba-b">{f.v.before == null ? <span className="hint">{t('ba.empty')}</span> : f.fmt ? f.fmt(f.v.before) : f.v.before}</span>
-          <span className="ba-a">
+          <span className="ba-b" data-l={t('ba.before')}>{f.v.before == null ? <span className="hint">{t('ba.empty')}</span> : f.fmt ? f.fmt(f.v.before) : f.v.before}</span>
+          <span className="ba-a" data-l={t('ba.after')}>
             {f.v.after != null ? (f.fmt ? f.fmt(f.v.after) : f.v.after) : f.v.before == null ? <span className="hint">{t('ba.empty')}</span> : f.v.mark === 'notShared' ? <span className="hid">{t('ba.notShared')}</span> : <Hidden />}
           </span>
         </div>
@@ -109,8 +121,8 @@ function Compare({ row, view, n }: { row: ApplicationRow; view: Preview; n: numb
       {view.quotes.length > 0 && (
         <div className="ba-row">
           <span className="ba-l">{t('ba.quotes')}</span>
-          <span className="ba-b hint">{t('ba.empty')}</span>
-          <span className="ba-a">
+          <span className="ba-b hint" data-l={t('ba.before')}>{t('ba.empty')}</span>
+          <span className="ba-a" data-l={t('ba.after')}>
             {view.quotes.map((q) => (
               <q key={q} className="ba-q">
                 {q}

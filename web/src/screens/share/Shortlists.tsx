@@ -1,83 +1,121 @@
 import { Link } from 'react-router-dom';
-import { share } from '../../api/share';
+import { share, type LinkRow, type ShortlistRow } from '../../api/share';
 import { t, tn } from '../../i18n';
-import { Empty, Failed, Loading, useLoad, when } from '../../ui/kit';
+import { Empty, Failed, Loading, day, useLoad } from '../../ui/kit';
 import { stagger } from '../../ui/motion';
 import { Icon } from '../../ui/Icon';
-import { answerName, levelName, stateName } from './words';
+import { answerName, stateName } from './words';
+import './share.css';
 
-/** Every shortlist that waits, across jobs: who is on it, to whom it was sent, what is unanswered (DONE 91). */
+const nameOf = (label: string) => label.split(',')[0]?.trim() || label;
+/** The newest link per reviewer, newest first; how many older ones there are. */
+function latestLinks(links: LinkRow[]): { rows: LinkRow[]; older: number } {
+  const by = new Map<string, LinkRow>();
+  for (const l of [...links].sort((a, b) => a.sent_at.localeCompare(b.sent_at))) by.set(l.reviewer.id, l);
+  const rows = [...by.values()].reverse();
+  return { rows, older: links.length - rows.length };
+}
+
+/** Every shortlist that waits, one panel per job: where it went (answered n of m, ends when), who is on it and each answer. */
 export default function Shortlists() {
   const load = useLoad(() => share.shortlists(), []);
+  const items = load.data?.items || [];
+  const firstUnsent = items.find((x) => !x.sent_to.length);
   return (
-    <div className="page wide">
+    <div className="page">
       <div className="head">
         <div className="grow">
           <h1>{t('sl.title')}</h1>
-          <p className="muted">{t('sl.sub')}</p>
+          {items.length > 0 && <p className="muted num">{tn('sl.count', items.length)}</p>}
         </div>
-        <Link to="/links" className="nowrap">
-          {t('sl.allLinks')}
-        </Link>
+        <div className="head-actions">
+          <Link to="/links" className="btn ghost">
+            <Icon name="link" />
+            {t('sl.allLinks')}
+          </Link>
+        </div>
       </div>
       {load.error ? (
         <Failed error={load.error} retry={load.reload} />
       ) : !load.data ? (
         <Loading rows={5} />
-      ) : load.data.items.length === 0 ? (
-        <Empty title={t('sl.none')}>{t('sl.noneLong')}</Empty>
+      ) : items.length === 0 ? (
+        <Empty title={t('sl.none')} icon="list" action={<Link className="btn" to="/jobs">{t('sl.toJobs')}</Link>}>
+          {t('sl.noneLong')}
+        </Empty>
       ) : (
         <ul className="sl-list stagger">
-          {load.data.items.map((s, i) => (
-            <li key={s.job.id} className="panel sl-card" style={stagger(i)}>
-              <header className="sl-head">
-                <div className="grow">
-                  <h2 className="clip">
-                    <Link to={`/jobs/${s.job.id}`}>{s.job.title}</Link>
-                  </h2>
-                  <p className="muted">{tn('sl.people', s.people.length)}</p>
-                </div>
-                <span className={`lstate ${s.unanswered > 0 ? 'waiting' : 'answered'}`}>{s.unanswered > 0 ? tn('sl.waiting', s.unanswered) : t('sl.allIn')}</span>
-              </header>
-              <h3 className="sl-sub">{t('sl.who')}</h3>
-              <ul className="sl-people">
-                {s.people.map((p) => (
-                  <li key={p.application_id} className={`sl-p ${p.answer || 'none'}`}>
-                    <b>{p.name}</b>
-                    <span className={`ans ${p.answer || 'none'}`}>{p.answer ? answerName(p.answer) : t('sl.answerWaiting')}</span>
-                  </li>
-                ))}
-              </ul>
-              <h3 className="sl-sub">{t('sl.sentTo')}</h3>
-              {s.sent_to.length === 0 ? (
-                <p className="hint">{t('sl.notSent')}</p>
-              ) : (
-                <ul className="sl-sent">
-                  {s.sent_to.map((l) => (
-                    <li key={l.id}>
-                      <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label.split(',')[0], state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
-                      <span className="hint">
-                        {' '}
-                        {levelName(l.level)}, {when(l.ends_at)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="row" style={{ marginTop: 10 }}>
-                <Link className={`btn${!s.sent_to.length && load.data?.items.find((x) => !x.sent_to.length) === s ? ' primary' : ''}`} to={`/jobs/${s.job.id}?send=1`}>
-                  <Icon name="send" />
-                  {t('sl.send')}
-                </Link>
-                <Link className="btn ghost" to={`/jobs/${s.job.id}`}>
-                  {t('sl.open')}
-                  <Icon name="arrow" />
-                </Link>
-              </div>
-            </li>
+          {items.map((s, i) => (
+            <Card key={s.job.id} s={s} i={i} primary={s === firstUnsent} />
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function Card({ s, i, primary }: { s: ShortlistRow; i: number; primary: boolean }) {
+  const { rows, older } = latestLinks(s.sent_to);
+  const sent = rows.length > 0;
+  // Unanswered on the newest live link per reviewer, not summed over every link ever sent.
+  const open = rows.filter((l) => l.state === 'waiting' || l.state === 'answered').reduce((x, l) => x + Math.max(0, l.total - l.decided), 0);
+  return (
+    <li className="panel sl-card" style={stagger(i)}>
+      <div className="panel-head">
+        <h2>
+          <Link to={`/jobs/${s.job.id}`}>{s.job.title}</Link>
+        </h2>
+        {sent && <span className={`lstate ${open > 0 ? 'waiting' : 'answered'}`}>{open > 0 ? tn('sl.waiting', open) : t('sl.allIn')}</span>}
+      </div>
+      <div className="sl-body">
+        <div className="sl-side">
+          <h3 className="sl-sub">{t('sl.sentTo')}</h3>
+          {!sent ? (
+            <p className="muted">{t('sl.notSent')}</p>
+          ) : (
+            <ul className="sl-sent">
+              {rows.map((l) => (
+                <li key={l.id}>
+                  <Link to={`/links/${l.id}`} className="sl-link">
+                    <b>{nameOf(l.reviewer.label)}</b>
+                    <span className="num">{t('sh.answered', { a: l.decided, b: l.total })}</span>
+                  </Link>
+                  <span className="hint">
+                    {l.state === 'waiting' || l.state === 'answered' ? t('sl.ends', { at: day(l.ends_at) }) : stateName(l.state)}
+                  </span>
+                </li>
+              ))}
+              {older > 0 && <li className="hint">{tn('sl.older', older)}</li>}
+            </ul>
+          )}
+          <div className="sl-act">
+            <Link className={`btn${primary ? ' primary' : ''}`} to={`/jobs/${s.job.id}?send=1`}>
+              <Icon name="send" />
+              {sent ? t('sh.sendAgain') : tn('sh.sendN', s.people.length)}
+            </Link>
+            <Link className="btn ghost" to={`/jobs/${s.job.id}`}>
+              {t('sl.open')}
+              <Icon name="arrow" />
+            </Link>
+          </div>
+        </div>
+        <div className="sl-main">
+          <h3 className="sl-sub">
+            {t('sl.who')}
+          </h3>
+          <ul className="sl-people">
+            {s.people.map((p) => (
+              <li key={p.application_id}>
+                <span className="sl-pn">
+                  <b>{p.name}</b>
+                  {p.title && <span className="hint">{p.title}</span>}
+                </span>
+                {sent && <span className={`ans ${p.answer || 'none'}`}>{p.answer ? answerName(p.answer) : t('sl.answerWaiting')}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </li>
   );
 }

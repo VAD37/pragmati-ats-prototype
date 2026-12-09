@@ -1,20 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPage, type GuestPerson, type GuestResult } from '../../api/share';
 import { guestPagePath } from '../../api/pageimg';
 import { PageImage } from '../../ui/PageImage';
-import { locale, t, tn } from '../../i18n';
+import { locale, t, tn, type Key } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
 import { Prefs } from '../../ui/prefs';
 import { Mark, RESULT_LABEL } from '../../ui/kit';
 import { yearsNeeded } from './years';
-import { levelHint, levelName, answerName, msg } from '../share/words';
+import { answerName, msg } from '../share/words';
 import { Icon } from '../../ui/Icon';
+import './guest.css';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
-// the colour and the name come from what the guest routes send. It shows only what the link's level shows.
+// the colour and the name come from what the guest routes send. It shows only what the link's level shows, and adds nothing.
 type Why = 'wrong' | 'locked' | 'ended' | 'taken_back' | 'session' | 'offline' | 'slow' | 'other';
 const NEUTRAL = { accent: '#3a4a5c' };
+const CLOSED: Why[] = ['locked', 'ended', 'taken_back'];
+const REFUSED: Record<Why, Key> = { wrong: 'g.refused.wrong', locked: 'g.refused.locked', ended: 'g.refused.ended', taken_back: 'g.refused.taken_back', session: 'g.refused.session', offline: 'g.refused.offline', slow: 'g.refused.slow', other: 'g.refused.other' };
+const CLOSED_H: Partial<Record<Why, Key>> = { locked: 'g.closed.locked', ended: 'g.closed.ended', taken_back: 'g.closed.taken_back' };
 
 /** Which plain message a refusal gets. The server names a `reason` when it can; else its own words say which. */
 function whyOf(e: unknown): Why {
@@ -39,6 +43,12 @@ function whyOf(e: unknown): Why {
   if (e.status === 401) return 'session';
   if (e.code === 'link_refused') return 'wrong';
   return 'other';
+}
+
+/** Placeholders the server put where a detail was removed ("[NAME]", "[EMPLOYER]") read like quiet marks, not words. */
+function marked(text: string): ReactNode {
+  const parts = text.split(/(\[[A-Z][A-Z_ ]{1,24}\])/);
+  return parts.length === 1 ? text : parts.map((p, i) => (i % 2 ? <span key={i} className="redact">{p.slice(1, -1).replace(/_/g, ' ').toLowerCase()}</span> : p));
 }
 
 export default function Guest() {
@@ -95,8 +105,14 @@ export default function Guest() {
       )}
       <header className="g-head">
         <div className="g-brand">
-          {client ? <Logo brand={client} name={client.name} size={40} /> : <span className="g-lock" aria-hidden="true">&#128274;</span>}
-          <div>
+          {client ? (
+            <Logo brand={client} name={client.name} size={36} />
+          ) : (
+            <span className="g-lock" aria-hidden="true">
+              <Icon name="lock" size={20} />
+            </span>
+          )}
+          <div className="g-brand-t">
             <b>{client?.name || t('g.brandLine')}</b>
             {client && <span className="g-sub">{t('g.brandLine')}</span>}
           </div>
@@ -105,7 +121,10 @@ export default function Guest() {
       </header>
       <main className="g-main" id="main">
         {list ? <Shortlist list={list} reload={read} lost={(w) => (setList(null), setNote(w))} /> : <Password code={code} note={note} onOpen={read} />}
-        <p className="g-only hint">{t('g.only')}</p>
+        <p className="g-only">
+          <Icon name="lock" />
+          <span>{t('g.only')}</span>
+        </p>
       </main>
     </div>
   );
@@ -127,7 +146,6 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
   const [why, setWhy] = useState<Why | 'empty' | null>(note);
   const [wait, setWait] = useState(0);
   useEffect(() => setWhy(note), [note]);
-  const closed = why === 'locked' || why === 'ended' || why === 'taken_back';
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -145,8 +163,24 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
     setBusy(false);
   };
 
+  // A link that can no longer open: say which, and the one way on. No field to type into.
+  if (why && why !== 'empty' && CLOSED.includes(why)) {
+    return (
+      <section className="g-card g-gate g-closed" aria-labelledby="g-pw-h" role="alert">
+        <span className="g-gate-ico" aria-hidden="true">
+          <Icon name="lock" size={22} />
+        </span>
+        <h1 id="g-pw-h">{t(CLOSED_H[why] ?? 'g.pw.title')}</h1>
+        <p>{t(REFUSED[why])}</p>
+      </section>
+    );
+  }
+
   return (
-    <section className="g-card g-pw" aria-labelledby="g-pw-h">
+    <section className="g-card g-gate" aria-labelledby="g-pw-h">
+      <span className="g-gate-ico" aria-hidden="true">
+        <Icon name="lock" size={22} />
+      </span>
       <h1 id="g-pw-h">{t('g.pw.title')}</h1>
       {!code ? (
         <p className="g-msg bad" role="alert">
@@ -154,9 +188,9 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
         </p>
       ) : (
         <form onSubmit={submit} noValidate>
-          <p className="lede">{t('g.pw.lead')}</p>
-          <label className="field" htmlFor="g-pw">
-            <span>{t('g.pw.label')}</span>
+          <p className="g-lede">{t('g.pw.lead')}</p>
+          <label className="g-label" htmlFor="g-pw">
+            {t('g.pw.label')}
           </label>
           <div className="g-pw-row">
             <input
@@ -169,22 +203,22 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
               autoCorrect="off"
               spellCheck={false}
               autoFocus
-              disabled={closed}
               aria-describedby={why ? 'g-pw-msg' : undefined}
               aria-invalid={!!why && why !== 'session'}
               onChange={(e) => (setPw(e.target.value), why === 'empty' && setWhy(null))}
             />
-            <button type="button" className="btn" onClick={() => setShow(!show)} aria-pressed={show}>
+            <button type="button" className="btn ghost g-show" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? t('g.pw.hideFull') : t('g.pw.showFull')}>
+              <Icon name="eye" />
               {show ? t('g.pw.hide') : t('g.pw.show')}
             </button>
           </div>
           {why && (
             <p id="g-pw-msg" className={`g-msg${why === 'session' ? '' : ' bad'}`} role="alert">
-              {why === 'empty' ? t('g.pw.empty') : why === 'slow' && wait ? t('g.refused.slowN', { n: wait }) : t(`g.refused.${why}` as 'g.refused.wrong')}
+              {why === 'empty' ? t('g.pw.empty') : why === 'slow' && wait ? t('g.refused.slowN', { n: wait }) : t(REFUSED[why])}
             </p>
           )}
-          <button className="btn primary g-big" data-testid="guest-open" disabled={busy || closed}>
-            <Icon name="eye" />
+          <button className="btn primary g-big" data-testid="guest-open" disabled={busy}>
+            <Icon name="arrow" />
             {busy ? t('g.pw.opening') : t('g.pw.go')}
           </button>
         </form>
@@ -193,57 +227,116 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
   );
 }
 
+const day = (x: string) => new Date(x).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+
 function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Promise<boolean>; lost: (w: Why) => void }) {
   const total = list.people.length;
   const answered = list.people.filter((p) => p.answer).length;
   const prev = useRef(new Set(list.people.filter((p) => p.answer).map((p) => p.token)));
-  const [sent, setSent] = useState<string | null>(null);
-  // After "Send answer": say so, and bring the next person who has no answer into view.
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const doneRef = useRef<HTMLDivElement>(null);
+  const [said, setSaid] = useState<string | null>(null); // "Sent for Person 1": shown in the count bar, not in a toast that would cover Send answer
+  // After "Send answer": say so, and bring the next person who has no answer into view, focus on their answer.
   useEffect(() => {
     const just = list.people.findIndex((p) => p.answer && !prev.current.has(p.token));
     if (just >= 0) {
       const idx = list.people.findIndex((p) => !p.answer);
       if (idx >= 0) {
-        setSent(t('g.nextOne', { a: t('g.person', { n: just + 1 }), b: t('g.person', { n: idx + 1 }) }));
-        document.getElementById(`g-p-${list.people[idx].token}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else setSent(null);
+        setSaid(t('g.sentFor', { a: just + 1 }));
+        const next = list.people[idx];
+        document.getElementById(`g-p-${next.token}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(`g-ans-${next.token}`)?.focus({ preventScroll: true });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        doneRef.current?.focus({ preventScroll: true });
+      }
     }
     prev.current = new Set(list.people.filter((p) => p.answer).map((p) => p.token));
   }, [answered]);
+  useEffect(() => {
+    if (!said) return;
+    const id = setTimeout(() => setSaid(null), 6000);
+    return () => clearTimeout(id);
+  }, [said]);
+  // Opened from the password form: that form is gone, so the focus goes to the title (read out first; the next Tab is person 1).
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!document.activeElement || document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, []);
+  const anyPicked = Object.values(picked).some(Boolean);
+  const firstOpen = list.people.findIndex((x) => !x.answer);
+  const allDone = total > 0 && answered === total;
   return (
     <>
-      <section className="g-top">
-        <h1>{list.job_title}</h1>
-        <p className="muted g-meta-top">
-          {[list.client?.name ? t('g.fromWho', { who: list.client.name }) : null, total > 0 ? tn('g.people', total) : null, list.ends_at ? t('g.by', { date: day(list.ends_at) }) : null]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-        {total > 0 && (
-          <div className="g-progress" role="status">
-            <span className="bar" aria-hidden="true">
-              <i style={{ width: `${(answered / total) * 100}%` }} />
-            </span>
-            <b className="num">{t('g.progress', { a: answered, b: total })}</b>
-          </div>
-        )}
-        {total > 0 && answered === total && (
-          <p className="notice good" role="status">
-            {t('g.done')}
-          </p>
-        )}
+      <section className="g-top" aria-labelledby="g-job">
+        <h1 id="g-job" tabIndex={-1} ref={titleRef}>
+          {list.job_title}
+        </h1>
+        <ul className="g-facts">
+          {list.client?.name && (
+            <li>
+              <Icon name="briefcase" />
+              {t('g.fromWho', { who: list.client.name })}
+            </li>
+          )}
+          {total > 0 && (
+            <li className="num">
+              <Icon name="user" />
+              {tn('g.people', total)}
+            </li>
+          )}
+          {list.ends_at && (
+            <li>
+              <Icon name="calendar" />
+              {t('g.by', { date: day(list.ends_at) })}
+            </li>
+          )}
+        </ul>
       </section>
-      {sent && answered < total && (
-        <p className="notice good" role="status" style={{ position: 'sticky', top: 8, zIndex: 5 }}>
-          {sent}
-        </p>
+      {allDone ? (
+        <div className="g-done" role="status" tabIndex={-1} ref={doneRef}>
+          <span className="g-done-ico" aria-hidden="true">
+            <Icon name="check" size={20} weight={2.25} />
+          </span>
+          <div>
+            <b>{t('g.done')}</b>
+            <p className="num">{t('g.progress', { a: answered, b: total })}</p>
+          </div>
+        </div>
+      ) : (
+        total > 0 && (
+          <div className="g-progress" role="status">
+            <b className="num">{t('g.progress', { a: answered, b: total })}</b>
+            {said && (
+              <span className="g-said">
+                <Icon name="check" weight={2.25} />
+                {said}
+              </span>
+            )}
+            <span className="bar" aria-hidden="true">
+              {list.people.map((p) => (
+                <i key={p.token} className={p.answer ? `on ${p.answer.value}` : ''} />
+              ))}
+            </span>
+          </div>
+        )
       )}
       {total === 0 ? (
         <p className="g-card">{t('g.noPeople')}</p>
       ) : (
         <ol className="g-people">
           {list.people.map((p, i) => (
-            <Person key={p.token} card={p} n={i + 1} first={list.people.findIndex((x) => !x.answer) === i} level={list.level} onSaved={reload} lost={lost} />
+            <Person
+              key={p.token}
+              card={p}
+              n={i + 1}
+              total={total}
+              primary={!p.answer && (picked[p.token] || (!anyPicked && i === firstOpen))}
+              onPick={(on) => setPicked((x) => ({ ...x, [p.token]: on }))}
+              level={list.level}
+              onSaved={reload}
+              lost={lost}
+            />
           ))}
         </ol>
       )}
@@ -290,9 +383,9 @@ function CvPages({ token, pages, level, gaveUp, again }: { token: string; pages:
   );
 }
 
-const day = (x: string) => new Date(x).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 const guestAnswer = (v: string) => (v === 'hold' ? t('g.maybe') : answerName(v));
 const VALUES = ['yes', 'hold', 'no'] as const;
+type Value = (typeof VALUES)[number];
 const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
 
 const TOP = 3;
@@ -318,10 +411,10 @@ function Evidence({ list, years }: { list: GuestResult[]; years: number | null }
           <div className="grow">
             <div className="ev-c">
               <span>{r.text}</span>
-              <span className="hint nowrap">{r.must ? t('ql.must') : t('ql.nice')}</span>
+              {!r.must && <span className="hint nowrap">{t('ql.nice')}</span>}
             </div>
             {yearsLine(r, years) && <div className="hint">{yearsLine(r, years)}</div>}
-            {r.quote ? <q className="ba-q">{r.quote}</q> : <div className="ev-none">{RESULT_LABEL[r.result]}</div>}
+            {r.quote ? <q className="g-q">{marked(r.quote)}</q> : <div className="ev-none">{RESULT_LABEL[r.result]}</div>}
           </div>
         </li>
       ))}
@@ -329,13 +422,32 @@ function Evidence({ list, years }: { list: GuestResult[]; years: number | null }
   );
 }
 
-function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: number; first: boolean; level: string; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
+function Person({
+  card,
+  n,
+  total,
+  primary,
+  onPick,
+  level,
+  onSaved,
+  lost,
+}: {
+  card: GuestCard;
+  n: number;
+  total: number;
+  primary: boolean;
+  onPick: (on: boolean) => void;
+  level: string;
+  onSaved: () => Promise<boolean>;
+  lost: (w: Why) => void;
+}) {
   const [more, setMore] = useState(false);
   const [detail, setDetail] = useState<GuestPerson | null>(null);
-  const [v, setV] = useState<(typeof VALUES)[number] | ''>('');
+  const [v, setV] = useState<Value | ''>('');
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const radios = useRef<(HTMLButtonElement | null)[]>([]);
 
   // The evidence shows without a click, so each card reads its person at once.
   useEffect(() => {
@@ -363,12 +475,28 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
     return () => clearTimeout(id);
   }, [more, detail, polls, card.token, lost]);
 
+  const pick = (x: Value) => {
+    setV(x);
+    setError(null);
+    onPick(true);
+  };
+  // One radio group: Tab lands on the picked choice (or the first), the arrow keys move and pick.
+  const keys = (e: KeyboardEvent, i: number) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const j = (i + step + VALUES.length) % VALUES.length;
+    pick(VALUES[j]);
+    radios.current[j]?.focus();
+  };
+
   const send = async () => {
     if (!v) return setError(t('g.pick'));
     setBusy(true);
     setError(null);
     try {
       await guest.answer(card.token, v, comment.trim());
+      onPick(false);
       await onSaved();
     } catch (e) {
       const w = whyOf(e);
@@ -384,25 +512,33 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
   // The server decides what a level shows: its label when it sends one (masked level), else "Person n"; employer and town when it sends them.
   const [top, rest] = detail ? splitEvidence(detail.results) : [[], []];
   const name = card.label || t('g.person', { n });
-  const sub = [card.title || t('g.noRole'), card.years != null ? tn('cv.years', card.years) : null, card.employer, card.place].filter(Boolean).join(', ');
+  const sub = [card.title || t('g.noRole'), card.years != null ? tn('cv.years', card.years) : null, card.employer, card.place].filter(Boolean).join(' · ');
+  const showEvidence = !card.answer || more;
   return (
-    <li id={`g-p-${card.token}`} className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
+    <li id={`g-p-${card.token}`} className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-labelledby={`g-h-${card.token}`}>
       <div className="g-p-head">
-        <span className="g-n" aria-hidden="true">
-          {n}
-        </span>
         <div className="grow">
-          <h2>{name}</h2>
-          {sub && <p className="muted">{sub}</p>}
+          <h2 id={`g-h-${card.token}`}>
+            {name}
+            {!card.label && <span className="g-of"> {t('g.of', { b: total })}</span>}
+          </h2>
+          {sub && <p className="muted">{marked(sub)}</p>}
         </div>
+        {card.answer && (
+          <span className={`g-saved ${card.answer.value}`}>
+            <Icon name="check" weight={2.25} />
+            {t('g.savedChip', { value: guestAnswer(card.answer.value) })}
+          </span>
+        )}
       </div>
-      {detail && detail.results.length > 0 && (
+      {showEvidence && detail && detail.results.length > 0 && (
         <>
           <h3 className="g-ev-h">{t('g.checks')}</h3>
           <Evidence list={top} years={detail.years} />
         </>
       )}
       <button className="linkbtn g-more" aria-expanded={more} onClick={() => setMore(!more)}>
+        <Icon name={more ? 'chevron-up' : 'chevron-down'} />
         {more ? t('g.less') : t('g.more')}
       </button>
       {more && (
@@ -418,7 +554,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
                   <h3>{t('g.work')}</h3>
                   <ul className="plain">
                     {detail.body.roles.map((r, i) => (
-                      <li key={i}>{r}</li>
+                      <li key={i}>{marked(r)}</li>
                     ))}
                   </ul>
                 </>
@@ -431,7 +567,7 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
                       <div key={pg.page} className="sheet">
                         {pg.lines.map((l, i) => (
                           <p key={i} className="ln">
-                            {l}
+                            {marked(l)}
                           </p>
                         ))}
                       </div>
@@ -444,34 +580,51 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
         </div>
       )}
       {card.answer ? (
-        <div className={`g-answered ${card.answer.value}`} role="status">
-          <b>{t('g.answered', { value: guestAnswer(card.answer.value) })}</b>
+        <div className="g-answered">
+          <span>{t('g.answered', { value: guestAnswer(card.answer.value) })}</span>
           {card.answer.comment && <p>{card.answer.comment}</p>}
         </div>
       ) : (
         <fieldset className="g-answer" id={`g-ans-${card.token}`} tabIndex={-1}>
           <legend>{t('g.q')}</legend>
-          <div className="g-choices" role="radiogroup" aria-label={t('g.q')}>
-            {VALUES.map((x) => (
-              <button key={x} type="button" role="radio" aria-checked={v === x} className={`g-choice ${x}${v === x ? ' on' : ''}`} onClick={() => (setV(x), setError(null))}>
+          <div className="g-choices" role="radiogroup" aria-label={t('g.qFor', { name })}>
+            {VALUES.map((x, i) => (
+              <button
+                key={x}
+                ref={(el) => {
+                  radios.current[i] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={v === x}
+                tabIndex={v === x || (!v && i === 0) ? 0 : -1}
+                className={`g-choice ${x}${v === x ? ' on' : ''}`}
+                onClick={() => pick(x)}
+                onKeyDown={(e) => keys(e, i)}
+              >
                 <b>{guestAnswer(x)}</b>
                 <span>{t(HINT[x])}</span>
               </button>
             ))}
           </div>
-          <label className="field" htmlFor={`c-${card.token}`}>
-            <span>{t('g.comment')}</span>
+          <label className="g-label" htmlFor={`c-${card.token}`}>
+            {t('g.comment')} <span className="hint">{t('g.optional')}</span>
           </label>
-          <textarea id={`c-${card.token}`} className="input" rows={3} maxLength={1000} value={comment} placeholder={t('g.commentPh')} onChange={(e) => setComment(e.target.value)} />
+          <textarea id={`c-${card.token}`} className="input" rows={2} maxLength={1000} value={comment} placeholder={t('g.commentPh')} onChange={(e) => setComment(e.target.value)} />
           {error && (
             <p className="g-msg bad" role="alert">
               {error}
             </p>
           )}
-          <button type="button" data-testid="guest-send" className={`btn g-big${first ? ' primary' : ''}`} onClick={send} disabled={busy}>
-            <Icon name="send" />
-            {busy ? t('g.sending') : t('g.send')}
-          </button>
+          <div className="g-send">
+            <p className="g-draft" aria-live="polite">
+              {v ? t('g.notSent', { value: guestAnswer(v) }) : t('g.pickFirst')}
+            </p>
+            <button type="button" data-testid="guest-send" className={`btn g-big${primary ? ' primary' : ''}`} onClick={send} disabled={busy}>
+              <Icon name="send" />
+              {busy ? t('g.sending') : t('g.send')}
+            </button>
+          </div>
         </fieldset>
       )}
     </li>
