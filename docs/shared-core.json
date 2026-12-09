@@ -12,6 +12,7 @@
   {"name": "silico_pod_wall", "axis": "modules", "class": "config", "tenants": ["silico"], "path": "app/modules/silico_pod_wall", "reason": "Names and settings only, no code runs: the pod wall rule is a core row filter."},
   {"name": "silico_client_review", "axis": "modules", "class": "config", "tenants": ["silico"], "path": "app/modules/silico_client_review", "reason": "Names and settings only, no code runs: the review rule is core."},
   {"name": "silico_placed_person", "axis": "modules", "class": "adapter", "tenants": ["silico"], "path": "app/modules/silico_placed_person", "reason": "Code: keeps an accepted person to the client's pod."},
+  {"name": "tenant_budget", "axis": "services", "class": "config", "tenants": ["carbon", "silico"], "path": "app/ai/tenant_budget.py", "reason": "Reads the client's ai.budget_usd_month settings row; same code for both clients."},
   {"name": "budget", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/ai/budget.py", "reason": "Reads no client settings or module rows."},
   {"name": "calls", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/ai/calls.py", "reason": "Reads no client settings or module rows."},
   {"name": "client", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/ai/client.py", "reason": "Reads no client settings or module rows."},

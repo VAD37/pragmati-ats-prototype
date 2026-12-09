@@ -23,7 +23,7 @@ from datetime import date, datetime, timezone
 
 import psycopg
 
-from app.ai import budget, calls, client, dates, patterns, rules, scoring
+from app.ai import budget, calls, client, dates, patterns, rules, scoring, tenant_budget
 from app.ai.tags import TagList, from_rows
 from app.core import db, queue
 from app.core.ops import ai_control
@@ -47,7 +47,8 @@ class Fallback(Stop):
     judge turns it into a rules-only answer; a draft ends with this code and the person writes the criteria."""
 
     def __init__(self, mode: str):
-        super().__init__("ai_off" if mode == "off" else "ai_fault_" + mode)
+        super().__init__("ai_off" if mode == "off" else "ai_tenant_budget" if mode == "tenant_budget"
+                         else "ai_fault_" + mode)
         self.mode = mode
 
 
@@ -128,6 +129,13 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
         raise Stop("ai_call_blocked")
 
     worst = calls.worst_case(calls.MODEL if model == "mock" else model, req)
+    with tx(client_id) as cur:  # this client's month: its own budget before the site's cap
+        tb = tenant_budget.read(cur, client_id)
+    if tenant_budget.over(tb, worst):  # no call, no hold; only this client falls back to rules, the others go on
+        with tx(client_id) as cur:
+            event(cur, "ai.call_refused", {"reason": "tenant_budget", "purpose": purpose}, job_id=job_id,
+                  run_id=run_id, subject_key=subject_key)
+        raise Fallback("tenant_budget")
     with tx(client_id) as cur:
         ok, _ = budget.hold(cur, key, worst)
         if not ok:  # stored as a refusal at $0; the raise comes after the commit

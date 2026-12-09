@@ -1,4 +1,5 @@
 """Helpers every slice A route shares: roles, ids, lists, events, refusals of sight."""
+
 from __future__ import annotations
 
 import psycopg
@@ -35,6 +36,7 @@ def outside_tx(facts: dict, fn):
             facts["outside"][need.key] = modules.fetch_outside(need)
     raise ApiError(503, "outside_system_down", "An outside system is not answering. Try again in a minute.")
 
+
 # The plain words for a run item's code (UI shows `message` when it is set). No file name, no personal data.
 ITEM_MESSAGES = {
     "wrong_type": "This file is not a PDF, Word or text file. Ask for the CV as a PDF.",
@@ -56,6 +58,7 @@ ITEM_MESSAGES = {
     "ai_fault_timeout": "The AI is switched to time out for a demo. Write the criteria by hand.",
     "ai_fault_invalid": "The AI is switched to give bad answers for a demo. Write the criteria by hand.",
     "ai_fault_low_confidence": "The AI is switched to low confidence for a demo. Write the criteria by hand.",
+    "ai_tenant_budget": "This client's AI budget for the month is used up. Write the criteria by hand.",
     "ai_budget_reached": "The AI budget is used up. Screen this CV by hand.",
     "ai_reply_malformed": "The AI answer could not be used. The CV can be screened again later.",
     "identity_not_hidden": "Identity was not hidden yet, so the AI did not read this CV.",

@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from app.api.common import uid
 from app.api.session import current, user_tx
+from app.ai import tenant_budget
 from app.core.ops import ai_control
 
 router = APIRouter()
@@ -70,6 +71,7 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
     failed = 0
     with user_tx(facts) as cur:
         ctl = ai_control.read(cur)
+        tb = tenant_budget.read(cur, facts["client_id"])
         if run_id:
             cur.execute("select coalesce(sum(failed), 0)::int as n from ai_calls_totals(%s, null)", (uid(run_id),))
             failed = int(cur.fetchone()["n"])
@@ -83,10 +85,12 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
         "invalid": "fault_invalid",
         "low_confidence": "fault_low_conf",
     }[ctl["fallback"]]
-    return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl)}
+    if mode == "ok" and tenant_budget.over(tb):
+        mode = "budget_off"  # this client is at its monthly AI budget: rules only, the others go on
+    return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl, tb)}
 
 
-def _control_view(ctl: dict) -> dict:
+def _control_view(ctl: dict, tb: dict | None = None) -> dict:
     mode = {
         None: "ai",
         "off": "rules_only",
@@ -94,13 +98,18 @@ def _control_view(ctl: dict) -> dict:
         "invalid": "rules_only",
         "low_confidence": "needs_person",
     }[ctl["fallback"]]
-    return {
+    out = {
         "enabled": ctl["enabled"],
         "fault": ctl["fault"],
         "fault_until": ctl["fault_until"],
-        "off_until": ctl["off_until"],
         "screening": mode,
+        "off_until": ctl["off_until"],
     }
+    if tb:  # this client's month: its own budget and spend (no other client's), no person, no text
+        out["tenant_budget"] = tb
+        if tenant_budget.over(tb) and mode == "ai":
+            out["screening"] = "rules_only"
+    return out
 
 
 class AiControlIn(BaseModel):
@@ -109,20 +118,24 @@ class AiControlIn(BaseModel):
     enabled: Any = None
     fault: Any = None
     minutes: Any = None
+    budget_usd_month: Any = None
 
 
 @router.get("/api/admin/ai-control")
 def ai_control_get(facts: dict = Depends(current)):
     with user_tx(facts) as cur:
-        return _control_view(ai_control.read(cur))
+        return _control_view(ai_control.read(cur), tenant_budget.read(cur, facts["client_id"]))
 
 
 @router.put("/api/admin/ai-control")
 def ai_control_put(payload: AiControlIn, facts: dict = Depends(current)):
-    """Body: {enabled?: bool, fault?: none|timeout|invalid|low_confidence, minutes?: 1..60 (default 15)}. Admin only."""
+    """Body: {enabled?: bool, fault?: none|timeout|invalid|low_confidence, minutes?: 1..60 (default 15), budget_usd_month?: 0..100000}. Admin only."""
     f = payload.model_dump(exclude_unset=True)
     with user_tx(facts) as cur:
-        return _control_view(ai_control.set_control(cur, facts, f.get("enabled"), f.get("fault"), f.get("minutes")))
+        ctl = ai_control.set_control(
+            cur, facts, f.get("enabled"), f.get("fault"), f.get("minutes"), f.get("budget_usd_month")
+        )
+        return _control_view(ctl, tenant_budget.read(cur, facts["client_id"]))
 
 
 def _mode(origin: str | None, model: str | None) -> str:
