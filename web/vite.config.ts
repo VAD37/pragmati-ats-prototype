@@ -7,9 +7,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   define: mode === 'fake' ? { 'import.meta.env.VITE_FAKE_API': JSON.stringify('1') } : {},
   server: {
-    port: 5173,
+    port: Number(process.env.WEB_PORT) || 5173,
     strictPort: true,
-    proxy: { '/api': 'http://localhost:8080' },
+    proxy: { '/api': process.env.API_TARGET || 'http://localhost:8080' },
   },
   build: {
     outDir: 'dist',

@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pragmati</title>
+    <script>
+      (function () {
+        var ok = ['celadon', 'ink', 'press', 'block'], w = null;
+        try {
+          var q = new URLSearchParams(location.search).get('world');
+          if (q) { w = ok.indexOf(q) < 0 ? 'celadon' : q; localStorage.setItem('world', w); }
+          else w = localStorage.getItem('world');
+        } catch (e) {}
+        document.documentElement.dataset.world = ok.indexOf(w) < 0 ? 'celadon' : w;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

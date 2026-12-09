@@ -82,6 +82,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
         {sentSame && <span className="sb-status" role="status">{status}</span>}
         {n === 0 && <p className="hint grow" id="sb-why">{t('sh.empty')}</p>}
         <button className="btn ghost sb-more" aria-expanded={more} aria-controls="sb-more" onClick={() => setMore((x) => !x)} onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
+          <Icon name="more" />
           {t('sh.more')}
         </button>
       </div>
@@ -131,7 +132,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
         </div>
       )}
       {hidden && <HeldList people={hidden.held_people} />}
-      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} showSent={!sentSame} />}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} links={latest} showSent={!sentSame} />}
       {send && (
         <SendDialog
           job={job}
@@ -168,19 +169,17 @@ function Who({ job, n, refresh, links, showSent }: { job: Job; n: number; refres
           </li>
         ))}
       </ul>
-      {showSent && (
-        <p className="hint">
-          <b>{t('sl.sentTo')}: </b>
-          {links.length === 0
-            ? t('sl.notSent')
-            : links.map((l, i) => (
-                <span key={l.id}>
-                  {i > 0 && '; '}
-                  <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label, state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
-                </span>
-              ))}
-        </p>
-      )}
+      {showSent && <p className="hint sb-sent">
+        <b>{t('sl.sentTo')}: </b>
+        {links.length === 0
+          ? t('sl.notSent')
+          : links.map((l, i) => (
+              <span key={l.id}>
+                {i > 0 && '; '}
+                <Link to={`/links/${l.id}`}>{t('sl.line', { who: l.reviewer.label.split(',')[0], state: stateName(l.state).toLowerCase(), a: l.decided, b: l.total })}</Link>
+              </span>
+            ))}
+      </p>}
     </div>
   );
 }

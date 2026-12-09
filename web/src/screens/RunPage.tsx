@@ -11,6 +11,7 @@ import { ReadingLine, readingCounts } from '../ui/Progress';
 import { useMe } from '../session';
 import { aiRun } from '../api/aicalls';
 import { isKey, t, tn } from '../i18n';
+import { Icon } from '../ui/Icon';
 import { runTitle } from './Runs';
 
 const stageWord = (k: string): string => {
@@ -67,6 +68,7 @@ export function RunPage() {
             </Link>
           ) : (
             <Link className="crumb" to={`/jobs/${r.job.id}`}>
+              <Icon name="back" />
               {t('read.crumb')}
             </Link>
           )}
