@@ -34,6 +34,7 @@ const WEIGHT = {
   'step14-reviewer.mjs': 6,
   'step15-guest-burst.mjs': 3,
   'step15-refused.mjs': 6,
+  'step66-telemetry.mjs': 20,
   'step16-confirm.mjs': 6,
   'step16-plain-core-alone.mjs': 11,
   'step17-erase.mjs': 11,

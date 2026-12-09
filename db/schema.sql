@@ -1001,6 +1001,9 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('cv.scored','band','code'),('cv.scored','model','code'),('cv.scored','input_tokens','num'),('cv.scored','output_tokens','num'),('cv.scored','cost_usd','num'),('cv.scored','reused','bool'),('cv.scored','judge_calls','num'),('cv.scored','rule_version','code'),
  ('cv.instruction_flagged','lines','num'),('cv.instruction_flagged','by','code'),
  ('ai.call_refused','reason','code'),('ai.call_refused','purpose','code'),
+ ('ai.schema_rejected','purpose','code'),('ai.fallback','reason','code'),('ai.fallback','purpose','code'),
+ -- client UI events (app/core/telemetry_registry.py): one name, the envelope keys, then every allowed prop key
+ ('ui.event','event','code'),('ui.event','flow','code'),('ui.event','step','code'),('ui.event','count','num'),('ui.event','ms','num'),('ui.event','people','num'),('ui.event','position','num'),('ui.event','score','num'),('ui.event','on','bool'),('ui.event','band','code'),('ui.event','level','code'),('ui.event','reason','code'),('ui.event','kind','code'),('ui.event','screen','code'),('ui.event','purpose','code'),('ui.event','job_id','code'),('ui.event','run_id','code'),('ui.event','subject_key','code'),('ui.event','result','code'),
  ('budget.changed','old_usd','num'),('budget.changed','new_usd','num'),
  ('budget.warned','spent_usd','num'),('budget.warned','warn_usd','num'),
  ('list.filtered','keys','code'),('list.filtered','shown','num'),('list.filtered','ai_calls_added','num'),

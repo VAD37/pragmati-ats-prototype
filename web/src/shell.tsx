@@ -9,6 +9,7 @@ import { Bell } from './ui/Bell';
 import { Prefs } from './ui/prefs';
 import { t } from './i18n';
 import { Icon, type IconName } from './ui/Icon';
+import { Inspector } from './inspector/Inspector';
 
 export function Shell() {
   const me = useMe();
@@ -99,6 +100,7 @@ export function Shell() {
           <Outlet />
         </Boundary>
       </div>
+      <Inspector role={me.user.role} />
     </div>
   );
 }
