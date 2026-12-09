@@ -47,7 +47,7 @@ export const namesVi = {
   'ev.settings.changed': 'Một cài đặt đã đổi',
   'ev.share.held': 'Một người bị giữ lại, không đưa vào liên kết',
   'ev.share.view_made': 'Đã ẩn danh tính để chia sẻ',
-  'ev.shortlist.changed': 'Danh sách rút gọn đã đổi',
+  'ev.shortlist.changed': 'Danh sách chọn đã đổi',
   'ev.tag.set': 'Đã gắn một nhãn',
   'ev.upload.refused': 'Một lần tải lên bị từ chối',
   'fld.id': 'Số',

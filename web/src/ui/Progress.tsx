@@ -22,12 +22,13 @@ export function ReadingStart({ n }: { n?: number }) {
       <div className="readbar" aria-hidden="true">
         <span className="ok" style={{ width: '0%' }} />
       </div>
+      <p className="hint">{t('read.leave')}</p>
     </div>
   );
 }
 
 /** "12 of 40 ready to review · 28 still reading · 2 could not be read", with one bar. `problems` makes "see which" a link or a button. */
-export function ReadingLine({ run, problems, expect }: { run: Run; problems?: { to?: string; onClick?: () => void }; expect?: number }) {
+export function ReadingLine({ run, problems, expect, leave }: { run: Run; problems?: { to?: string; onClick?: () => void }; expect?: number; leave?: boolean }) {
   const { total, ready, failed, still } = readingCounts(run);
   // The server counts files only once reading has begun: until then total is 0. Never show "0 of 0".
   if (run.status === 'running' && total === 0) {
@@ -69,6 +70,7 @@ export function ReadingLine({ run, problems, expect }: { run: Run; problems?: { 
         <span className="ok" style={{ width: `${pct}%` }} />
         <span className="bad" style={{ width: `${bad}%` }} />
       </div>
+      {leave && run.status === 'running' && <p className="hint">{t('read.leave')}</p>}
     </div>
   );
 }

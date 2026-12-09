@@ -14,7 +14,7 @@ Owner: `writer` agent (`.claude/agents/writer.md`), working from the Humanizer s
 
 ## What a line does
 - V7 Say what happened, then what to do next, once. If the next screen opens by itself, the toast says only what happened. Wrong: "Criteria confirmed. Upload CVs." (the Upload screen opens) → right: "Criteria confirmed".
-- V8 Numbers first, in digits. Wrong: "0 trên 4 người đã trả lời" → right: "Đã trả lời 0/4"; "12 of 40 ready to review" stays.
+- V8 Numbers first, in digits. Wrong: "0 trên 4 người đã trả lời" → right: "0/4 đã trả lời"; "12 of 40 ready to review" stays.
 - V9 Errors say what failed, whether anything was lost, and the next step, in that order. Wrong: "Draft failed." → right: "The AI could not draft criteria." + "Write them below, then confirm." Wrong: "Something went wrong. Try again in a minute." → right: "The shortlist did not open. Try again in a minute." Keep "did not load", "did not work" or "Try again." in error lines: the gate tool finds error pages by them.
 - V10 Name the thing, not the system's word for it: "saved job", not "template"; "could not be read", not "failed"; the recruiter's "shortlist", not "review route". Wrong: "Pick a template" → right: "Pick a saved job".
 
@@ -22,7 +22,7 @@ Owner: `writer` agent (`.claude/agents/writer.md`), working from the Humanizer s
 - V11 The AI is a plain actor with a verb, said when it matters to the next step: "The AI drafts the criteria", "The AI could not draft criteria". Never a selling point, a promise or a reassurance; never "AI-powered", "smart", "AI reads every CV". Wrong: "AI drafts the criteria" (headline style) → right: "The AI drafts the criteria".
 
 ## Never cut (shorten, keep the fact)
-- V12 Numbers the recruiter acts on (counts, years "Needs 16 years · CV shows 8.2", days left, sizes); the reason behind a fit band ("Meets 6 of 7 must-haves. Short: …"); recovery text ("Nothing was lost"); the privacy facts on the send dialog, the sent view and the guest page ("no names, contact details or employers", "the password shows only once"). Wrong: "Kenji sees skills and CV lines. No name, contact details or employers." → right: "Kenji sees skills and CV lines, with no names, contact details or employers."
+- V12 Numbers the recruiter acts on (counts, years "Needs 16 years · CV shows 8.2", days left, sizes); the reason behind a fit band ("Meets 6 of 7 must-haves. Short: …"); recovery text ("Nothing was lost"); the privacy facts on the send dialog, the sent view and the guest page ("no names, contact details or employers" (each link shows what that person sees, on its own line), "the password shows only once"). Wrong: "Kenji sees skills and CV lines. No name, contact details or employers." → right: "Kenji sees skills and CV lines, with no names, contact details or employers."
 - V13 The guest page adds no text that could carry an email, phone, `@` or a name.
 
 ## Vietnamese

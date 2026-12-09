@@ -11,8 +11,8 @@ export const modulesVi: Record<keyof typeof modulesEn, string> = {
   'mod.last': 'Việc gần nhất',
   'mod.never': 'Chưa làm việc gì.',
   'mod.none': 'Khách hàng này chỉ dùng phần lõi.',
-  'mod.noneLong': 'Mọi bước đều chạy được khi không có mô-đun: tạo vị trí, xác nhận tiêu chí, tải CV, sàng lọc, lập shortlist, gửi duyệt.',
-  'mod.error': 'Không tải được danh sách mô-đun. Hãy thử lại.',
+  'mod.noneLong': 'Mọi bước đều chạy được khi không có mô-đun: tạo vị trí, xác nhận tiêu chí, tải CV, sàng lọc, lập danh sách chọn, gửi duyệt.',
+  'mod.error': 'Không tải được danh sách mô-đun. Thử lại.',
   'mod.count.one': '{n} mô-đun',
   'mod.count.other': '{n} mô-đun',
 
@@ -22,7 +22,7 @@ export const modulesVi: Record<keyof typeof modulesEn, string> = {
   'last.import.started': 'Đã bắt đầu nhập: {files} tệp, trong đó {repeats} tệp đã có.',
   'last.link.opened': 'Đã báo cho người gửi rằng một người duyệt vừa mở liên kết.',
   'last.review.answered': 'Đã báo cho người gửi rằng một người duyệt vừa trả lời.',
-  'last.link.made': 'Đã gửi shortlist {people} người cho khách hàng cuối.',
+  'last.link.made': 'Đã gửi danh sách chọn {people} người cho khách hàng cuối.',
   'last.review.confirmed': 'Nhà tuyển dụng đã xác nhận câu trả lời của khách hàng cuối: {accepted} nhận, {held} chờ, {declined} loại.',
   'last.person.restricted': 'Đã giữ một người được nhận trong một nhóm khách hàng.',
 

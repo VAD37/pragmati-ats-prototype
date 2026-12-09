@@ -1,5 +1,5 @@
 // Tiếng Việt cho các trang ui-c làm ở vòng 003 và tám màn hình trước đây chỉ có tiếng Anh.
-// Các khóa giống admin.en.ts. "CV", "AI" và "shortlist" giữ nguyên như người làm tuyển dụng vẫn nói.
+// Các khóa giống admin.en.ts. "CV", "AI" và "danh sách chọn" là từ dùng cho shortlist.
 import type { adminEn } from './admin.en';
 
 export const adminVi: Record<keyof typeof adminEn, string> = {
@@ -16,7 +16,7 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'set.links': 'Mức xem qua link',
   'set.brand': 'Màu sắc',
 
-  'unit.lede': 'Mỗi mục có người quản lý và những người duyệt shortlist, theo thứ tự. Một công việc lấy quy trình duyệt từ mục của nó.',
+  'unit.lede': 'Mỗi mục có người quản lý và những người duyệt danh sách chọn, theo thứ tự. Một công việc lấy quy trình duyệt từ mục của nó.',
   'unit.find': 'Tìm theo tên',
   'unit.count.one': 'Tổng cộng {n}',
   'unit.count.other': 'Tổng cộng {n}',
@@ -24,9 +24,9 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'unit.showUnder.other': 'Mở hoặc thu gọn {n} mục dưới {name}',
   'unit.managers': 'Người quản lý',
   'unit.noManager': 'Chưa có người quản lý',
-  'unit.routeSteps.one': '{n} người duyệt shortlist',
-  'unit.routeSteps.other': '{n} người duyệt shortlist',
-  'unit.noRoute': 'Chưa có ai duyệt shortlist',
+  'unit.routeSteps.one': '{n} người duyệt danh sách chọn',
+  'unit.routeSteps.other': '{n} người duyệt danh sách chọn',
+  'unit.noRoute': 'Chưa có ai duyệt danh sách chọn',
   'unit.addName': 'Tên',
   'unit.kind': 'Loại',
   'unit.under': 'Nằm dưới',
@@ -38,9 +38,9 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'unit.removeBody': 'Mục này biến mất khỏi mọi danh sách ngay. Chỉ xóa được khi không còn công việc nào trong đó và không còn mục nào nằm dưới; nếu không, máy chủ sẽ báo.',
   'unit.addManager': 'Thêm người quản lý',
   'unit.removeManager': 'Bỏ {name} khỏi người quản lý',
-  'unit.route': 'Ai duyệt shortlist',
+  'unit.route': 'Ai duyệt danh sách chọn',
   'unit.routeHint': 'Theo thứ tự này, mỗi người xem ở mức ghi bên cạnh. Chọn "cùng lúc" để xếp một người vào cùng bước với người ở trên. Khi gửi duyệt, nhà tuyển dụng thấy sẵn danh sách này.',
-  'unit.noRouteLong': 'Chưa có ai. Hãy thêm những người duyệt shortlist này; khi gửi, nhà tuyển dụng sẽ thấy họ được điền sẵn.',
+  'unit.noRouteLong': 'Chưa có ai. Thêm những người duyệt danh sách chọn này; khi gửi, nhà tuyển dụng sẽ thấy họ được điền sẵn.',
   'unit.step': 'Bước {n}',
   'unit.together': 'Cùng lúc',
   'unit.togetherBox': 'cùng lúc với người ở trên',
@@ -56,7 +56,7 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'lvls.anonymousHint': 'Người đó chỉ có một số trên trang; không tên, không thông tin liên hệ.',
   'lvls.fullHint': 'Toàn bộ nội dung CV như đang lưu.',
   'lvls.title': 'Mức xem qua link',
-  'lvls.lede': 'Người duyệt bên ngoài được xem gì khi shortlist được chia sẻ. Mức đã tắt sẽ không bao giờ có trên link hay bản xem trước.',
+  'lvls.lede': 'Người duyệt bên ngoài được xem gì khi danh sách chọn được chia sẻ. Mức đã tắt sẽ không bao giờ có trên link hay bản xem trước.',
   'lvls.hides.one': 'Mức này che: {n} loại thông tin',
   'lvls.hides.other': 'Mức này che: {n} loại thông tin',
   'lvls.floor': 'Mức {level} phải che thêm: {kinds}. Hệ thống luôn giữ tối thiểu các loại này được che, nên thay đổi chưa được lưu.',
@@ -115,11 +115,11 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'tpl.removeBody': 'Các công việc đã tạo từ mẫu này vẫn giữ nguyên. Công việc mới không còn bắt đầu từ mẫu này được nữa.',
 
   'words.title': 'Cách gọi của chúng tôi',
-  'words.lede': 'Khách hàng này gọi các mục của mình là gì, và nhãn của giai đoạn sau khi shortlist được chấp nhận. Mọi màn hình dùng đúng những từ này.',
+  'words.lede': 'Khách hàng này gọi các mục của mình là gì, và nhãn của giai đoạn sau khi danh sách chọn được chấp nhận. Mọi màn hình dùng đúng những từ này.',
   'words.kind': 'Loại',
   'words.singular': 'Số ít',
   'words.plural': 'Số nhiều',
-  'words.next': 'Giai đoạn tiếp theo sau shortlist',
+  'words.next': 'Giai đoạn tiếp theo sau danh sách chọn',
   'words.nextHint': 'Hiện trên nút chuyển những người đã được chấp nhận sang bước sau.',
   'brand.title': 'Màu sắc',
   'brand.lede': 'Màu của nút, đường link và thanh bên. Chữ trên màu này tự chuyển đen hoặc trắng, nên màu nào cũng đọc rõ.',
@@ -134,7 +134,7 @@ export const adminVi: Record<keyof typeof adminEn, string> = {
   'brand.white': 'trắng',
 
   'rev.title': 'Người duyệt',
-  'rev.lede': 'Những người có thể nhận shortlist, kèm địa chỉ nhận tin nhắn thử của họ. Người quản lý là người duyệt đầu tiên mà một mục chỉ định.',
+  'rev.lede': 'Những người có thể nhận danh sách chọn, kèm địa chỉ nhận tin nhắn thử của họ. Người quản lý là người duyệt đầu tiên mà một mục chỉ định.',
   'rev.name': 'Tên',
   'rev.address': 'Địa chỉ',
   'rev.role': 'Vai trò',

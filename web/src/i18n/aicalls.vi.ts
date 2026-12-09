@@ -12,7 +12,7 @@ export const aiCallsVi = {
   'aic.oneRun': 'Một đợt',
   'aic.allRuns': 'Xem tất cả',
   'aic.none': 'Chưa có lần gọi AI nào',
-  'aic.noneTry': 'Không có gì khớp. Hãy chọn vị trí khác hoặc xem tất cả các đợt.',
+  'aic.noneTry': 'Không có gì khớp. Chọn vị trí khác hoặc xem tất cả các đợt.',
   'aic.noneFirst': 'Các lần gọi hiện ở đây sau khi một đợt được đọc và chấm điểm.',
   'aic.totals': 'Tổng cộng {calls} lần gọi, {cost}. Token: {inn} vào, {out} ra, {cached} lấy từ bộ nhớ đệm.',
   'aic.col.time': 'Lúc',
