@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
-import { useAiTrouble } from '../../ui/aiTrouble';
+import { troubleKey, useAiTrouble } from '../../ui/aiTrouble';
 import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
 import { ReadingLine, ReadingStart } from '../../ui/Progress';
 import { QuickLookPanel } from './QuickLook';
@@ -124,7 +124,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       >
         {job.status === 'confirmed' && (
           <div className="row" style={{ alignSelf: 'flex-start' }}>
-            {totalCvs > 0 && (
+            {(job.counts.cvs > 0 || totalCvs > 0) && ( // the job already knows its CV count: the button must not appear later and widen the row
               <button className={`btn ghost${filtered ? ' is-on' : ''}`} aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
                 <Icon name="filter" />
                 {t('scr.filter')}
@@ -162,7 +162,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           </div>
           {trouble && (
             <p className="hint" role="status" style={{ marginTop: 6 }}>
-              {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}
+              {t(troubleKey(trouble))}
             </p>
           )}
         </div>

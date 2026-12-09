@@ -2,18 +2,15 @@ import type { ReactNode } from 'react';
 import type { Need } from '../../api/share';
 import { NeedLine } from './NeedLine';
 import { t } from '../../i18n';
-import { Loading } from '../../ui/kit';
-import { useNeeds } from './useNeeds';
 
 /** One more thing that waits, from the page that shows the panel. `dupOf`: the job title of a criteria line the server list may hold too. */
 export type NeedExtra = { key: string; node: ReactNode; dupOf?: string };
 
 const MAX = 4;
 
-/** On the home page: the one "Needs you" list. Client answers and drafted criteria from the server come first, then the page's own lines. */
-export default function AnswersPanel({ extra = [] }: { extra?: NeedExtra[] }) {
-  const { items, ready } = useNeeds(null);
-  if (!ready) return <Loading rows={3} />;
+/** On the home page: the one "Needs you" list. Client answers and drafted criteria from the server come first, then the page's own lines.
+ *  The page reads the list (`useNeeds`) and draws this only once it has arrived: a skeleton here that grew into the list moved everything below it. */
+export default function AnswersPanel({ items, extra = [] }: { items: Need[]; extra?: NeedExtra[] }) {
   const have = new Set(items.filter((n) => n.kind === 'criteria').map((n) => n.job?.title));
   const rest = extra.filter((x) => !(x.dupOf && have.has(x.dupOf)));
   type Line = { key: string; node: ReactNode; n: Need | null };

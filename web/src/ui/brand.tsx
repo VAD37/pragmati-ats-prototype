@@ -37,7 +37,7 @@ export function brandVars(b: Brand | null | undefined): CSSProperties {
   return { ['--brand' as string]: a, ['--on-brand' as string]: onAccent(a), ['--brand-text' as string]: accentText(a) } as CSSProperties;
 }
 
-/** The mark for a client with no logo file: the first letters of its first two words ("Northwind Retail Group" gives "NR"). */
+/** The mark for a client with no logo file: the first letters of its first two words ("Acme Retail Group" gives "AR"). */
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 /** The made-up logo: web/public/brands/<logo>.svg. With no logo key, a tile with the first letter. */
 export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: string; size?: number }) {

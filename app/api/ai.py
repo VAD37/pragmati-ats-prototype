@@ -9,10 +9,14 @@ import threading
 import time
 
 import httpx
+from typing import Any
+
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 from app.api.common import uid
 from app.api.session import current, user_tx
+from app.core.ops import ai_control
 
 router = APIRouter()
 
@@ -64,11 +68,61 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
     """The light poll of the run page: is the AI part answering (`up`), and how many of this run's calls failed
     (`failed`, from the stored calls). Reads stored rows and a 5-second cached probe, never the metrics of 4 parts."""
     failed = 0
-    if run_id:
-        with user_tx(facts) as cur:
+    with user_tx(facts) as cur:
+        ctl = ai_control.read(cur)
+        if run_id:
             cur.execute("select coalesce(sum(failed), 0)::int as n from ai_calls_totals(%s, null)", (uid(run_id),))
             failed = int(cur.fetchone()["n"])
-    return {"up": ai_up(), "failed": failed}
+    # this client's switch shows through the same two states the run page already knows: `up: false` is the down
+    # banner (AI off or a forced timeout), `failed > 0` the retry banner (a forced bad reply stored failed calls)
+    up = ai_up() and ctl["fallback"] not in ("off", "timeout")
+    mode = {
+        None: "ok",
+        "off": "off",
+        "timeout": "fault_timeout",
+        "invalid": "fault_invalid",
+        "low_confidence": "fault_low_conf",
+    }[ctl["fallback"]]
+    return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl)}
+
+
+def _control_view(ctl: dict) -> dict:
+    mode = {
+        None: "ai",
+        "off": "rules_only",
+        "timeout": "rules_only",
+        "invalid": "rules_only",
+        "low_confidence": "needs_person",
+    }[ctl["fallback"]]
+    return {
+        "enabled": ctl["enabled"],
+        "fault": ctl["fault"],
+        "fault_until": ctl["fault_until"],
+        "off_until": ctl["off_until"],
+        "screening": mode,
+    }
+
+
+class AiControlIn(BaseModel):
+    """Each key is checked by the operation, which names the field in its refusal."""
+
+    enabled: Any = None
+    fault: Any = None
+    minutes: Any = None
+
+
+@router.get("/api/admin/ai-control")
+def ai_control_get(facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        return _control_view(ai_control.read(cur))
+
+
+@router.put("/api/admin/ai-control")
+def ai_control_put(payload: AiControlIn, facts: dict = Depends(current)):
+    """Body: {enabled?: bool, fault?: none|timeout|invalid|low_confidence, minutes?: 1..60 (default 15)}. Admin only."""
+    f = payload.model_dump(exclude_unset=True)
+    with user_tx(facts) as cur:
+        return _control_view(ai_control.set_control(cur, facts, f.get("enabled"), f.get("fault"), f.get("minutes")))
 
 
 def _mode(origin: str | None, model: str | None) -> str:

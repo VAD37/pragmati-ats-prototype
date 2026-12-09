@@ -63,7 +63,7 @@ test('step 65 AI telemetry', async (check) => {
 
   // 4b. Row 52: the run page's poll is a light route: the AI part's up flag and this run's failed calls, no scrape of 4 parts.
   const state = await si.ok('GET', `/api/ai/state?run_id=${run.id}`);
-  check(state.up === true && state.failed === list.totals.failed && Object.keys(state).sort().join() === 'failed,up', `GET /api/ai/state: the AI is up and the run's failed calls are the totals' (${JSON.stringify(state)})`);
+  check(state.up === true && state.failed === list.totals.failed && Object.keys(state).sort().join() === 'control,failed,mode,up', `GET /api/ai/state: the AI is up and the run's failed calls are the totals' (${JSON.stringify(state)})`);
   const t0 = Date.now();
   await Promise.all(Array.from({ length: 30 }, () => si.ok('GET', `/api/ai/state?run_id=${run.id}`)));
   check(Date.now() - t0 < 3000, `30 polls at once answer in under 3 s (${Date.now() - t0} ms)`);
