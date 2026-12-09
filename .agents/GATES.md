@@ -1,7 +1,7 @@
 # Gates
 
 Pass = the stated number or output. Run = who runs it (model). Base = `http://localhost:8080` for a local stack, or the live URL. A failed row blocks merge. Add a row for every new lesson. `<base>` in git diffs = `origin/main`.
-Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 to SC3. Every merge: W1, W2, W6. After a code push: L1, L2.
+Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 to SC3. Every merge: W1, W2, W6, W7. After a code push: L1, L2.
 
 ## UX (every screen on a user path; contracts in `.agents/ux`)
 - U1 Tier-1 info: at most 3 items above the fold at 1366x768. Method: screenshot at 1366x768, count the items the contract lists as tier 1. Run: checker.
@@ -16,7 +16,7 @@ Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - U10 A CV is read in the page; no screen offers the file for download. Method: open the CV preview, look for a download link. Run: checker.
 
 ## CODE
-- C1 Health: `node --no-warnings tests/checks/health.ts` ends PASS (rows: types, ruff, pyright, counts, pins, docs, coverage, secrets, core). Ceilings only go down; raising one needs "Baseline raised: <why>" in the commit. On the Mac, rows that need the linux/win ruff lock may fail locally: CI is the judge. Run: checker.
+- C1 Health: `node --no-warnings tests/checks/health.ts` ends PASS (rows: types, ruff, pyright, counts, pins, docs, coverage, secrets, core). Ceilings only go down; raising one needs "Baseline raised: <why>" in the commit. Run: checker.
 - C2 Python unit tests: `uv run --frozen pytest` all pass. Run: checker.
 - C3 Web types: `npm --prefix web run typecheck` 0 errors; root `npm run typecheck` not above the ceilings C1 prints. Run: checker.
 - C4 SQL tests: `sh db/tests/run.sh [container]` against a throwaway `pgvector/pgvector:pg15` container (header of the script); any FAIL fails; third-client lines present. Run: checker.
@@ -53,3 +53,5 @@ Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - W4 A workflow change has an executor and a separate reviewer; the verdict is in the commit message. Run: orchestrator.
 - W5 Size limits: CLAUDE.md 25, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. `wc -l .agents/CLAUDE.md .agents/RULES.md .agents/GATES.md .agents/NOW.md .agents/BACKLOG.md .claude/agents/*.md .agents/ux/*.md` (the `total` line excluded). Run: checker.
 - W6 Claims reproduced: before a merge the checker reruns the builder's done-when command on the branch tip; a different last line fails. Run: checker.
+- W7 Via PR: `gh pr view <n> --json statusCheckRollup,mergeable` shows all checks SUCCESS and mergeable before the merge; no code commit lands on `main` outside a merged PR (`git log --first-parent --no-merges origin/main` since 10 Dec shows only docs-only commits and reverts). Run: orchestrator.
+- W8 Worktree hygiene: `node scripts/wt.mjs list` shows no worktree whose branch is merged and no stack without an open PR at round end. Run: orchestrator.
