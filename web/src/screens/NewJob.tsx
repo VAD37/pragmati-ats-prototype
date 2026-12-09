@@ -20,9 +20,9 @@ import { JobSteps, markNew } from './job/steps';
 type From = 'template' | 'text' | 'file' | 'hr';
 type Field = 'ref' | 'unit' | 'title' | 'template' | 'text' | 'file';
 
-// The shortest pasted text taken as a job description (agent-set, decisions.md).
+// The shortest pasted text taken as a job description (agent-set; d995f05:.agents/decisions.md).
 const MIN_TEXT = 40;
-// How many must-haves a template card shows (agent-set, decisions.md).
+// How many must-haves a template card shows (agent-set; d995f05:.agents/decisions.md).
 const CARD_MUSTS = 3;
 
 // The stored cap on a job title (AI contract), so the form stops there too.

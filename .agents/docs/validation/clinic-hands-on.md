@@ -60,7 +60,7 @@ Their daily reality and what they will test: Citrix VDI with a 15-minute timeout
 | Finished when | The Links page lists the link as "Waiting"; the reviewer opens it with the link and password and answers all 3 people; the recruiter sees the answer in "Needs you" on Home and confirms |
 | We record | Recruiter: clicks, seconds, hints, where they stopped, outside tools. Reviewer: opens, refusals, clicks, seconds. The count of "refused" opens with the right password |
 | Walked on live | Recruiter to the link sent: 8 clicks from the Jobs list (Open list, Add to the shortlist 3 times, Hide identity, Send for review, Send to 1 person, Done), 6.7 s; the Links page is 1 more click. The reviewer, with no sign-in: typed the password and then 7 clicks (Open the shortlist, then Yes, Hold or No and Send answer for each of 3), 3.2 s, 0 refusals. The recruiter's answer: 3 clicks, "Home", the answer line, "Confirm: move 1 person to Ready for HR". 5.0 s |
-| Stops to watch | Whether they see that the link and password show only once and must be copied; whether they look for a recipient to type (it is filled from the unit's settings); whether they ask where the committee goes (the risk committee has no step of its own, `.agents/DONE.md`, section 2) |
+| Stops to watch | Whether they see that the link and password show only once and must be copied; whether they look for a recipient to type (it is filled from the unit's settings); whether they ask where the committee goes (the risk committee has no step of its own, `d995f05:.agents/DONE.md`, section 2) |
 
 ## Silico recruiter (Huy Tran)
 
@@ -104,7 +104,7 @@ Their daily reality and what they will test: 18-pod tool sprawl, hunting in Slac
 
 ### Stand-in for the part of the Silico test that is not built
 
-Silico's recruiter will want to find a rolling-off engineer in seconds and see multi-pod locks. Bench roll-off and pod locks are left out on purpose (`.agents/DONE.md`, section 6). Nothing in the product answers that test. The nearest thing is searching the CVs the client already holds. It is not a task, because it is not what they asked for. It was walked once so it can be offered if time is left: "CVs" in the menu, click the search box, type "Go", click a result: 3 clicks, 5.8 s, 32 of 300 CVs found. Two things were seen on that screen: some cards carry the placeholder "[EMPLOYER]" in the job title (the mask of the employer name shows in the card), and the CVs with no stored facts, such as the three from S1, have no title. A recruiter will see both.
+Silico's recruiter will want to find a rolling-off engineer in seconds and see multi-pod locks. Bench roll-off and pod locks are left out on purpose (`d995f05:.agents/DONE.md`, section 6). Nothing in the product answers that test. The nearest thing is searching the CVs the client already holds. It is not a task, because it is not what they asked for. It was walked once so it can be offered if time is left: "CVs" in the menu, click the search box, type "Go", click a result: 3 clicks, 5.8 s, 32 of 300 CVs found. Two things were seen on that screen: some cards carry the placeholder "[EMPLOYER]" in the job title (the mask of the employer name shows in the card), and the CVs with no stored facts, such as the three from S1, have no title. A recruiter will see both.
 
 ## What the walk found, in one place
 

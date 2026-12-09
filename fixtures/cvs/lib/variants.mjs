@@ -25,7 +25,7 @@ export const SETS = {
   silico: { client: 'silico', tag: 'si', roles: [['backend', 24], ['frontend', 22], ['qa', 10], ['devops', 18], ['data', 14], ['architect', 12]] },
   silicovol: { client: 'silico', tag: 'sv', roles: [['frontend', 50], ['devops', 40], ['qa', 10]] },
   bank: { client: 'bank', tag: 'cb', roles: [['teller', 50], ['ops', 30], ['branch_manager', 15], ['risk', 5]] },
-  // The pool of the mock import module (DONE.md default 83): not committed, clean (no bad file, no copy, no twin), one folder per client.
+  // The pool of the mock import module (DONE@d995f05 default 83): not committed, clean (no bad file, no copy, no twin), one folder per client.
   pool_carbon: { client: 'bank', tag: 'pc', roles: [['teller', 30], ['ops', 25], ['branch_manager', 15], ['risk', 15], ['compliance', 15]], pool: { folder: 'carbon', prefix: 'pool-cb' } },
   pool_silico: { client: 'silico', tag: 'ps', roles: [['backend', 24], ['frontend', 22], ['qa', 10], ['devops', 18], ['data', 14], ['architect', 12]], pool: { folder: 'silico', prefix: 'pool-si' } },
   pool_plain: { client: 'bank', tag: 'pp', roles: [['teller', 50], ['ops', 30], ['branch_manager', 20]], pool: { folder: 'plain', prefix: 'pool-pl' } },
@@ -132,7 +132,7 @@ async function makeSet(sdir, name, n, people) {
   const emails = new Set(rows.flatMap((/** @type {Obj} */ r) => (r.planted || []).filter((/** @type {Obj} */ p) => p.kind === 'email').map((/** @type {Obj} */ p) => p.value)));
   if (pool) {
     const slim = rows.map((x) => ({ id: x.id, file: x.file, sha256: x.sha256, client: pool.folder, role: x.role, language: x.language, bytes: x.bytes }));
-    fs.writeFileSync(path.join(sdir, 'manifest.json'), JSON.stringify({ note: 'The pool of the mock import module (DONE.md default 83). Made by: node fixtures/cvs/generate.mjs --only-pool. Not in git. Every person is made up.', client: pool.folder, count: slim.length, files: slim }, null, 1) + '\n');
+    fs.writeFileSync(path.join(sdir, 'manifest.json'), JSON.stringify({ note: 'The pool of the mock import module (DONE@d995f05 default 83). Made by: node fixtures/cvs/generate.mjs --only-pool. Not in git. Every person is made up.', client: pool.folder, count: slim.length, files: slim }, null, 1) + '\n');
     return { count: slim.length, total_bytes: rows.reduce((t, x) => t + x.bytes, 0), expect: {}, same_person_pairs: 0, distinct_emails: emails.size };
   }
   const manifest = {

@@ -2,7 +2,7 @@ Agent draft.
 
 # Decision 008: items of the data-room security baseline that are not built
 
-4 Dec, architecture owner. Data room 5.4 lists controls for production. No must step in `DONE.md` section 3 needs these. Each is left out, said on the demo sheet, and can be added without changing a table that exists.
+4 Dec, architecture owner. Data room 5.4 lists controls for production. No must step in `DONE@d995f05` section 3 needs these. Each is left out, said on the demo sheet, and can be added without changing a table that exists.
 
 | Data-room item | What the demo does instead | How to add it |
 |---|---|---|
@@ -14,4 +14,4 @@ Agent draft.
 | Signed calls between services (5.4, 2.1) | Services talk only on a Docker network with no way in or out | Not needed on one node |
 | Seven years of audit keeping (5.4, 3.1) | Events live until the reset | Keep `events` out of the reset |
 | Multi-zone running, 99.9% up (5.4, 4.1) | One node (`docs/deploy.md`, the owner's file) | The owner's choice |
-| Search of other pods' people, the bank's two approvers | Left out of the picks (`DONE.md` section 6) | |
+| Search of other pods' people, the bank's two approvers | Left out of the picks (`DONE@d995f05` section 6) | |

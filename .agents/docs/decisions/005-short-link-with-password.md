@@ -2,7 +2,7 @@ Agent draft.
 
 # Decision 005: a short link with a password, not a signed guest token
 
-4 Dec. The owner's rule (`DONE.md` section 2 and default 23). Differs from data room 5.4, section 2.1 (a signed, time-boxed token).
+4 Dec. The owner's rule (`DONE@d995f05` section 2 and default 23). Differs from data room 5.4, section 2.1 (a signed, time-boxed token).
 
 | | |
 |---|---|

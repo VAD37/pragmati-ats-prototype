@@ -4,7 +4,7 @@ Agent draft.
 
 Round 001, 4 Dec. Every stored event: its name, its fields, and which must step writes it. Plain-word names come from `.agents/docs/product/criteria.md`. These are the final names. The telemetry owner builds the numbers from them.
 
-Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one new key (`held_back`), who writes `message.sent`, `cv.instruction_flagged` and `module.failed`, the step of `cv.failed`, the page sum, and who may read an event. Listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one new key (`held_back`), who writes `message.sent`, `cv.instruction_flagged` and `module.failed`, the step of `cv.failed`, the page sum, and who may read an event. Listed in `d995f05:.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 
 ## 1. Rules
 
@@ -84,7 +84,7 @@ Changed in round 002: two new names (`run.stopped`, `person.name_typed`), one ne
 | `application.status_changed` | status changed | 16 | api | `old`, `new`, `via` (`review`, `by_hand`, `system`), `decision_id` |
 | `person.restricted` | who may see a person changed | 16 | module or api, through `restrict_person` | `units` (how many units may see the person now; 0: everyone again), `reason` (a code), `by` (`user` or `module`). The unit is in the event's `unit_id` when there is one |
 | `person.erased` | person erased | 17 | api | `receipt_id`, `tables`, `rows` |
-| `cv.original_opened` | (`DONE.md` line 49) | none | api | none |
+| `cv.original_opened` | (`DONE@d995f05` line 49) | none | api | none |
 | `module.failed` | (a module's handler failed) | none | api | `module`, `event` |
 | `reset.done` | reset done | P5 | init | `seed_version`, `kept_calls` |
 

@@ -17,7 +17,7 @@ export const md5id = (s) => {
   const h = createHash('md5').update(s).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 };
-// The one user per client on the sign-in page: a recruiter with every unit and the top rank (DONE.md default 60).
+// The one user per client on the sign-in page: a recruiter with every unit and the top rank (DONE@d995f05 default 60).
 export const LEAD = { carbon: 'u_cb_recruiter', silico: 'u_si_recruiter' };
 /** @returns {any[]} */
 export const manifest = () => json('fixtures/cvs/manifest.json').files;

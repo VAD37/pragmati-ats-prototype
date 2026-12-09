@@ -41,12 +41,12 @@ Types: `uuid`, `text`, `int`, `num`, `bool`, `date` (ISO), `ym` ("YYYY-MM", or "
 | `level` | junior, mid, senior, lead, manager | |
 | `place` | text | |
 | `pay_band` | text | Never sent to the AI |
-| `made_from` | template, text, file | `DONE.md` line 32 |
+| `made_from` | template, text, file | `DONE@d995f05` line 32 |
 | `template_id` | uuid or null | |
 | `source_text` | text | The tidied text the criteria were drafted from. Lines naming pay are dropped before the AI sees it (`strip_pay` in the spike) |
-| `source_text_hash` | text | sha256 of `source_text` after collapsing spaces and lower case. Same hash for the client: reuse the stored draft, 0 calls (`DONE.md` line 4) |
+| `source_text_hash` | text | sha256 of `source_text` after collapsing spaces and lower case. Same hash for the client: reuse the stored draft, 0 calls (`DONE@d995f05` line 4) |
 | `criteria` | criterion[] | 3.2 |
-| `nice_half` | num 0 to 1, default 0.5 | The client's "half" for Strong (`DONE.md` line 36) |
+| `nice_half` | num 0 to 1, default 0.5 | The client's "half" for Strong (`DONE@d995f05` line 36) |
 | `status` | draft, confirmed, closed | Nothing is screened while draft |
 | `confirmed_by`, `confirmed_at` | user id and role, date-time | |
 
@@ -76,7 +76,7 @@ Example: `{must: true, kind: "years", tag: "golang", level: "3", any_of: [], tex
 
 ### 3.3 CV profile
 
-Per CV and client. Facts are never shared between clients (`DONE.md` line 27).
+Per CV and client. Facts are never shared between clients (`DONE@d995f05` line 27).
 
 | Field | Type | Rule |
 |---|---|---|
@@ -161,7 +161,7 @@ Band, in this order (`evals/score_v2.py`, `RULE_VERSION = "score.v2"`):
 4. Else any must-have likely, or one must-have the fit call marks `incidental` (not shown, but incidental to the work: an office tool on a senior job; owner, 5 Dec): **Good** at best. The card names them ("Not stated, likely", "Incidental") and says "confirm in an interview". Incidental is honoured for skill and field only, and for one must-have at most; two or more count as their result.
 5. Else nice-to-haves met >= ceil(`nice_half` x count): **Strong**, else **Good**. A nice-to-have judged likely does not count toward Strong.
 
-Measured against the golden set of judgement (`fixtures/expected/golden/`, 30 cases, agent-set labels) by `evals/fit.py`. Results: `.agents/runs/005-ai-fit/ai-fit-report.md`. It is not in the product yet (stage 2: a fit work kind, `likely` in the schema, the card line).
+Measured against the golden set of judgement (`fixtures/expected/golden/`, 30 cases, agent-set labels) by `evals/fit.py`. Results: `d995f05:.agents/runs/005-ai-fit/ai-fit-report.md`. It is not in the product yet (stage 2: a fit work kind, `likely` in the schema, the card line).
 
 Example: job 2 (bank risk) against CV 3 (spike): "5+ years credit risk" uses roles 2021-04 to present and 2018-07 to 2021-03 (loan-appraisal implies credit-risk), Y = 8.4 at 2026-12: met. "FRM or CFA" (nice): fact frm on p4.02: met. All must-haves met; nice 3 of 3: Strong.
 
@@ -249,7 +249,7 @@ The judge system prompt is 305 tokens, under Haiku's 512-token cache minimum (so
 
 ### 4.5 The mock
 
-One switch: `AI_MODE = mock | real`. Mock is the default, and the answer until a key is set (`DONE.md` line 14). Mock and real replies pass the same schema check.
+One switch: `AI_MODE = mock | real`. Mock is the default, and the answer until a key is set (`DONE@d995f05` line 14). Mock and real replies pass the same schema check.
 
 | Call | Mock reply |
 |---|---|
@@ -315,7 +315,7 @@ One list per client in `skill_tags` (`db/seed/040_skill_tags.sql`, version 1, Ca
 | 8 | A worker pool (est. 8 workers; measured 2.0 to 4.8 s per read, so 1,000 reads take about 8 minutes, estimate) behind a rate limiter fed by the API's rate-limit headers. Each call has a key: sha256 of call kind, input, prompt version and model. A stored reply with that key is reused, so a retry never pays twice. Budget guard: one database transaction locks the budget row, checks spent + reserved + this call's worst case (input tokens x input price + `max_tokens` x output price) against $10, and reserves; the reply settles it; a timed-out call keeps its reservation as spent. The evaluation ledger counts as spent. Live calls for uploads and the demo; the half-price batch for golden-set and evaluation runs. Rate limits for this key: unknown | P4 run: count, time, cost, failures, calls paid twice (0) |
 | 9 | In code, as 3.4: nice-to-haves met, then fewer partly met, then years over the level, then fewer not checked, then upload time | AI check 10 recompute |
 | 10 | No, not for small gains. One pair is 1.7 points. At 70% agreement, 60 pairs give about ±12 points (95% interval). Per criterion, about 500 to 600 verdicts give about ±4 to ±6 points (verdicts of one CV are not independent). A try is kept when per-criterion agreement rises 3 points or more, or cost falls 10% or more with agreement down 1 point or less, and same band falls by 2 pairs or fewer (agent-set) | Each try's stored rates |
-| 11 | The extractor (backend's) gives, per page: a status (text, image, unreadable_font) and lines in reading order, Unicode NFC. Two columns: lines grouped by text block position. Old Vietnamese font encodings (TCVN3, VNI) are detected by their character patterns and flagged as unreadable_font. **A page with no text layer counts as handled when it is flagged "image, not read" and listed for the recruiter.** Step 2's "pages read equals pages in the file" means pages read plus pages flagged. No OCR (`DONE.md` section 6). Measured: facts on the last page found 3 of 3 (CV 2 p3: two; CV 3 p4: one) | AI check 2 on the CV set |
+| 11 | The extractor (backend's) gives, per page: a status (text, image, unreadable_font) and lines in reading order, Unicode NFC. Two columns: lines grouped by text block position. Old Vietnamese font encodings (TCVN3, VNI) are detected by their character patterns and flagged as unreadable_font. **A page with no text layer counts as handled when it is flagged "image, not read" and listed for the recruiter.** Step 2's "pages read equals pages in the file" means pages read plus pages flagged. No OCR (`DONE@d995f05` section 6). Measured: facts on the last page found 3 of 3 (CV 2 p3: two; CV 3 p4: one) | AI check 2 on the CV set |
 
 ### Outside questions, answered by this role
 
@@ -352,7 +352,7 @@ What this gives (measured on made-up text, short pages):
 - Judge: $0.00014 to $0.00030 per call of 3 or 4 criteria.
 - Quality seen: schema failures 0 of 11; bad line ids 0; late facts found 3 of 3; the hidden instruction was flagged (`p2.05`), no fact taken from it, and the judge gave not found for Go and Kubernetes and partly for PostgreSQL from the MySQL line, not from the instruction. One case each: not a rate.
 
-Cost lines (`DONE.md` line 43), from the measured prices; the CV mix is an **estimate**, real CVs are denser than the spike's:
+Cost lines (`DONE@d995f05` line 43), from the measured prices; the CV mix is an **estimate**, real CVs are denser than the spike's:
 
 | Line | Estimate | Basis |
 |---|---|---|
@@ -360,13 +360,13 @@ Cost lines (`DONE.md` line 43), from the measured prices; the CV mix is an **est
 | One job over 1,000 read CVs: $1 at most | $0 to $0.30 | Judge calls only for tags with no stored fact. Job 1 drafted 1 such criterion of 11 (`new:backend services`), job 2 none. 1,000 judge calls at about $0.00015 |
 | A second, similar job: less than the first | Yes, by design | Its shared tags are answered from stored facts |
 
-**The cost design.** Tags alone, picked on cost, marked **provisional**. It adds no service and is cheapest to undo. Agreement with the golden set is measured in the first build slice, once the golden set exists. The local embedding model stays out unless tags alone miss the 60% pass line (`DONE.md` line 44). The two numbers that pick: cost per CV per job (from stored usage events) and same-band agreement with the golden set.
+**The cost design.** Tags alone, picked on cost, marked **provisional**. It adds no service and is cheapest to undo. Agreement with the golden set is measured in the first build slice, once the golden set exists. The local embedding model stays out unless tags alone miss the 60% pass line (`DONE@d995f05` line 44). The two numbers that pick: cost per CV per job (from stored usage events) and same-band agreement with the golden set.
 
-**Golden set cost** (`DONE.md` line 26, $2 cap): est. $1.2 to $2.9 for 60 pairs on Opus 5.5 in a batch (3k to 6k input, 1k to 3k output with thinking, per pair). It can pass the cap. So: run 10 pairs first, measure, and project. If the projection passes $2, run the rest at effort low, or on Sonnet 5.5 in a batch (half the Opus price). The run prints its estimate before it starts (budget doc).
+**Golden set cost** (`DONE@d995f05` line 26, $2 cap): est. $1.2 to $2.9 for 60 pairs on Opus 5.5 in a batch (3k to 6k input, 1k to 3k output with thinking, per pair). It can pass the cap. So: run 10 pairs first, measure, and project. If the projection passes $2, run the rest at effort low, or on Sonnet 5.5 in a batch (half the Opus price). The run prints its estimate before it starts (budget doc).
 
 ## 7. Step 8: targets and counting
 
-- **Pass line: 60% same band** (`DONE.md` line 44). Unchanged.
+- **Pass line: 60% same band** (`DONE@d995f05` line 44). Unchanged.
 - **Aims, moved** (agent-set, to confirm after the first measured run): 75% same band, 95% within one band, 90% per criterion. Why: a band turns on every must-have. With 6 criteria that matter and 95% agreement on each, all agree only about 74% of the time (0.95^6) if errors were independent. 85% same band would need about 97.5% per verdict, which the cheap model's met-or-partly calls are unlikely to reach.
 - **A pair** is one CV and one job with confirmed criteria. 60 pairs: est. 6 jobs (3 per client) by 10 CVs, so each golden band has 10 or more pairs, with 10 or more long CVs (4 pages or more) and 5 or more hidden-instruction CVs.
 - **Same band**: equal. **Within one band**: one step apart on Strong, Good, Partial, Low.

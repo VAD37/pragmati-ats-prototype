@@ -4,7 +4,7 @@ import { t, tn } from '../i18n';
 
 // DONE 72: a tag is picked by typing. The box filters the tag list while you type and offers "make" for new text.
 // No dropdown of every tag: at most SHOWN matches are listed, so 500 tags read the same as 5.
-const SHOWN = 8; // agent-set, decisions.md
+const SHOWN = 8; // agent-set; d995f05:.agents/decisions.md
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
 

@@ -1,4 +1,4 @@
--- db/tests/55_modules.sql: several modules per client (DONE.md default 83): the rows, who may read them, the order,
+-- db/tests/55_modules.sql: several modules per client (DONE@d995f05 default 83): the rows, who may read them, the order,
 -- the one event a person's "continue anyway" writes, and the plain client with no row.
 -- Every check name starts "modules:", so CI and the check command can count this file on its own.
 

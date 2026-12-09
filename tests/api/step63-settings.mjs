@@ -1,4 +1,4 @@
-// Settings that edit (DONE.md default 63): units and their managers, reviewers and review routes, sources with their
+// Settings that edit (DONE@d995f05 default 63): units and their managers, reviewers and review routes, sources with their
 // default consent time, tags, job templates, the client's values. Each change shows at once on the next read and writes
 // exactly one settings.changed event naming the user. Counts are exact.
 import { Client, LEAD, eventTotal, letters, test } from './lib.mjs';

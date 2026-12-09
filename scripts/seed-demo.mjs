@@ -1,5 +1,5 @@
 // Fills the product with its first jobs and CVs through its own routes, as each client's one recruiter
-// (the user the client's setting sign_in_user names; DONE.md default 60).
+// (the user the client's setting sign_in_user names; DONE@d995f05 default 60).
 // Per client: sign in, make 2 jobs from the job texts in fixtures/jobs/, wait for the drafted criteria, confirm,
 // start one run, upload 20 CVs from fixtures/cvs/, close it, wait until it is done, read the screened list.
 // One line per step. Exits 1 on the first failure.

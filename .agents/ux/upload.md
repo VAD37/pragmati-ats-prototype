@@ -1,0 +1,32 @@
+# Contract: Upload CVs · `/jobs/:id/upload` · `web/src/screens/Upload.tsx`, `upload/ImportPanel.tsx`
+
+- **Persona:** P1 Huy (100+ CVs from LinkedIn and email); P2 Khanh (Friday batch of 25+ on a thin client).
+- **Came to:** get every CV for this job into the system without babysitting it.
+
+## Tier 1 (≤3)
+1. The drop area: "Choose files, or drop PDF, Word or a ZIP here."
+2. The count and size once chosen: "40 files, 1.2 MB".
+3. Primary **"Upload 40 files"**.
+
+## Next stage
+- After the files are accepted, **go straight to the job's list** with the progress line ([progress.md](progress.md)). Drop today's in-between "files accepted" page and its "Watch this run" button. Budget **3** (choose 2 + upload 1); **1** with "Import sample CVs".
+
+## Secondary actions (≤2)
+- "Import from LinkedIn (143 new)" / "Import sample CVs" in the side panel (outline buttons, not blue).
+- "Cancel" (back to the job).
+
+## Tier 2
+- File limits (10 MB per CV, 95 MB per ZIP) as a hint line, shown in full only when a file breaks them.
+
+## Never shown to this persona
+- Accept time in ms ("accepted in 120 ms or less"), consent basis, source ids, batch ids, "run".
+
+## After each action
+- Choose files → count and size; wrong types listed with "will be skipped, the rest go on". Upload → button reads "Sending 12 of 40" → toast "40 files received. Reading them now." → job list.
+- Some refused → the toast says "38 received, 2 could not be taken: see which" and the progress line keeps that count.
+
+## States
+- Sending: per-file state only if it takes over 3 s. Busy server: "Nothing was lost; your files are still here. Try again." (exists). Empty: drop area only.
+
+## Words
+- Use: "upload", "received", "could not be taken". Banned: "run", "batch closed", "ingest", "consent basis".

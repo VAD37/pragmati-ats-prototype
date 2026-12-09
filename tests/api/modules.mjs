@@ -1,4 +1,4 @@
-// Modules (DONE.md defaults 83 to 86): each pilot's list, HCM asks instead of refusing and "continue anyway" goes
+// Modules (DONE@d995f05 defaults 83 to 86): each pilot's list, HCM asks instead of refusing and "continue anyway" goes
 // through with an event naming the person, the light-screen module sets client.ui, a client with none gets the plain look.
 // Exact counts: a change in what a client has breaks this test on purpose.
 import { Client, LEAD, test } from './lib.mjs';

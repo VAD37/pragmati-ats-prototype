@@ -1,6 +1,6 @@
 # Scenarios: one normal and one failure per must step, per client
 
-Written from `.agents/docs/product/criteria.md` and `.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.
+Written from `.agents/docs/product/criteria.md` and `d995f05:.agents/DONE.md` (section 3 and defaults), before any product ran. Ids, counts and bands come from `cvs/manifest.json`, `jobs/jobs.json` and `expected/pairs.json`. Nothing here is copied from a product.
 
 **Load.** `node fixtures/cvs/generate.mjs` makes (or remakes, byte-equal) `cvs/files/`, `cvs/manifest.json`, `jobs/`, `expected/`, `seed/` and this file. The reset loads `seed/*.json`. A scenario names the files it needs. "Assumption" marks a rule the criteria do not state.
 
@@ -43,7 +43,7 @@ Written from `.agents/docs/product/criteria.md` and `.agents/DONE.md` (section 3
 ### S1-F-CB Carbon Bank, failure: Confirm skipped, bad position
 
 - **Data in:** Job from `jobs/cb_risk.pdf`. Positions `POS-CB-2211` (frozen) and `POS-CB-1042` (filled).
-- **Steps:** Upload 3 CVs to the job before confirming. Then try to tie the job to the frozen position, then to the filled one. (Assumption, not in DONE.md: only a budgeted position with open headcount can be tied.)
+- **Steps:** Upload 3 CVs to the job before confirming. Then try to tie the job to the frozen position, then to the filled one. (Assumption, not in DONE@d995f05: only a budgeted position with open headcount can be tied.)
 - **Expected:** Screening runs started: 0 and a plain message says to confirm the criteria. Tying to the frozen or filled position is refused with a plain message; job row holds no position. 0 errors in the error log for either.
 
 ### S1-N-SI Silico, normal: No HR system

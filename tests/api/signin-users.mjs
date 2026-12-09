@@ -1,4 +1,4 @@
-// The sign-in page and the session (DONE.md defaults 60, 62, 67, 68, 71): exactly one user per client, a recruiter
+// The sign-in page and the session (DONE@d995f05 defaults 60, 62, 67, 68, 71): exactly one user per client, a recruiter
 // with every unit and the top rank; every word for a unit comes from the client's settings; no "team", no "demo";
 // no user type gates an action; each unit names who checks its shortlists.
 import { Client, LEAD, md5id, test } from './lib.mjs';

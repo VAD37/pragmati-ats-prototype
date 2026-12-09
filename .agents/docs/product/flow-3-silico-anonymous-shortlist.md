@@ -45,11 +45,11 @@ Outside tools after: 0.
 
 | Part | What it does | Source |
 |---|---|---|
-| Anonymizer | Rules and lists replace the six kinds of detail. No AI call. The miss rate on real CVs is measured and shown | `DONE.md` step 12, default 12 |
-| Anonymous level only | A Silico client link can show only the anonymous version | `DONE.md` default 24 |
-| Protected link | Random link code and random password, stored as hashes. 5 wrong tries lock it. It ends at 72 hours (N32, N33). The recruiter can take it back. Every open is logged. The link holds no personal detail | `DONE.md` default 23 |
-| Pod fence | Each link and shortlist belongs to one pod. Other pods cannot open it | `DONE.md` defaults 6, 27 |
-| Silico module | Listens for "accepted" and hides that person from other pods | `DONE.md` section 2, architecture rules |
+| Anonymizer | Rules and lists replace the six kinds of detail. No AI call. The miss rate on real CVs is measured and shown | `DONE@d995f05` step 12, default 12 |
+| Anonymous level only | A Silico client link can show only the anonymous version | `DONE@d995f05` default 24 |
+| Protected link | Random link code and random password, stored as hashes. 5 wrong tries lock it. It ends at 72 hours (N32, N33). The recruiter can take it back. Every open is logged. The link holds no personal detail | `DONE@d995f05` default 23 |
+| Pod fence | Each link and shortlist belongs to one pod. Other pods cannot open it | `DONE@d995f05` defaults 6, 27 |
+| Silico module | Listens for "accepted" and hides that person from other pods | `DONE@d995f05` section 2, architecture rules |
 
 ## What fails and how it recovers
 
@@ -83,7 +83,7 @@ Outside tools after: 0.
 
 ## Impact Statement
 
-Course wording, deck page 6. Hours saved are projections from the deck, labelled so on screen (`DONE.md` default 16).
+Course wording, deck page 6. Hours saved are projections from the deck, labelled so on screen (`DONE@d995f05` default 16).
 
 **Silico.** By implementing one-click anonymous CVs and a protected anonymous shortlist link for the Silico recruiter and the client manager, we eliminate hand redaction in Word and the PDF packet sent over Slack and email, improving time to send a shortlist from 9.5 hours to 0.25 and tool switches from 4 to 0, driving 9.25 of the 36.5 hours Silico must cut to bring JD-to-shortlist from 40 hours to 3.5 (projection), with 0 CV files sent outside the product.
 

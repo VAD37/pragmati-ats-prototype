@@ -2,7 +2,7 @@ Agent draft.
 
 # Week 3 delivery ledger
 
-Kept by the delivery owner from 5 Dec, 01:20, until the hand-in on Sun 6 Dec, 23:59. One row per thing the assignment asks for: where it sits, its state, its proof, and who closes the gap. Proof comes from gate 4 (the assignment check). Second run: `.agents/runs/003-build-all/gate4-r2.md` (commit 76901b0), **on the live site at commit 6572cf6 from a clean reset**, 5 Dec 03:37 to 04:24. Rows it checked say "checked on live at 6572cf6". Two narrow reruns on live followed: third run `gate4-r3.md` at 891388e (checks 1, 8, 15, all three clients, 5 Dec 05:41 to 06:15) and fourth run `gate4-r4.md` at 60ba881 (Carbon Bank story and the scan, 06:37 to 06:46); rows they checked name that commit. Checks it did not rerun (3, 10, 18, the code share, the manifest count) keep the first run's verdict at efead90 (`gate4.md`), marked so.
+Kept by the delivery owner from 5 Dec, 01:20, until the hand-in on Sun 6 Dec, 23:59. One row per thing the assignment asks for: where it sits, its state, its proof, and who closes the gap. Proof comes from gate 4 (the assignment check). Second run: `d995f05:.agents/runs/003-build-all/gate4-r2.md` (commit 76901b0), **on the live site at commit 6572cf6 from a clean reset**, 5 Dec 03:37 to 04:24. Rows it checked say "checked on live at 6572cf6". Two narrow reruns on live followed: third run `gate4-r3.md` at 891388e (checks 1, 8, 15, all three clients, 5 Dec 05:41 to 06:15) and fourth run `gate4-r4.md` at 60ba881 (Carbon Bank story and the scan, 06:37 to 06:46); rows they checked name that commit. Checks it did not rerun (3, 10, 18, the code share, the manifest count) keep the first run's verdict at efead90 (`gate4.md`), marked so.
 
 States, used the same way in every row:
 
@@ -23,7 +23,7 @@ States, used the same way in every row:
 | Every part and where it sits | Rows below, column "Where". Page tabs: Overview, 10 Prototype, 11 Validation, 12 Telemetry, Source |
 | Numbers needed, found or not | Every number on the page has a row in the Source tab (`site/90-source.md`) with its source line, or the record and time it was read. Not found: the recruiters' own clinic numbers (clinic not run), every "after" figure of days or hours as a measurement (only projected), the cost per evaluation on more than 10 pairs, the 60-pair golden-set agreement |
 | Layout and why | The course site's v2 layout (left contents, one page per artifact, internal tabs, Source tab with row anchors), already used for artifacts 01 to 09. It fits because Week 3 joins that same site, and its tables carry the flow steps, trace rows and hypotheses, which are tables in their sources |
-| Left out | The old system run live; Carbon Bank approval flow and its Excel tracker; bench roll-off, cross-pod search and pod locks; scheduling, offers, payroll and bench hand-off; the production controls of data room 5.4 no must step needs; adding Artifacts 10 to 12 to the course repo (owner's job). Source: `.agents/DONE.md`, line 288 |
+| Left out | The old system run live; Carbon Bank approval flow and its Excel tracker; bench roll-off, cross-pod search and pod locks; scheduling, offers, payroll and bench hand-off; the production controls of data room 5.4 no must step needs; adding Artifacts 10 to 12 to the course repo (owner's job). Source: `d995f05:.agents/DONE.md`, line 288 |
 
 ## Artifact 10: prototype (brief lines 80 to 84)
 
@@ -34,11 +34,11 @@ States, used the same way in every row:
 | 10.2b | Async HTTP 202 queues | Upload route; page tab 10 | Proved (checked on live at 6572cf6) | Check 4, example C: 202 in 10 ms, run done 4 s later | None |
 | 10.2c | Row-level-security stub | Real row filters; page tab 10 | Proved (checked on live at 6572cf6) | Check 8, example E: the EU recruiter's search for a US-fenced person returns 0 rows, event 458 reason person_scope; Carbon Bank branch manager gets 0 rows for the executive-pay CV (story step 11) | None |
 | 10.2d | Guest-JWT stub | Short link plus password (decision 005); page tab 10 | Proved (checked on live at 6572cf6) | Check 4, example D: guest open 204 at the anonymous level; the whole guest answer holds 0 planted employers, names, emails, phones, links of the 100 fixture CVs | None |
-| 10.2e | Bench ERP simulator | None | Left out | Check 4 lists it left out; `DONE.md` line 288 | Owner (accepts or reopens) |
-| 10.2f | VN-PaySync simulator | None | Left out | Check 4; `DONE.md` line 288 | Owner |
+| 10.2e | Bench ERP simulator | None | Left out | Check 4 lists it left out; `DONE@d995f05` line 288 | Owner (accepts or reopens) |
+| 10.2f | VN-PaySync simulator | None | Left out | Check 4; `DONE@d995f05` line 288 | Owner |
 | 10.3a | Bilingual CVs of 4 to 9 pages | Fixture set; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 5: live database holds 20 CVs per client after the seed; the manifest (100 CVs, 23 bilingual, 21 of 4 to 9 pages) was not recounted (efead90 count) | Test data, if more long CVs are wanted |
 | 10.3b | Duplicate job-board entries | Fixture set | Proved (checked on live at 6572cf6) | Check 3 and story step 3 pass on live for both pilots; example A shows a repeat skipped (efead90: 16 repeat-file skips) | None |
-| 10.3c | Bench roll-offs | None | Left out | Check 4; `DONE.md` line 288 | Owner |
+| 10.3c | Bench roll-offs | None | Left out | Check 4; `DONE@d995f05` line 288 | Owner |
 | 10.3d | `exec_band_L9` executive-band records | Fixture set (named executive band, not L9) | Proved (checked on live at 6572cf6) | Check 5 and story step 11: the executive-pay probe passes | None |
 | 10.3e | Multi-pod fixtures | Seed: 18 Silico pods | Proved (checked on live at 6572cf6) | Check 5: Silico 18 pods on live; the fenced person holds (10.2c) | None |
 
@@ -63,7 +63,7 @@ States, used the same way in every row:
 | W.5 | Leading indicator named per flow | Page tab 10 | Written, not proved | Taken from each statement's "improving" clause; the flow sheets do not label it | Product (label it) |
 | W.6 | One Impact Statement per flow and per client, course wording, step maths | Flow sheets; page tab 10 | Proved, limited (checked on live at 6572cf6) | Check 16: 4 statements, 14 numbers; no statement joins two clients | None |
 | W.7 | No invented percentages; live audit test | Page tabs 10 and 12; Source | Proved, limited (checked on live at 6572cf6) | Check 16; each page number has a Source row | None |
-| W.8 | Assumptions listed; each technology difference has a decision note | `.agents/DONE.md`; `decisions/`; page tab 10 | Proved, limited (efead90) | Check 10: 118 defaults, 9 decision notes; difference-by-difference check not run | Test (optional) |
+| W.8 | Assumptions listed; each technology difference has a decision note | `d995f05:.agents/DONE.md`; `decisions/`; page tab 10 | Proved, limited (efead90) | Check 10: 118 defaults, 9 decision notes; difference-by-difference check not run | Test (optional) |
 
 ## Artifact 11: validation (brief lines 86 to 91)
 
@@ -117,7 +117,7 @@ States, used the same way in every row:
 | O.3 | Recommendation, cost, biggest risk in 30 seconds; strongest case against | Page Overview | Written, not proved | Recommendation line marked draft: the wording is the owner's | Owner |
 | O.4 | Opens from the public link on a phone; nothing private | Page | Missing (not published) | Not published by rule; the orchestrator publishes after the owner's review | Owner, then orchestrator |
 | O.5 | The owner can explain every number aloud | Demo sheet; Source tab | Owner only | Not an agent's check | Owner |
-| O.6 | Artifacts 10 to 12 joined to the course site | Course repo (read-only here) | Left out | `DONE.md` line 288. The page sources are in v2's shape so the owner can add them unchanged | Owner |
+| O.6 | Artifacts 10 to 12 joined to the course site | Course repo (read-only here) | Left out | `DONE@d995f05` line 288. The page sources are in v2's shape so the owner can add them unchanged | Owner |
 
 ## Counts
 

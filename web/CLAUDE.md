@@ -13,4 +13,4 @@ Folders:
 - [src/CLAUDE.md](src/CLAUDE.md): the app.
 - [scripts/CLAUDE.md](scripts/CLAUDE.md): fake-data generator and the screenshot run.
 
-The API it codes against: `.agents/docs/architecture/api.md`. Its checks: `.agents/checks/ui.md`.
+The API it codes against: `.agents/docs/architecture/api.md`. Its gates: UX rows in `.agents/GATES.md`; screen contracts in `.agents/ux`.

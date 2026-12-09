@@ -11,7 +11,7 @@ import { NeedLine } from '../screens/share/NeedLine';
 // DONE 73: a bell with a count, opening "Recent": this client's last events from the activity route, newest first.
 // The count is events since the panel was last opened, kept in this browser per user. Read again on each page change; no timer.
 const ASK = 200; // events read per check: the route's page cap (api.md); per-CV events crowd out the rest at 100
-const KEEP = 15; // lines in the panel (agent-set, decisions.md)
+const KEEP = 15; // lines in the panel (agent-set; d995f05:.agents/decisions.md)
 
 type Line = { e: Event; text: string; to: string | null };
 

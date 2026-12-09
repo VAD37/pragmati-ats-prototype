@@ -17,7 +17,7 @@ The API key is shared with the owner's other work, so Anthropic does not cap thi
 
 - Every real call stores a usage event: model, input tokens, output tokens, cache tokens and cost in USD. Cost = tokens × the price table in code (below).
 - Before each call, the app adds up the stored costs.
-  - At `AI_BUDGET_WARN_USD` ($8): log a warning and add a line to `.agents/INBOX.md`.
+  - At `AI_BUDGET_WARN_USD` ($8): log a warning and add a line to `.agents/NOW.md`.
   - At `AI_BUDGET_USD` ($10): refuse the call. The product says the AI is unavailable and the recruiter carries on by hand (the same path as an AI outage).
 - A benchmark run prints its estimated cost first and does not start if the estimate would pass the budget.
 

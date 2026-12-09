@@ -1,0 +1,57 @@
+# Rules for every agent
+
+Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not exist: add the row.
+
+## Who decides
+- Agents decide and log. Nobody waits for a human gate. Ask the owner nothing, except before a destructive act on something outside this project.
+- Outranking everything: the owner's direct messages, then the owner's `docs/` files. Where a repo doc is stale or wrong, override it and write one line in the Overrides log in NOW.md (date, what, why).
+- Where sources disagree: owner's `docs/` > data room and course `sources/` > `.agents/docs/` (agent-written). Agent docs never beat a source.
+- Pushing to `main` and deploying live is allowed at any time. If a push breaks live, fix or roll back first.
+
+## Models and parallelism
+- Orchestrator = the main session (the strongest model available). Explore/locate = Haiku (`explorer`). Build/execute = Sonnet (`builder`, `checker`). Review, UX design, hard problems, challenges = Opus (`reviewer`, `ux-owner`). Persona testing = Haiku (`persona-tester`).
+- Fire many agents in parallel, each on disjoint files. Two agents never edit the same file.
+- Every change to the agent workflow itself (`.agents/*.md`, `.claude/agents/`) = one executor agent + one separate reviewer agent.
+
+## Brief template (no brief goes out without a done-when)
+1. Persona: who the agent is (builder, checker, a recruiter at Silico...).
+2. Goal, in the owner's own words (quote the message or doc line).
+3. Success as numbers (counts, seconds, clicks, pass/fail rows by GATES id).
+4. UX contract: path of the `.agents/ux` file if any screen is touched.
+5. Files to touch (explicit paths).
+6. Out of scope.
+7. Done-when: one command whose last lines prove it. Without it the brief is not sent.
+8. Output format: terse fact lines; judgement calls one line each; what could not be done.
+
+## Git
+- Builders work in their own worktree on a branch: `git worktree add ../pragmati-wt-<name> -b <name>`. The orchestrator merges. Never touch a worktree outside your own.
+- Never `git stash`, `git reset --hard` or `git checkout -- <file>` on files you do not own. Commit with explicit paths: `git commit -m "..." -- <paths>`; never `git add -A`.
+- Sync with `git pull --no-rebase --no-edit`. Batch pushes (each code push costs a rebuild on the node).
+- CI moves the `live` branch only when green. The node follows `live` if `DEPLOY_BRANCH=live` is set in its `.env`, else `main` (`deploy/deployer.sh`). A docs-only push (everything under `.agents/`, `docs/`, `sources/` or `*.md`) skips the rebuild.
+- Once per clone: `npm run setup` (sets `core.hooksPath .githooks`; the pre-commit hook refuses a commit that raises a code-health count).
+- Never commit a secret. `.env` files stay out of git.
+- Never bypass the pre-commit hook. If it refuses on rows that also fail on untouched `main`, leave the files uncommitted and report; the orchestrator commits.
+- Kill only your own PIDs, never `pkill` by pattern (on 9 Dec a pattern kill ended another agent's test run).
+- After a code push (not a docs-only push): `node scripts/deploy-check.ts` (exit 0 = live). On failure `node scripts/deploy-node.ts`.
+- The live database may be wiped and its schema replaced at any time. No migration effort; a schema change needs a reseed note (GATES SC3).
+
+## Machines
+- Mac (now): `/Users/vad/projects/...`. Windows PC: `D:\studies\641labs`; this repo's clone is `D:\projects\pragmati-ats-prototype`. Keep paths per machine.
+- Windows-only: use Windows `ssh.exe` for the node (Git Bash ssh cannot reach it); Git Bash rewrites `/api/health` into a path, so run `deploy-check` from PowerShell or set `MSYS_NO_PATHCONV=1`. On the Mac use plain `ssh`/`curl`.
+- A stack per worktree: own compose project name and port. `deploy/proxy.Dockerfile` copies `.git/refs`, and a worktree's `.git` is a file, so build from a copy that has a real `.git/HEAD` and `refs` (BACKLOG 29).
+- Build and run inside Docker (compose project names are per stack). Node 23.6+ runs `.ts` scripts directly. `uv` for Python.
+
+## Safety
+- No `docker ... prune` and nothing that acts on "everything unused": this machine hosts other projects (a prune once removed five of their networks). Remove this project's things by name (`docker compose -p <name> down`, `docker network rm <name>`) and list what a command will touch first.
+- Never write secrets (keys, DB passwords) to the node, the repo, logs or events. Real AI mode stays off live until the owner sets the node's `.env` himself.
+- Keep the guest no-leak tests (GATES S1 to S3). Never weaken a test to get green.
+- Do not delete or edit the owner's `docs/` files, except to fix a stale line (log it).
+
+## Writing
+- Executors: terse. Fact lines, no narration, no recap of the brief.
+- Screen text is plain: short words, no jargon, no internal names, no "AI recommends hiring" or "98% fit". Every word on a screen comes from `web/src/i18n/en.ts` or `vi.ts`.
+- Reports name files by absolute or repo-relative path and paste the last lines of the done-when command.
+
+## Workflow changes
+- Executor writes, a separate Opus reviewer reads cold against this file, GATES.md and the brief. The orchestrator commits after the review.
+- Keep limits: CLAUDE.md 25 lines, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. GATES W5 checks them.

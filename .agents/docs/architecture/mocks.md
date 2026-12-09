@@ -6,7 +6,7 @@ Round 001, 4 Dec. Only systems outside the product are mocked (`docs/working-agr
 
 All four mocks run in one part, `mocks`, from the same image as the back end (`app/mocks/`). They keep their state in memory. The reset clears it. A restart clears it too.
 
-Changed in round 002: the message box is one box per browser session, and `api` posts to it, not `jobs` (`.agents/conflicts.md`, ticket 2; security report rows 4 and 13).
+Changed in round 002: the message box is one box per browser session, and `api` posts to it, not `jobs` (`d995f05:.agents/conflicts.md`, ticket 2; security report rows 4 and 13).
 
 ## The mocks
 
@@ -23,7 +23,7 @@ The AI mock's rules and recorded replies are the AI owner's (`.agents/docs/ai/ai
 
 | Thing | How |
 |---|---|
-| Rule | The presenter sees the messages their own session caused. A stranger sees only their own (`DONE.md` default 28; `.agents/conflicts.md`, ticket 2) |
+| Rule | The presenter sees the messages their own session caused. A stranger sees only their own (`DONE@d995f05` default 28; `d995f05:.agents/conflicts.md`, ticket 2) |
 | Box id | 32 random hex characters in the cookie `box`, which scripts cannot read. `api` sets it at the first sign-in of a browser and keeps it through sign-out and a change of user ([api.md](api.md), section 1). So the presenter can send a link as the recruiter and still read the box |
 | Posting | `api` makes a link and posts its two messages with the `box` of the browser that made the link. `mocks` refuses a post with no `box` |
 | Reading | `GET /mock/messages` takes no box in the address. `mocks` reads the `box` cookie of the request and returns that box only. No cookie, or an unknown box: an empty list. There is no route that lists boxes or reads another one |
@@ -53,4 +53,4 @@ The AI mock's rules and recorded replies are the AI owner's (`.agents/docs/ai/ai
 |---|---|
 | Job boards | A source is a label on the upload. Reading export files is should step 8 |
 | The bank's risk committee channel, the handover to HR | Should step 10 |
-| Silico's bench system, payroll | Named on screen as the next stage, not built (`DONE.md` section 6) |
+| Silico's bench system, payroll | Named on screen as the next stage, not built (`DONE@d995f05` section 6) |

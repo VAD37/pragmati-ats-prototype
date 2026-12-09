@@ -4,7 +4,7 @@ Agent draft.
 
 Round 001, 4 Dec. One row per route, for all 23 must steps. Slice A (steps 1 to 9 and 11) has shapes to code against in section 3. Slices B and C have one line each; their shapes are written when the slice starts. Tables: [tables.md](tables.md). Events: [events.md](events.md).
 
-Changed in round 002 after the security owner's paper attack and the product owner's four gaps. Every change is listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+Changed in round 002 after the security owner's paper attack and the product owner's four gaps. Every change is listed in `d995f05:.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 
 ## 1. Rules for every route
 
@@ -40,7 +40,7 @@ Changed in round 002 after the security owner's paper attack and the product own
 | `DELETE /api/session` | U | 204 | all |
 | `GET /api/units`, `GET /api/sources`, `GET /api/skill-tags?q=` | U | Lists for the forms | 1, 2 |
 | `GET /api/job-refs` | R | The ids a job can take in the client's own system, served by the client's module from its outside system (setting `connectors`). A client with no connector: an empty list. An item may carry `detail`, one plain line the module writes for the form | 1 |
-| `GET /api/units/{id}/review-route` | R | Who checks this unit's shortlists: named people in order, each with a level (`DONE.md` default 67) | 13 |
+| `GET /api/units/{id}/review-route` | R | Who checks this unit's shortlists: named people in order, each with a level (`DONE@d995f05` default 67) | 13 |
 | `GET /api/job-templates` | U | Jobs saved as templates: `id`, `title`, `level`, `criteria_count` | 1 |
 | `POST /api/jobs` | R | 201, `Job` in status `draft`. A text is 20,000 characters at most (`text_too_long`) and is cleaned before it is stored (security design, question 3). 30 drafts an hour per client (`slow_down`) | 1 |
 | `PUT /api/jobs/{id}/file` | R | 202. Raw body: a PDF, Word or text file, 10 MB at most (`job_file_too_large`). `jobs` reads it, then the AI drafts | 1 |
@@ -111,10 +111,10 @@ The golden-set and evaluation runs are started by the AI owner's command inside 
 | `GET /api/home` | U | The five numbers and their chart series | 18 |
 | `GET /api/ops` | U | Runs waiting, work waiting, last run's time, AI calls, cost, errors, memory per part. Counters are read for the caller's client code only. No counter exists for `access.blocked` | P2 |
 | `GET /api/numbers` | U | Per pick and client: today, target, measured in this run, each labelled | P3 |
-| `POST /api/applications/{id}/status` | R | Moves one CV to the next stage by hand, with a reason (`DONE.md` line 49) | 16 |
-| `GET /api/recent`, `POST /api/recent` | U | The user's recently viewed CVs and jobs (`DONE.md` line 50) | none |
-| `POST /api/jobs/{id}/apply-held` | R | 202, `Run` of kind `reapply`: a job scored against CVs already held, from stored facts. Shows the price of any open criteria first (`DONE.md` lines 42, 52) | none |
-| `GET /api/cvs/{id}/fits` | U | The band for every open job of the same unit, from stored facts, no AI call (`DONE.md` line 42) | none |
+| `POST /api/applications/{id}/status` | R | Moves one CV to the next stage by hand, with a reason (`DONE@d995f05` line 49) | 16 |
+| `GET /api/recent`, `POST /api/recent` | U | The user's recently viewed CVs and jobs (`DONE@d995f05` line 50) | none |
+| `POST /api/jobs/{id}/apply-held` | R | 202, `Run` of kind `reapply`: a job scored against CVs already held, from stored facts. Shows the price of any open criteria first (`DONE@d995f05` lines 42, 52) | none |
+| `GET /api/cvs/{id}/fits` | U | The band for every open job of the same unit, from stored facts, no AI call (`DONE@d995f05` line 42) | none |
 | (no route) | | The reset is a command: [system-map.md](system-map.md), section 8 | P5 |
 
 ## 3. Shapes for slice A
@@ -339,7 +339,7 @@ Event = {id, at, name, stage?, actor_kind, actor_role,
 
 Each line below is added by backend, round 002. Where `api.md` and `web/src/api/types.ts` differ, these are the shapes the server sends now.
 
-- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name, accent, logo}, units: [{kind, kind_label, kind_label_plural, count}], unit_count, primary, can}], total}`. Exactly one user per client: the one the client's setting `sign_in_user` names (`DONE.md` default 60); each is `primary: true`. A client with no such setting is not listed. `can`: one plain line of what the person sees, built from the unit counts and the client's own unit words.
+- `GET /api/session/users` -> `{items: [{code, name, role, title, client: {code, name, accent, logo}, units: [{kind, kind_label, kind_label_plural, count}], unit_count, primary, can}], total}`. Exactly one user per client: the one the client's setting `sign_in_user` names (`DONE@d995f05` default 60); each is `primary: true`. A client with no such setting is not listed. `can`: one plain line of what the person sees, built from the unit counts and the client's own unit words.
 - `Session.user.title`; `Session.client.accent`, `Session.client.logo` from the client's `brand` settings row; `Session.units[].kind` (branch, head_office, pod). Added by backend, round 002.
 - `GET /api/job-refs` -> `{items: [{id, title, unit_id, ...}], total}`: the list the client's module serves, kept to the caller's units. The bank's module adds `grade` and `open`. `GET /api/hr-positions` answers the same until the screens switch.
 - `GET /api/units/{id}/review-route` -> `{items: [{step, level, reviewer: {id, label, role, role_label, unit: {id, name}}}], total}`, in step order. A unit that is not the caller's: 404.
@@ -359,8 +359,8 @@ Each line below is added by backend, round 002. Where `api.md` and `web/src/api/
 - `QuickLook.facts[].tag_name`; `QuickLook.state` and `QuickLook.fail_code` of the CV. Added by backend, round 002.
 - `Event.job_title`. Added by backend, round 002.
 - Server fix pass, 4 Dec, after gate 3:
-  - `Job.description`: the full text the job was made from, as stored (pay and contact lines dropped, the client's names replaced). `PATCH /api/jobs/{id} {description}` changes it while the job is a draft, cleaned the same way; the criteria are not drafted again. Over 20,000 characters: 422 `text_too_long`, `field: "description"`. On a confirmed job: 409 `job_locked`, `field: "description"`. `DONE.md` default 79.
-  - `Card.employer`, `Card.place`, `Card.arrived_at` on every list that sends a `Card` (screened list, CV library, person). `employer`: the name on the first line of the newest role, where the mask step marked an employer. `place`: the town of the address line, never the street. Both null when the CV does not say. `arrived_at`: when the CV was stored. `DONE.md` default 74.
+  - `Job.description`: the full text the job was made from, as stored (pay and contact lines dropped, the client's names replaced). `PATCH /api/jobs/{id} {description}` changes it while the job is a draft, cleaned the same way; the criteria are not drafted again. Over 20,000 characters: 422 `text_too_long`, `field: "description"`. On a confirmed job: 409 `job_locked`, `field: "description"`. `DONE@d995f05` default 79.
+  - `Card.employer`, `Card.place`, `Card.arrived_at` on every list that sends a `Card` (screened list, CV library, person). `employer`: the name on the first line of the newest role, where the mask step marked an employer. `place`: the town of the address line, never the street. Both null when the CV does not say. `arrived_at`: when the CV was stored. `DONE@d995f05` default 74.
   - `Event.actor_role_label`: for a user's event, the user's title, else the word the setting `reviewer_roles` gives the role; null for system events. Read when the list is read.
   - `GET /api/job-refs` items: `detail`, one plain line built by the client's module (the bank: "Grade G5, 2 open"). `grade` and `open` are still sent.
   - Removed: `GET /api/hr-positions` (404) and `hr_position_id` on `Job` and on `POST /api/jobs` (no longer read).
@@ -405,7 +405,7 @@ A file that is the wrong type, too long or unsafe is not an error of the upload 
 
 ## 5. Added in round 003 (server-c)
 
-Written before the code, 4 Dec, by `server-c`. `ui-c` codes against these shapes in fake mode. Same rules as section 1. Every user of a client may call every route here (`DONE.md` default 68); each change stores one event with the user. A refusal is `{"error": {"code", "message", "field"?}}`.
+Written before the code, 4 Dec, by `server-c`. `ui-c` codes against these shapes in fake mode. Same rules as section 1. Every user of a client may call every route here (`DONE@d995f05` default 68); each change stores one event with the user. A refusal is `{"error": {"code", "message", "field"?}}`.
 
 ### Library, old CVs, tags (steps 10, defaults 75 and 76)
 
@@ -508,7 +508,7 @@ Routes of slice B are live from `app/api/share.py` and `app/api/guest.py`. Shape
 - `POST /api/links/{id}/confirm` -> `{accepted, held, declined, link: Link, next_stage_label}`. Each "yes" moves that person's application to `moved_on` (one `decisions` row and one `application.status_changed` event each); held and declined stay as they are. One `review.confirmed` event; the client's module hears it in the same transaction (Silico: each accepted person is kept to the job's pod). Nothing new to confirm: 409 `nothing_to_confirm`. `next_stage_label` is the client's own setting.
 
 - `GET /api/links/{id}` -> `Link` plus `answers: [{application_id, name, title, years, value, comment, at, confirmed}]`, oldest first. The recruiter's check before Confirm: the reviewer's comments, read from the row tied to the person (never in an event). A link that is not the caller's: 404.
-- `POST /api/applications/{id}/status {status?, reason}` -> `ApplicationRow`. Moves one CV to a stage by hand (`DONE.md` default 49). `status`: `moved_on` (the default: the client's next stage), `in_review`, `screened`, `rejected` or `withdrawn`. `reason` 20 characters or more (`reason_too_short`), stored on a row tied to the person. The same stage again: 409 `bad_request`. One `application.status_changed` event, `via: by_hand`, naming the user. The CV is unchanged and no duplicate check runs.
+- `POST /api/applications/{id}/status {status?, reason}` -> `ApplicationRow`. Moves one CV to a stage by hand (`DONE@d995f05` default 49). `status`: `moved_on` (the default: the client's next stage), `in_review`, `screened`, `rejected` or `withdrawn`. `reason` 20 characters or more (`reason_too_short`), stored on a row tied to the person. The same stage again: 409 `bad_request`. One `application.status_changed` event, `via: by_hand`, naming the user. The CV is unchanged and no duplicate check runs.
 - `GET /api/shortlists?job_id=&state=` (default 91) -> `{items: [{job: {id, title, unit}, state, count, people: [{application_id, name, band, status, title, years, answers: [{link_id, reviewer, value, confirmed}]}], links: [Link], waiting, to_confirm, at}], total}`. Every shortlist across jobs, newest first. `state`: `not_sent`, `waiting`, `answered`, `ended`, `confirmed`; with no `state` a confirmed shortlist is left out.
 
 **Default 73: the bell and Recent**
@@ -544,7 +544,7 @@ The shapes below are the contract for `ui-m`; the server builds them as written.
 
 ## 8. Added in round 004 (pages-server: the CV shown as pages)
 
-The CV itself on the screen, page by page, as PNG images. Plan: `.agents/runs/004-cv-pages/plan.md`. The PDF is never opened in the api or worker process: one child process per page, with an empty environment, a memory cap and a time cap, at most 2 at once per process.
+The CV itself on the screen, page by page, as PNG images. Plan: `d995f05:.agents/runs/004-cv-pages/plan.md`. The PDF is never opened in the api or worker process: one child process per page, with an empty environment, a memory cap and a time cap, at most 2 at once per process.
 
 ```
 GET /api/cvs/{id}                       existing; adds  "page_view": true|false   (true: the file is a PDF and its bytes are stored)

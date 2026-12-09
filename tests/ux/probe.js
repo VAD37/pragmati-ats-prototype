@@ -1,5 +1,5 @@
 // probe.js: measures how much work one task costs a real user in the browser.
-// Used by the user tester (.agents/roles/user-tester.md). walk.mjs loads it into every
+// Used by the `checker` agent for GATES U3 to U7. walk.mjs loads it into every
 // page of a headless Chromium run. It can also be pasted into a real Chrome by hand,
 // after every page load. State lives in sessionStorage, so counts survive page
 // changes inside the same tab.

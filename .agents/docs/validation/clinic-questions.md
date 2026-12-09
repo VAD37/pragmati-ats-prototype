@@ -30,7 +30,7 @@ Opening, 3 minutes: how long they have recruited, which jobs they handled last m
 | 5 | When you last had to check why a CV was ranked where it was, how did you do that? How long did it take? | R3 | What evidence they wanted: a quote, a page, a score. What they do now |
 | 6 | Tell me about the last time you sent a shortlist to the bank manager or to Risk. How did it get there, and what came back? | R7, R5 | Outlook, PDFs, the HTTP 403, how many days to the answer, how many reminders |
 | 7 | What did that shortlist contain that you would not have wanted outside the bank? What did you do about it? | R6, D1 | ID numbers, phone, pay. Whether they redacted by hand |
-| 8 | On Friday, what did you do with the file called `v14.xlsm`, and what happens when it is wrong? | R2 | What the Excel is for, who owns it. Whether this product touches it (it does not: left out, `.agents/DONE.md`, section 6) |
+| 8 | On Friday, what did you do with the file called `v14.xlsm`, and what happens when it is wrong? | R2 | What the Excel is for, who owns it. Whether this product touches it (it does not: left out, `d995f05:.agents/DONE.md`, section 6) |
 | 9 | Last time something went wrong with a candidate's data, such as a CV reaching someone it should not, what happened next? | D1 | Who found out, how long it took, who was told |
 | 10 | Last time the system you use was down or the AI was frozen, what did you do that day? | R8 | Fallback habits. The 15-minute Citrix timeout, if it comes up |
 

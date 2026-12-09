@@ -2,7 +2,7 @@ Agent draft.
 
 # Demo sheet: the short path a presenter walks live
 
-For the owner on Monday 7 Dec, and for the clinic if a screen walk is wanted. Each step names the screen, what to do, and one line to say. The steps follow the story order of `tests/story/steps.ts` (the must steps of `.agents/DONE.md`, section 3). It is not the whole story: the full run is `node tests/story/run.ts <base URL>`, and a filmed walk of the screens, 3 minutes at most, is `node tests/story/present.ts <base URL> --client carbon` (it changes nothing).
+For the owner on Monday 7 Dec, and for the clinic if a screen walk is wanted. Each step names the screen, what to do, and one line to say. The steps follow the story order of `tests/story/steps.ts` (the must steps of `d995f05:.agents/DONE.md`, section 3). It is not the whole story: the full run is `node tests/story/run.ts <base URL>`, and a filmed walk of the screens, 3 minutes at most, is `node tests/story/present.ts <base URL> --client carbon` (it changes nothing).
 
 Written 5 Dec, 00:55 Vietnam time. The live site was `https://pragmati-demo.vad37.com` on commit `2e639e7`. The AI there is a mock: replies are ready-made and cost nothing. Say so first, then show the real-run figure in step 6.
 
@@ -37,7 +37,7 @@ Signed in as each client's one user: Carbon Bank (Khanh Bui) or Silico (Huy Tran
 | 5 | Step 5, both | Open the job's list; click a CV; Read the CV | "Four bands, a quoted line for each criterion, and the line is highlighted in the CV. The AI never rejects." | `cv.scored`: band, model, tokens, cost, reused. Quotes are copied from the CV text |
 | 6 | Step 6, both | AI cost page; See every AI call | "Cost per CV and per run, measured. The old system's $4.12 a run is quoted from the handout, not measured here." | The AI usage rows. Say: "Live is a mock. The one real run, 10 CVs on the cheapest model, cost $0.000788 each, about 100 times under the $0.08 line" ([trace.md](../telemetry/trace.md), section 4) |
 | 7 | Step 7, both | Change filters; Screen again | "Filters and a repeat run cost nothing: stored results are reused." | `list.filtered` and `run.repeated` with 0 new calls |
-| 8 | Step 8 | AI check page | "How often the cheap model gives the same band as the best model." | On live it says no check has run yet. The 10-pair real run gave 10 of 10 same band (`.agents/runs/003-build-all/ai-pilot-report.md`). Say that, not a live figure |
+| 8 | Step 8 | AI check page | "How often the cheap model gives the same band as the best model." | On live it says no check has run yet. The 10-pair real run gave 10 of 10 same band (`d995f05:.agents/runs/003-build-all/ai-pilot-report.md`). Say that, not a live figure |
 | 9 | Step 9 | A CV's Actions, Move up, a reason of 20 characters or more | "The recruiter can overrule the AI. Both values show, and the log names who." | `application.decided`: user id, old, new, reason length. The reason text sits apart |
 | 10 | Step 11 | Not by sign-in. The sign-in lists one user per client, so no narrow user can be shown live | "A person who should not see gets nothing and a stored refusal." Show the stored `access.blocked` lines on the Activity log or run the story step 11 | `access.blocked` (2 on each client today) |
 | 11 | Steps 12 to 14, both | The list: Add to the shortlist 3 times; Hide identity; Send for review; Send to 1 person; open the link in a private window, password, answer 3 | "One click hides identity at the client's level. The link and the password go in two separate messages. The reviewer needs no account." | `shortlist.changed`, `share.view_made`, `link.made`, `message.sent`, `link.opened`, `review.answered` |
@@ -62,7 +62,7 @@ Never say a days-saved or hours-saved figure is measured, and never say the marg
 
 ## What is left out, and said so
 
-From `.agents/DONE.md`, section 6 (line 288), say these before anyone asks:
+From `d995f05:.agents/DONE.md`, section 6 (line 288), say these before anyone asks:
 
 - Running or showing the old system. The flow sheets quote the handout for "today".
 - Approving a hiring request and the Excel tracker it replaces: the largest Carbon Bank stage (10 of 46 days) stays. So this set alone does not bring Carbon Bank back to the 65% margin floor, and no statement claims it does.

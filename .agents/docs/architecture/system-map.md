@@ -4,7 +4,7 @@ Agent draft.
 
 Round 001, 4 Dec. Every part, what it talks to, which parts are mocks, the memory limit of each, the folders, and the commands. Infra builds the compose files from this page. Nothing here is measured: every memory number is planned until the node shows it.
 
-Changed in round 002 after the security owner's paper attack: `jobs` has its own database login and talks to no mock, `api` posts the mock messages, `link_send` is no longer a kind of work, the logs hold no query and no row, and a module gets named calls only. Listed in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+Changed in round 002 after the security owner's paper attack: `jobs` has its own database login and talks to no mock, `api` posts the mock messages, `link_send` is no longer a kind of work, the logs hold no query and no row, and a module gets named calls only. Listed in `d995f05:.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 
 ## 1. The stack
 
@@ -67,7 +67,7 @@ The node is a Raspberry Pi 5, with a Raspberry Pi 4 as a second test node (owner
 
 | Fact | Value | Source |
 |---|---|---|
-| Pi 5 memory | 4 GB in all, about 2 GB free | Measured, `.agents/decisions.md`, 4 Dec |
+| Pi 5 memory | 4 GB in all, about 2 GB free | Measured, `d995f05:.agents/decisions.md`, 4 Dec |
 | Pi 4 memory | Unknown. Sold with 1 to 8 GB | None |
 | Disk on either node | Unknown | None. Infra reads it |
 | Expected use of the running parts | 1.0 to 1.4 GB | A guess. Measured at stage 2 |
@@ -127,7 +127,7 @@ No view keeps a copy of its own.
 | View | Reads |
 |---|---|
 | Activity log (P1) | `events` |
-| Runs page and run inbox (step 2, `DONE.md` line 52) | `runs`, with counts from `run_items` and cost from `keep.ai_usage` |
+| Runs page and run inbox (step 2, `DONE@d995f05` line 52) | `runs`, with counts from `run_items` and cost from `keep.ai_usage` |
 | Operations page (P2) | Prometheus counters that `api`, `jobs`, `ai` and `mocks` keep as they work, read through `api` for the caller's client code only |
 | Cost panel (step 6) | `keep.ai_usage`, `keep.budget` |
 | AI check page (step 8) | `keep.eval_runs`, `keep.golden_pairs` |
@@ -151,7 +151,7 @@ Counters carry these labels only: part, run, stage, client code, outcome. Memory
 | `web/` | The React app | UI |
 | `metrics/` | `prometheus.yml` | Infra, with telemetry |
 | `compose.yml`, `Dockerfile`, `deploy/` | The stack, the image, the deploy files | Infra |
-| `tests/checks/` | The check command, `node tests/checks/run.ts` | Test |
+| `tests/checks/` | The check command, `node tests/checks/health.ts` | checker |
 | `tests/ux/` | Headless browser walks | User tester |
 | `tests/api/`, `tests/sql/` | Contract tests of the routes; SQL tests of the row filters and the erase | Test, security |
 | `fixtures/` | CV generator, 100 CVs with `manifest.json`, job texts, seed JSON, expected bands, scenarios | Test data |
@@ -167,7 +167,7 @@ Every folder, down to 4 levels, has an index-only `CLAUDE.md` (`docs/working-agr
 | Start, on a machine with only Docker | `docker compose up --build` at the repo root | A clean copy and an empty database are enough. No `.env` needed: the root file has local-only defaults and `AI_MODE=mock`. The site is at `http://localhost:8080`. `init` builds the tables from `db/schema.sql` and loads the seed |
 | Reset | `docker compose run --rm init reset` | Empties `public`, loads the seed again, clears the spool and the mocks. Keeps AI spend, stored AI replies, the golden set. No redeploy. `reset --all` also clears stored replies and the golden set, never the spend |
 | Reset on the live site | The same, on the node: `docker compose --env-file .env -f deploy/compose.yml -p pragmati run --rm init reset`, over Windows `ssh.exe` | Not a route. Nobody on the public site can wipe the demo |
-| Check | `node tests/checks/run.ts` | The test owner's |
+| Check | `node tests/checks/health.ts` | the `checker` agent |
 
 No migrations. `init` compares a hash of `db/schema.sql` with `meta.schema_hash`. Different or missing: it drops and rebuilds `public` and loads the seed. So a push that changes the schema wipes the demo data on the live site. `keep` is rebuilt only when `db/keep.sql` changes.
 

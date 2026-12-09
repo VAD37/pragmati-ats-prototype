@@ -9,7 +9,7 @@ Handout flows CB-F3 (intake) and CB-F5 (shortlist review). Carbon Bank only. Use
 | User | Goal |
 |---|---|
 | Carbon Bank recruiter | Bring CVs from job boards and referrals into one place, keep notes next to them, and get the bank manager's answer on a shortlist |
-| Bank manager (no account) | Read a masked shortlist and answer yes, hold or no for each person. The bank's only approver; the risk committee works through this manager (`DONE.md` section 2) |
+| Bank manager (no account) | Read a masked shortlist and answer yes, hold or no for each person. The bank's only approver; the risk committee works through this manager (`DONE@d995f05` section 2) |
 
 ## Steps today
 
@@ -47,13 +47,13 @@ Outside tools after: 0.
 
 | Part | What it does | Source |
 |---|---|---|
-| Source label | A label on each upload batch, from a list per client. Reading job-board export files is a should step | `DONE.md` default 40 |
-| Duplicate check | Same file: skipped. Same person by email or phone: one record, every source kept | `DONE.md` default 3 |
-| Notes and tags | Free text and tags on a CV, a job, and the link between them. Never sent to the AI, never shown on a guest link | `DONE.md` default 39 |
-| Masked view | Name, role history, certificates show. ID number, phone and pay are hidden. Shown on the page as an assumption | `DONE.md` default 13 |
-| Protected link | Random link code and random password, stored as hashes. 5 wrong tries lock it. It ends at 72 hours (N32, N33). The recruiter can take it back. Every open is logged | `DONE.md` default 23 |
-| "Needs you" and "Waiting" lists | One in-app list of answers to act on, one of links out | `DONE.md` default 8 |
-| Erasure | One action removes the file, read text, search data, stored AI results and notes, and leaves a receipt | `DONE.md` default 9 |
+| Source label | A label on each upload batch, from a list per client. Reading job-board export files is a should step | `DONE@d995f05` default 40 |
+| Duplicate check | Same file: skipped. Same person by email or phone: one record, every source kept | `DONE@d995f05` default 3 |
+| Notes and tags | Free text and tags on a CV, a job, and the link between them. Never sent to the AI, never shown on a guest link | `DONE@d995f05` default 39 |
+| Masked view | Name, role history, certificates show. ID number, phone and pay are hidden. Shown on the page as an assumption | `DONE@d995f05` default 13 |
+| Protected link | Random link code and random password, stored as hashes. 5 wrong tries lock it. It ends at 72 hours (N32, N33). The recruiter can take it back. Every open is logged | `DONE@d995f05` default 23 |
+| "Needs you" and "Waiting" lists | One in-app list of answers to act on, one of links out | `DONE@d995f05` default 8 |
+| Erasure | One action removes the file, read text, search data, stored AI results and notes, and leaves a receipt | `DONE@d995f05` default 9 |
 
 ## What fails and how it recovers
 
@@ -90,7 +90,7 @@ Outside tools after: 0.
 
 ## Impact Statement
 
-Course wording, deck page 6. Days saved are projections from the handout, labelled so on screen (`DONE.md` default 16).
+Course wording, deck page 6. Days saved are projections from the handout, labelled so on screen (`DONE@d995f05` default 16).
 
 **Carbon Bank.** By implementing sourced bulk intake with one record per person, notes and tags in the product, and a protected masked shortlist link for the Carbon Bank recruiter and bank manager, we eliminate the local folder, the personal Excel sheet, chunked uploads and the Outlook packet of unredacted CVs, improving shortlist review time from 7 days to 3 and tool switches from 5 to 0, driving 4 more of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection), with 0 CV files sent by email.
 

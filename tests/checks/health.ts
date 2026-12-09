@@ -9,8 +9,8 @@
 //              a temporary checkout of the index, so another agent's unsaved or unstaged files are never read
 //   --tighten  write every ceiling that is above today's count down to today's count
 //   --json     print the rows as JSON
-//   --only 3,6 run only these rows (check scripts use it)
-// Rows follow .agents/runs/002-skeleton-and-slice-a/stack-review.md section 5 and core-schema-review.md section 7.
+//   --only 3,6 run only these rows (old callers: d995f05:.agents/checks/)
+// Rows follow git d995f05 runs/002-skeleton-and-slice-a/stack-review.md section 5 and core-schema-review.md section 7.
 // Rows 15, 18 and 23: gate3-server.md part (c). Rows 16, 17, 19 to 22 of that list are not built yet.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -287,12 +287,12 @@ add(6, 'counts: any, casts, suppressions, dict bodies, built SQL, silent except'
 // ---- 7. test wiring: every test file is reached from the check command and asserts something
 add(7, 'test wiring', /^(tests|db\/tests)\/|test_[^/]*\.py$/, () => {
   const bad: string[] = [];
-  const checkScripts = files(/^tests\/checks\/scripts\/[^/]+\/[^/]+\.(ts|mjs)$/).map(textOf).join('\n');
+  const checkScripts = textOf('.github/workflows/ci.yml'); // the CI jobs are what reach the test files
   const runAll = textOf('tests/api/run-all.mjs') + textOf('tests/api/run-all.ts');
   const pat = /readdirSync\(here\)\.filter\(\(f\) => \/(.+?)\/\.test\(f\)\)/.exec(runAll);
   const apiRe = pat && pat[1] ? new RegExp(pat[1]) : null;
-  if (!/tests\/api\/run-all/.test(checkScripts)) bad.push('tests/api/run-all not called by a check script');
-  if (!/db\/tests\/run\.sh/.test(checkScripts)) bad.push('db/tests/run.sh not called by a check script');
+  if (!/tests\/api\/run-all/.test(checkScripts)) bad.push('tests/api/run-all not called by CI (ci.yml)');
+  if (!/db\/tests\/run\.sh/.test(checkScripts)) bad.push('db/tests/run.sh not called by CI (ci.yml)');
   for (const f of files(/^tests\/api\/[^/]+\.(mjs|ts)$/)) {
     const b = path.basename(f);
     if (/^(lib|run-all)\./.test(b)) continue;
@@ -306,7 +306,7 @@ add(7, 'test wiring', /^(tests|db\/tests)\/|test_[^/]*\.py$/, () => {
     if (!/t_check\(/.test(textOf(f))) bad.push(`${f} asserts nothing`);
   }
   const py = files(/(^|\/)test_[^/]*\.py$/);
-  if (py.length && !/pytest/.test(checkScripts)) bad.push(`${py.length} test_*.py with no pytest check script`);
+  if (py.length && !/pytest/.test(checkScripts)) bad.push(`${py.length} test_*.py with no pytest step in ci.yml`);
   const c = ceil({ 'tests.unwired': bad.length });
   return { ok: c.ok, text: c.text + (bad.length ? ` (${bad.slice(0, 3).join('; ')})` : '') };
 });
@@ -347,7 +347,7 @@ add(8, 'pins and locks', /Dockerfile|compose[^/]*\.yml$|package(-lock)?\.json$|p
 });
 
 // ---- 9. doc truth: backticked repo paths exist; "enforced"-style claims sit beside a script that exists
-const DOCS = files(/^\.agents\/docs\/architecture\/[^/]+\.md$|^\.agents\/GUIDE\.md$|(^|\/)CLAUDE\.md$/);
+const DOCS = files(/^\.agents\/docs\/architecture\/[^/]+\.md$|^\.agents\/(RULES|GATES|NOW|BACKLOG)\.md$|(^|\/)CLAUDE\.md$/);
 const EXT = /\.(md|mjs|ts|tsx|js|py|sql|json|jsonl|yml|yaml|sh|ps1|txt|toml|lock|html|css|png|pdf|docx)$/;
 function pathLike(s: string): boolean {
   if (/[\s<>*{}$|"'`,;=]|^[-~@/.]?$|^(https?:|\/|~|-|@|\.[a-z]+$)|\.\.\.|^\.env/.test(s)) return false;
@@ -485,7 +485,7 @@ add(14, 'baseline only tightens', /^tests\/checks\/health-baseline\.json$/, () =
   return { ok: Boolean(why), text: `raised since ${ref}: ${raised.join(', ')}${why ? ` (allowed: ${why})` : ' (set HEALTH_ALLOW_RAISE="<why>" and write "Baseline raised: <why>" in the commit message)'}` };
 });
 
-// Rows 15, 18 and 23 follow .agents/runs/002-skeleton-and-slice-a/gate3-server.md, part (c).
+// Rows 15, 18 and 23 follow git d995f05 runs/002-skeleton-and-slice-a/gate3-server.md, part (c).
 // ---- 15. Python unit test files that `uv run pytest` runs: a floor, it may only go up
 add(15, 'unit test files run by uv run pytest', /^tests\/unit\/|^pyproject\.toml$/, () => {
   const n = files(/^tests\/unit\/test_[^/]+\.py$/).filter((f) => /^def test_/m.test(textOf(f))).length;

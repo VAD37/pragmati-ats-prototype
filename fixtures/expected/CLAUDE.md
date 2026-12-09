@@ -1,6 +1,6 @@
 # fixtures/expected/ index
 
-Expected result for 60 CV-and-job pairs (30 per client). Written before any AI ran, from the manifest facts and the rule in `DONE.md` default 36, by `../cvs/lib/expected.mjs`.
+Expected result for 60 CV-and-job pairs (30 per client). Written before any AI ran, from the manifest facts and the rule in `DONE@d995f05` default 36, by `../cvs/lib/expected.mjs`.
 
 - `pairs.json`: per pair the CV, the job, the expected band, and per criterion the expected verdict (met, partly, not_found) with the quote and page from the manifest. `meta` holds the rule and the count per band.
 - `pairs.md`: the same as a table.

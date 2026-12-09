@@ -19,7 +19,7 @@ BEGIN
   END LOOP;
   PERFORM pg_temp.t_check('erase: before, p1 has rows in all 26 tables of the walk', bad = '', bad);
 
-  -- any signed-in user may erase a person they can see (DONE.md default 68); the walls still hold
+  -- any signed-in user may erase a person they can see (DONE@d995f05 default 68); the walls still hold
   rid := pg_temp.t_val('r_user', 'u_cb_branchmgr_bao', NULL, format('SELECT erase_person(%L)::text', pg_temp.id('t:p2')));
   PERFORM pg_temp.t_check('erase: a person above the user''s pay rank is refused as not found', rid LIKE 'error:%person_not_found%', rid);
   rid := pg_temp.t_val('r_jobs', NULL, 'carbon', format('SELECT erase_person(%L)::text', p));

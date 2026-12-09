@@ -1,8 +1,8 @@
--- db/tests/50_third_client.sql: a made-up third client fits with rows and settings only (gate 3 row 6, DONE.md 59 and 70).
+-- db/tests/50_third_client.sql: a made-up third client fits with rows and settings only (gate 3 row 6, DONE@d995f05 59 and 70).
 -- Mercy Health Group (made up): one hospital with departments under it, its own unit words, department heads
 -- who check shortlists, a 2-step grade ladder, and a job id from its own credentialing system.
 -- No DDL and no code: every line below is a row or a setting. A FAIL here names the core's next general change
--- (.agents/runs/002-skeleton-and-slice-a/core-schema-review.md, sections 4 to 6).
+-- (d995f05:.agents/runs/002-skeleton-and-slice-a/core-schema-review.md, sections 4 to 6).
 -- Every check name starts "third client:", so CI and the check command can count this file on its own.
 
 DO $$

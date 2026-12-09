@@ -1,8 +1,8 @@
 # tests/ux/ index
 
-Headless Chromium walks for the user tester (`.agents/roles/user-tester.md`, checks in `.agents/checks/user-tester.md`). Playwright drives the page over CDP, so clicks are real input events at 1366 by 768, zoom 100%.
+Headless Chromium walks run by the `checker` agent for GATES rows U3 to U7 (`.agents/GATES.md`). Playwright drives the page over CDP, so clicks are real input events at 1366 by 768, zoom 100%.
 
-- [walk.mjs](walk.mjs): runs one or more path files and prints each user tester check as pass, FAIL or n/a. Exit 0 all pass, 1 a check failed, 2 a walk did not finish.
+- [walk.mjs](walk.mjs): runs one or more path files and prints each walk check as pass, FAIL or n/a. Exit 0 all pass, 1 a check failed, 2 a walk did not finish.
 - [probe.js](probe.js): loaded into every page. Counts clicks, dead clicks, keys, mouse travel, long jumps, scrolls, screens, back and forward, layout shift, pop-ups, new tabs. Also works pasted by hand into a real Chrome.
 - [selftest.mjs](selftest.mjs): proves the walk catches what it claims, on the pages in `fixture/`. Run it after any change here.
 - [paths/CLAUDE.md](paths/CLAUDE.md): one path file per task, user type and client.

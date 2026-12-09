@@ -184,7 +184,7 @@ async function report(c, job, cvIdName, log) {
 
 async function main() {
   if (!existsSync(new URL('manifest.json', DIR))) {
-    console.log(`The real-data folder is missing: .agents/local/real-data/ (not in git). Fetch it first (see .agents/runs/006-real-data/sources.md).`);
+    console.log(`The real-data folder is missing: .agents/local/real-data/ (not in git). Fetch it first (see d995f05:.agents/runs/006-real-data/sources.md).`);
     process.exit(2);
   }
   const out = (s) => console.log(s);

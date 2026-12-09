@@ -49,14 +49,14 @@ Outside tools after: 0.
 
 | Part | What it does | Source |
 |---|---|---|
-| Background queue | The upload returns at once. Workers read, hide, score and store each CV | `DONE.md` step 2; data room 3.3 |
-| Whole-CV reading | No character cut. Pages read are counted against pages in the file | `DONE.md` step 2, default 35 |
-| Identity hiding | Rules and lists replace names, phones, emails and ID numbers before any AI call. No AI call is used to hide | `DONE.md` default 12; security design |
-| Profile and facts | Each CV is read once into a profile, stored per client and reused for every job | `DONE.md` defaults 35, 41 |
-| Fit per criterion | The cheap model answers met, partly met or not found, with a quote. Code works out the band: strong, good, partial, low | `DONE.md` defaults 2, 36 |
-| Stored results | Filters, sorting and repeat runs never call the AI | `DONE.md` default 5 |
+| Background queue | The upload returns at once. Workers read, hide, score and store each CV | `DONE@d995f05` step 2; data room 3.3 |
+| Whole-CV reading | No character cut. Pages read are counted against pages in the file | `DONE@d995f05` step 2, default 35 |
+| Identity hiding | Rules and lists replace names, phones, emails and ID numbers before any AI call. No AI call is used to hide | `DONE@d995f05` default 12; security design |
+| Profile and facts | Each CV is read once into a profile, stored per client and reused for every job | `DONE@d995f05` defaults 35, 41 |
+| Fit per criterion | The cheap model answers met, partly met or not found, with a quote. Code works out the band: strong, good, partial, low | `DONE@d995f05` defaults 2, 36 |
+| Stored results | Filters, sorting and repeat runs never call the AI | `DONE@d995f05` default 5 |
 | Budget guard | Every call is priced and stored. At $10 the call is refused | `docs/ai-model-budget.md` |
-| Fence | Client, pod and pay band are enforced in the database on every query | `DONE.md` default 27 |
+| Fence | Client, pod and pay band are enforced in the database on every query | `DONE@d995f05` default 27 |
 
 ## What fails and how it recovers
 
@@ -93,7 +93,7 @@ Outside tools after: 0.
 
 ## Impact Statements
 
-Course wording, deck page 6. Days and hours saved are projections from the handout, labelled so on screen (`DONE.md` default 16).
+Course wording, deck page 6. Days and hours saved are projections from the handout, labelled so on screen (`DONE@d995f05` default 16).
 
 **Carbon Bank.** By implementing bulk upload with whole-CV AI screening, quoted evidence and identity hidden before the AI call for the Carbon Bank recruiter, we eliminate the hand scan of every PDF and the Excel shortlist sheet, improving screening time from 6 days to 2, driving 4 of the 22 days Carbon Bank must cut to bring time-to-offer from 46 days to 24 (projection).
 

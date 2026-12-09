@@ -104,7 +104,7 @@ The brief names `latency_ms`, `cache_hit`, `token_cost_usd`, `duration_sec` and 
 | `cache_hit` | `outcome` = `reused` (a stored reply, no call, $0) and `cache_read_tokens` above 0 (the provider's prompt cache) | Same row | Two kinds of reuse; both stored |
 | `token_cost_usd` | `cost_usd`, with `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens` | Same row | The screen calls tokens "words" |
 | `duration_sec` | `seconds` in `run.finished` | `GET /api/events?name=run.finished` | Per run, not per call |
-| Collision blocks | None | None | Pod locks are left out of this build (`.agents/DONE.md`, section 6). No event exists. A gap against the brief's list |
+| Collision blocks | None | None | Pod locks are left out of this build (`d995f05:.agents/DONE.md`, section 6). No event exists. A gap against the brief's list |
 
 One row from live (`GET /api/ai/calls`, Carbon Bank, read 4 Dec 17:44 UTC). It is a mock call: the tokens are the mock's, the cost is 0, and the mode says so.
 
@@ -124,9 +124,9 @@ Live totals read at the same time: Carbon Bank `GET /api/ai/calls` `totals`: 116
 
 ## 4. Cost per evaluation, against the $0.08 line
 
-Source: `evals/ledger.jsonl`, the 10 lines of run `pilot-003`, model `claude-haiku-5-5`, 4 Dec 15:05 to 15:06 UTC. They are the only real calls made through the product's own path. The 11 lines of run `spike-001` are tests on made-up text and are left out. The pilot is described in `.agents/runs/003-build-all/ai-pilot-report.md`, section 2.
+Source: `evals/ledger.jsonl`, the 10 lines of run `pilot-003`, model `claude-haiku-5-5`, 4 Dec 15:05 to 15:06 UTC. They are the only real calls made through the product's own path. The 11 lines of run `spike-001` are tests on made-up text and are left out. The pilot is described in `d995f05:.agents/runs/003-build-all/ai-pilot-report.md`, section 2.
 
-One evaluation is one CV against one job (`.agents/DONE.md`, default 15). The 10 pairs are 10 evaluations.
+One evaluation is one CV against one job (`d995f05:.agents/DONE.md`, default 15). The 10 pairs are 10 evaluations.
 
 Arithmetic from the ledger (cost per call, in dollars): 0.001251, 0.001121, 0.000494, 0.000450, 0.000877, 0.000997, 0.000814, 0.000924, 0.000468, 0.000479.
 

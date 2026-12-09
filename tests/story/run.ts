@@ -1,7 +1,7 @@
 // The demo story, the way a user walks it, in a headless browser: one function per must step, each one done by the client's sign-in user.
 //   node tests/story/run.ts <base URL> [--client carbon|silico|northwind] [--step N] [--reset "<command>"] [--video] [--headed]
 // One line per step and client: PASS or FAIL, the reason, the screenshot. Exit 1 when a must step fails (2 on bad options).
-// Results go to .agents/local/stories/results.json; the check command reads them (tests/checks/steps/<id>.ts).
+// Results go to .agents/local/stories/results.json; read it for the per-step result.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

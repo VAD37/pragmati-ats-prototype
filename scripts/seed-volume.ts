@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real volumes through the product's own routes (DONE.md default 81, step P4).
+// Real volumes through the product's own routes (DONE@d995f05 default 81, step P4).
 // Signs in for each client's sign-in user, makes sure its jobs exist and are confirmed, uploads the generated variant
 // sets (fixtures/cvs/variants/, made by `node fixtures/cvs/generate.mjs --only-variants --variants 1000`) into runs on
 // those jobs, waits for every run to end, and prints one line per step: counts, time, failures. Exit 1 on the first

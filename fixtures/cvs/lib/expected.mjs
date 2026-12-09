@@ -1,7 +1,7 @@
 import { Rng } from './util.mjs';
 import * as D from './data.mjs';
 
-// Rule: DONE.md default 36. strong = every must met and at least half the nice-to-haves met.
+// Rule: DONE@d995f05 default 36. strong = every must met and at least half the nice-to-haves met.
 // good = every must met, fewer nice-to-haves. partial = a must only partly met (none missing). low = a must not found.
 export function verdictFor(facts, crit) {
   const f = facts.find((x) => x.kind === crit.kind && x.tag === crit.tag);

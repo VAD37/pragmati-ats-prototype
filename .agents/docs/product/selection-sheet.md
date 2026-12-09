@@ -2,11 +2,11 @@ Agent draft.
 
 # Selection sheet: which 3 flows we build
 
-Artifact 10. The task (deck page 6): pick 3 of the 20 handout flows as a balanced set. One shared anchor for both clients, one Carbon Bank priority, one Silico priority. Picks: the owner, 4 Dec. Scores: agent scores from `.agents/runs/000-flow-triage/review-report.md`, section 3 (number-check N47, N48).
+Artifact 10. The task (deck page 6): pick 3 of the 20 handout flows as a balanced set. One shared anchor for both clients, one Carbon Bank priority, one Silico priority. Picks: the owner, 4 Dec. Scores: agent scores from `d995f05:.agents/runs/000-flow-triage/review-report.md`, section 3 (number-check N47, N48).
 
 ## Criteria and weights
 
-Weights follow the owner's order. The numbers are an agent default (`DONE.md` section 2).
+Weights follow the owner's order. The numbers are an agent default (`DONE@d995f05` section 2).
 
 | Letter | Criterion | Weight | 5 means |
 |---|---|---|---|
@@ -63,7 +63,7 @@ A pair of twin flows counts as one pick (deck page 6, transcript). Two neighbour
 
 ## What this set gives up
 
-Copied from `DONE.md` section 2.
+Copied from `DONE@d995f05` section 2.
 
 - Carbon Bank: the approval tracker in Excel stays. It is the largest stage (10 of 46 days), it holds 64% of hiring requests, and the deck names it as a veto. The Friday rescue work by account managers stays too. So this set alone does not bring Carbon Bank back to the 65% margin floor, and no Impact Statement may claim it does.
 - Silico: bench roll-off and the cross-pod search stay. That is the largest Silico stage, 12 of 40 hours. Pod locks stay.

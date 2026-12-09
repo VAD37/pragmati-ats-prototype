@@ -39,7 +39,7 @@
     "py.unit-test-files": 5
   },
   "coverage": {
-    "**/*.md": "row 9, 11 (doc truth on CLAUDE.md, GUIDE.md and architecture pages; secret scan on all)",
+    "**/*.md": "row 9, 11 (doc truth on CLAUDE.md, RULES.md and architecture pages; secret scan on all)",
     "**/.gitignore": "exempt: git settings, no code",
     "**/*.png": "exempt: pictures",
     "./*.json": "row 2, 8 (root package.json, package-lock.json, tsconfig.json: the script checker, its lock)",
@@ -78,7 +78,7 @@
     "evals/*.py": "row 3, 4, 5, 6 (ruff, format, pyright, counts)",
     "evals/*.mjs": "row 2 (checkJs, ceiling)",
     "evals/*.ts": "row 2 (0 errors)",
-    "evals/*.json": "exempt: recorded AI replies and tag lists, read by AI checks ai/1 to ai/16",
+    "evals/*.json": "exempt: recorded AI replies and tag lists, read by the evals (`evals/`)",
     "evals/*.jsonl": "exempt: AI spend ledger, read by AI check ai/8",
     "evals/*.txt": "exempt: recorded AI spike text, data",
     "fixtures/*.mjs": "row 2 (checkJs in place, ceiling; generator guarded by fixtures/cvs/check-determinism.mjs)",

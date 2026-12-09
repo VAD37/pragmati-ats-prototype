@@ -4,9 +4,9 @@ Agent draft.
 
 Round 001, 4 Dec. Written by the architecture owner for the data, backend and AI builders. The data owner turns this into one schema file, `db/schema.sql`. There are no migration files: the tables are built from nothing (`docs/guide.md`).
 
-Fitted to `.agents/docs/ai/ai-contract.md` (sections 3 and 8) and to `.agents/DONE.md` lines 47 to 52. Nothing here is measured. Nothing has run.
+Fitted to `.agents/docs/ai/ai-contract.md` (sections 3 and 8) and to `d995f05:.agents/DONE.md` lines 47 to 52. Nothing here is measured. Nothing has run.
 
-Changed in round 002 after the security owner's paper attack. Every change is listed, with the exact column, filter, function or grant, in `.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
+Changed in round 002 after the security owner's paper attack. Every change is listed, with the exact column, filter, function or grant, in `d995f05:.agents/runs/002-skeleton-and-slice-a/architecture-report.md`.
 
 ## 1. Rules for every table
 
@@ -71,7 +71,7 @@ Access: U user, J jobs, A ai, M module. r read, w write. A blank means no rights
 | `settings` | `client_id`, `key`, `value jsonb` | C | U r, J r, M r |
 | `sources` | `client_id`, `name`, `kind` (`job_board` \| `referral` \| `other`) | C | U r, J r |
 | `reviewers` | `client_id`, `unit_id` null (the unit this person signs for), `label`, `role` (a word of the client's setting `reviewer_roles`, checked on save), `mock_address` | C | U r |
-| `review_routes` | `client_id`, `unit_id`, `step int` (the same step means together), `reviewer_id`, `level` (`anonymous` \| `masked`). Who checks a unit's shortlists, in what order, and what each sees (`DONE.md` default 67) | C | U r |
+| `review_routes` | `client_id`, `unit_id`, `step int` (the same step means together), `reviewer_id`, `level` (`anonymous` \| `masked`). Who checks a unit's shortlists, in what order, and what each sees (`DONE@d995f05` default 67) | C | U r |
 
 Seeded settings keys: `session_idle_minutes` (bank 15, Silico 30), `link_levels_offered`, `link_default_level`, `link_hours` (72), `link_max_wrong` (5), `level_hides`, `next_stage_label`, `nice_half`, `tag_list_version`, `upload_limits`, `daily_ai_cap_usd`. The keys of `upload_limits` and their values are the limits in the security design, question 6; round 002 added `stored_bytes_max`, `job_text_chars_max`, `drafts_per_hour` and `run_open_minutes`.
 
@@ -100,7 +100,7 @@ Identity fields live in `persons` only. `key_hash` is sha256 of the tidied value
 | `cv_masked` | `cv_id` (key), `client_id`, `person_id`, `masking_version`, `text_hash`, `scan_ok bool`, `counts jsonb` | C. For `r_user`: also `person_visible(person_id)` | J rw, A r (only where `scan_ok`), U r |
 | `cv_masked_lines` | `cv_id`, `page`, `line`, `client_id`, `person_id`, `line_id` (`p3.05`), `text`, `held_back bool` (default false) | C. For `r_ai` also: that CV's `cv_masked.scan_ok` is true and `held_back` is false. For `r_user`: also `person_visible(person_id)` | J rw, A r, U r |
 
-The original file is kept as uploaded, with no conversion (`DONE.md` line 51). Lists and the quick look never read `cv_files`.
+The original file is kept as uploaded, with no conversion (`DONE@d995f05` line 51). Lists and the quick look never read `cv_files`.
 
 `cv_masked_lines` is the AI contract's `lines`: what the AI sees and what line ids point at. Identity is replaced by markers such as `[NAME]`. Line ids are the same in `cv_text` and `cv_masked_lines`, so a quote can be shown at any level. `held_back` is set by `jobs` in the mask step on a line that matches an instruction pattern (security design, question 7). The row filter keeps such a line, and every line of a CV whose scan failed, from the AI role: the database enforces both, not code in `ai`.
 
@@ -136,7 +136,7 @@ A status change, a band move, a decision or a shortlist change updates one `appl
 
 `tags` are the recruiter's labels. `skill_tags` below are the AI's list. Two tables, two names in code. A note on a job has no `person_id`; the erase walk covers it another way (security design, question 2).
 
-`unit_id` is never null: a note or a tag belongs to one pod or branch (`DONE.md` default 6). On a job or an application it is the job's `unit_id`. On a person or a CV it is the unit named in the request, which must be in `ctx_units()`; a user with one unit need not name it. A check on insert refuses any other value.
+`unit_id` is never null: a note or a tag belongs to one pod or branch (`DONE@d995f05` default 6). On a job or an application it is the job's `unit_id`. On a person or a CV it is the unit named in the request, which must be in `ctx_units()`; a user with one unit need not name it. A check on insert refuses any other value.
 
 ### Sharing
 
@@ -162,7 +162,7 @@ A status change, a band move, a decision or a shortlist change updates one `appl
 | `work` | `id bigserial`, `client_id`, `kind`, `key` (unique with `kind`), `payload jsonb` (ids only: never a file name, a link code or a password), `run_id` null, `state` (`ready` \| `running` \| `done` \| `failed`), `attempts` (claims so far), `run_after`, `locked_by`, `locked_until`, `last_error_code`. A row is claimed at most N times: the client's setting `work_claims_max`, a whole number 1 to 20, default 3. Then it is `failed`; `last_error_code` is `worker_died` when the worker died on every claim | NONE | queue functions |
 | `recent_views` | `client_id`, `user_id`, `target_kind` (`cv` \| `job`), `cv_id` null, `person_id` null, `job_id` null, `at`. One row per user and target | own user | U rw |
 
-`runs` is the runs page of `DONE.md` line 52 and the run inbox of step 2: one row per background job, kept as history until the reset. Done-of-total per stage is counted from `run_items`; cost is summed from `keep.ai_usage` by `run_id`. No copy of either is stored.
+`runs` is the runs page of `DONE@d995f05` line 52 and the run inbox of step 2: one row per background job, kept as history until the reset. Done-of-total per stage is counted from `run_items`; cost is summed from `keep.ai_usage` by `run_id`. No copy of either is stored.
 
 `run_items` hold a number, a stage and an outcome code. They hold no file name. A file that was stored has a `cvs` row, and its name lives there, tied to the person. A file refused before it was stored keeps only its number, kind, size and reason.
 
@@ -178,7 +178,7 @@ A status change, a band move, a decision or a shortlist change updates one `appl
 | `facts` | `client_id`, `person_id`, `cv_id`, `kind` (`skill` \| `certificate` \| `language` \| `field`), `tag`, `status` (`found` \| `not_found`), `judged` (`met` \| `partly` \| `not_found` \| null), `level`, `lines text[]`, `source` (`read` \| `judge`), `asked_at_tag_list_version`, `call_id`, `prompt_version`, `model`, `tag_list_version`, `masking_version`, `flagged bool` | C (U: PERSON) | U r, J r, A rw |
 | `overrules` | `client_id`, `person_id` null, `cv_id` null, `target_table`, `target_id`, `field`, `ai_value jsonb`, `person_value jsonb`, `reason`, `by_user`, `by_role`. Add only | PERSON where set | U r, insert; J r |
 
-`card` holds what a list shows with no file load (`DONE.md` lines 47 and 48): `title` (the latest role's), `short_line` (one line written by the read call from masked text, 90 characters at most, checked as in the security design, question 7), `work_months`, `counted_to` (a date) and `present bool`. Years of work on screen is `work_months`, plus the months since `counted_to` when `present` is true. The short CV is `cv_roles` plus `facts`, with quotes copied by code from the lines. No quote text is stored a second time.
+`card` holds what a list shows with no file load (`DONE@d995f05` lines 47 and 48): `title` (the latest role's), `short_line` (one line written by the read call from masked text, 90 characters at most, checked as in the security design, question 7), `work_months`, `counted_to` (a date) and `present bool`. Years of work on screen is `work_months`, plus the months since `counted_to` when `present` is true. The short CV is `cv_roles` plus `facts`, with quotes copied by code from the lines. No quote text is stored a second time.
 
 A person's overrule of a fact, a role span or a masked detail is one `overrules` row, and the scoring code uses the person's value. The screen for it is built only for the criteria (`criteria.ai_draft`) and the band (`applications.person_band`, `decision`).
 
@@ -203,7 +203,7 @@ Item classes of round 003 (server-fix-4): `keep.eval_runs.client_id` and `keep.g
 
 A user reads money and counts from `keep`, never a result: no band, no verdict, no person id, no event key of a CV. The AI check page shows rates from `keep.eval_runs` and a count of golden pairs.
 
-What the reset does to this schema: it sets `person_id` and `cv_id` to null and `request_text` to null on `ai_calls`, `golden_pairs` and `eval_results`, and keeps the rest. A rebuild of `public` drops the foreign keys from `keep` to `persons`; `init` adds them again after the rebuild, in the same run. So a repeat demo run finds its replies by `call_key` and costs $0 (`STAGES.md`, pass lines). When the same CV comes back, the row is tied to the new person again. See the security design, question 2, for what this leaves.
+What the reset does to this schema: it sets `person_id` and `cv_id` to null and `request_text` to null on `ai_calls`, `golden_pairs` and `eval_results`, and keeps the rest. A rebuild of `public` drops the foreign keys from `keep` to `persons`; `init` adds them again after the rebuild, in the same run. So a repeat demo run finds its replies by `call_key` and costs $0 (`STAGES@d995f05`, pass lines). When the same CV comes back, the row is tied to the new person again. See the security design, question 2, for what this leaves.
 
 ### What happened
 
@@ -251,7 +251,7 @@ Owner's rights skip the row filters, so every function applies them itself. The 
 | `budget_set_limit(usd, max_usd)` | `r_user` | Sets the limit of the caller's client only, from 0 to the lower of `max_usd` and the site's limit. Never changes the site's row. Once a minute per client (`slow_down`). Writes `budget.changed` in that client with the user. Returns the old limit |
 | `event_add(name, ...)` | every role | Checks each key in `details` against `event_keys`. Refuses a value that is not a number, a true or false, or a short code |
 | `hidden_match(kind, q)` | `r_user` | Says whether a search or an id would match something outside the caller's units or pay rank, inside the same client. It writes the `access.blocked` event itself and returns nothing to the caller, so no route can show its answer |
-| `erase_person(person_id)` | `r_user`, any signed-in user (`DONE.md` default 68) | The erase walk (security design, section 3). The person must be one the caller can see |
+| `erase_person(person_id)` | `r_user`, any signed-in user (`DONE@d995f05` default 68) | The erase walk (security design, section 3). The person must be one the caller can see |
 | `split_person(cv_id)` | `r_user`, any signed-in user | New person for that CV. Moves every row with that `cv_id`. The CV must be visible to the caller |
 | `restrict_person(person_id, unit_ids[], reason)` | `r_module`, `r_user` | Sets who may see a person: only users with one of these units; an empty list opens the person to the client again. The person and the units must be of the caller's client; a user may name only units of their own, for a person they can see. Writes `person.restricted` |
 | `user_unit_ids(user_id)` | inside `session_start`, `session_get`, `session_users` | The units a user is given and every unit below them |
@@ -263,7 +263,7 @@ Owner's rights skip the row filters, so every function applies them itself. The 
 
 ## 5. Where each architecture rule is met
 
-| Rule (`DONE.md` section 2) | Where |
+| Rule (`DONE@d995f05` section 2) | Where |
 |---|---|
 | The core is general: a person has CVs, a CV can be on many jobs | `persons`, `cvs.person_id`, `applications` (unique on job and CV). No client column decides behaviour |
 | The link holds the status, the band, the decision and the shortlist flag | `applications.status`, `band`, `person_band`, `decision`, `shortlisted` |

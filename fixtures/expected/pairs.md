@@ -1,6 +1,6 @@
 # Expected bands: 60 pairs
 
-Written from `../cvs/manifest.json` facts and the rule in `DONE.md` default 36, before any AI ran. The file `pairs.json` holds the verdict for every criterion with the quote and page.
+Written from `../cvs/manifest.json` facts and the rule in `DONE@d995f05` default 36, before any AI ran. The file `pairs.json` holds the verdict for every criterion with the quote and page.
 
 | Pair | Client | CV | Job | Expected band | Notes |
 |---|---|---|---|---|---|
