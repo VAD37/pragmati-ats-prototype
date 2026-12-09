@@ -32,6 +32,8 @@ const main = dirname(common);
 /** @param {string} name */
 const wtPath = (name) => join(dirname(main), `pragmati-wt-${name}`);
 /** @param {string} name */
+const ctxPath = (name) => join(dirname(main), `pragmati-ctx-${name}`); // outside the worktree: tsc and health would read a copy inside it
+/** @param {string} name */
 const project = (name) => `pragmati-${name}`;
 
 /** @param {string | undefined} name @returns {string} */
@@ -54,6 +56,9 @@ function cmdNew(name) {
   run('git', ['worktree', 'add', p, '-b', name, '--track', 'origin/main'], main);
   run('npm', ['ci'], p);
   run('npm', ['--prefix', 'web', 'ci'], p);
+  // The type check row of health also reads fixtures/cvs and tests/ux (as `npm run setup` does).
+  run('npm', ['ci', '--ignore-scripts', '--prefix', 'fixtures/cvs'], p);
+  run('npm', ['ci', '--ignore-scripts', '--prefix', 'tests/ux'], p);
   run('uv', ['sync', '--frozen'], p);
   console.log(p);
 }
@@ -75,7 +80,7 @@ function cmdSync(name) {
 // .git/HEAD that holds the commit id). The Dockerfiles read a bare commit id from HEAD (their `*) sha=$h` branch).
 /** @param {string} p */
 function makeContext(p) {
-  const ctx = join(p, '.agents', 'local', 'ctx');
+  const ctx = ctxPath(basename(p).replace(/^pragmati-wt-/, ''));
   rmSync(ctx, { recursive: true, force: true });
   const files = out('git', ['ls-files', '-co', '--exclude-standard', '-z'], p).split('\0').filter(Boolean);
   for (const f of files) {
@@ -143,6 +148,7 @@ function cmdDone(name) {
     die(`refused: branch ${branch} is not merged into origin/main`);
   run('docker', ['compose', '-p', project(name), 'down', '-v'], main);
   for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
+  rmSync(ctxPath(name), { recursive: true, force: true });
   run('git', ['worktree', 'remove', p], main);
   run('git', ['branch', '-D', branch], main); // merged into origin/main was proved above
   console.log(`removed ${p} and branch ${branch}`);
