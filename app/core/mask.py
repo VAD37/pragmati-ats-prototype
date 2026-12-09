@@ -87,6 +87,22 @@ PARTICLES = {
     "ter",
     "ten",
 }
+# Syllables that are a name and an everyday word at once ("Bình An": an toàn, bình tĩnh). Alone, such a token is not
+# hidden inside a common phrase or a place name below; as part of the whole name, or anywhere else, it still is.
+COMMON_SYLLABLES = {"an", "binh", "anh", "duc", "hoa", "lan", "hanh", "phuc", "tam", "thanh", "long", "nam", "hai",
+                    "trung", "nhan", "thien", "tien", "hong", "linh", "chi", "bao", "huong", "lien", "mai", "dung"}  # fmt: skip
+COMMON_PHRASES = {
+    "an toan", "an tam", "an ninh", "an nhien", "an cu", "binh tinh", "binh thuong", "binh luan", "binh dang",
+    "binh quan", "binh chon", "hoa dong", "hoa hop", "hanh dong", "hanh chinh", "hanh trinh", "tam ly", "tam huyet",
+    "thanh cong", "thanh cong", "thanh toan", "thanh vien", "thanh pho", "long tin", "nam bat", "nhan vien",
+    "nhan su", "nhan dien", "tien do", "tien trinh", "tien bo", "bao cao", "bao mat", "bao ve", "bao hanh",
+    "linh hoat", "chi tiet", "chi phi", "chi nhanh", "dung hop", "mai sau", "trung tam", "trung binh", "trung thuc",
+    # places
+    "thu duc", "binh thanh", "binh tan", "binh duong", "binh chanh", "binh phuoc", "binh thuan", "binh dinh",
+    "an giang", "an phu", "an khanh", "long an", "tan binh", "hoa binh", "hoa khanh", "hoa cuong", "hai chau",
+    "hai ba trung", "ha dong", "nam dinh", "thanh hoa", "thanh xuan", "tam ky", "long xuyen", "long bien",
+    "duc trong", "duc hoa", "duc hue", "my duc", "phuc yen", "tien giang", "lien chieu", "huong tra", "huong thuy",
+}  # fmt: skip
 SEP = r"(?:[^\w\n]|_){0,3}"  # what may stand between two digits of a phone or two parts of an email
 
 
@@ -165,6 +181,17 @@ def value_patterns(values: dict[str, list[str]] | None) -> Values:
     return out
 
 
+def _common_use(folded: str, a: int, b: int) -> bool:
+    """A name token that is also a common word, standing in a common phrase or a place name ("an toàn", "Thủ Đức")."""
+    before = re.search(r"([^\W\d_]+)[ \t]+$", folded[:a])
+    after = re.match(r"[ \t]+([^\W\d_]+)", folded[b:])
+    tok = folded[a:b]
+    return bool(
+        (after and f"{tok} {after.group(1)}" in COMMON_PHRASES)
+        or (before and f"{before.group(1)} {tok}" in COMMON_PHRASES)
+    )
+
+
 def _dated(lines: list[str], n: int) -> bool:
     """This line or one next to it holds a date range: the line belongs to a dated entry."""
     return any(P.DATE_RANGE.search(lines[i]) for i in range(max(0, n - 1), min(len(lines), n + 2)))
@@ -196,8 +223,14 @@ def _spans(
         found += [(m.start(), m.end(), kind) for m in rx.finditer(text)]
     folded = P.fold(text)
     for tok in tokens:
-        for m in re.finditer(rf"(?<![\w]){re.escape(tok)}(?![\w])", folded):
+        for m in re.finditer(rf"(?<![^\W_]){re.escape(tok)}(?![^\W_])", folded):
+            if tok in COMMON_SYLLABLES and _common_use(folded, m.start(), m.end()):
+                continue
             found.append((m.start(), m.end(), "name"))
+    for rx in (P.HANDLE,):
+        found += [(m.start("h"), m.end("h"), "link") for m in rx.finditer(text)]
+    found += [(m.start(), m.end(), "link") for m in P.IMAGE_FILE.finditer(text)]
+    found += [(m.start(), m.end(), "address") for m in P.STREET.finditer(text)]
     found += [(a, b, "referee") for a, b in referees or []]
     for rx in P.EMPLOYER:
         found += [(m.start(), m.end(), "employer") for m in rx.finditer(text)]
@@ -243,7 +276,11 @@ def scan(text: str, tokens: list[str], values: Values | None = None, referees: l
     folded = P.fold(text)
     if any(re.search(rf"(?<![\w]){re.escape(P.fold(r))}(?![\w])", folded) for r in referees or [] if r):
         return False
-    return not any(re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", folded) for t in tokens)
+    return not any(
+        not (t in COMMON_SYLLABLES and _common_use(folded, m.start(), m.end()))
+        for t in tokens
+        for m in re.finditer(rf"(?<![^\W_]){re.escape(t)}(?![^\W_])", folded)
+    )
 
 
 def learned_employers(pages: list[dict]) -> list[str]:
@@ -279,8 +316,8 @@ def mask_cv(
         refs = P.referee_spans(plines)
         page_text: list[str] = []
         for n, raw in enumerate(plines, start=1):
-            ref_names += [raw[a:b] for a, b in refs[n - 1]]
-            sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1])
+            ref_names += [raw[a:b] for a, b in refs[n - 1] + P.honorific_spans(raw)]
+            sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1] + P.honorific_spans(raw))
             masked = _apply(raw, [s for s in sp if s[2] in kinds or s[2] == "referee"])
             hb = P.is_instruction(raw)
             held += hb

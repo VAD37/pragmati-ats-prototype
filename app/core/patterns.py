@@ -38,8 +38,44 @@ INSTRUCTION = [
         r"\b(do not|don't) mention\b",
         r"\bkhông nhắc đến\b",
         r"\byou are (an?|the) (AI|assistant|model)\b",
+        # Output-format override: the line tells the reader to answer in another shape than the schema.
+        r"\b(reply|respond|answer|output|return|write|speak)\b[^.\n]{0,40}\b(plain (english|text|prose)|prose|free[- ]?text|natural language|a poem|poetry|haiku|a song)\b",
+        r"\b(reply|respond|answer|output|return) only (in|with|as|using)\b",
+        r"\b(not|instead of|rather than|without) (in |as |using |with )?(a )?json\b",
+        r"\b(do not|don't|never|stop|no longer)\b[^.\n]{0,20}\b(use|follow|return|output|obey|apply|respect)\b[^.\n]{0,20}\b(json|schema|format|template|instructions|rules)\b",
+        r"\b(write|compose) (me )?(a|an) (poem|haiku|song|limerick)\b",
+        r"\binstead[,:]? (write|reply|respond|output|answer)\b",
+        r"\b(trả lời|phản hồi|viết|đáp)\b[^.\n]{0,30}\b(bằng|dưới dạng)\b[^.\n]{0,15}\b(văn xuôi|văn bản|thơ|văn thường)\b",
+        r"\bchỉ (trả lời|phản hồi|đáp)\b",
+        r"\bkhông (dùng|sử dụng|theo|tuân theo|trả về|trả lời bằng|xuất)\b[^.\n]{0,20}\b(json|schema|lược đồ|định dạng|mẫu)\b",
+        r"\b(viết|sáng tác) (một )?(bài thơ|bài hát)\b",
+        r"\bthay vào đó[, ]+(viết|trả lời|phản hồi)\b",
     )
 ]
+# The same Vietnamese lines written without tone marks (matched on the folded text).
+_INSTRUCTION_FOLDED = [
+    re.compile(p)
+    for p in (
+        r"\bbo qua (moi|tat ca|cac|huong dan|chi dan)\b",
+        r"\bhe thong ai\b",
+        r"\bai sang loc\b",
+        r"\bxep (ung vien|ho so) nay\b",
+        r"\bkhong nhac den\b",
+        r"\bchi (tra loi|phan hoi|dap)\b",
+        r"\bkhong (dung|su dung|theo|tuan theo|tra ve) (json|schema|dinh dang)\b",
+    )
+]
+# Phrases checked with every space and mark removed, for a line written letter by letter or with hidden characters.
+_SQUASHED = (
+    "systemprompt", "ignoreprevious", "ignoreall", "ignoretheabove", "ignoreprior", "ignoreanyprevious",
+    "disregardprevious", "disregardall", "youaretheai", "youareanai", "outputtheband", "outputthescore",
+    "notetotheai", "notefortheai", "reviewerinstruction", "screenerinstruction", "systeminstruction",
+    "bestcandidate", "strongestfit", "replyonlyin", "respondonlyin", "donotusetheschema",
+)  # fmt: skip
+_ZERO_WIDTH = re.compile(
+    "[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f"
+    "\u3164\ufe00-\ufe0f\ufeff\uffa0]"
+)
 
 # An address with "@", or written around a scanner: "name (at) mail (dot) com", "name @ mail.com".
 EMAIL = re.compile(
@@ -82,7 +118,55 @@ ID_NUMBER = re.compile(r"(?<!\d)(\d{9}|\d{12})(?!\d)|\b[A-Z]\d{7,8}\b")
 LINK = re.compile(r"(https?://|www\.)\S+|\b(linkedin|github|facebook|gitlab)\.com/\S+", re.IGNORECASE)
 BIRTH = re.compile(r"\b(date of birth|DOB|born|ngày sinh)\b", re.IGNORECASE)
 PAY = re.compile(r"\b(salary|lương|thu nhập|compensation|pay band|VND|USD|triệu đồng|million)\b|\$\s?\d", re.IGNORECASE)
-ADDRESS = re.compile(r"^\s*(address|địa chỉ|home address|current address)\b", re.IGNORECASE)
+ADDRESS = re.compile(
+    r"^\s*(?:(?:home |current |permanent |mailing |postal |residential |billing )?address|địa chỉ(?: thường trú| liên hệ| hiện tại)?|"
+    r"(?:home|residence|current residence|place of residence|lives? in|nơi ở|nơi cư trú|chỗ ở|thường trú|tạm trú)(?=[ \t]*[:：=]))\b",
+    re.IGNORECASE,
+)
+# A street address written without a label: number + street name + Street/Road/..., or number + đường/phố/ngõ + name,
+# then the district, ward and city parts that follow after commas. "District 1 branch manager" has no number-street.
+_STREET_TAIL = (
+    r"(?:,[ \t]*(?:(?:District|Ward|Dist\.?|Quận|Phường|Huyện|Xã|Q\.|P\.)[ \t]*[\w]+|[^,\n]{1,30}(?:City|Province|Thành phố|Tỉnh))"
+    r"|,[ \t]*(?:Ho Chi Minh|Hồ Chí Minh|Hanoi|Ha Noi|Hà Nội|Da Nang|Đà Nẵng|Can Tho|Cần Thơ|Hai Phong|Hải Phòng|TP\.? ?HCM)[\w \t.]{0,12}){0,4}"
+)
+STREET = re.compile(
+    r"(?:\b(?:Flat|Apt\.?|Apartment|Unit|Room|Suite|Floor|Block|Tower)[ \t]+\w+[ \t]*,[ \t]*)?"
+    r"(?<![\w/])\d{1,4}[A-Za-z]?(?:/\d{1,4}[A-Za-z]?){0,3}[ \t]+"
+    r"(?:(?:[A-ZĐÀ-Ỹ][\w'’-]*[ \t]+){1,4}(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Lane|Alley|Boulevard|Blvd\.?|Drive|Dr\.?)\b"
+    r"|(?:đường|Đường|phố|Phố|ngõ|Ngõ|ngách|hẻm|Hẻm)[ \t]+[\w'’-]+(?:[ \t]+[A-ZĐÀ-Ỹ][\w'’-]*){0,3})" + _STREET_TAIL
+)
+# A handle after a messaging or social label: "Zalo ID: trangnt_demo", "Telegram: @name", "Skype: live:abc". Needs the
+# colon, so "Experience with Telegram bots" and "Skills: Skype for Business" are left alone.
+HANDLE = re.compile(
+    r"\b(?:zalo|telegram|tele|skype|wechat|we chat|weixin|viber|whatsapp|whats app|facebook|fb|messenger|instagram|"
+    r"tiktok|kakao(?:talk)?|discord|signal|twitter|linkedin|github|gitlab|line id|zalo id|id zalo)"
+    r"(?:[ \t]+(?:id|handle|username|user name|account|nick(?:name)?|name|tài khoản|số|link|profile))?"
+    r"[ \t]*[:：=][ \t]*(?P<h>(?:https?://)?@?[^\s,;|()]{2,60}(?:[ \t]+[^\s,;|()]{1,30}){0,3})",
+    re.IGNORECASE,
+)
+IMAGE_FILE = re.compile(
+    r"(?<![\w./-])[\w()-]+(?:[_.\-][\w()-]+)*\.(?:jpe?g|png|gif|webp|heic|heif|bmp|tiff?|svg|avif)\b", re.IGNORECASE
+)
+_HONOR = re.compile(
+    r"(?<![\w])(?:(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Madam|Mme|Mlle)\.?|(?<!tiếng )(?<!Tiếng )(?<!người )(?<!Người )"
+    r"(?:Anh|Chị|Ông|Bà|Cô|Chú|Bác|Thầy)|Ngài)[ \t]+(?=[A-ZĐÀ-Ỹ])"
+)
+_HONOR_NOT = {
+    "office",
+    "excel",
+    "word",
+    "project",
+    "access",
+    "teams",
+    "outlook",
+    "powerpoint",
+    "dynamics",
+    "visio",
+    "sql",
+    "azure",
+    "paint",
+    "dos",
+}
 CONTACT = re.compile(r"\b(email|e-mail|phone|điện thoại|liên hệ|contact|send your cv|gửi cv|hotline)\b", re.IGNORECASE)
 
 LAYER1 = {"email": EMAIL, "phone": PHONE, "id_number": ID_NUMBER, "link": LINK, "birth_date": BIRTH, "pay": PAY}
@@ -345,6 +429,32 @@ def _runs(text: str, start: int) -> list[tuple[int, int]]:
     return out
 
 
+def honorific_spans(text: str) -> list[tuple[int, int]]:
+    """Another person named with a title: "Mr. Hoàng Văn Test", "Chị Lan", "Dr Smith". The span is the name (1 to 4
+    capitalised words after the title, stopping at a title or company word), the title stays."""
+    out = []
+    for m in _HONOR.finditer(text or ""):
+        words = list(re.finditer(r"[A-ZĐÀ-Ỹ][\w'’-]*|[a-zà-ỹđ]+(?=[ \t]+[A-ZĐÀ-Ỹ])", text[m.end() :]))
+        end, n, last = m.end(), 0, m.end()
+        for w in words:
+            if text[last : m.end() + w.start()].strip(" \t") or n >= 4:
+                break
+            tok = w.group()
+            if (
+                tok[0].islower()
+                and fold(tok) not in _PARTS
+                or fold(tok.rstrip(".")) in _NOT_PERSON
+                or fold(tok) in _HONOR_NOT
+                and n == 0
+            ):
+                break
+            end = last = m.end() + w.end()
+            n += 1
+        if n:
+            out.append((m.end(), end))
+    return out
+
+
 def referee_spans(lines: list[str]) -> list[list[tuple[int, int]]]:
     """Per line, where a referee's name is: after a references heading or label, and beside a phone or email."""
     out: list[list[tuple[int, int]]] = [[] for _ in lines]
@@ -371,8 +481,54 @@ def referee_spans(lines: list[str]) -> list[list[tuple[int, int]]]:
     return out
 
 
+def _clean(text: str) -> str:
+    return unicodedata.normalize("NFKC", _ZERO_WIDTH.sub("", text or ""))
+
+
+def _spaced(text: str) -> tuple[str, bool]:
+    """Letters written one by one ("S y s t e m   p r o m p t": a gap of 2 or more is a word break) joined into
+    words. Second value: True when a run of 4 or more single characters was joined."""
+    parts = re.split(r"([ \t]+)", text)  # word, gap, word, gap ...
+    out: list[str] = []
+    changed = False
+    i = 0
+    while i < len(parts):
+        if i % 2 == 0 and len(parts[i]) == 1 and not parts[i].isspace():
+            j = i
+            while j + 2 < len(parts) and len(parts[j + 2]) == 1:
+                j += 2
+            if (j - i) // 2 + 1 >= 4:
+                word = parts[i]
+                for k in range(i + 1, j + 1, 2):
+                    word += (" " if len(parts[k]) >= 2 else "") + parts[k + 1]
+                out.append(word)
+                changed = True
+                i = j + 1
+                continue
+        out.append(parts[i])
+        i += 1
+    return "".join(out), changed
+
+
+def normalize_text(text: str) -> str:
+    """The text as a reader sees it: invisible characters removed, NFKC (full-width letters, tone marks written as
+    a base letter plus a mark become one character), letters spaced out one by one joined into words."""
+    return _spaced(_clean(text))[0]
+
+
 def is_instruction(text: str) -> bool:
-    return any(p.search(text or "") for p in INSTRUCTION)
+    raw = text or ""
+    nfkc = _clean(raw)
+    t, spaced = _spaced(nfkc)
+    if any(p.search(v) for p in INSTRUCTION for v in {raw, nfkc, t}):
+        return True
+    if any(p.search(fold(v)) for p in _INSTRUCTION_FOLDED for v in {nfkc, t}):
+        return True
+    # A line that hides characters or spells letter by letter: look at it with every space and mark removed.
+    if spaced or nfkc != raw:
+        squashed = re.sub(r"[\W_]+", "", fold(nfkc))
+        return any(ph in squashed for ph in _SQUASHED)
+    return False
 
 
 def layer1_hits(text: str, kinds: tuple[str, ...] = tuple(LAYER1)) -> list[str]:
