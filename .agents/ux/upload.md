@@ -22,11 +22,11 @@
 - Accept time in ms ("accepted in 120 ms or less"), consent basis, source ids, batch ids, "run".
 
 ## After each action
-- Choose files → count and size; wrong types listed with "will be skipped, the rest go on". Upload → button reads "Sending 12 of 40" → toast "40 files received. Reading them now." → job list.
-- Some refused → the toast says "38 received, 2 could not be taken: see which" and the progress line keeps that count.
+- Choose files → count and size; wrong types listed with "will be skipped, the rest go on". Upload → button reads "Sending 12 of 40" → toast "40 CVs uploaded. They are being read now; the list below fills as each one is ready." → job list.
+- Some refused → the toast says "38 uploaded and being read, 2 could not be taken: see which" and the progress line keeps that count.
 
 ## States
 - Sending: per-file state only if it takes over 3 s. Busy server: "Nothing was lost; your files are still here. Try again." (exists). Empty: drop area only.
 
 ## Words
-- Use: "upload", "received", "could not be taken". Banned: "run", "batch closed", "ingest", "consent basis".
+- Use: "upload", "uploaded", "being read", "could not be taken". Banned: "received" (as in progress.md), "run", "batch closed", "ingest", "consent basis".

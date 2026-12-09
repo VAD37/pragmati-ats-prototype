@@ -58,7 +58,7 @@ export function ImportPanel({ jobId }: { jobId: string }) {
                       ? t('imp.nothing')
                       : sample
                         ? t('imp.sampleHint')
-                        : tn('imp.waiting', m.waiting ?? 0)}
+                        : `${tn('imp.waiting', m.waiting ?? 0)}. ${t('imp.does')}`}
               </div>
               {m.last && (
                 <div className="hint">{t('imp.last', { count: m.last.count, at: ago(m.last.at) })}</div>
