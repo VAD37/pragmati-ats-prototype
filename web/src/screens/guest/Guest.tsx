@@ -213,11 +213,12 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
   return (
     <>
       <section className="g-top">
-        <h1>
-          {[list.client?.name ? t('g.fromWho', { who: list.client.name }) : null, list.job_title, total > 0 ? tn('g.people', total) : null, list.ends_at ? t('g.by', { date: day(list.ends_at) }) : null]
+        <h1>{list.job_title}</h1>
+        <p className="muted g-meta-top">
+          {[list.client?.name ? t('g.fromWho', { who: list.client.name }) : null, total > 0 ? tn('g.people', total) : null, list.ends_at ? t('g.by', { date: day(list.ends_at) }) : null]
             .filter(Boolean)
             .join(' · ')}
-        </h1>
+        </p>
         {total > 0 && (
           <div className="g-progress" role="status">
             <span className="bar" aria-hidden="true">

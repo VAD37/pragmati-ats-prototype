@@ -19,6 +19,7 @@ import { ShareBar } from '../share';
 import { setShortlist } from '../share/toggle';
 import { msg } from '../share/words';
 import { Icon } from '../../ui/Icon';
+import { MustStrip } from './MustStrip';
 
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
@@ -124,15 +125,18 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
         {job.status === 'confirmed' && (
           <div className="row" style={{ alignSelf: 'flex-start' }}>
             {totalCvs > 0 && (
-              <button className="btn small ghost" aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
+              <button className={`btn ghost${filtered ? ' is-on' : ''}`} aria-expanded={filterOpen} aria-controls="job-filters" onClick={() => setFilterOpen(!filterOpen)}>
+                <Icon name="filter" />
                 {t('scr.filter')}
                 {filtered ? ' \u2022' : ''}
               </button>
             )}
-            <button className="btn small ghost" aria-expanded={critOpen} aria-controls="job-criteria" onClick={() => setCritOpen(!critOpen)}>
+            <button className="btn ghost" aria-expanded={critOpen} aria-controls="job-criteria" onClick={() => setCritOpen(!critOpen)}>
+              <Icon name="criteria" />
               {t('scr.criteria')}
             </button>
             <Link className="btn" to={`/jobs/${job.id}/upload`}>
+              <Icon name="upload" />
               {t('scr.upload')}
             </Link>
           </div>
@@ -231,13 +235,17 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           <div>
             <div className="split-list">
               {rows.length === 0 ? (
+                liveRun && !filtered ? (
+                  <Empty title={t('scr.readingEmpty')} />
+                ) : (
                 <Empty title={t('scr.noMatch')}>
                   <button className="linkbtn" onClick={() => set({ band: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined })}>
                     {t('scr.clear')}
                   </button>
                 </Empty>
+                )
               ) : (
-                <ul className="cvlist stagger" aria-label={t('scr.list')}>
+                <ul className="cvlist" aria-label={t('scr.list')}>
                   {rows.map((r, i) => (
                     <CvRow
                       key={r.id}
@@ -310,6 +318,9 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         onMenu(e.clientX, e.clientY);
       }}
     >
+      <span className="cv-strip" onClick={onOpen}>
+        <MustStrip results={r.results} crit={crit} />
+      </span>
       <button
         className="cvrow-main"
         onClick={onOpen}
@@ -333,7 +344,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         {r.card.instruction_flag ? (
           <span className="cv-l2 clip part">{t('scr.flag')}</span>
         ) : (
-          <span className="cv-l2">{whyLine(r, crit)}</span>
+          <span className="cv-l2">{whyLine(r, crit, false)}</span>
         )}
       </button>
       <span className="cv-right">
@@ -364,15 +375,16 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         </button>
       </span>
       <button
-        className="btn small ghost cv-more"
+        className="btn small ghost icon cv-more"
         aria-label={t('act.for', { name: r.card.name })}
+        title={t('act.for', { name: r.card.name })}
         aria-haspopup="menu"
         onClick={(e) => {
           const b = e.currentTarget.getBoundingClientRect();
           onMenu(b.right - 230, b.bottom + 4);
         }}
       >
-        {t('act.actions')}
+        <Icon name="more" size={18} />
       </button>
     </li>
   );

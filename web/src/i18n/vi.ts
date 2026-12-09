@@ -118,6 +118,7 @@ export const vi: Dict = {
   'signin.title': 'Bạn muốn mở khách hàng nào?',
   'signin.none': 'Chưa có gì để mở. Thử lại sau ít phút.',
   'signin.open': 'Mở {name}',
+  'signin.go': 'Mở',
   'signin.opening': 'Đang mở',
   'signin.foot': 'Đăng nhập thí điểm. Tài khoản công ty sẽ có sau.',
 
@@ -262,6 +263,7 @@ export const vi: Dict = {
   'scr.order': 'Sắp xếp',
   'scr.best': 'Phù hợp nhất trước',
   'scr.missingFirst': 'Thiếu tiêu chí bắt buộc trước',
+  'scr.readingEmpty': 'CV hiện ở đây ngay khi đọc xong từng cái.',
   'scr.noMatch': 'Không có CV nào khớp bộ lọc.',
   'scr.clear': 'Xóa bộ lọc',
   'scr.list': 'CV, hợp nhất trước',
