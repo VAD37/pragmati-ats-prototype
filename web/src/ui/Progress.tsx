@@ -14,19 +14,24 @@ export function readingCounts(run: Run) {
   return { total, ready, failed, held, still };
 }
 
+/** Before the server has a count: the number the recruiter just sent ("Reading 12 CVs…"), else the plain starting line. */
+export function ReadingStart({ n }: { n?: number }) {
+  return (
+    <div className="readline" role="status">
+      <p className="readline-text">{n ? tn('up.reading', n) : t('read.starting')}</p>
+      <div className="readbar" aria-hidden="true">
+        <span className="ok" style={{ width: '0%' }} />
+      </div>
+    </div>
+  );
+}
+
 /** "12 of 40 ready to review · 28 still reading · 2 could not be read", with one bar. `problems` makes "see which" a link or a button. */
 export function ReadingLine({ run, problems, expect }: { run: Run; problems?: { to?: string; onClick?: () => void }; expect?: number }) {
   const { total, ready, failed, still } = readingCounts(run);
   // The server counts files only once reading has begun: until then total is 0. Never show "0 of 0".
   if (run.status === 'running' && total === 0) {
-    return (
-      <div className="readline" role="status">
-        <p className="readline-text">{expect ? tn('up.reading', expect) : t('read.starting')}</p>
-        <div className="readbar" aria-hidden="true">
-          <span className="ok" style={{ width: '0%' }} />
-        </div>
-      </div>
-    );
+    return <ReadingStart n={expect} />;
   }
   const pct = total ? (ready / total) * 100 : 0;
   const bad = total ? (failed / total) * 100 : 0;

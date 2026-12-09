@@ -287,7 +287,7 @@ table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }
 .dialog .body { padding: var(--sp-3) var(--sp-5); overflow-y: auto; min-height: 0; }
 .dialog footer { padding: var(--sp-3) var(--sp-5) var(--sp-4); flex: none; display: flex; justify-content: flex-end; gap: var(--sp-2); }
 
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); animation: toast-in 260ms var(--ease) both; background: var(--tip-bg); color: #fff; padding: 9px 16px; border-radius: var(--r-m); font-size: var(--fs-s); z-index: 70; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.toast { position: fixed; top: 8px; left: calc(var(--side) + 24px); max-width: calc(100vw - var(--side) - 340px); animation: toast-in 260ms var(--ease) both; background: var(--tip-bg); color: #fff; padding: 9px 16px; border-radius: var(--r-m); font-size: var(--fs-s); z-index: 70; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
 
 .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--line-soft); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
 .pill-run { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 500; }
@@ -534,7 +534,7 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
 @keyframes grow-y { from { transform: scaleY(0); } }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes flash { from { background-color: color-mix(in srgb, var(--brand) 22%, var(--surface)); } }
 @keyframes flip { from { transform: rotateX(90deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }

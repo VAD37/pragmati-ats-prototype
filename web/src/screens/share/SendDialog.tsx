@@ -92,7 +92,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
             {t('common.cancel')}
           </button>
           <button className="btn primary" onClick={go} disabled={busy || !picks?.length || !levels.length}>
-            {busy ? t('send.sending') : picks?.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks?.length || 0)}
+            {busy ? t('send.sending') : !picks ? t('send.loading') : picks.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks.length)}
           </button>
         </>
       }

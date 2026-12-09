@@ -12,7 +12,7 @@ import { BeforeAfter } from './BeforeAfter';
 import { HeldList } from './Held';
 
 /** The shortlist on the job page: the count, "Hide identity" in one click, the before and after, and "Send for review". */
-export default function ShareBar({ job }: { job: Job }) {
+export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Job; openSend?: number; quiet?: boolean }) {
   const me = useMe();
   const levels = me.client.link_levels || [];
   const [level, setLevel] = useState(levels[0] || '');
@@ -26,6 +26,9 @@ export default function ShareBar({ job }: { job: Job }) {
   const [more, setMore] = useState(false);
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [addedAt, setAddedAt] = useState<string | null>(null);
+  useEffect(() => {
+    if (openSend > 0) setSend(true); // asked from the candidate panel: no remount, so the level and the hidden state stay
+  }, [openSend]);
   const n = job.counts.shortlisted;
   const changed = useChanged(n);
 
@@ -71,7 +74,7 @@ export default function ShareBar({ job }: { job: Job }) {
           <b className="num">{n}</b>
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
-        <button className={n > 0 && !sentSame ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
+        <button className={n > 0 && !sentSame && !quiet ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
           {n === 0 ? t('sh.sendNone') : sentSame ? t('sh.sendAgain') : sentOld ? tn('sh.sendUpdated', n) : tn('sh.sendN', n)}
         </button>
         {sentSame && <span className="sb-status" role="status">{status}</span>}
