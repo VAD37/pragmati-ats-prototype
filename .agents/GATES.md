@@ -42,6 +42,7 @@ Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 ## SCOPE
 - SC1 One general core: health row `core.client-names 0` and `grep -rniE "carbon|silico" app --include=*.py | grep -v "app/modules"` returns no logic (seed data excluded). Pilot-word ceilings only go down. Run: checker.
 - SC2 Shared share of `app/` >= 80% (health row `core.shared-pct`). Run: checker.
+- SC5 Shared-core manifest matches the code: `node scripts/shared-core.ts` ends PASS (every unit classified, 0 client names in core or config files); the per-axis-equal core share is printed, spec band 60 to 75% (reported, not gated). Run: checker.
 - SC3 No schema change without a reseed note in the commit ("Reseed: ..."). Method: `git diff origin/main...HEAD -- db/schema.sql db/keep.sql db/seed` non-empty requires the note, and the PR body must name the dump file `pragmati-<date>.dump` the orchestrator took of the node's database (`deploy/CLAUDE.md`) before merging; on 9 Dec a seed change rebuilt the live database with no dump. Run: reviewer.
 - SC4 Traceable: every new user-visible thing traces to an owner file in `docs/`, a `sources/` line, or a logged override in NOW.md. Run: reviewer.
 
