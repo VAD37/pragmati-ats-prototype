@@ -83,7 +83,7 @@ Written 9 Dec 2026 on branch `impeccable` with the vendored Impeccable skill (`.
 - **THESIS:** A recruiter's desk that shows evidence, not verdicts. It refuses the category default (navy sidebar, white cards, one blue accent, coloured pills everywhere).
 - **OWN-WORLD:** Vietnamese ceramics, Chu Dau and Bat Trang: a pale celadon glaze for the rail and the sign-in panel, porcelain for the work surface, cobalt-black for ink, jade and clay for the fit bands, fired clay for errors. Be Vietnam Pro for every word (a Vietnamese-made face that handles ặ, ễ, ữ, ợ), Inter only for figures in tabular form. Square-ish radii (6 px), hairline rules, one soft shadow for things that float.
 - **STORY:** Huy opens his client, sees what needs him, opens the job and reads the list by its left edge: a strip of must-have cells per candidate. He opens the strongest, reads the CV lines, stars the person, emails them, sends a nameless shortlist.
-- **FIRST VIEWPORT (job page, 1366×768):** celadon rail left (216 px: client, bell, five icons with words, theme and language, the user). Work area: back link, job title with a pencil, three header actions (Filter, Job criteria, Upload CVs). The shortlist bar with the count in large figures and the one primary. The fit filter as numbers with band dots. Then the ranked list: must-have strip and its count, name and title, the why-line, fit word, star to shortlist, a kebab.
+- **FIRST VIEWPORT (job page, 1366×768):** celadon rail left (216 px: client name on up to two lines, five icons with words, then the bell, theme and language, the user). Work area: back link, job title with a pencil, three header actions (Filter, Job criteria, Upload CVs). The shortlist bar with the count in large figures and the one primary. The fit filter as numbers with band dots. Then the ranked list: must-have strip and its count, name and title, the why-line, fit word, star to shortlist, a kebab.
 - **FORM:** standard web controls (buttons, segmented filter, list rows, a side panel, a dialog); the world lends type, palette, density and one signature move. seed: none (unavailable) — the skill's launcher is not installed on purpose, so the direction roll could not run; the owner's brief ("minimalist, modern, a single theme … ergonomic … pleasant") and the coordinator's "taste" note pinned the frame.
 - **SIGNATURE:** the must-have strip (`web/src/screens/job/MustStrip.tsx`). One cell per must-have in the job's order: full jade = met, half clay = short, empty with a clay rim = not found, grey rim = not checked; the count beside it in tabular figures ("6/7"). It leads every list row and heads the candidate panel, so the recruiter reads the pattern of evidence down the list before any word, and no cell is a verdict.
 - **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance. (No raster ships; the finish review ran as a fresh critique sub-agent, not the skill's own reviewer agent, which is not vendored.)
@@ -114,7 +114,7 @@ Operate surface. Calm for a full day, dense enough for 50 rows, readable on a 13
 
 ## Layout
 
-- Shell: celadon rail 216 px, no top bar (bell sits beside the client name; theme and language at the foot of the rail). The page starts at the top of the work area: about 50 px more list at 768 px high.
+- Shell: celadon rail 216 px, no top bar (bell, theme and language in one row at the foot of the rail). The page starts at the top of the work area: about 50 px more list at 768 px high.
 - Page padding 20/28 px; max width 1240 px (wide pages unbounded).
 - Upload: drop area left, import sources right as one button each (mark + name + count).
 - Candidate panel: a 560 px porcelain sheet from the right over the list; the list stays usable on its left.
@@ -137,7 +137,7 @@ Operate surface. Calm for a full day, dense enough for 50 rows, readable on a 13
 - Shortlist: a star button with the word ("Shortlist" / "Shortlisted"); filled star when on.
 - Row actions: a kebab icon button.
 - Steps: four numbered dots joined by a rule; done = jade dot with a drawn check.
-- Toast: ink pill at the top of the work area, 200 ms rise.
+- Toast: ink pill in the rail's empty middle, above the bell row, with a jade dot; 200 ms rise.
 - Focus: 2 px action-colour ring, 2 px offset, on every control.
 
 ## Motion
@@ -156,5 +156,6 @@ Operate surface. Calm for a full day, dense enough for 50 rows, readable on a 13
 ## Review log (9 Dec 2026)
 
 - Critique (skill `critique`, Assessment A as a fresh sub-agent each time; Assessment B, the detector, could not run because the launcher is not installed): before **23/40**, after the first build **23/40**. The second review still called the shell category-like and asked for "an ink-dark rail"; declined, because a dark rail is the navy-sidebar look this redesign replaced. Acted on instead: deeper celadon ground and rail for surface contrast, a 26 px title, 20 px band figures, the row why-line cut to what is short (the strip already says "n of m"), and a reading-state empty list ("CVs show up here when each one is read") in place of "No CVs match these filters".
-- Toast stays top-left of the work area: top-right would cover the candidate sheet's close and menu buttons; bottom would cover list rows (job contract: toasts never cover a content row).
+- Toast (coordinator, 9 Dec): moved into the empty middle of the rail, above the bell and language row. In the work area it covered the back link (top-left), the candidate sheet's close and menu (top-right) or list rows (bottom); in the rail it covers no control and no content row.
+- Nothing that says where the user is or who they look at truncates at 1366 px: the client name wraps to two lines (the bell moved down to the theme and language row), the user's role wraps, and the candidate sheet's subtitle has its own line under the name.
 - Left open (product or data, not this branch's look): the 16-year demo criterion that makes 47 of 49 Low fit, "[EMPLOYER]" and Vietnamese quotes on the guest page, two answer-by dates, keyboard triage (j/k, s), bulk shortlist, "Create job" enabled before a choice, an undo for deleting a criterion.

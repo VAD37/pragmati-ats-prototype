@@ -32,8 +32,7 @@ export function Shell() {
       <aside className="side">
         <div className="brand">
           <Logo brand={me.client} name={me.client.name} size={32} />
-          <b className="clip grow" title={me.client.name}>{me.client.name}</b>
-          <Bell userCode={me.user.code} />
+          <b className="grow">{me.client.name}</b>
         </div>
         <nav className="nav" aria-label={t('nav.main')}>
           <NavLink to="/" end>
@@ -73,12 +72,13 @@ export function Shell() {
           </NavLink>
         </nav>
         <div className="side-prefs">
+          <Bell userCode={me.user.code} />
           <Prefs />
         </div>
         <div className="me">
           <span className="me-who" title={`${me.user.title || me.user.role} · ${unitsLine(me.units)}`}>
-            <b className="clip">{me.user.name}</b>
-            <span className="t clip">{me.user.title || me.user.role}</span>
+            <b>{me.user.name}</b>
+            <span className="t">{me.user.title || me.user.role}</span>
           </span>
           <button
             className="btn ghost icon"
