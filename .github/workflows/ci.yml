@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   # Is this push docs only? Same rule as docs_only in deploy/deployer.sh: every changed path under .agents/, docs/ or
-  # sources/ or ending .md, and none under evals/prompts/. Unknown range (new branch, forced push, manual run): not docs only.
+  # sources/ or ending .md, and none under evals/prompts/. On a branch other than main the range is merge-base with origin/main to this commit
+  # (a pull request is judged as a whole, never by its last push); on main it is the pushed range. Unknown range (manual run): not docs only.
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -33,7 +34,12 @@ jobs:
         run: |
           docs_only=false
           before='${{ github.event.before }}'
-          if [ "${{ github.event_name }}" = push ] && [ -n "$before" ] && ! echo "$before" | grep -qE '^0+$' && git cat-file -e "$before^{commit}" 2>/dev/null; then
+          if [ "${{ github.event_name }}" = push ] && [ "$GITHUB_REF" != refs/heads/main ] && git rev-parse -q --verify origin/main >/dev/null; then
+            # A branch (pull request): docs only is decided against where it left main, never from the previous push.
+            changed=$(git diff --name-only "$(git merge-base origin/main "$GITHUB_SHA")" "$GITHUB_SHA")
+            if [ -n "$changed" ] && ! echo "$changed" | grep -q '^evals/prompts/' && ! echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
+            echo "$changed"
+          elif [ "${{ github.event_name }}" = push ] && [ -n "$before" ] && ! echo "$before" | grep -qE '^0+$' && git cat-file -e "$before^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only "$before" "$GITHUB_SHA")
             if [ -n "$changed" ] && ! echo "$changed" | grep -q '^evals/prompts/' && ! echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
             echo "$changed"

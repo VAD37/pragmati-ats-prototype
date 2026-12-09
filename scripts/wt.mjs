@@ -4,6 +4,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const USAGE = `node scripts/wt.mjs <command>
   new <name>          worktree ../pragmati-wt-<name> on branch <name> from origin/main, installs deps
@@ -26,7 +27,7 @@ const run = (cmd, args, cwd, env) => {
 function die(msg, code = 1) { console.error(msg); process.exit(code); }
 
 // The main clone: parent of the shared .git dir, whichever worktree this runs from.
-const here = process.cwd();
+const here = dirname(fileURLToPath(import.meta.url)); // this repo, wherever the command is typed
 const common = resolve(here, out('git', ['rev-parse', '--git-common-dir'], here));
 const main = dirname(common);
 /** @param {string} name */
@@ -39,7 +40,15 @@ const project = (name) => `pragmati-${name}`;
 /** @param {string | undefined} name @returns {string} */
 function needName(name) {
   if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) die(`name must be lowercase letters, digits, dashes\n${USAGE}`, 2);
+  if (/^(main|live|dev|local|ci|check|latest|head)$/.test(name)) die(`reserved name: ${name}`, 2);
   return name;
+}
+/** A compose project of that name that wt.mjs did not start (no override file in the worktree) is not ours to touch. */
+/** @param {string} name @param {string} p */
+function ownStackOnly(name, p) {
+  const up = JSON.parse(tryOut('docker', ['compose', 'ls', '-a', '--format', 'json']) ?? '[]');
+  if (up.some((/** @type {any} */ s) => s.Name === project(name)) && !existsSync(join(p, '.agents', 'local', `stack-${name}.yml`)))
+    die(`refused: compose project ${project(name)} exists and was not started by wt.mjs`);
 }
 /** @param {string} name */
 function needTree(name) {
@@ -96,6 +105,7 @@ function makeContext(p) {
 /** @param {string} name @param {string} port */
 async function cmdStack(name, port) {
   const p = needTree(name);
+  ownStackOnly(name, p);
   if (!/^\d+$/.test(port ?? '')) die('port must be a number', 2);
   const ctx = makeContext(p);
   const app = `pragmati-app:${name}`, proxy = `pragmati-proxy:${name}`;
@@ -129,13 +139,15 @@ ${['init', 'jobs', 'ai', 'mocks'].map(svc).join('')}  proxy:
 function cmdPr(name, rest) {
   const p = needTree(name);
   const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
+  if (['main', 'live'].includes(branch)) die(`refused: ${branch}`);
   /** @param {string} k */
   const opt = (k) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
   run('git', ['push', '-u', 'origin', branch], p); // plain push: never --force
   const existing = tryOut('gh', ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'url', '-q', '.[0].url'], p);
   if (existing) return console.log(existing);
   const title = opt('--title') ?? out('git', ['log', '-1', '--format=%s'], p);
-  const body = opt('--body-file') ?? join(p, '.github', 'pull_request_template.md');
+  const bf = opt('--body-file');
+  const body = bf ? resolve(bf) : join(p, '.github', 'pull_request_template.md');
   console.log(out('gh', ['pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body-file', body], p));
 }
 
@@ -143,6 +155,9 @@ function cmdPr(name, rest) {
 function cmdDone(name) {
   const p = needTree(name);
   const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
+  if (['main', 'live'].includes(branch)) die(`refused: ${branch}`);
+  if (out('git', ['status', '--porcelain'], p)) die(`refused: uncommitted files in ${p}`);
+  ownStackOnly(name, p);
   run('git', ['fetch', 'origin'], main);
   if (spawnSync('git', ['merge-base', '--is-ancestor', branch, 'origin/main'], { cwd: main }).status !== 0)
     die(`refused: branch ${branch} is not merged into origin/main`);
@@ -172,8 +187,10 @@ function cmdList() {
       /** @type {any[]} */
       const c = pr.statusCheckRollup ?? [];
       const st = (/** @type {any} */ x) => x.conclusion || x.state || x.status;
-      ci = !c.length ? 'none' : c.some((x) => ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT'].includes(st(x))) ? 'FAIL'
-        : c.every((x) => ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(st(x))) ? 'green' : 'running';
+      const heavy = ['health', 'sql', 'image', 'api'];
+      const bad = c.some((x) => ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT'].includes(st(x)));
+      const ran = heavy.every((h) => c.some((x) => String(x.name).startsWith(h) && st(x) === 'SUCCESS'));
+      ci = !c.length ? 'none' : bad ? 'FAIL' : ran ? 'green' : c.every((x) => ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(st(x))) ? 'skipped' : 'running';
     }
     const name = basename(path).replace(/^pragmati-wt-/, '');
     const stack = path === main ? '-' : stacks.includes(project(name)) ? 'up' : 'no';

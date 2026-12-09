@@ -50,8 +50,8 @@ Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - W1 Brief complete: all 8 template parts, with a done-when command. Run: orchestrator.
 - W2 Opus review before merge for security-touching changes (S1 to S5) or diffs over 300 lines (`git diff --stat origin/main...HEAD`). Run: reviewer.
 - W3 NOW.md updated at round end: round, live commit, overrides, parked. Run: orchestrator.
-- W4 A workflow change has an executor and a separate reviewer; the verdict is in the commit message. Run: orchestrator.
+- W4 A workflow change has an executor and a separate reviewer; the verdict is a PR comment, quoted in the merge commit. Run: orchestrator.
 - W5 Size limits: CLAUDE.md 25, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. `wc -l .agents/CLAUDE.md .agents/RULES.md .agents/GATES.md .agents/NOW.md .agents/BACKLOG.md .claude/agents/*.md .agents/ux/*.md` (the `total` line excluded). Run: checker.
 - W6 Claims reproduced: before a merge the checker reruns the builder's done-when command on the branch tip; a different last line fails. Run: checker.
-- W7 Via PR: `gh pr view <n> --json statusCheckRollup,mergeable` shows all checks SUCCESS and mergeable before the merge; no code commit lands on `main` outside a merged PR (`git log --first-parent --no-merges origin/main` since 10 Dec shows only docs-only commits and reverts). Run: orchestrator.
+- W7 Via PR: `gh pr view <n> --json mergeable,statusCheckRollup`: MERGEABLE, and on the PR head sha the jobs health, sql, image and api (1 to 4) are SUCCESS; SKIPPED on a PR that changes code is a FAIL (`live` is always skipped off main). A cancelled run: `gh workflow run ci.yml --ref <branch>`, then `gh run watch <id> --exit-status`. No code commit lands on `main` outside a merged PR (`git log --first-parent --no-merges origin/main` since 10 Dec shows only docs-only commits and reverts). Run: orchestrator.
 - W8 Worktree hygiene: `node scripts/wt.mjs list` shows no worktree whose branch is merged and no stack without an open PR at round end. Run: orchestrator.
