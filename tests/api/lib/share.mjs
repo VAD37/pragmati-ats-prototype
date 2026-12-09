@@ -1,6 +1,6 @@
 // Helpers for the slice B tests (steps 12 to 16): a job with screened CVs, a clean shortlist of exactly 5 people with
 // identity hidden, a link sent through the product's own routes, and a reviewer with no account.
-import { Client, LEAD, sleep } from '../lib.mjs';
+import { Client, LEAD, sleep, cvText } from '../lib.mjs';
 
 /** @type {Array<'carbon' | 'silico'>} */
 export const SIDES = ['carbon', 'silico'];
@@ -19,8 +19,10 @@ export async function clearLinks(/** @type {any} */ c, /** @type {any} */ job) {
   for (const l of (await c.ok('GET', `/api/links?job_id=${job.id}`)).items) if (l.state !== 'taken_back') await c.ok('POST', `/api/links/${l.id}/take-back`);
 }
 
-/** Exactly `n` people on the job's shortlist, each shown at the default level; everyone else off. -> {rows, level, hide} */
-export async function freshShortlist(/** @type {any} */ c, /** @type {any} */ job, n = SHORT) {
+/** Exactly `n` people on the job's shortlist, each shown at the default level; everyone else off. -> {rows, level, hide}
+ *  `accept(row)`: optional, skips a row for which it answers false (a leak test wants people whose CV states contact details;
+ *  other steps upload CVs with none). */
+export async function freshShortlist(/** @type {any} */ c, /** @type {any} */ job, n = SHORT, /** @type {((r: any) => Promise<boolean>) | undefined} */ accept = undefined) {
   await clearLinks(c, job);
   const all = (await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`)).items;
 
@@ -31,6 +33,7 @@ export async function freshShortlist(/** @type {any} */ c, /** @type {any} */ jo
   for (const r of all) {
     if (on.length >= n) break;
     if (r.status === 'moved_on') continue;
+    if (accept && !(await accept(r))) continue;
     await c.ok('PUT', `/api/applications/${r.id}/shortlist`, { on: true });
     hide = await c.ok('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, {});
     const view = await c.ok('GET', `/api/jobs/${job.id}/shortlist?level=${level}`);
@@ -80,3 +83,21 @@ export async function until(/** @type {any} */ fn, s = 20) {
 }
 
 export const own = async (/** @type {'carbon' | 'silico'} */ side) => Client.as(LEAD[side]);
+
+/** For freshShortlist: a person whose CV text states an email and a phone, so a leak test has something to look for. */
+export const withContact = async (/** @type {any} */ c) => async (/** @type {any} */ r) => {
+  const t = (await cvText(c, r.card.cv_id)).text;
+  return /@/.test(t) && /\+?\d[\d .()-]{8,16}\d/.test(t);
+};
+
+/** The confirmed job with the most CVs among those holding at least `min` people whose CV states an email and a phone
+ *  (other steps fill big jobs with CVs that state none). */
+export async function jobWithContact(/** @type {any} */ c, min = 8) {
+  const accept = await withContact(c);
+  const jobs = (await c.ok('GET', '/api/jobs?status=confirmed&limit=50')).items.sort((/** @type {any} */ a, /** @type {any} */ b) => b.counts.cvs - a.counts.cvs);
+  for (const j of jobs.filter((/** @type {any} */ x) => x.counts.cvs >= min)) {
+    let n = 0;
+    for (const r of (await c.ok('GET', `/api/jobs/${j.id}/applications?limit=200`)).items) if (r.status !== 'moved_on' && await accept(r) && ++n >= min) return j;
+  }
+  throw new Error(`no confirmed job with ${min} people whose CV states contact details: run scripts/seed-demo.mjs first`);
+}

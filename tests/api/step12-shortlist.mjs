@@ -1,22 +1,53 @@
 // Step 12: add 5 people to the job's shortlist, hide identity with one click. The job shows its shortlist count. The
 // original stays stored. No AI call. One event per CV. A scan finds none of the hidden details left.
-import { test } from './lib.mjs';
-import { SIDES, SHORT, own, jobWithCvs, freshShortlist, eventsOf } from './lib/share.mjs';
+import { test, cvText } from './lib.mjs';
+import { SIDES, SHORT, own, jobWithContact, freshShortlist, withContact, eventsOf } from './lib/share.mjs';
 
 test('step 12 shortlist and hide identity', async (check) => {
   for (const side of SIDES) {
     const c = await own(side);
-    const job = await jobWithCvs(c);
-    const { rows, level } = await freshShortlist(c, job);
-    // contact details: shown to the owning client's recruiter, to nobody else
-    // some CVs state no email or phone: take the first of the five that does
-    let ci = 0;
-    let ql = await c.ok('GET', `/api/cvs/${rows[0].card.cv_id}`);
-    for (; ci < rows.length - 1 && !(ql.person.email && ql.person.phone); ci++) ql = await c.ok('GET', `/api/cvs/${rows[ci + 1].card.cv_id}`);
+    const job = await jobWithContact(c);
+    const { rows, level } = await freshShortlist(c, job, SHORT, await withContact(c));
+    // contact details: shown to the owning client's recruiter for a shortlisted person, to nobody else.
+    // EVERY shortlisted row: the email is there exactly when the CV's own text holds an @ (some CVs state none)
+    let ci = -1;
+    let ql = null;
+    let wrong = 0;
+    for (const [i, r] of rows.entries()) {
+      const q = await c.ok('GET', `/api/cvs/${r.card.cv_id}`);
+      const hasAt = /@/.test((await cvText(c, r.card.cv_id)).text);
+      if ((q.person.email != null) !== hasAt) wrong++;
+      if (ci < 0 && q.person.email && q.person.phone) { ci = i; ql = q; }
+    }
+    check(wrong === 0, `${side}: ${wrong} of ${rows.length} shortlisted rows show contact that does not match their CV text (want 0)`);
+    check(ci >= 0 && ql, `${side}: at least one shortlisted row has both email and phone`);
+    if (ci < 0 || !ql) continue;
     const person = await c.ok('GET', `/api/persons/${rows[ci].card.person_id}`);
     check(/@/.test(ql.person.email || '') && /\d{6,}/.test((ql.person.phone || '').replace(/\D/g, '')), `${side}: the owner's recruiter gets email and phone (${ql.person.email}, ${ql.person.phone})`);
     check(ql.person.id === rows[ci].card.person_id && person.id === ql.person.id, `${side}: the contact belongs to the same person`);
-    const notYet = (await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`)).items.find((/** @type {any} */ x) => !x.shortlisted && !rows.some((/** @type {any} */ r) => r.card.person_id === x.card.person_id));
+    // off the shortlist the contact goes, back on it returns
+    await c.ok('PUT', `/api/applications/${rows[ci].id}/shortlist`, { on: false });
+    const off = await c.ok('GET', `/api/cvs/${rows[ci].card.cv_id}`);
+    check(off.person.email === null && off.person.phone === null, `${side}: taken off the shortlist, the CV shows no email or phone (${off.person.email}, ${off.person.phone})`);
+    await c.ok('PUT', `/api/applications/${rows[ci].id}/shortlist`, { on: true });
+    const on = await c.ok('GET', `/api/cvs/${rows[ci].card.cv_id}`);
+    check(on.person.email === ql.person.email && on.person.phone === ql.person.phone, `${side}: put back, the same email and phone return (${on.person.email}, ${on.person.phone})`);
+    // a CV that is on no shortlist anywhere: not on this job's, and not on another job's either
+    const listed = new Map();
+    const onAnyList = async (/** @type {any} */ cvId) => {
+      for (const o of (await c.ok('GET', `/api/cvs/${cvId}`)).on_jobs) {
+        if (!listed.has(o.job.id)) listed.set(o.job.id, (await c.ok('GET', `/api/jobs/${o.job.id}/applications?limit=200`)).items);
+        if (listed.get(o.job.id).some((/** @type {any} */ x) => x.id === o.application_id && x.shortlisted)) return true;
+      }
+      return false;
+    };
+    let notYet = null;
+    for (const x of (await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`)).items) {
+      if (x.shortlisted || rows.some((/** @type {any} */ r) => r.card.person_id === x.card.person_id)) continue;
+      if (!(await onAnyList(x.card.cv_id))) { notYet = x; break; }
+    }
+    check(notYet, `${side}: found a CV that is on no shortlist anywhere`);
+    if (!notYet) continue;
     const early = await c.ok('GET', `/api/cvs/${notYet.card.cv_id}`);
     check(early.person.email === null && early.person.phone === null, `${side}: before it is on a shortlist the CV shows no email or phone (${early.person.email}, ${early.person.phone})`);
     const other = await own(SIDES.find((x) => x !== side) || side);
