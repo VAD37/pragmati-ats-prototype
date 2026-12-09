@@ -1,6 +1,6 @@
 # Now
 
-Updated: 9 Dec 2026, evening, after #15 and #16. Written by the orchestrator at round end (GATES W3).
+Updated: 9 Dec 2026, end of day. Written by the orchestrator at round end (GATES W3).
 
 ## Live
 - URL: https://pragmati-demo.vad37.com. Code commit: `curl -s https://pragmati-demo.vad37.com/deploy-version` (`9572a38` since 19:01 on 9 Dec). Real AI (`claude-haiku-5-5`) since 15:12 on 9 Dec; spend $0.29 of the $10 budget (`/api/cost`).
@@ -18,12 +18,12 @@ Later on 9 Dec: #13 last rows (no "partly", progress reach in the gate tool, Vie
 - #16: "Celadon desk" is the default look. The owner approved it and asked for it on live; the other themes are enough, no new ones. Adds the vendored Impeccable skill (`.claude/skills/impeccable/`, guide text only), `PRODUCT.md`, `DESIGN.md`. Independent review: merge, no must-fix.
 - #15: writer agent (`.claude/agents/writer.md`), `.agents/ux/voice.md` (V1 to V16), vendored Humanizer skill (`.claude/skills/humanizer/`, guide text only), screen words rewritten in English and Vietnamese. Two review rounds; six false or misleading lines fixed before merge (sent view privacy line per link; message box; upload "keep this page open" while sending; "Nothing is waiting" on shortlists; a to-do row's recovery step; the "leave" line shown once).
 - Live read-only check on `9572a38`: English 26 PASS, 0 FAIL; Vietnamese 16 PASS, 0 FAIL; 35 rows unreached in each (they would write to live).
-- In progress, off live, no PR until the owner says: branch `overhaul` (every screen rebuilt by a design lead and three screen owners: results, intake, sharing; worlds Celadon default plus Ink, Ochre, Seal; review server planned on http://127.0.0.1:18880). Branch `ptr`: the cause of "moved under pointer".
+- Off live, no PR until the owner says: the screen rework. Branch `overhaul` (`b311eaa`, server http://127.0.0.1:18880) is the design lead's merge of three screen owners (results, intake, sharing; worlds Celadon default plus Ink, Ochre, Seal). Branch `overhaul-main` (`f1b6c86`, server http://127.0.0.1:18885) is main plus the rework plus an independent review's 7 must-fix and 13 smaller items: this is the one to review and merge. On it: tsc, build and selftest pass; `screen-check` en 62 PASS, vi 38 PASS, 0 FAIL; the walks exited 1 once on check 4 (a different step each run); the story tests do not pass (most still target the old screens).
 
 ## Next round starts here
-1. PR from branch `ptr`: what moves under the pointer in about one walk run in six (seen on demo-3, demo-4, demo-6), a walk record that names the moved element, the 401 console error, U3 as one command. Review, merge.
-2. Owner review of branch `overhaul` (see above); it goes no further until the owner says.
-3. BACKLOG items 1 to 13. Stacks still up on the Mac: `real-ai` 18770, `impeccable` 18870, `ptr` 18890.
+1. PR #18 (branch `ptr`, `118aee6`, synced with main; CI was still running at day end): the walk record names the element that moved, layout holds for late-arriving blocks are re-applied on the Celadon screens, the 401 console error is explained, U3 is one command. To do: Opus review (it changes the gate tool), rerun the ten-walk series on the synced branch, merge; then bring it into `overhaul-main` and use the record on its check-4 failure.
+2. Owner review of `overhaul-main` on 18885; it goes no further until the owner says. Then: gates again after a reset, a second review of its fix commit (it edits `.agents/ux/design.md`, RULES line 13 and `designer.md`, which need their own reviewer), PR, merge, live check. The story tests need a rework for the new screens (BACKLOG 9).
+3. BACKLOG items 1 to 13 and 35 to 42. Stacks still up on the Mac: `real-ai` 18770, `impeccable` 18870, `overhaul` 18880, `overhaul-main` 18885. Worktrees `ov-results`, `ov-intake`, `ov-sharing` are merged into `overhaul` and can be closed.
 4. Course repo drafts for Session 8: `/Users/vad/projects/641labs/assignments/06-week4-validate-and-pitch/{change-log.md,numbers-card.md,pitch-tradeoff.md}`.
 
 ## Overrides log (date, what, why)
