@@ -38,6 +38,7 @@ Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - S6 One model: `grep -c '^MODEL = "claude-haiku-5-5"' app/ai/calls.py` = 1 and no `environ` read of the model; spend in `evals/ledger.jsonl` under $10. Run: checker.
 - S7 The AI gives no overall score: the reply schemas between `READ_SCHEMA` and `def schema_for` in `app/ai/calls.py` hold no `"score|overall|rating|fit|band":` key. Run: checker.
 - S8 Real AI where promised: signed in, `/api/ai/calls?limit=1` `.ai.mode` = `real` on live and on the demo stack (`/api/health` has no mode; `node scripts/demo-reset.mjs <url> --expect-real` checks it); spend: `/api/cost` `spent_usd` of live plus the demo stack under 8 (`AI_BUDGET_WARN_USD`). Run: checker.
+- S9 Guardrail evidence: `.venv/bin/python -m scripts.guard_eval` runs `fixtures/cvs/adversarial/` (11 cases) through mask, last scan, budget hold, schema check on the mock AI, $0. Target exit 0: 0 leaked fields, every injection line held. Open findings (PR guard-eval) keep it at exit 1 until each has its own fix. Run: checker.
 
 ## SCOPE
 - SC1 One general core: health row `core.client-names 0` and `grep -rniE "carbon|silico" app --include=*.py | grep -v "app/modules"` returns no logic (seed data excluded). Pilot-word ceilings only go down. Run: checker.
