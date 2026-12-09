@@ -11,7 +11,7 @@ Owner: `designer` agent. Applied in `web/src/styles.css` (tokens at the top). Ow
 - Accent: `--brand` per client (Silico blue, Carbon green, Northwind brown). Used for: the primary button, links, focus ring, the current step, a selected row's 3 px edge. Nowhere else. Selected chips and tabs use line-soft, not accent tint.
 - Bands (label always shown, colour never alone): strong `#047857` fill + white; good `#e3f4ed`/`#04694a`; partial `#fcefdc`/`#9a4f05`; low `#e9edf1`/`#475569`. Danger: `#b01c1c` text and fill, `#fdecec` soft.
 - Type: Inter body, Be Vietnam Pro headings; no other font. Sizes 14 / 16 / 18 / 24 / 32 only (32 = numbers and sign-in title). Weights 400 body, 500 labels and buttons, 600 headings, primary button and numbers. Line height 1.5 body, 1.35 h2, 1.25 h1. Nothing under 14 px (U7).
-- Spacing: 4, 8, 12, 16, 24, 32. Page padding 16 top, 32 sides. Panel padding 16; dialog 24.
+- Spacing: 4, 8, 12, 16, 24, 32. Page padding 16 top, 24 sides (the jobs table needs the width at 1366). Panel padding 16; dialog 24.
 - Radius: 6 chips and bands, 8 buttons, inputs, notices; 12 panels, tables, dialogs, cards.
 - Border or shadow, never both on a resting thing: resting surfaces get 1 px line; floating ones (dialog, menu, toast, bell list, CV panel) get a shadow and no border.
 - Focus: 2 px solid accent, offset 2 (inputs offset -1). Never removed.
@@ -20,7 +20,7 @@ Owner: `designer` agent. Applied in `web/src/styles.css` (tokens at the top). Ow
 - Button: height 40 (small 32), padding 0 16, radius 8, weight 500. Primary = accent fill, white, weight 600, at most one per screen (U4). Outline = white, 1 px line-strong. Quiet = `.ghost` / `.linkbtn`, no border. Icon 16 px before the label, 6 px gap. No movement on press or hover; colour change only.
 - Input: height 40, 1 px line-strong, radius 8, placeholder ink-3.
 - Panel/card: surface, 1 px line, radius 12, no shadow. A list inside a panel separates rows with line-soft, not with boxes.
-- Table row: padding 12 16; header weight 500 ink-2 on surface, no fill; hover row = hover colour.
+- Table row: padding 12 (header 10 12); header weight 500 ink-2 on surface, no fill; hover row = hover colour.
 - Chip and band: height 24, padding 0 8, radius 6, weight 600 for bands, 500 for chips; soft fill, no rim.
 - Steps: plain text with a 22 px numbered dot; current step ink 600 with accent dot; done = green tick. No pill boxes.
 - Toast: dark (`#17212b`), white 14 px weight 500, radius 8, shadow, top-left of the page. Dialog: radius 12, shadow, header 24 padding.
