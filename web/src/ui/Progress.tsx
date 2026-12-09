@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Run } from '../api/types';
-import { t } from '../i18n';
+import { t, tn } from '../i18n';
 import { Num } from './motion';
 import './progress.css';
 
@@ -15,8 +15,19 @@ export function readingCounts(run: Run) {
 }
 
 /** "12 of 40 ready to review · 28 still reading · 2 could not be read", with one bar. `problems` makes "see which" a link or a button. */
-export function ReadingLine({ run, problems }: { run: Run; problems?: { to?: string; onClick?: () => void } }) {
+export function ReadingLine({ run, problems, expect }: { run: Run; problems?: { to?: string; onClick?: () => void }; expect?: number }) {
   const { total, ready, failed, still } = readingCounts(run);
+  // The server counts files only once reading has begun: until then total is 0. Never show "0 of 0".
+  if (run.status === 'running' && total === 0) {
+    return (
+      <div className="readline" role="status">
+        <p className="readline-text">{expect ? tn('up.reading', expect) : t('read.starting')}</p>
+        <div className="readbar" aria-hidden="true">
+          <span className="ok" style={{ width: '0%' }} />
+        </div>
+      </div>
+    );
+  }
   const pct = total ? (ready / total) * 100 : 0;
   const bad = total ? (failed / total) * 100 : 0;
   return (

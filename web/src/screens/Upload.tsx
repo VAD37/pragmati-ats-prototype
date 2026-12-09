@@ -28,6 +28,7 @@ export function Upload() {
   const [sent, setSent] = useState<Sent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [readingN, setReadingN] = useState(0);
   const [toClose, setToClose] = useState<Run | null>(null);
   const nav = useNavigate();
   const input = useRef<HTMLInputElement>(null);
@@ -61,6 +62,7 @@ export function Upload() {
         return;
       }
       setFiles([]);
+      setReadingN(0);
       toast(bad.length ? t('up.toastSome', { ok, bad: bad.length, list: bad.map((b) => `${b.name} (${b.msg})`).join('; ') }) : tn('up.toast', ok));
       nav(`/jobs/${j.id}`);
     } catch (e) {
@@ -81,6 +83,9 @@ export function Upload() {
     if (!files.length || tooBig.length) return;
     setBusy(true);
     setError(null);
+    // Show the status at once; the server's numbers replace it when the files are in.
+    setReadingN(files.length);
+    toast(tn('up.toast', files.length));
     let list: Sent[] = [];
     try {
       const r = await api.startRun({ job_id: j.id, kind: 'upload' });
@@ -172,6 +177,11 @@ export function Upload() {
                 </li>
               ))}
             </ul>
+          )}
+          {busy && readingN > 0 && !error && (
+            <p className="readline-text" role="status">
+              {tn('up.reading', readingN)} {t('up.readingNext')}
+            </p>
           )}
           {error && (
             <div className="notice bad" role="alert">

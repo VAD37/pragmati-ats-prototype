@@ -69,6 +69,7 @@ export const en = {
   'decision.reject': 'Rejected',
   'run.stages': 'Stages',
   'read.ofReady': 'of {n} ready to review',
+  'read.starting': 'Starting to read…',
   'read.still': '{n} still reading',
   'read.failed': '{n} could not be read',
   'read.seeWhich': 'See which',
