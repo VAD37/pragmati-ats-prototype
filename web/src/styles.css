@@ -479,6 +479,8 @@ ul.plain li { margin: 3px 0; }
 .todo li > a { display: flex; align-items: center; gap: 12px; padding: 10px 20px; color: var(--ink); min-height: 56px; }
 .todo li > a:hover { background: var(--hover); text-decoration: none; }
 .todo .btn { pointer-events: none; }
+.need-ico { width: 32px; height: 32px; border-radius: 50%; background: var(--side-bg); color: var(--rail-ink-2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.todo li > a:hover .need-ico { color: var(--act); }
 .fitbar { display: flex; gap: 2px; height: 10px; }
 .fitbar i { display: block; height: 100%; }
 .fitbar i:first-child { border-radius: 4px 0 0 4px; }
@@ -819,6 +821,7 @@ table.links .block { display: block; }
 .sl-sub { font-size: var(--fs-s); color: var(--ink-2); font-weight: 600; margin: 12px 0 6px; font-family: var(--font); }
 .sl-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .sl-p { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.sl-sent { list-style: none; margin: 0; padding: 0; }
 .sl-sent li { margin: 4px 0; }
 
 /* A CV opens as a preview over the list (DONE 90): fixed to the right edge, the list stays under it and usable on its left. */

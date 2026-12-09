@@ -9,7 +9,7 @@ import { unitsLine } from '../ui/brand';
 import { Num as Count } from '../ui/motion';
 import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
-import { Icon } from '../ui/Icon';
+import { Icon, type IconName } from '../ui/Icon';
 
 export function Home() {
   const me = useMe();
@@ -90,11 +90,14 @@ function Num({ label, n, to, later }: { label: string; n: number | null; to?: st
   );
 }
 
-type Todo = { what: string; sub: string; act: string; to: string; dupOf?: string };
+type Todo = { what: string; sub: string; act: string; to: string; dupOf?: string; ico?: IconName };
 function todoLine(x: Todo, i: number) {
   return (
     <li key={i} className="need">
       <Link to={x.to}>
+        <span className="need-ico" aria-hidden="true">
+          <Icon name={x.ico || 'briefcase'} />
+        </span>
         <span className="grow">
           <b className="clip" style={{ display: 'block' }}>
             {x.what}
@@ -113,7 +116,7 @@ function needs(jobs: Job[], runs: Run[]): Todo[] {
   for (const j of jobs) {
     if (j.status !== 'draft') continue;
     const s = jobState(j);
-    if (s.tone === 'todo') out.push({ what: j.title, sub: t('home.todo.drafted'), act: t('home.todo.check'), to: `/jobs/${j.id}`, dupOf: j.title });
+    if (s.tone === 'todo') out.push({ what: j.title, sub: t('home.todo.drafted'), act: t('home.todo.check'), to: `/jobs/${j.id}`, dupOf: j.title, ico: 'criteria' });
     if (s.tone === 'bad') out.push({ what: j.title, sub: t('home.todo.failed'), act: t('home.todo.write'), to: `/jobs/${j.id}` });
   }
   for (const r of runs) {
@@ -122,7 +125,7 @@ function needs(jobs: Job[], runs: Run[]): Todo[] {
     if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
   }
   for (const j of jobs) {
-    if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: tn('home.todo.strong', j.counts.by_band.strong, { cvs: tn('home.cvsN', j.counts.cvs) }), act: t('home.todo.review'), to: `/jobs/${j.id}` });
+    if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: tn('home.todo.strong', j.counts.by_band.strong, { cvs: tn('home.cvsN', j.counts.cvs) }), act: t('home.todo.review'), to: `/jobs/${j.id}`, ico: 'star' });
   }
   return out.slice(0, 6);
 }
