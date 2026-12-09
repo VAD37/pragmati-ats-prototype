@@ -8,6 +8,20 @@ test('step 12 shortlist and hide identity', async (check) => {
     const c = await own(side);
     const job = await jobWithCvs(c);
     const { rows, level } = await freshShortlist(c, job);
+    // contact details: shown to the owning client's recruiter, to nobody else
+    // some CVs state no email or phone: take the first of the five that does
+    let ci = 0;
+    let ql = await c.ok('GET', `/api/cvs/${rows[0].card.cv_id}`);
+    for (; ci < rows.length - 1 && !(ql.person.email && ql.person.phone); ci++) ql = await c.ok('GET', `/api/cvs/${rows[ci + 1].card.cv_id}`);
+    const person = await c.ok('GET', `/api/persons/${rows[ci].card.person_id}`);
+    check(/@/.test(ql.person.email || '') && /\d{6,}/.test((ql.person.phone || '').replace(/\D/g, '')), `${side}: the owner's recruiter gets email and phone (${ql.person.email}, ${ql.person.phone})`);
+    check(ql.person.id === rows[ci].card.person_id && person.id === ql.person.id, `${side}: the contact belongs to the same person`);
+    const notYet = (await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`)).items.find((/** @type {any} */ x) => !x.shortlisted && !rows.some((/** @type {any} */ r) => r.card.person_id === x.card.person_id));
+    const early = await c.ok('GET', `/api/cvs/${notYet.card.cv_id}`);
+    check(early.person.email === null && early.person.phone === null, `${side}: before it is on a shortlist the CV shows no email or phone (${early.person.email}, ${early.person.phone})`);
+    const other = await own(SIDES.find((x) => x !== side) || side);
+    const peek = await other.call('GET', `/api/cvs/${rows[ci].card.cv_id}`);
+    check(peek.status === 404 && !JSON.stringify(peek.body).includes(ql.person.email), `${side}: another client's recruiter gets no contact details (${peek.status})`);
     const j = await c.ok('GET', `/api/jobs/${job.id}`);
     check(j.counts.shortlisted === SHORT, `${side}: the job shows ${j.counts.shortlisted} on its shortlist (want ${SHORT})`);
     const offered = (await c.ok('GET', '/api/session')).client.link_levels;

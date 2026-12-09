@@ -129,6 +129,8 @@ export interface ShortlistRow {
   people: { application_id: string; name: string; title: string | null; years?: number | null; answer: 'yes' | 'hold' | 'no' | null; by_link: Record<string, 'yes' | 'hold' | 'no' | null> }[];
   sent_to: LinkRow[];
   unanswered: number;
+  /** When the newest person was put on the shortlist. */
+  at: string | null;
 }
 export interface Mail {
   id: string;
@@ -146,6 +148,7 @@ export interface GuestClient {
 }
 export interface GuestCard {
   token: string;
+  /** The person's name when the link's level shows it (masked), else ''. */
   label: string;
   title: string | null;
   years: number | null;
@@ -315,7 +318,7 @@ const shortlistRow = (v: unknown): ShortlistRow => {
     return { application_id: str(x.application_id) || str(x.id) || '', name: str(x.name) || str(c.name) || '', title: str(x.title) ?? str(c.title), years: numOrNull(x.years) ?? numOrNull(c.years), answer: value(x.answer) ?? value(x.value) ?? given ?? null, by_link };
   });
   const sent = arr(b.sent_to ?? b.links).map(linkRow);
-  return { job: { id: str(job.id) || str(b.job_id) || '', title: str(job.title) || str(b.job_title) || '' }, people, sent_to: sent, unanswered: b.unanswered != null ? num(b.unanswered) : b.waiting != null ? num(b.waiting) : people.filter((p) => !p.answer).length };
+  return { job: { id: str(job.id) || str(b.job_id) || '', title: str(job.title) || str(b.job_title) || '' }, people, sent_to: sent, unanswered: b.unanswered != null ? num(b.unanswered) : b.waiting != null ? num(b.waiting) : people.filter((p) => !p.answer).length, at: str(b.at) };
 };
 const need = (v: unknown): Need => {
   const b = bag(v);

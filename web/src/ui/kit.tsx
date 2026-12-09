@@ -322,8 +322,13 @@ export function Dialog({ title, children, onClose, footer, modal }: { title: str
       }
     };
     window.addEventListener('keydown', key, true);
+    // The page behind a dialog is not reachable or counted: inert on every other child of <body> (restored on close).
+    const scrim = box?.closest('.scrim');
+    const behind = [...document.body.children].filter((x): x is HTMLElement => x instanceof HTMLElement && x !== scrim && !x.hasAttribute('inert') && !x.classList.contains('toasts'));
+    behind.forEach((x) => x.setAttribute('inert', ''));
     return () => {
       window.removeEventListener('keydown', key, true);
+      behind.forEach((x) => x.removeAttribute('inert'));
       if (prev && document.contains(prev)) prev.focus();
     };
   }, []);

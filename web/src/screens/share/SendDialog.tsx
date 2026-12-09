@@ -26,7 +26,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Result[] | null>(null);
-  const [days, setDays] = useState(3);
+  const [days, setDays] = useState(() => Math.min(7, me.client.link_limits?.days_max ?? 7)); // send.md: the link works 7 days unless the sender picks another
   const [held, setHeld] = useState<HeldPerson[]>([]);
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import type { Card } from '../api/types';
 import { t, tn } from '../i18n';
 
 // DONE 74: two people with the same name are told apart wherever a person is listed: a second line with what differs,
-// from fields the list already has, and always a short reference from the CV id.
+// from fields the list already has (title, employer, years, town, source, arrival), never an internal code.
 type Extra = { sources?: string[] };
 // Optional card fields the server may add (last employer, place, arrival date); read when present.
 type MaybeCard = Card & { employer?: string | null; place?: string | null; arrived_at?: string | null; source?: string | null };
@@ -37,7 +37,6 @@ export function tellApart(items: { card: MaybeCard; extra?: Extra }[]): Map<stri
       const parts = differs.map((f) => x[f]).filter(Boolean);
       // Nothing listed differs: the CV's own short line is the next best clue.
       if (!parts.length && x.line) parts.push(x.line.length > 70 ? `${x.line.slice(0, 70)}…` : x.line);
-      parts.push(t('cv.ref', { ref: ref(x.id) }));
       out.set(x.id, t('cv.sameName', { n: g.length - 1, what: parts.join(' · ') }));
     }
   }

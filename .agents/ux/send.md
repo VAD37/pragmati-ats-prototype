@@ -26,7 +26,7 @@ Files: `web/src/screens/share/SendDialog.tsx`, `share/ShareBar.tsx`, `share/Shor
 - If a CV could not be fully cleaned: "1 person held back: their details could not all be removed. Check them." (exists as `sh.held`).
 
 ## States
-- Loading reviewers: "Finding who checks this" (exists). No route: "No one is named to review for this pod. Pick someone below." Error: "Not sent to Olivia: <reason>. Try again." Empty shortlist: the bar button is disabled, dialog never opens.
+- Loading reviewers: "Finding who checks this" (exists). No route: "No one is named to review for this pod. Pick someone below." Error: "Not sent to Olivia: <reason>. Try again." Empty shortlist: the bar button is disabled, dialog never opens. Sent and unchanged: the bar reads "Sent to Olivia · 0 of 3 answered" with a plain "Send again" (no primary on the bar; nothing is owed). Someone added after sending: the primary returns, "Send updated shortlist (n)". "Hide identity", "Before and after" and "Links for this job" sit behind one "More" on the bar, each with a one-line hint.
 
 ## Words
 - Use: "send", "client", "no names or contact details", "link", "password", "works until". Banned: "identity hidden", "redaction", "mask level" (as a first-level word), "token", "review route".

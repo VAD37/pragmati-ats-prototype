@@ -3,29 +3,30 @@ import { onForget } from '../../api/signout';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
-import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LABEL, day } from '../../ui/kit';
-import { likelyLine, summary } from './Screened';
+import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
+import { summary } from './Screened';
 import { CvReader } from './CvReader';
-import { ref } from '../../ui/sameName';
+import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
 onForget(() => cache.clear());
-export function useQuickLook(cvId: string) {
-  const [data, setData] = useState<QuickLook | null>(cache.get(cvId) || null);
+// Contact only comes back for a shortlisted person, so that read is never kept: it is read again on each open and after "Add".
+export function useQuickLook(cvId: string, shortlisted = false) {
+  const [data, setData] = useState<QuickLook | null>((!shortlisted && cache.get(cvId)) || null);
   const [error, setError] = useState<HttpError | null>(null);
   const [n, setN] = useState(0);
   useEffect(() => {
     let live = true;
     setError(null);
-    const hit = cache.get(cvId);
+    const hit = shortlisted ? undefined : cache.get(cvId);
     setData(hit || null);
     if (hit) return;
     api.cv(cvId).then(
       (d) => {
-        cache.set(cvId, d);
+        if (!shortlisted) cache.set(cvId, d);
         if (live) setData(d);
       },
       (e) => live && setError(e),
@@ -33,12 +34,12 @@ export function useQuickLook(cvId: string) {
     return () => {
       live = false;
     };
-  }, [cvId, n]);
+  }, [cvId, shortlisted, n]);
   return { data, error, reload: () => (cache.clear(), setN((x) => x + 1)) };
 }
 
-export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; onMenu: (x: number, y: number) => void; onClose: () => void; onShortlist?: () => void }) {
-  const ql = useQuickLook(row.card.cv_id);
+export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShortlist, onSend }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; apart?: string; onMenu: (x: number, y: number) => void; onClose: () => void; onShortlist?: () => void; onSend?: () => void }) {
+  const ql = useQuickLook(row.card.cv_id, row.shortlisted);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   const s = summary(row, crit);
   // The quoted lines, marked in the CV text.
@@ -58,9 +59,8 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
           <p className="muted clip">
             {row.card.title}
             {row.card.years != null ? `, ${tn('cv.years', row.card.years)}` : ''}
-            {' · '}
-            {t('cv.ref', { ref: ref(row.card.cv_id) })}
           </p>
+          {apart && <p className="hint">{apart}</p>}
         </div>
         {onShortlist && (
           <button className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
@@ -95,6 +95,7 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
         </div>
       ) : (
       <div className="ql-body">
+        {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} onSend={onSend} />}
         <div className="row wrap" style={{ gap: 6 }}>
           {row.person_band && row.person_band !== row.band ? (
             <>
@@ -141,6 +142,75 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
   );
 }
 
+function CopyBtn({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      className="btn small"
+      aria-label={label}
+      onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
+    >
+      {done ? t('ct.copied') : t('ct.copy')}
+    </button>
+  );
+}
+
+// After "Add to shortlist": how to reach the person, on the same screen (signed-in recruiters only; the guest view never has it).
+function ContactPanel({ q, name, jobTitle, onSend }: { q: QuickLook | null; name: string; jobTitle: string; onSend?: () => void }) {
+  const email = q?.person.email || '';
+  const phone = q?.person.phone || '';
+  // The one primary of the panel once the person is on the list: email, else phone, else sending the shortlist.
+  const mainOn = email ? 'email' : phone ? 'phone' : 'send';
+  return (
+    <div className="panel contact" role="region" aria-label={t('ct.title')} style={{ marginBottom: 10 }}>
+      <h3 className="ql-sub" style={{ marginTop: 0 }}>{t('ct.title')}</h3>
+      {!q ? (
+        <Loading rows={2} />
+      ) : !email && !phone ? (
+        <p className="hint">{t('ct.none')}</p>
+      ) : (
+        <dl className="kv">
+          {!email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="hint">{t('ct.noEmail')}</dd>
+            </>
+          )}
+          {email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a className="btn small primary" href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: givenName(name) })}</a>
+                <span className="hint">{email}</span>
+                <CopyBtn text={email} label={t('ct.copyEmail')} />
+              </dd>
+            </>
+          )}
+          {phone && (
+            <>
+              <dt>{t('ct.phone')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a className={`btn small${mainOn === 'phone' ? ' primary' : ''}`} href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
+                <CopyBtn text={phone} label={t('ct.copyPhone')} />
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
+      {q && (
+        <p className="hint">
+          {(email || phone) && `${t('ct.next', { name: givenName(name) })} `}
+          {onSend && (
+            <button className={mainOn === 'send' ? 'btn small primary' : 'linkbtn'} onClick={onSend}>
+              {t('ct.send')}
+            </button>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number] }) {
   const [open, setOpen] = useState(false);
   return (
@@ -151,14 +221,15 @@ function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number
           <span>{c?.text}</span>
           <span className="hint nowrap">{c?.must ? t('ql.must') : t('ql.nice')}</span>
         </div>
-        {r.result === 'likely' && <div className="ev-none part">{likelyLine(c?.text || '', r.likely)}</div>}
-        {r.quote ? (
+        {r.years && <div className="ev-years"><b>{r.years.cv != null ? t('scr.why.years', { need: r.years.need, cv: r.years.cv }) : t('ql.needYears', { need: r.years.need })}</b></div>}
+        {r.result === 'likely' && <div className="ev-none part">{r.likely ? t('ql.likely', { c: c?.text || '', via: r.likely.name, n: r.likely.years }) : `${c?.text || ''}: ${t('result.likely')}`}</div>}
+        {r.quote && !(r.years && r.years.cv == null) ? (
           <button className={`ev-q${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} title={open ? t('ql.less') : t('ql.whole')}>
             <span className={open ? '' : 'clip'}>“{r.quote.text}”</span>
             <span className="pg">{t('ql.pg', { n: r.quote.page })}</span>
           </button>
         ) : (
-          <div className="ev-none">{r.result === 'not_checked' ? t('ql.notAsked') : t('ql.inCv', { r: RESULT_LABEL[r.result] })}</div>
+          <div className="ev-none">{r.years ? t('ql.noLine') : r.result === 'not_checked' ? t('ql.notAsked') : t('ql.inCv', { r: t(`ql.res.${r.result}`) })}</div>
         )}
       </div>
     </li>

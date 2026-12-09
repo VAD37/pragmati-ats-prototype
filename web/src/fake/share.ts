@@ -67,7 +67,7 @@ const syncCount = (D: any, jobId: string) => {
   const j = D.jobs.find((x: any) => x.id === jobId);
   if (j) j.counts.shortlisted = shortlisted(D, jobId).length;
 };
-const KINDS: Record<string, string[]> = { anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'employer'], masked: ['id_number', 'phone', 'pay'] };
+const KINDS: Record<string, string[]> = { anonymous: ['name', 'email', 'phone', 'id_number', 'link', 'employer'], masked: ['email', 'phone', 'id_number', 'link', 'pay'] };
 const kindsFor = (level: string) => KINDS[level] || KINDS.anonymous;
 const perPerson = (appId: string, level: string) => Object.fromEntries(kindsFor(level).map((k, i) => [k, 1 + ((hash(appId + k) >> i) % 3)]));
 
