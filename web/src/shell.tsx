@@ -40,12 +40,12 @@ export function Shell() {
   ];
   const more: { to: string; icon: IconName; label: string; n?: number }[] = [
     { to: '/links', icon: 'link', label: t('nav.links') },
-    { to: '/runs', icon: 'refresh', label: t('nav.runs'), n: runningCount },
-    { to: '/activity', icon: 'note', label: t('nav.activity') },
-    { to: '/cost', icon: 'tag', label: t('nav.cost') },
+    { to: '/runs', icon: 'clock', label: t('nav.runs'), n: runningCount },
+    { to: '/activity', icon: 'activity', label: t('nav.activity') },
+    { to: '/cost', icon: 'coins', label: t('nav.cost') },
     { to: '/ai-check', icon: 'check', label: t('nav.aiCheck') },
-    { to: '/ops', icon: 'eye', label: t('nav.ops') },
-    { to: '/modules', icon: 'files', label: t('nav.modules') },
+    { to: '/ops', icon: 'chart', label: t('nav.ops') },
+    { to: '/modules', icon: 'grid', label: t('nav.modules') },
   ];
   return (
     <div className="shell branded" style={brandVars(me.client)}>
