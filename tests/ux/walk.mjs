@@ -42,7 +42,8 @@ async function act(page, a, ctx) {
   } else if (a.upload) {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), T('upload').click()]);
     await chooser.setFiles(a.files.map((f) => path.resolve(ctx.pathDir, f)));
-    ctx.extraClicks++; // picking the files in the system dialog
+    // picking the files in the system dialog; a <label> click already shows as two clicks in the probe (label, then its input)
+    if (await T('upload').evaluate((/** @type {Element} */ el) => el.tagName !== 'LABEL')) ctx.extraClicks++;
   } else if (a.press) { await page.keyboard.press(a.press); }
   else if (a.wait) { await T('wait').waitFor({ state: a.gone ? 'hidden' : 'visible', timeout: a.timeout ?? 15000 }); }
   else if (a.expect) {
@@ -113,7 +114,7 @@ export async function walk(p, opts) {
   const base = opts.base ?? process.env.UX_BASE ?? p.base;
   if (!base) throw new Error('no address: pass --base, set UX_BASE, or put base in the path file');
 
-  const browser = await chromium.launch({ headless: !opts.headed });
+  const browser = await chromium.launch({ headless: !opts.headed }).catch(() => chromium.launch({ headless: !opts.headed, channel: 'chrome' })); // system Chrome when the bundled Chromium is missing
   const context = await browser.newContext({
     viewport: VIEWPORT, deviceScaleFactor: 1, locale: p.locale ?? 'en-US',
     ...(opts.video ? { recordVideo: { dir: out, size: VIEWPORT } } : {}),

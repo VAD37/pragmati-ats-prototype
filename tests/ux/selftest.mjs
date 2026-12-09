@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walk } from './walk.mjs';
+import { measure, assertNotError, report, isLocal } from './screen-check.mjs';
+import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const server = http.createServer((req, res) => {
@@ -42,6 +44,53 @@ try {
   expect('clean page: 2 clicks, no dead clicks', c.clicks === 2 && c.deadClicks === 0, `${c.clicks} clicks, ${c.deadClicks} dead`);
   for (const n of [1, 2, 3, 4, 6, 7, 8]) expect(`clean page: check ${n} passes`, c.checks[n].pass === true, c.checks[n].why);
   expect('clean page: end screenshot and visible controls', fs.existsSync(path.join(out, 'clean--end.png')) && c.visibleNow.length > 0, c.visibleNow.join(' | '));
+
+  // screen-check on the two screen fixtures
+  const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'screens.json'), 'utf8'));
+  const sc = { id: 'fixture', contract: '', persona: '', route: '', clickBudget: 1, primary: 'Upload 3 files', cvPreview: true, tier1: [{ label: 'Heading', locator: { css: 'h1' } }, { label: 'Upload button', locator: { role: 'button', name: '^Upload 3' } }], neverShown: ['\\brun\\b'] };
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  const page = await (await browser.newContext({ viewport: spec.viewport })).newPage();
+  const rowsFor = async (/** @type {string} */ f) => { await page.goto(`${base}/${f}`); const rows = await measure(spec, sc, page, path.join(out, f + '.png'), { lang: 'en' }); return Object.fromEntries(rows.map((r) => [r.gate, r])); };
+  const bad = await rowsFor('screen-bad.html');
+  expect('screen-check bad page: U4 FAIL with 2 primaries', bad.U4?.pass === false && /^2 primary/.test(bad.U4.text), bad.U4?.text);
+  expect('screen-check bad page: U6 FAIL on the word run', bad.U6?.pass === false && /run/i.test(bad.U6.text), bad.U6?.text);
+  expect('screen-check bad page: U7 FAIL on 11px text', bad.U7?.pass === false && /font 11px/.test(bad.U7.text), bad.U7?.text);
+  expect('screen-check bad page: U10 FAIL on the download link', bad.U10?.pass === false, bad.U10?.text);
+  expect('screen-check bad page: U1 PASS', bad.U1?.pass === true, bad.U1?.text);
+  const good = await rowsFor('screen-clean.html');
+  for (const g of ['U1', 'U4', 'U6', 'U7', 'U10']) expect(`screen-check clean page: ${g} PASS`, good[g]?.pass === true, good[g]?.text);
+  expect('screen-check clean page: disabled and inert primaries are not counted', /^1 primary/.test(good.U4?.text ?? ''), good.U4?.text);
+  const spec2 = { ...sc, id: 'layout', cvPreview: false, primaryName: '^Upload', tier1: [{ label: 'Heading', locator: { css: 'h1' } }, { label: 'Far item', locator: { text: 'Far tier-one' } }, { label: 'Not there', locator: { text: 'Never there' } }] };
+  await page.goto(`${base}/screen-layout-bad.html`);
+  const lay = Object.fromEntries((await measure(spec, spec2, page, path.join(out, 'layout.png'), { lang: 'en' })).map((r) => [r.gate, r]));
+  expect('layout bad page: U1 FAIL, below the fold and missing', lay.U1?.pass === false && /below the fold: Far item/.test(lay.U1.text) && /missing: Not there/.test(lay.U1.text), lay.U1?.text);
+  expect('layout bad page: U4 FAIL, 2 primaries styled only by --act-fill, one wrong name', lay.U4?.pass === false && /^2 primary/.test(lay.U4.text) && /Other thing/.test(lay.U4.text), lay.U4?.text);
+  expect('layout bad page: U7 FAIL on scrollWidth and contrast at 16 px', lay.U7?.pass === false && /scrollWidth 2016/.test(lay.U7.text) && /contrast 2\./.test(lay.U7.text), lay.U7?.text);
+  const noTab = Object.fromEntries((await measure(spec, { ...spec2, cvPreview: true }, page, path.join(out, 'notab.png'), { lang: 'en' })).map((r) => [r.gate, r]));
+  expect('no CV tab: U10 FAIL, not a silent pass', noTab.U10?.pass === false && /no "Read the CV" tab/.test(noTab.U10.text), noTab.U10?.text);
+  await page.goto(`${base}/screen-leak.html`);
+  const leak = Object.fromEntries((await measure(spec, { ...sc, id: 'guest', cvPreview: false, noLeak: true }, page, path.join(out, 'leak.png'), { lang: 'en' })).map((r) => [r.gate, r]));
+  expect('leak page: S-leak FAIL on @ and a phone number', leak['S-leak']?.pass === false && /@/.test(leak['S-leak'].text) && /phone/.test(leak['S-leak'].text), leak['S-leak']?.text);
+  await page.goto(`${base}/screen-error.html`);
+  let threw = '';
+  try { await assertNotError(page); } catch (e) { threw = String(/** @type {Error} */ (e).message); }
+  expect('error page: a reach step throws, the page is never measured', /did not work/.test(threw), threw);
+  const logged = console.log; console.log = () => {};
+  const code = report([{ id: 'guest', status: 'unreached', error: 'x', rows: [] }]);
+  console.log = logged;
+  expect('an unreached screen makes the exit code 2', code === 2, code);
+  expect('a non-local base is not local', isLocal('http://localhost:18730') && isLocal('http://127.0.0.1:1') && !isLocal('https://pragmati-demo.vad37.com'), 'isLocal');
+  // budgets only go down: each demo path stays within the flow.md stage sums
+  const flow = fs.readFileSync(path.join(HERE, '../../.agents/ux/flow.md'), 'utf8');
+  const bud = [...flow.matchAll(/Budget \*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
+  const sums = { 1: bud[0] ?? 0, 2: (bud[0] ?? 0) + (bud[1] ?? 0) + (bud[2] ?? 0), 3: 0, 4: 0, 5: (bud[0] ?? 0) + 2 + (bud[6] ?? 0), 6: (bud[0] ?? 0) + 2 + (bud[8] ?? 0) };
+  sums[3] = sums[2] + (bud[3] ?? 0); sums[4] = sums[3] + (bud[4] ?? 0);
+  for (const f of fs.readdirSync(path.join(HERE, 'paths')).filter((x) => /^demo-\d/.test(x))) {
+    const n = /** @type {1|2|3|4|5|6} */ (Number(f[5]));
+    const pf = JSON.parse(fs.readFileSync(path.join(HERE, 'paths', f), 'utf8'));
+    expect(`${f}: budget ${pf.budget.clicks} is within the flow.md sum ${sums[n]}`, pf.budget.clicks <= sums[n], pf.budget.clicks);
+  }
+  await browser.close();
 } finally {
   server.close();
 }

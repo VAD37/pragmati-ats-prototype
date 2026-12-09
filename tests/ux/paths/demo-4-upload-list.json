@@ -1,0 +1,88 @@
+{
+  "task": "Stage 4 to 5: choose 3 CV files, Upload, and see the job's list with the progress line (7 so far + choose files 2 + Upload 1)",
+  "step": "demo-4",
+  "userType": "recruiter",
+  "client": "silico",
+  "budget": {
+    "clicks": 10
+  },
+  "shortest": 10,
+  "steps": 4,
+  "start": "/",
+  "actions": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open Silico"
+      }
+    },
+    {
+      "click": {
+        "role": "link",
+        "name": "New job"
+      }
+    },
+    {
+      "select": {
+        "css": "select"
+      },
+      "option": "SG Logistics Platform (Lion City Freight)"
+    },
+    {
+      "click": {
+        "css": ".tplcard",
+        "nth": 2
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Create job"
+      }
+    },
+    {
+      "wait": {
+        "role": "button",
+        "name": "Confirm criteria"
+      },
+      "timeout": 120000
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Confirm criteria"
+      }
+    },
+    {
+      "wait": {
+        "text": "Choose files"
+      },
+      "timeout": 10000
+    },
+    {
+      "upload": {
+        "text": "Choose files"
+      },
+      "files": [
+        "../../../fixtures/cvs/files/silico/si-001_dang-mai-ha-resume.pdf",
+        "../../../fixtures/cvs/files/silico/si-002_CV_Rachel_Whitfield.pdf",
+        "../../../fixtures/cvs/files/silico/si-003_Pham_Quoc_Phong_CV_final.pdf"
+      ]
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Upload 3 files"
+      }
+    },
+    {
+      "wait": {
+        "css": ".cvrow-main"
+      },
+      "timeout": 15000
+    },
+    {
+      "screen": "progress"
+    }
+  ]
+}

@@ -39,6 +39,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 - The live database may be wiped and its schema replaced at any time. No migration effort; a schema change needs a reseed note (GATES SC3).
 
 ## Machines
+- The node (rpi5) is off Tailscale: from the Mac reach it through the PC: `ssh vadpc 'ssh home-pi5 "<command>"'`.
 - Mac (now): `/Users/vad/projects/...`. Windows PC: `D:\studies\641labs`; this repo's clone is `D:\projects\pragmati-ats-prototype`. Keep paths per machine.
 - Windows-only: use Windows `ssh.exe` for the node (Git Bash ssh cannot reach it); Git Bash rewrites `/api/health` into a path, so run `deploy-check` from PowerShell or set `MSYS_NO_PATHCONV=1`. On the Mac use plain `ssh`/`curl`.
 - uv 0.13 or newer (CI runs the latest; an older uv writes other markers into `requirements.lock.txt`).
