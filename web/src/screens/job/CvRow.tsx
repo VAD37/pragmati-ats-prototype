@@ -113,7 +113,8 @@ export function RowsSkeleton({ n = 8 }: { n?: number }) {
     <ul className="cvlist is-loading" aria-busy="true" aria-label={t('common.loading')}>
       {Array.from({ length: n }, (_, i) => (
         <li key={i} className="cvrow">
-          <span className="cvrow-main">
+          {/* the shape of a row, not a row: `.cvrow-main` stays the hook for real, openable rows only */}
+          <span className="cvrow-shape">
             <span className="cv-who">
               <span className="skel" style={{ width: `${[62, 48, 70, 55][i % 4]}%`, height: 16 }} />
               <span className="skel" style={{ width: `${[80, 66, 74, 58][i % 4]}%`, marginTop: 8 }} />
