@@ -23,6 +23,7 @@ export default function ShareBar({ job }: { job: Job }) {
   const [send, setSend] = useState(params.get('send') === '1');
   const [sentN, setSentN] = useState(0);
   const [compare, setCompare] = useState(false);
+  const [more, setMore] = useState(false);
   const n = job.counts.shortlisted;
   const changed = useChanged(n);
 
@@ -50,40 +51,41 @@ export default function ShareBar({ job }: { job: Job }) {
           <b className="num">{n}</b>
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
-        {n === 0 ? (
-          <>
-            <p className="hint grow" id="sb-why">{t('sh.empty')}</p>
-            <button className="btn primary" disabled aria-describedby="sb-why">
-              {t('sh.sendNone')}
-            </button>
-          </>
-        ) : (
-          <div className="sb-actions row wrap">
-            {levels.length > 1 && (
-              <div className="seg" role="group" aria-label={t('sh.level')}>
-                {levels.map((l) => (
-                  <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)} title={levelHint(l)}>
-                    {levelName(l)}
-                  </button>
-                ))}
-              </div>
-            )}
+        <button className={n > 0 ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
+          {n === 0 ? t('sh.sendNone') : tn('sh.sendN', n)}
+        </button>
+        {n === 0 && <p className="hint grow" id="sb-why">{t('sh.empty')}</p>}
+        <button className="btn ghost sb-more" aria-expanded={more} aria-controls="sb-more" onClick={() => setMore((x) => !x)} onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
+          {t('sh.more')}
+        </button>
+      </div>
+      {more && (
+        <div className="sb-moreRow row wrap" id="sb-more" onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
+          {n > 0 && levels.length > 1 && (
+            <div className="seg" role="group" aria-label={t('sh.level')}>
+              {levels.map((l) => (
+                <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)} title={levelHint(l)}>
+                  {levelName(l)}
+                </button>
+              ))}
+            </div>
+          )}
+          {n > 0 && (
             <button className="btn" onClick={hide} disabled={busy} title={t('sh.hideHint')}>
               {busy ? t('sh.hiding') : t('sh.hide')}
             </button>
+          )}
+          {n > 0 && (
             <button className="btn" onClick={() => setCompare(true)}>
               {t('sh.preview')}
             </button>
-            <button className="btn primary" onClick={() => setSend(true)}>
-              {tn('sh.sendN', n)}
-            </button>
-          </div>
-        )}
-        <Link className="sb-links nowrap" to={`/links?job=${job.id}`}>
-          {t('sh.linksFor')}
-        </Link>
-      </div>
-      {n > 0 && levels.length === 1 && <p className="hint sb-note">{t('sh.levelOne', { level: levelName(levels[0]), hint: levelHint(levels[0]) })}</p>}
+          )}
+          <Link className="sb-links nowrap" to={`/links?job=${job.id}`}>
+            {t('sh.linksFor')}
+          </Link>
+        </div>
+      )}
+      {more && n > 0 && levels.length === 1 && <p className="hint sb-note">{t('sh.levelOne', { level: levelName(levels[0]), hint: levelHint(levels[0]) })}</p>}
       {error && (
         <div className="notice bad" role="alert" style={{ marginTop: 8 }}>
           {error}

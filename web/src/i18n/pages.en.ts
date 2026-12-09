@@ -33,6 +33,8 @@ export const pagesEn = {
   'up.closeAgain': 'Try again to close the batch',
   'up.cancel': 'Cancel',
   'up.send': 'Upload',
+  'up.chooseFirst': 'Choose files first.',
+  'up.after': 'After you upload, each CV is read and the list fills when they are ready. You can keep working.',
   'up.send.one': 'Upload {n} file',
   'up.send.other': 'Upload {n} files',
   'up.sending': 'Sending {done} of {total}',
@@ -43,7 +45,8 @@ export const pagesEn = {
   'up.toastSome': '{ok} received, {bad} could not be taken: {list}',
   // ---------- import beside the upload ----------
   'imp.h2': 'Import from outside',
-  'imp.lede': 'New CVs waiting in outside sources. One click pulls them into a run on this job.',
+  'imp.lede': 'New CVs waiting in outside sources. One click adds them to this job and reads them.',
+  'imp.what': 'Adds them to this job and reads them, like an upload.',
   'imp.waiting.one': '{n} new CV waits',
   'imp.waiting.other': '{n} new CVs wait',
   'imp.nothing': 'Nothing new waits.',

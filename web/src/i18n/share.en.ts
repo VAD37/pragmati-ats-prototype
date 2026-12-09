@@ -72,6 +72,7 @@ export const shareEn = {
   'sh.sendN.one': 'Send shortlist ({n})',
   'sh.sendN.other': 'Send shortlist ({n})',
   'sh.sendNone': 'Send shortlist (0)',
+  'sh.more': 'More',
   'sh.linksFor': 'Links for this job',
   'sh.levelOne': 'Level: {level}. {hint}',
 
@@ -99,7 +100,7 @@ export const shareEn = {
   // send for review
   'send.title': 'Send the shortlist for review',
   'send.who': 'Who checks it',
-  'send.fromRoute': 'Filled in from the review route of {unit}. Take people out or add one for this send.',
+  'send.fromRoute': 'Who reviews for {unit}, filled in for you. Take people out or add one for this send.',
   'send.noRoute': 'Nobody is named to check shortlists for {unit}. Name them in Settings, or pick someone below.',
   'send.settings': 'Open Settings',
   'send.levelFor': 'What {name} sees',
