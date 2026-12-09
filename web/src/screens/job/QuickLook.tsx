@@ -3,7 +3,7 @@ import { onForget } from '../../api/signout';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
-import { lowWhy } from './why';
+import { lowWhy, whyHead, whyLine } from './why';
 import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
 import { summary } from './Screened';
 import { CvReader } from './CvReader';
@@ -113,9 +113,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
             <BandChip band={row.band} />
           )}
           {row.decision && <span className={`dec ${row.decision}`}>{DECISION_LABEL[row.decision]}</span>}
-          <span className="hint">
-            {t('ql.met', { a: s.must.length - s.missing.length - s.partly.length, b: s.must.length, c: s.niceMet, d: s.nice.length })}
-          </span>
+          <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit)}</span>
         </div>
         {row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
         {row.card.instruction_flag ? (

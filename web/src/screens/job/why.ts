@@ -23,6 +23,14 @@ export function whyLine(r: { results: ApplicationRow['results'] }, crit: Map<str
   return [head, ...bits].join(' ');
 }
 
+/** Just the head of the why-line: "Meets 5 of 6 must-haves." (the candidate panel, beside the strip). */
+export function whyHead(r: { results: ApplicationRow['results'] }, crit: Map<string, Criterion>): string {
+  const must = r.results.filter((x) => crit.get(x.criterion_id)?.must);
+  if (must.length === 0) return t('scr.why.none');
+  const met = must.filter((x) => x.result === 'met').length;
+  return met === must.length ? tn('scr.why.all', must.length) : t('scr.why.meets', { n: met, of: must.length });
+}
+
 type Res = ApplicationRow['results'][number];
 /** Names of short must-haves, years ones with the CV number: "Needs 16 years · CV shows 6.2". */
 function shortNames(short: Res[], crit: Map<string, Criterion>, max: number): string[] {
