@@ -8,6 +8,14 @@ test('step 12 shortlist and hide identity', async (check) => {
     const c = await own(side);
     const job = await jobWithCvs(c);
     const { rows, level } = await freshShortlist(c, job);
+    // contact details: shown to the owning client's recruiter, to nobody else
+    const ql = await c.ok('GET', `/api/cvs/${rows[0].card.cv_id}`);
+    const person = await c.ok('GET', `/api/persons/${rows[0].card.person_id}`);
+    check(/@/.test(ql.person.email || '') && /\d{6,}/.test((ql.person.phone || '').replace(/\D/g, '')), `${side}: the owner's recruiter gets email and phone (${ql.person.email}, ${ql.person.phone})`);
+    check(!person.name || ql.person.name === person.name, `${side}: the contact belongs to the same person`);
+    const other = await own(SIDES.find((x) => x !== side) || side);
+    const peek = await other.call('GET', `/api/cvs/${rows[0].card.cv_id}`);
+    check(peek.status === 404 && !JSON.stringify(peek.body).includes(ql.person.email), `${side}: another client's recruiter gets no contact details (${peek.status})`);
     const j = await c.ok('GET', `/api/jobs/${job.id}`);
     check(j.counts.shortlisted === SHORT, `${side}: the job shows ${j.counts.shortlisted} on its shortlist (want ${SHORT})`);
     const offered = (await c.ok('GET', '/api/session')).client.link_levels;

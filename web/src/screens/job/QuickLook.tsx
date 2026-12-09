@@ -95,6 +95,7 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
         </div>
       ) : (
       <div className="ql-body">
+        {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} />}
         <div className="row wrap" style={{ gap: 6 }}>
           {row.person_band && row.person_band !== row.band ? (
             <>
@@ -136,6 +137,57 @@ export function QuickLookPanel({ row, job, crit, onMenu, onClose, onShortlist }:
           <Details q={ql.data} jobId={job.id} onRead={() => setTab('cv')} />
         )}
       </div>
+      )}
+    </div>
+  );
+}
+
+function CopyBtn({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      className="btn small"
+      aria-label={label}
+      onClick={() => void navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
+    >
+      {done ? t('ct.copied') : t('ct.copy')}
+    </button>
+  );
+}
+
+// After "Add to shortlist": how to reach the person, on the same screen (signed-in recruiters only; the guest view never has it).
+function ContactPanel({ q, name, jobTitle }: { q: QuickLook | null; name: string; jobTitle: string }) {
+  const email = q?.person.email || '';
+  const phone = q?.person.phone || '';
+  return (
+    <div className="panel contact" role="region" aria-label={t('ct.title')} style={{ marginBottom: 10 }}>
+      <h3 className="ql-sub" style={{ marginTop: 0 }}>{t('ct.title')}</h3>
+      {!q ? (
+        <Loading rows={2} />
+      ) : !email && !phone ? (
+        <p className="hint">{t('ct.none')}</p>
+      ) : (
+        <dl className="kv">
+          {email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: name.split(/\s+/)[0] })}</a>
+                <span className="hint">{email}</span>
+                <CopyBtn text={email} label={t('ct.copyEmail')} />
+              </dd>
+            </>
+          )}
+          {phone && (
+            <>
+              <dt>{t('ct.phone')}</dt>
+              <dd className="row wrap" style={{ gap: 6 }}>
+                <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
+                <CopyBtn text={phone} label={t('ct.copyPhone')} />
+              </dd>
+            </>
+          )}
+        </dl>
       )}
     </div>
   );

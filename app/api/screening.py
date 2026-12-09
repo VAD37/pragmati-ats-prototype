@@ -353,7 +353,7 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
     with user_tx(facts) as cur:
         cv = _cv(cur, cv_id)
         card = _cards(cur, [str(cv["id"])]).get(str(cv["id"]))
-        cur.execute("""select p.id, p.name, (select count(*) from cvs where person_id = p.id) as cv_count
+        cur.execute("""select p.id, p.name, p.email, p.phone, (select count(*) from cvs where person_id = p.id) as cv_count
                        from persons p where p.id = %s""", (cv["person_id"],))
         p = cur.fetchone()
         cur.execute("""select s.name, ps.consent_at, ps.consent_basis from person_sources ps left join sources s on s.id = ps.source_id

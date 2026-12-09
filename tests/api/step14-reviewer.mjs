@@ -24,6 +24,12 @@ test('step 14 the reviewer answers', async (check) => {
     check(page.items.length === SHORT && page.level === link.level && page.job.title === job.title, `${side}: the page lists ${page.items.length} people at level ${page.level} for "${page.job.title}"`);
     check(page.client.name && page.reviewer.label && page.ends_at, `${side}: it carries the client, the reviewer and when it ends`);
     const anon = page.level === 'anonymous';
+    // the masking counts ("counts": {"email": 1}) are numbers; a contact field would be a string or null
+    // a phone-like run of digits in any string value; skipped: ISO dates/timestamps, UUIDs and 16-hex tokens (they would false-match)
+    const strings = (/** @type {any} */ v, /** @type {string[]} */ out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') for (const x of Object.values(v)) strings(x, out); return out; };
+    const phoneLike = (/** @type {any} */ body) => strings(body).some((x) => !/^\d{4}-\d\d-\d\d([T ][\d:.+Z-]*)?$/.test(x) && !/^[0-9a-f-]{16,36}$/i.test(x) && /\+?\d[\d\s.-]{7,}/.test(x));
+    const noContact = (/** @type {any} */ body) => { const t = JSON.stringify(body); return !/"(email|phone)"\s*:\s*(?![\d])/.test(t) && !t.includes('@') && !phoneLike(body); };
+    if (page.level === 'anonymous') check(noContact(page), `${side}: the guest shortlist has no email or phone key and no @`);
     check(page.items.every((/** @type {any} */ i) => (i.label === null) === anon), `${side}: names ${anon ? 'hidden' : 'shown'} on the cards`);
 
     // no sign-in, no other route
@@ -44,6 +50,11 @@ test('step 14 the reviewer answers', async (check) => {
         const person = await c.ok('GET', `/api/persons/${row.card.person_id}`);
         named += person.name.split(/\s+/).filter((/** @type {any} */ w) => w.length >= 3).filter((/** @type {any} */ w) => p.includes(w)).length;
       }
+    }
+    if (anon) {
+      const bodies = [];
+      for (const it of page.items) bodies.push(await g.ok('GET', `/api/guest/people/${it.token}`));
+      check(bodies.every(noContact), `${side}: no guest person body has an email or phone key, or an @`);
     }
     check(named === 0, `${side}: ${named} name parts found in the ${page.items.length} anonymous versions (want 0)`);
     const orig = await g.call('GET', `/api/guest/people/${page.items[0].token}/original`);

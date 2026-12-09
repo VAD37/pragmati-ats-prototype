@@ -225,7 +225,7 @@ export interface AppQuery {
 
 export interface QuickLook {
   card: Card;
-  person: { id: string; name: string; sources: { name: string; consent_at: string | null; consent_basis?: 'stated' | 'source_default' | 'not_stated' }[]; cv_count: number };
+  person: { id: string; name: string; email?: string | null; phone?: string | null; sources: { name: string; consent_at: string | null; consent_basis?: 'stated' | 'source_default' | 'not_stated' }[]; cv_count: number };
   pages_total: number;
   pages: { page: number; status: 'text' | 'image' | 'unreadable_font' }[];
   roles: { title: string; employer_kind: string; start: string; end: string; tags: string[] }[];
