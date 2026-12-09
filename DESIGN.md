@@ -1,7 +1,8 @@
 ---
-name: Pragmati, Mực tím (default) with Ochre and Seal
-description: A recruiting workspace with three switchable worlds. Default is a violet-ink rail over white paper, Archivo for every word and figure, and must-have cells shown as small squares.
+name: Pragmati, Celadon (default) with Ink, Ochre and Seal
+description: A recruiting workspace with four switchable worlds on one system. Default is Celadon (owner, 9 Dec); Ink, Ochre and Seal stay selectable.
 worlds:
+  celadon: { rail: "#d5e1d6", canvas: "#e9efe8", surface: "#fcfdfb", ink: "#15202b", font: "Be Vietnam Pro + Inter figures", radius: "4/6/10", cells: "7x18 strip cells" }
   ink:   { rail: "#2b2358", canvas: "#f2f1f7", surface: "#ffffff", ink: "#1b1830", focus: "#6a4fe0", font: "Archivo Variable", radius: "4/6/10", cells: "11px squares" }
   ochre: { rail: "#e5a92f (top bar)", selected: "#1f4d3c", canvas: "#f5f4ef", ink: "#201d16", font: "Bricolage Grotesque (heads, figures) + Be Vietnam Pro (text)", radius: "6/10/16, pill buttons", cells: "12px dots" }
   seal:  { rail: "#ffffff + hairline", selected: "#c22f1c (the seal)", error: "#8e1c48 (wine)", ink: "#121212", font: "Archivo 78% width (heads) + Inter", radius: "2/3/4", cells: "4x18 ticks" }
@@ -27,15 +28,16 @@ Written 9 Dec 2026 on branch `overhaul` by the design lead, with the vendored Im
 - FORM: standard web controls; the world lends colour, type, density and the cell shape only. seed: none (unavailable).
 - FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance. (No raster ships. The finish review is phase 2.)
 
-## The three worlds
+## The worlds
 
-Switch: account menu > Look, the row under the client list on sign-in, or `?world=ink|ochre|seal`. Kept per browser.
+Switch: account menu > Look, the row under the client list on sign-in, or `?world=celadon|ink|ochre|seal`. Kept per browser. `styles.css` holds the base tokens (Ink's values); each world file remaps them, and `index.html` always sets `data-world` (default `celadon`).
 
-1. **Ink (Mực tím), default.** Dark violet rail, white paper, Archivo. Standard density. Noticed across the room by the violet; calm for eight hours because the colour stays in the rail and the work sits on white.
+0. **Celadon (Celadon desk), default since the owner's approval on 9 Dec.** Pale celadon rail, porcelain surface, cobalt-black ink, Be Vietnam Pro with Inter figures; tokens from `impeccable` at 7bd92af. It now runs on this branch's shell, placement, breakpoints and primitives.
+1. **Ink (Mực tím).** Dark violet rail, white paper, Archivo. Standard density. Noticed across the room by the violet; calm for eight hours because the colour stays in the rail and the work sits on white.
 2. **Ochre (Phố cổ).** The old quarter's ochre limewash and green shutters. The rail becomes an ochre top bar from 768 px up; the current page is a green shutter pill. Bricolage Grotesque headings and figures, Be Vietnam Pro text. Rounder (16 px panels, pill buttons), roomier rows; must-have cells are dots.
 3. **Seal (Con dấu).** White paper, black type, one vermilion seal that marks the current page and nothing else; errors move to wine so red never means two things. Condensed Archivo headings, Inter text. Square corners, hairlines, tighter rows; must-have cells are tall ticks.
 
-Recommended: Ink. Ochre is the warmest and most visible, but its yellow bar is the strongest field on screen all day. Seal scans fastest but is the quietest.
+The owner chose Celadon as the default. Among the alternatives: Ochre is the warmest and most visible, but its yellow bar is the strongest field on screen all day. Seal scans fastest but is the quietest.
 All three: the client's colour (`--brand`) fills the one primary; light and dark; Vietnamese complete (ặ ễ ữ ợ checked by render in Archivo, Bricolage, Be Vietnam Pro and Inter).
 
 ## Tokens
@@ -77,6 +79,22 @@ Targets 32 px or more (40 for the primary, 44 on phones for nav and close). Focu
 Written as a person who builds tools for recruiters. Labels over sentences; no slogans, taglines or staged two-sentence lines. Budgets: heading 3 words, button 3 words plus a number, hint 6, status 6 with the number first, toast 8; Vietnamese up to 1.5 times. Never cut a number the recruiter needs, the reason behind a fit band, error recovery, or the privacy facts on the send and guest screens.
 Done on this branch: shell, sign-in ("Open a client"; slogan and pilot line gone), home ("Today", "Reading now", "Client answers"), settings lede ("Each change saves at once."). Screen owners rewrite their own keys.
 
+## Primitives (see them all at `/system`, in every world: `node shots.mjs /system --worlds celadon,ink,ochre,seal --full`)
+
+- `CloseButton` (`ui/CloseButton.tsx`): the one close; props `onClick`, `label`, `testId`.
+- `Dialog` (`ui/kit.tsx`): title + close row, body, footer; `modal` hides the close and ignores Escape.
+- Drawer: `<aside className="drawer" role="dialog">` with `.drawer-head` (title, actions, `CloseButton` last) and `.drawer-body`; wire Escape.
+- `Tabs` (`ui/kit.tsx`): `items {id,label,n?,testId?}`, `value`, `onChange`, `label`; arrow keys move.
+- `.seg`: joined buttons for a setting or filter, `aria-pressed`.
+- `.chip`: a fact. `BandChip`: the fit word with its dot. `.strip` + `.strip-cells i.<result>`: must-have cells, shaped by the world.
+- `.panel` + `.panel-head` (h2 with a `.num` count, `.panel-link` at the right) + `.panel-empty`.
+- List rows: `ul.rows > li` with `button.row-main` (b + `.hint`) and `.row-end` for the row's actions; wraps under 768.
+- Tables: `.tablewrap > table.t` (`td.r` numbers, right aligned, tabular); add `stack` for phones.
+- States: `Loading` (skeleton), `Empty` (icon, title, line, action; `icon` prop), `Failed` (alert icon, retry or back); `Show` picks one.
+- `toast(text)`: bottom centre, 8 words, no clicks.
+- Numbers: wrap every count in `.num` (tabular in every world; Be Vietnam Pro has no tabular figures).
+- Icons (`ui/Icon.tsx`): chevron-left/right/up/down, page-prev/next, zoom-in/out, copy, external, calendar, clock, check, x/close, kebab, more-h, filter, edit, trash, undo, alert, info, inbox, chart, grid, activity, coins, plus the earlier set.
+
 ## Ownership map (phase 2)
 
 Rule: screen CSS goes in a `.css` file next to the screen and is imported by it. The design lead owns `web/src/styles.css`, `web/src/worlds/*`, `web/src/ui/*` (kit, Icon, CloseButton, prefs, Bell, brand, motion), `web/src/shell.tsx`, `web/index.html`, `web/src/main.tsx`, `DESIGN.md` and `tests/ux/shots.mjs`. Owners list what they need from these in their reports. In i18n files each owner edits only the key prefixes listed below.
@@ -90,4 +108,5 @@ Rule: screen CSS goes in a `.css` file next to the screen and is imported by it.
 
 - Fonts added: `@fontsource-variable/archivo` and `@fontsource-variable/bricolage-grotesque`; both ship `vietnamese` subset files (checked in `node_modules`, and by render).
 - Test hooks changed: `data-testid="client-card"` (sign-in card), `cv-row` (list row button), `account` (account button), `dialog-close` (Dialog's close); `world-switch` is now a group of buttons (was a select). `ql-close` kept. `tests/ux/screens.json`: sign-in tier 1 is "Open a client" (pilot line removed); home's optional line also matches "Reading now". `tests/story/s18.ts`: "Client answers". `.agents/ux/sign-in.md` tier 1 updated.
-- Open: Bricolage Grotesque's figures are not checked for tabular width; the home side panel looks thin at 1920; the bell list's place on the tablet rail.
+- Phase 2 (9 Dec): Celadon added as a world and made the default. Bricolage Grotesque has true tabular figures with `tnum` (measured 96/96 px for 1111/0000), so `.num` turns it on; Be Vietnam Pro has none. Home rebuilt: needs, open jobs (fit bar, CVs, picked), reading now, client answers (sent shortlists), numbers; three columns from 1600, two from 1024, one below. Home's ledger label is now "To confirm" (`tests/story/s18.ts` follows). Admin pages checked at token level only (no redesign).
+- Open: the bell list's place on the tablet rail; admin tables keep their own sideways scroll on phones.
