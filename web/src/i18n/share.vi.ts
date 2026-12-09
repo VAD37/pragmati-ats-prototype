@@ -84,6 +84,13 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sh.sendN.one': 'Gửi shortlist ({n})',
   'sh.sendN.other': 'Gửi shortlist ({n})',
   'sh.sendNone': 'Gửi shortlist (0)',
+  'sh.more': 'Thêm',
+  'sh.sentLine': 'Đã gửi cho {who} · {a} trên {b} đã trả lời',
+  'sh.sendAgain': 'Gửi lại',
+  'sh.sendUpdated.one': 'Gửi shortlist đã cập nhật ({n})',
+  'sh.sendUpdated.other': 'Gửi shortlist đã cập nhật ({n})',
+  'sh.hideNote': 'Xóa tên và thông tin liên hệ ngay. Khi gửi, việc này cũng tự chạy.',
+  'sh.previewNote': 'Xem CV như ban đầu và như khách hàng thấy.',
   'sh.linksFor': 'Liên kết của vị trí này',
   'sh.levelOne': 'Mức: {level}. {hint}',
 
@@ -109,7 +116,7 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
 
   'send.title': 'Gửi shortlist đi duyệt',
   'send.who': 'Ai duyệt',
-  'send.fromRoute': 'Điền sẵn theo quy trình duyệt của {unit}. Bỏ bớt hoặc thêm người cho lần gửi này.',
+  'send.fromRoute': 'Người duyệt cho {unit}, đã điền sẵn. Bỏ bớt hoặc thêm người cho lần gửi này.',
   'send.noRoute': 'Chưa ai được chọn để duyệt shortlist của {unit}. Hãy đặt tên trong Cài đặt, hoặc chọn một người bên dưới.',
   'send.settings': 'Mở Cài đặt',
   'send.levelFor': '{name} sẽ thấy',
