@@ -7,6 +7,7 @@ Pure: the same facts, roles, criteria and tag list always give the same results,
     result["order_key"]     numbers; sort descending inside a band, then by upload time
     result["verdicts"]      per criterion: id, result (met, likely, partly, not_found, not_checked), lines, reason, fact_ids
                             (likely: reason "likely:<family tag>:<years>", plus "via" and "years"; rule score.v2)
+                            (years: reason "3.2 of 16 years", plus "years"; rule score.v3)
     result["open"]          criterion ids with no stored answer: what an ai_judge call would ask
 
 `load(cur, cv_id, job_id)` reads the inputs as r_jobs or r_ai (both may read criteria, facts, cv_roles, cv_reads,
@@ -22,8 +23,10 @@ from pathlib import Path
 from app.ai import dates
 from app.ai.tags import TagList
 
-RULE_VERSION = "score.v2"
+RULE_VERSION = "score.v3"
 TOOL_KINDS = ("skill",)          # a tool must-have not found gives Partial; core (years, field, licence, language) gives Low
+PARTLY_SHARE = 0.5               # score.v3: a years must-have is partly met from 50% of the years asked
+NO_LINE = "No line found"
 NEED_YEARS_DEFAULT = 2.0         # years of a family tool behind `likely` when the job sets no years must-have
 
 
@@ -94,19 +97,19 @@ def verdict(c: dict, roles: list[dict], facts: list[dict], tl: TagList, read_tag
         for r in roles:
             if any(matches(t) for t in r.get("tags") or []) or (r.get("lines") and r["lines"][0] in judge_heads):
                 spans.append((r.get("start") or r.get("start_ym"), r.get("end") or r.get("end_ym")))
-                used.append({"id": r.get("id"), "lines": (r.get("lines") or [])[:1]})
+                # the header and the next line: one of them holds the dates, the API quotes that one (no CV text here)
+                used.append({"id": r.get("id"), "lines": (r.get("lines") or [])[:2]})
         y = dates.months(spans, today) / 12
-        res = out("met" if y >= level and y > 0 else "partly" if y > 0 else "not_found", f"years:{y:.1f}", used)
-        res["fact_ids"] = []
-        res["years"] = round(y, 2)
         if y > 0:
+            # score.v3: counted from the CV dates, never from the AI reply: met from the years asked, partly from 50%
+            # of them, else not met (a core must-have not found: Low)
+            result = "met" if y >= level else "partly" if y >= level * PARTLY_SHARE else "not_found"
+            res = out(result, f"{y:.1f} of {level:g} years" if level > 0 else f"{y:.1f} years", used)
+            res["fact_ids"] = []
+            res["years"] = round(y, 2)
             return res
-        if judged:
-            j = judged[0]
-            if j.get("judged") in ("met", "partly"):  # a judge saw the work but named no role header
-                return out("partly", "judge", judged)
-            return out("not_found", "judge", judged)
-        return out("not_found", "not_in_cv", []) if asked else out("not_checked", "not_asked", [])
+        # no date can be read: never met, and no unrelated CV line as the quote (the AI reply is not used)
+        return out("not_found", NO_LINE, []) if asked or judged else out("not_checked", "not_asked", [])
 
     if kind == "language":
         want = LANG_RANK.get(str(c.get("level") or "working"), 2)
@@ -173,7 +176,7 @@ def _likely(c: dict, S: set[str], roles: list[dict], fam_facts: list[dict], toda
 
 
 def band_of(criteria: list[dict], verdicts: list[dict], nice_half: float) -> str | None:
-    """score.v2: a core must-have not found: Low. A must-have partly met, or a tool must-have not found: Partial.
+    """score.v3 (v2 plus years from CV dates): a core must-have not found: Low. A must-have partly met, or a tool must-have not found: Partial.
     A must-have not checked: None. A must-have `likely`: Good at best (confirm in an interview)."""
     musts = [(c, v) for c, v in zip(criteria, verdicts) if c.get("must")]
     nices = [v for c, v in zip(criteria, verdicts) if not c.get("must")]

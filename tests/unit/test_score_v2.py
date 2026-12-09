@@ -62,7 +62,7 @@ def test_owner_example_si014_vue_for_8_years_is_likely_and_good() -> None:
     v = by_id(res)["c2"]
     assert v["result"] == "likely" and v["via"] == "vue" and v["years"] >= 8
     assert v["reason"].startswith("likely:vue:8.")
-    assert res["band"] == "good" and res["rule_version"] == "score.v2"
+    assert res["band"] == "good" and res["rule_version"] == "score.v3"
 
 
 def test_same_cv_under_old_rule_was_low() -> None:

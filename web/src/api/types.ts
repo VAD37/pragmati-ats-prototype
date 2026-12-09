@@ -199,7 +199,7 @@ export interface ApplicationRow {
   shortlisted: boolean;
   missing_musts: number;
   not_checked: number;
-  results: { criterion_id: string; result: Result; quote?: Quote | null; likely?: Likely | null; rule_version?: string | null }[];
+  results: { criterion_id: string; result: Result; quote?: Quote | null; likely?: Likely | null; reason?: string | null; years?: { need: number; cv: number | null } | null; rule_version?: string | null }[];
   sources: string[];
   note_count: number;
   reused: boolean;

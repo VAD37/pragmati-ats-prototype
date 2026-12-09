@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from app.ai import dates
 from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
@@ -35,6 +36,10 @@ def _quotes(cur, cv_id, line_ids: list[str]) -> dict[str, dict]:
                 "%s::int[], %s::int[]))", (cv_id, [k[0] for k in keys], [k[1] for k in keys]))
     found = {(r["page"], r["line"]): r["text"] for r in cur.fetchall()}
     return {lid: {"line_id": lid, "page": p, "text": found[(p, n)]} for p, n, lid in keys if (p, n) in found}
+
+
+def _is_years(v: dict) -> bool:
+    return v.get("kind") == "years" and v.get("rule_version") == "score.v3"
 
 
 def _tags(cur, kind: str, col: str, ids: list) -> dict[str, list]:
@@ -146,7 +151,7 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
     ids = [str(a["id"]) for a in apps]
     cards = _cards(cur, [str(a["cv_id"]) for a in apps])
     cur.execute("""select v.application_id::text as a, v.criterion_id, v.result, v.lines, v.reason, v.rule_version,
-                          c.position
+                          c.position, c.kind, c.level
                    from verdicts v join criteria c on c.id = v.criterion_id
                    where v.application_id = any(%s::uuid[]) order by c.position""", (ids,))
     verdicts: dict[str, list] = {}
@@ -165,15 +170,25 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
         aid, vs = str(a["id"]), verdicts.get(str(a["id"]), [])
         quotes = {}
         if vs:
-            wanted = [ln for v in vs for ln in (v["lines"] or [])[: None if all_quotes else 1]]
+            wanted = [ln for v in vs for ln in (v["lines"] or [])[: None if all_quotes or _is_years(v) else 1]]
             quotes = _quotes(cur, a["cv_id"], wanted)
         results = []
         for v in vs:
             q = [quotes[ln] for ln in (v["lines"] or []) if ln in quotes]
+            if _is_years(v):   # the quote is the dated line, never a place name next to it
+                q.sort(key=lambda x: not dates.find_range(x["text"]))
             row = {"criterion_id": v["criterion_id"], "result": v["result"], "quote": q[0] if q else None,
                    "rule_version": v.get("rule_version")}
             if v["result"] == "likely":
                 row["likely"] = _likely(v.get("reason"), likely_names)
+            if _is_years(v):   # plain words and the two numbers
+                row["reason"] = v["reason"]
+                m = re.match(r"^(\d+(?:\.\d+)?) of ", v["reason"] or "")
+                try:
+                    need = float(v["level"])
+                except (TypeError, ValueError):
+                    need = 0.0
+                row["years"] = {"need": need, "cv": float(m[1]) if m else None}
             if all_quotes:
                 row["quotes"] = q
             results.append(row)
