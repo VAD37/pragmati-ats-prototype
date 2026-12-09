@@ -47,6 +47,7 @@ const WEIGHT = {
   'step65-ai-telemetry.mjs': 5,
   'step75-library.mjs': 11,
   'step87-whole-entries.mjs': 6,
+  'step90-ai-control.mjs': 75,
 };
 const DEFAULT = 10;
 const args = process.argv.slice(2);

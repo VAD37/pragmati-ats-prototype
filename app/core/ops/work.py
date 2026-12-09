@@ -267,6 +267,13 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             raise Stop("criteria_not_confirmed")
         inp = scoring.load(cur, cv_id, job_id)
         res = scoring.score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"], inp["nice_half"])
+        cur.execute("select model from cv_reads where cv_id = %s", (cv_id,))
+        rules_mode = str((cur.fetchone() or {}).get("model") or "")
+        rules_mode = rules_mode.split(":", 1)[1] if rules_mode.startswith("rules-only:") else None
+        if (
+            rules_mode
+        ):  # AI off or a demo fault: never a fake AI verdict (the marker rides on applications.rule_version)
+            judged = True
         if res["open"] and not judged:
             queue.add(
                 cur,
@@ -276,6 +283,11 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                 rid,
             )
             return
+        app_band, app_rule = res["band"], res["rule_version"]
+        if rules_mode == "low_confidence":
+            app_band, app_rule = None, app_rule + "+needs_person"
+        elif rules_mode:
+            app_rule = app_rule + "+rules_only"
         cur.execute(
             """insert into applications (client_id, job_id, cv_id, person_id, status, band, order_key, missing_musts,
                                          not_checked, rule_version, scored_at)
@@ -291,11 +303,11 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                 job_id,
                 cv_id,
                 cv["person_id"],
-                res["band"],
+                app_band,
                 [float(x) for x in res["order_key"] or []],
                 res["missing_musts"],
                 res["not_checked"],
-                res["rule_version"],
+                app_rule,
             ),
         )
         app_id = cur.fetchone()["id"]
@@ -340,7 +352,7 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             cur,
             "cv.scored",
             {
-                "band": res["band"],
+                "band": app_band,
                 "model": re.sub(r"[^A-Za-z0-9_.:+-]", "", model or "")[:64] or None,
                 "input_tokens": int(use.get("input_tokens") or 0),
                 "output_tokens": int(use.get("output_tokens") or 0),
