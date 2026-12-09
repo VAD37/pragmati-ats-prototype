@@ -176,7 +176,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
               <b>{t('scr.nextUpload')}</b>
             </span>
           </div>
-          <Empty title={t('scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}>{t('scr.upload')}</Link>}>
+          <Empty title={t('scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}><Icon name="upload" />{t('scr.upload')}</Link>}>
             {t('scr.noneLong')}
           </Empty>
         </>
@@ -359,7 +359,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
           </span>
         )}
         <button className={`btn small cv-sl${r.shortlisted ? ' on' : ''}`} aria-pressed={r.shortlisted} aria-label={t(r.shortlisted ? 'sh.removeFor' : 'sh.addFor', { name: r.card.name })} onClick={onShortlist}>
-          <Icon name={r.shortlisted ? 'star-off' : 'star'} />
+          <Icon name={r.shortlisted ? 'star-filled' : 'star'} />
           {r.shortlisted ? t('sh.on') : t('sh.add')}
         </button>
       </span>

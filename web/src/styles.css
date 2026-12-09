@@ -354,7 +354,7 @@ table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }
 .crit-group header { display: flex; align-items: baseline; gap: 10px; padding: 12px 12px 6px; }
 .crit-group h2 { margin: 0; }
 .crit-list { list-style: none; margin: 0; padding: 0 12px 4px; }
-.crit-list li { display: grid; grid-template-columns: 1fr 130px 96px auto; gap: 8px; align-items: center; padding: 4px 0; }
+.crit-list li { display: grid; grid-template-columns: 1fr 130px 152px auto; gap: 8px; align-items: center; padding: 4px 0; }
 .crit-list .crit-tools { display: flex; gap: 2px; }
 .crit-text[readonly] { border-color: transparent; background: transparent; padding-left: 0; }
 
@@ -740,7 +740,7 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 .picks { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 4px 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
 .pick-who { display: flex; flex-direction: column; min-width: 0; }
-.pick-hint { grid-column: 1 / -1; }
+.pick-hint { grid-column: 1 / -1; color: var(--ink-2); }
 .endpick { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
 .endpick legend { font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); padding: 0; margin-bottom: 4px; }
 .endpick-date .input { width: 170px; }

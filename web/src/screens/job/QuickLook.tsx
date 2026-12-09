@@ -66,7 +66,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
         </div>
         {onShortlist && (
           <button data-testid="ql-shortlist" className={`btn small${row.shortlisted ? '' : ' primary'}`} aria-pressed={row.shortlisted} onClick={onShortlist}>
-            <Icon name={row.shortlisted ? 'star-off' : 'star'} />
+            <Icon name={row.shortlisted ? 'star-filled' : 'star'} />
             {row.shortlisted ? t('sh.on') : t('sh.addMenu')}
           </button>
         )}

@@ -23,7 +23,7 @@ export async function step9(c: Ctx): Promise<string> {
   await page.getByRole('menuitem', { name: /Move up to Strong fit/ }).click();
   const box = page.getByLabel('Why?');
   await box.fill('too short reason');
-  await waitText(page, /The reason needs 20 characters or more\. Add \d+ more\.|20 characters or more\. \d+ to go\./, 5000, 'short reason message');
+  await waitText(page, /Reason needs 20\+ characters\. \d+ more\./, 5000, 'short reason message');
   await box.fill(REASON_UP);
   await waitText(page, /Ready to save\./, 5000, 'ready message');
   await page.getByRole('dialog').getByRole('button', { name: /^Move up$/ }).click();

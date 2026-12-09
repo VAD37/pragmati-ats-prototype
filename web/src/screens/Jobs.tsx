@@ -63,7 +63,7 @@ export function Jobs() {
           d.items.length ? null : q ? (
             <Empty title={t('jobs.noMatch')}>{t('jobs.noMatchLong')}</Empty>
           ) : (
-            <Empty title={t('jobs.none')} action={<Link className="btn primary" to="/jobs/new">{t('jobs.new')}</Link>}>
+            <Empty title={t('jobs.none')} action={<Link className="btn primary" to="/jobs/new"><Icon name="plus" />{t('jobs.new')}</Link>}>
               {t('jobs.noneLong')}
             </Empty>
           )

@@ -131,7 +131,8 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
           </span>
         ) : (
           <span>
-            <b title={job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')}>{tn('crit.next', lines.length)}</b> {t('crit.noneBefore')}
+            <b>{tn('crit.next', lines.length)}</b> {t('crit.noneBefore')}{' '}
+            <span className="chip">{job.made_from === 'template' ? t('crit.fromTemplate') : t('crit.fromAi')}</span>
           </span>
         )}
       </div>

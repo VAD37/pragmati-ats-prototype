@@ -63,6 +63,14 @@ try {
   const noIcon = await rowsFor('screen-noicon.html');
   expect('U11: a primary button without an icon FAILS', noIcon.U11?.pass === false && /primary without icon/.test(noIcon.U11.text), noIcon.U11?.text);
   expect('U11: clean page passes', good.U11?.pass === true, good.U11?.text);
+  const scUp = { ...sc, id: 'upload' };
+  const rowsUp = async (/** @type {string} */ f) => { await page.goto(`${base}/${f}`); const rows = await measure(spec, scUp, page, path.join(out, f + '.png'), { lang: 'en' }); return Object.fromEntries(rows.map((r) => [r.gate, r])); };
+  const noPanel = await rowsUp('screen-import-none.html');
+  expect('U11: the upload screen with no import panel FAILS', noPanel.U11?.pass === false && /no \.import-panel/.test(noPanel.U11.text), noPanel.U11?.text);
+  const zeroRows = await rowsUp('screen-import-zero.html');
+  expect('U11: an import panel with zero rows FAILS', zeroRows.U11?.pass === false && /no \.import-row/.test(zeroRows.U11.text), zeroRows.U11?.text);
+  const emptySvg = await rowsUp('screen-import-emptysvg.html');
+  expect('U11: an empty svg does not count as an icon', emptySvg.U11?.pass === false && /1 import row\(s\) without icon/.test(emptySvg.U11.text), emptySvg.U11?.text);
   const longImp = await rowsFor('screen-import-long.html');
   expect('U11: a 25-word import panel FAILS', longImp.U11?.pass === false && /import panel 25 words, cap 10/.test(longImp.U11.text), longImp.U11?.text);
   const bareImp = await rowsFor('screen-import-bare.html');

@@ -7,6 +7,8 @@ const word = (prefix: string, code: string): string => {
 };
 export const levelName = (l: string) => word('lvl', l);
 export const levelHint = (l: string) => word('lvlHint', l);
+/** Who sees what, for the send dialog: starts with the person's given name. */
+export const levelSees = (l: string, name: string) => (l === 'anonymous' ? t('lvlSees.anonymous', { name }) : l === 'masked' ? t('lvlSees.masked', { name }) : l === 'original' ? t('lvlSees.original', { name }) : levelHint(l));
 /** The kinds of detail a level may hide: the platform's own list (the mask), not a client's. */
 export const KINDS = ['name', 'email', 'phone', 'id_number', 'link', 'address', 'birth_date', 'pay', 'employer'];
 export const kindName = (k: string) => word('kind', k);

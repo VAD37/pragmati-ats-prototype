@@ -33,7 +33,7 @@ export const pagesEn = {
   'up.cancel': 'Cancel',
   'up.send': 'Upload',
   'up.chooseFirst': 'Choose files first.',
-  'up.after': 'You can leave; reading carries on.',
+  'up.after': 'The list fills when each CV is read. You can leave.',
   'up.send.one': 'Upload {n} file',
   'up.send.other': 'Upload {n} files',
   'up.reading.one': 'Reading {n} CV…',

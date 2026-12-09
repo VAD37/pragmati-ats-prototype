@@ -5,7 +5,8 @@ import { share, type HeldPerson, type MadeLink, type Reviewer, type RouteStep } 
 import { useMe } from '../../session';
 import { t, tn } from '../../i18n';
 import { Dialog, toast, when } from '../../ui/kit';
-import { copyText, levelHint, levelName, msg } from './words';
+import { givenName } from '../../ui/givenName';
+import { copyText, levelName, levelSees, msg } from './words';
 import { EndPicker } from './EndPicker';
 import { HeldList } from './Held';
 import { Icon } from '../../ui/Icon';
@@ -141,7 +142,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
                   <button className="btn small ghost" onClick={() => setPicks((ps) => ps && ps.filter((_, j) => j !== i))} aria-label={t('send.remove', { name: p.reviewer.label })}>
                     {t('send.removeBtn')}
                   </button>
-                  <span className="hint pick-hint">{levelHint(p.level)}</span>
+                  <span className="hint pick-hint">{levelSees(p.level, givenName(p.reviewer.label.split(',')[0] ?? ''))}</span>
                 </li>
               ))}
             </ul>

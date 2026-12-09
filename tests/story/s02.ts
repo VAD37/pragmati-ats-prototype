@@ -70,20 +70,20 @@ export async function step2(c: Ctx): Promise<string> {
   const plain = c.client.code === 'northwind';
   await waitRuns(c, 600000, 1);
   await openUpload(c);
-  const importRow = (name: string) => page.locator('.import-row').filter({ hasText: name });
   let linkedIn = 0; let sample = 0; let repeatsAnnounced = 0;
   if (plain) {
     eq('import rows on the upload page of a client with no module', await page.locator('.import-row').count(), 0);
   } else {
-    const waiting = num(/(\d+) new CVs? waits?/.exec(await importRow('LinkedIn').innerText())?.[1]);
+    const waiting = num(/(\d+) new/.exec(await page.getByTestId('import-linkedin').innerText())?.[1]);
     ok('LinkedIn says how many CVs wait', waiting > 0, waiting);
-    await page.getByRole('button', { name: /Import from LinkedIn/ }).click();
+    await page.getByTestId('import-linkedin').click();
     const li = await waitText(page, /CVs? (is|are) on their way in from LinkedIn/, 30000, 'LinkedIn import');
     linkedIn = num(/(\d+) CVs? (?:is|are) on their way in from LinkedIn/.exec(li)?.[1]);
     eq('LinkedIn batch size: the CVs it said were waiting', linkedIn, waiting);
     for (let i = 0; i < 5; i++) {
       await waitRuns(c, 600000, 1);
-      await importRow('Sample CVs').getByRole('button').click();
+      if (i > 0) await openUpload(c); // a started import opens the job's list: come back to the panel
+      await page.getByTestId('import-mock_import').click();
       const s = await waitText(page, /on their way in from Sample CVs/, 30000, `sample import ${i + 1}`);
       const m = /(\d+) CVs? (?:is|are) on their way in from Sample CVs/.exec(s);
       sample += num(m?.[1]);

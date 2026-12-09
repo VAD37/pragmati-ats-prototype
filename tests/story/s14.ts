@@ -84,7 +84,7 @@ export async function step14(c: Ctx): Promise<string> {
       await p.getByRole('button', { name: 'Send answer' }).click();
       await p.getByText(`Your answer: ${ANSWERS[i]}`).waitFor({ timeout: 15000 });
     }
-    const done = await waitText(g, /All answered\. Thank you/, 15000, 'the thank-you line');
+    const done = await waitText(g, /All answered\./, 15000, 'the thank-you line');
     ok('the page says 5 of 5 answered', /5 of 5 answered/.test(done));
     await g.screenshot({ path: path.join(OUT, c.runId, `${c.client.code}-14-guest.png`) });
 

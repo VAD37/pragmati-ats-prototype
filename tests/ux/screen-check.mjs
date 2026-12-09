@@ -93,7 +93,7 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
     const choice = arg.primaryChoice ? el.matches(arg.primaryChoice) : false;
     const filled = choice || el.classList.contains('primary') || getComputedStyle(el).backgroundColor === actFill;
     if (!filled) continue;
-    primaries.push({ icon: Boolean(el.querySelector('svg[aria-hidden="true"]')), name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), choice });
+    primaries.push({ icon: [...el.querySelectorAll('svg[aria-hidden="true"]')].some((v) => v.children.length > 0), name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), choice });
   }
   let smallest = { px: 999, text: '' };
   /** @type {{ ratio: number, text: string }[]} */ const contrast = [];
@@ -123,7 +123,7 @@ function inPage(/** @type {{ primaryChoice: string | null }} */ arg) {
       if (!p || !shown(p)) return null;
       const words = (/** @type {HTMLElement} */ (p).innerText.match(/\S+/g) || []).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
       const rows = [...p.querySelectorAll('.import-row')];
-      return { words, rows: rows.length, bare: rows.filter((r) => !r.querySelector('svg[aria-hidden="true"]')).length };
+      return { words, rows: rows.length, bare: rows.filter((r) => ![...r.querySelectorAll('svg[aria-hidden="true"]')].some((v) => v.children.length > 0)).length };
     })(),
     shortlisted: Boolean(document.querySelector('.cv-sl.on')),
     sentBar: Boolean(document.querySelector('.sb-status')), // the "Sent to ..." status of the shortlist bar
@@ -216,6 +216,7 @@ export async function measure(spec, sc, page, shotPath, o) {
   const u11bad = [];
   if (noIcon.length) u11bad.push(`primary without icon: ${noIcon.join(' | ')}`);
   if (ip && ip.words > cap) u11bad.push(`import panel ${ip.words} words, cap ${cap}`);
+  if (sc.id === 'upload' && (!ip || ip.rows === 0)) u11bad.push(ip ? 'import panel has no .import-row' : 'no .import-panel on the upload screen');
   if (ip && ip.bare > 0) u11bad.push(`${ip.bare} import row(s) without icon`);
   rows.push({ gate: 'U11', pass: u11bad.length === 0, text: u11bad.length ? u11bad.join('; ') : `${d.primaries.length ? 'every primary has an icon' : 'no primary'}${ip ? `; import panel ${ip.words} words (cap ${cap}), ${ip.rows} rows with icon` : ''}` });
 
