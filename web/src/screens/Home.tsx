@@ -8,6 +8,7 @@ import { locale, t, tn } from '../i18n';
 import { jobState } from './Jobs';
 import { Logo, unitsLine } from '../ui/brand';
 import { GlowGroup, Num as Count } from '../ui/motion';
+import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
 
 export function Home() {
@@ -46,13 +47,13 @@ export function Home() {
               <li key={r.id} style={{ padding: '6px 16px 10px' }}>
                 <div className="row" style={{ marginBottom: 6 }}>
                   <Link to={r.job ? `/jobs/${r.job.id}` : '/jobs'} className="clip grow">
-                    <b>{t('home.upl', { job: r.job?.title || t('home.run'), done: r.stages.done, total: r.total })}</b>
+                    <b>{r.job?.title || t('home.run')}</b>
                   </Link>
                   <span className="hint nowrap">
                     {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
                   </span>
                 </div>
-                <Track run={r} small />
+                {recruiter ? <ReadingLine run={r} problems={r.job ? { to: `/jobs/${r.job.id}` } : undefined} /> : <Track run={r} small />}
               </li>
             ))}
           </ul>

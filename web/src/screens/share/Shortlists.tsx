@@ -15,8 +15,8 @@ export default function Shortlists() {
           <h1>{t('sl.title')}</h1>
           <p className="muted">{t('sl.sub')}</p>
         </div>
-        <Link className="btn" to="/links">
-          {t('nav.links')}
+        <Link to="/links" className="nowrap">
+          {t('sl.allLinks')}
         </Link>
       </div>
       {load.error ? (
