@@ -28,7 +28,7 @@ Screen change: U1 to U10, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - C10 Module boundary: `grep -n "^import\|^from" app/modules/*/__init__.py | grep -v app.core.module_api` = 0 lines. Run: checker.
 
 ## SECURITY
-- S1 Guest/share view returns no email, phone or `@`: `step13-links.mjs`, `step14-reviewer.mjs`, `step15-refused.mjs` pass (`node tests/api/<file> <base>`); `step14-reviewer.mjs` includes the guest body scan: 0 `@` and 0 phone patterns (`\+?\d[\d\s.-]{7,}`) in every guest response. Run: checker.
+- S1 A guest gets no email, phone or `@` at ANY link level, and no name at the `anonymous` level (`masked`, the bank's level, shows the name by design): `step13-links.mjs`, `step14-reviewer.mjs`, `step15-refused.mjs` pass (`node tests/api/<file> <base>`); `step14-reviewer.mjs` scans every guest body at every level for `@`, phone patterns and the person's real stored email, phone and name. Run: checker.
 - S2 Identity hidden: names, contacts and ids do not reach the AI or the anonymous view (`step04-identity.mjs`, `db/tests/89_guest_pages.sql`). Run: checker.
 - S3 Client isolation: no read crosses a client or unit wall (`cross-client.mjs`, `step11-access.mjs`, `db/tests/10_isolation.sql`); executive pay never reaches the AI. Run: checker.
 - S4 No secrets: health row `secrets.hits 0`; no `.env` in a diff. Run: checker.
