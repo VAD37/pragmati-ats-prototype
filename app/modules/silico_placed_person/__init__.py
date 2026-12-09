@@ -1,4 +1,4 @@
-"""The placed-person restriction (DONE.md step 16): a person the end client accepts is kept to that client pod.
+"""The placed-person restriction (DONE@d995f05 step 16): a person the end client accepts is kept to that client pod.
 
 on_event("review.confirmed"): restrict each accepted person to the job's unit, so no other pod sees them. The event's
 details carry `accepted_person_ids` when slice B writes them.

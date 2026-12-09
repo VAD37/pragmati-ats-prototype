@@ -1,4 +1,4 @@
-"""Mock email and notifications (DONE.md default 83): a message on screen and a line in the log; nothing is really sent.
+"""Mock email and notifications (DONE@d995f05 default 83): a message on screen and a line in the log; nothing is really sent.
 
 Its listener is the outbox's `mail` (app/jobs/outbox.py): the notice in the sender's message box, only for a client
 that has this module on. The "Recent" feed and the bell are core (listener `feed`), the same for every client. This

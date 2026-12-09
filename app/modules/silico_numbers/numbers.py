@@ -1,4 +1,4 @@
-"""Silico's lines of the numbers panel (DONE.md section 2, "Numbers today, then target"): plain data, no code.
+"""Silico's lines of the numbers panel (DONE@d995f05 section 2, "Numbers today, then target"): plain data, no code.
 `today` and `target` are the handout's figures, quoted. `measure` names how the core measures this product."""
 
 NUMBERS = [
@@ -30,7 +30,7 @@ NUMBERS = [
         "label": "Longest CV read in full",
         "unit": "characters",
         "today": {"value": 4096, "source": "Handout: a long CV is cut at 4,096 characters"},
-        "target": {"value": None, "text": "No cut", "source": "DONE.md step 5"},
+        "target": {"value": None, "text": "No cut", "source": "Our default, step 5"},
         "measure": "max_chars_read",
         "saves": False,
     },
@@ -41,7 +41,7 @@ NUMBERS = [
         "label": "AI cost of one run",
         "unit": "usd",
         "today": {"value": 4.12, "source": "Handout: the old system costs $4.12 a run"},
-        "target": {"value": None, "text": "Measured per CV, inside the $10 budget", "source": "DONE.md default 15"},
+        "target": {"value": None, "text": "Measured per CV, inside the $10 budget", "source": "Our default 15"},
         "measure": "cost_per_run",
         "saves": False,
     },

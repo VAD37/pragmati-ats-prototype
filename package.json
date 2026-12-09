@@ -11,7 +11,7 @@
     "health": "node tests/checks/health.ts",
     "health:fast": "node tests/checks/health.ts --fast",
     "typecheck": "tsc -p tsconfig.json",
-    "checks": "node tests/checks/run.mjs"
+    "checks": "node --no-warnings tests/checks/health.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.7",

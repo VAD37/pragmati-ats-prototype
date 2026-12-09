@@ -1,4 +1,4 @@
-"""The client pod wall (DONE.md step 11 and default 83): each end client's pod sees only its own people, jobs and CVs.
+"""The client pod wall (DONE@d995f05 step 11 and default 83): each end client's pod sees only its own people, jobs and CVs.
 
 The wall itself is data and a core row filter: a user sees the units the user is given and the units below them
 (`user_units`, `units.parent_id`), and every table is filtered by it. This module runs nothing; it names the wall for

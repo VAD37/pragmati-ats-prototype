@@ -1,4 +1,4 @@
-"""The CV library: age, fits and reuse of held CVs (DONE.md defaults 75 and 76; api.md section 5).
+"""The CV library: age, fits and reuse of held CVs (DONE@d995f05 defaults 75 and 76; api.md section 5).
 
 Nothing here calls the AI. A CV is read once; a new or changed job is scored against it from stored facts, and the AI
 is asked only about a criterion no stored fact answers, only when the user accepted the price (default 41, 42).
@@ -12,9 +12,9 @@ from app.core import queue
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
 from app.core.runstate import event
 
-AGE_DEFAULT = 24  # months, when the client has no `cv_max_age_months` row (agent default, DONE.md default 75)
+AGE_DEFAULT = 24  # months, when the client has no `cv_max_age_months` row (agent default, DONE@d995f05 default 75)
 HELD_MAX = 5000
-JUDGE_USD = 0.00015  # one judge call, measured in the round 001 spike (DONE.md default 43): an estimate
+JUDGE_USD = 0.00015  # one judge call, measured in the round 001 spike (DONE@d995f05 default 43): an estimate
 
 
 def max_age_months(cur) -> int | None:

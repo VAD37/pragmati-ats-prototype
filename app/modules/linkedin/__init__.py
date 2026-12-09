@@ -1,4 +1,4 @@
-"""LinkedIn: the CVs that wait on LinkedIn, pulled into a run on one click (DONE.md defaults 82, 83, 88).
+"""LinkedIn: the CVs that wait on LinkedIn, pulled into a run on one click (DONE@d995f05 defaults 82, 83, 88).
 
 Data only. The core asks the mock outside source how many new CVs wait and pulls them through the normal upload path
 (app/core/ops/imports.py); it reads `IMPORT` for what to call the source and which share of the mock's files this

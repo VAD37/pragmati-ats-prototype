@@ -2,7 +2,7 @@
 
 Mounted by the `mocks` part (app/mocks/server.py includes `router`). Answers, in this order:
 1. A recorded reply under evals/replies/<kind>/<key>.json, key = sha256 of (call kind, system text, user turn).
-   Real replies saved by the evaluation runner replay here at $0 (DONE.md default 57).
+   Real replies saved by the evaluation runner replay here at $0 (DONE@d995f05 default 57).
 2. The keyword rules of app/ai/rules.py over the masked text, the criteria and the tag list in the request.
 
 Fail switch (AI_MOCK_FAIL or POST /mock/switch {"mock": "ai", "mode": ...}): none, down (503), slow (30 s, then

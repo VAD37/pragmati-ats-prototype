@@ -1,4 +1,4 @@
-"""Sample CVs: prepared CVs imported on one click, so nobody has to find a file to try a run (DONE.md defaults 83, 88).
+"""Sample CVs: prepared CVs imported on one click, so nobody has to find a file to try a run (DONE@d995f05 defaults 83, 88).
 
 Data only. A click takes N prepared files the client does not hold yet; about one in ten is a file the client already
 holds, to show how repeats are handled. Safe to click many times: the pool is finite, and says when it is used up.

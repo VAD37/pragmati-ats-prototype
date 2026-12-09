@@ -1,4 +1,4 @@
-"""The numbers panel (DONE.md step P3, default 16): for each pick, today, target and what this product measured.
+"""The numbers panel (DONE@d995f05 step P3, default 16): for each pick, today, target and what this product measured.
 
 The lines (today, target, which measure) are the client's own: its module's `numbers.py` holds them as plain data
 (app/modules/<client>/numbers.py, no code). The core knows only how to measure each named measure from stored events

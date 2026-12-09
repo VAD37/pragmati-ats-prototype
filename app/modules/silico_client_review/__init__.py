@@ -1,4 +1,4 @@
-"""The anonymous client review (DONE.md steps 12 to 16 and default 83): the end client reads a shortlist through a
+"""The anonymous client review (DONE@d995f05 steps 12 to 16 and default 83): the end client reads a shortlist through a
 protected link at the anonymous level and answers yes, hold or no.
 
 The link, the level and the answers are core (share.py); the level comes from the client's settings

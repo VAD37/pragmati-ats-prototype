@@ -301,7 +301,7 @@ def handle_draft(work: dict) -> None:
         tl = tag_list(cur)
         h = jt["source_text_hash"]
         reuse = None
-        if h:  # the same text at this client: copy its drafted criteria, 0 calls (DONE.md default 4)
+        if h:  # the same text at this client: copy its drafted criteria, 0 calls (DONE@d995f05 default 4)
             cur.execute("""select c.job_id, c.must, c.kind, c.tag, c.any_of, c.level, c.text, c.ai_draft
                            from job_texts t join criteria c on c.job_id = t.job_id
                            where t.source_text_hash = %s and t.job_id <> %s and c.drafted_by = 'ai'

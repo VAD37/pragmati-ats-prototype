@@ -1,4 +1,4 @@
-"""HCM: Pragmati's core HR system, as the bank uses it (DONE.md defaults 83 and 86).
+"""HCM: Pragmati's core HR system, as the bank uses it (DONE@d995f05 defaults 83 and 86).
 
 The bank's hiring runs on budgeted positions in HCM. The outside system is the client's connector "job_refs"
 (setting `connectors`); this module is the only code that knows what it holds: positions with a grade, a unit code,

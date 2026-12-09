@@ -1,4 +1,4 @@
-"""Import from outside sources (DONE.md defaults 82, 83, 88): the modules of a client that hold an `IMPORT` entry.
+"""Import from outside sources (DONE@d995f05 defaults 82, 83, 88): the modules of a client that hold an `IMPORT` entry.
 
 A module says which source it is (name, kind) and how a click picks files; the outside source is a mock reached over
 HTTP with no transaction open (rule 9, gate 3). The files go into a run through the same intake as an upload: spool,

@@ -1,4 +1,4 @@
-"""Jobs and criteria (DONE.md step 1; api.md "Jobs and criteria").
+"""Jobs and criteria (DONE@d995f05 step 1; api.md "Jobs and criteria").
 
 make_job, attach_file, patch_job, put_criteria, confirm_job, rescreen. Each runs in the caller's r_user transaction.
 """

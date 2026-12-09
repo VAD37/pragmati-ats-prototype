@@ -1,4 +1,4 @@
-"""Settings that edit (api.md section 5, DONE.md default 63): one read of everything the client loaded, and the writes.
+"""Settings that edit (api.md section 5, DONE@d995f05 default 63): one read of everything the client loaded, and the writes.
 Every write is a named operation in app/core/ops/settings.py; this file reads and routes. Every user may call all of it."""
 
 from __future__ import annotations

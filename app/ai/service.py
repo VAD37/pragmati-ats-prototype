@@ -85,7 +85,7 @@ def run(args: list[str]) -> int:
     port = int(os.environ.get("PORT", "9102"))
     mode = os.environ.get("AI_MODE", "mock")
     if mode == "real" and not os.environ.get("ANTHROPIC_API_KEY"):
-        log.warning("AI_MODE=real with no key: answering from the mock instead (DONE.md default 14)")
+        log.warning("AI_MODE=real with no key: answering from the mock instead (DONE@d995f05 default 14)")
         os.environ["AI_MODE"] = "mock"
     threads = int(os.environ.get("AI_WORKERS", "2"))
     stop = threading.Event()

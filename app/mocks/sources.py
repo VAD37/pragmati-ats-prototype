@@ -8,7 +8,7 @@ reset of the mocks changes nothing and no two clients share a thing. A client co
     GET  /mock/sources/{pool}/file/{id}                                              -> the file's bytes
 
 `source` is `sample` (every file of the pool) or `linkedin` (every second file: the files that source holds). The manifest
-shape is in .agents/runs/003-build-all/pool.md.
+shape is in d995f05:.agents/runs/003-build-all/pool.md.
 """
 
 from __future__ import annotations

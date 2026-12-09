@@ -1,4 +1,4 @@
-"""Settings that edit (DONE.md default 63; api.md section 5): units and their managers, reviewers, review routes,
+"""Settings that edit (DONE@d995f05 default 63; api.md section 5): units and their managers, reviewers, review routes,
 sources, tags, job templates and the client's own values. Every change is one named operation in the caller's
 transaction and one `settings.changed` event naming the user. Words and numbers a client's screens use are rows."""
 

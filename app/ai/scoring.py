@@ -1,4 +1,4 @@
-"""The scoring rule: code, never the AI (AI contract 3.4, DONE.md default 36).
+"""The scoring rule: code, never the AI (AI contract 3.4, DONE@d995f05 default 36).
 
 Pure: the same facts, roles, criteria and tag list always give the same results, band and order key.
 

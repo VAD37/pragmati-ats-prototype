@@ -1,4 +1,4 @@
-"""Floors and ranges the code keeps whatever a client's settings say (DONE.md defaults 24, 70).
+"""Floors and ranges the code keeps whatever a client's settings say (DONE@d995f05 defaults 24, 70).
 
 A floor is the least a setting may do; a client may add to it, never go under it. These are the same for every client:
 no client is named here. A refusal names what is missing in plain words.

@@ -1,7 +1,7 @@
 """Decisions on the screened list, people (split, typed name, kept to units), notes and tags (steps 3, 4, 9, 10, 11).
 
 Free text (a reason, a note) goes on add-only rows tied to the person, never into an event: the event holds its
-length only (conflicts.md 1; events.md section 1).
+length only (d995f05:.agents/conflicts.md 1; events.md section 1).
 """
 from __future__ import annotations
 

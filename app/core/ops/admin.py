@@ -1,4 +1,4 @@
-"""Erase one person, and the user's recently viewed list (DONE.md step 17, default 50; api.md section 5).
+"""Erase one person, and the user's recently viewed list (DONE@d995f05 step 17, default 50; api.md section 5).
 
 Every write here is one named operation in the caller's r_user transaction. The erase walk itself is the database
 function erase_person (security design, section 3): this file checks the caller's way in, maps its refusals and reads
@@ -51,7 +51,7 @@ def receipt_by_id(cur, rid) -> dict:
     return receipt_shape(cur.fetchone())
 
 
-# ---------------------------------------------------------------- recently viewed (DONE.md default 50)
+# ---------------------------------------------------------------- recently viewed (DONE@d995f05 default 50)
 def touch_recent(cur, facts: dict, kind: str, target_id: str) -> None:
     """The user opened a CV or a job: one row per user and target, newest first. Reading is not a change: no event."""
     if kind == "cv":

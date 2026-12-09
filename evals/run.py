@@ -11,7 +11,7 @@ Options:
     --real          the same run on the provider (claude-haiku-5-5, live calls). Prints the estimated cost and stops
                     unless --yes is given. Needs ANTHROPIC_API_KEY in the environment. Every paid call gets one line
                     in evals/ledger.jsonl; every reply is saved under evals/replies/ (no personal data: line ids,
-                    tags, titles) so the mock replays it at $0 (DONE.md default 57)
+                    tags, titles) so the mock replays it at $0 (DONE@d995f05 default 57)
     --pairs N       only the first N pairs (the 10-pair pilot: --pairs 10)
     --golden        print the estimated cost of the golden set (best model, whole CV, all criteria, half-price
                     batch) for 10 and for 60 pairs. Estimate only this round

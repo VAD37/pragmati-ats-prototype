@@ -1,4 +1,4 @@
-"""The client's modules, as a person sees them (DONE.md default 83): what each is, whether it is on, what it last did.
+"""The client's modules, as a person sees them (DONE@d995f05 default 83): what each is, whether it is on, what it last did.
 
 A read only: the list comes from `client_modules` (the client's own rows), each package says who it is (NAME, TITLE,
 DESCRIPTION) and which events show what it did (LAST: {event name: plain line}). Nothing here knows a client or a
