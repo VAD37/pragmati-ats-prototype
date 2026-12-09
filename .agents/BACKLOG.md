@@ -12,30 +12,36 @@ Ranked. Format: item (source). Sources: OF = row of old `owner-feedback.md`, R7 
 7. Guest page images cannot be scanned as text; the test only asserts "a PNG or refused" (PR #11). `step12` compares only the email with the CV text; `step14` restores `level_hides` on every run.
 8. No web unit-test runner: `givenName`, `yearsNeeded`, `whyLine` are checked by hand. Seed data shows English on Vietnamese screens.
 
+9. Story run (GATES C6) not run since #14 changed its locators (`tests/story/s02, s03, s09, s12 to s15`); it needs its own reset stack.
+10. Gate U11 fails on a client with no import source (Northwind); it runs on Silico only today.
+11. No gate for the text budgets in `.agents/ux/design.md` (T1 to T7); navigation, long error text on shortlists and links, and the admin screens were not cut. The Vietnamese text has had no native reader.
+12. Guest page: a cold reader did not name the send-answer step (persona quiz on #14); unchecked whether the button shows before an answer is picked.
+13. `demo-6` alone after a demo reset does not finish (it needs `demo-5` first): run the walks as one `walk.mjs paths/demo-*.json` call.
+
 ## Product gaps
-9. Manager's "Everyone who applied" tab not built (OF 10; ST). Unverified.
-10. Users and what each may see are not editable in Settings; admin edit of loaded data without code change (OF 4; ST). Unverified.
-11. Job description edit: UI done, back end does not store the description (OF 22). Unverified.
-12. Job templates and "where did my job go" flow (OF 7). Unverified.
-13. Shortlist routing by unit settings (approvers, reviewers) (OF 8): data and API ready, screen unverified.
-14. Old CVs: filter out of date, reuse for a new job (OF 18, 19). Open.
-15. Volumes: more than 100 CVs seeded, 25 real, Silico 1,000 a quarter, no CV cap (OF 24). Open.
-16. Import of 100 CVs at once from TopCV/LinkedIn on a manual trigger, as a module (OF 25). Open.
-17. Vietnamese and English on every screen (OF 20): most screens done; dark theme and Vietnamese not screenshotted (ST).
-18. AI scoring path cannot read one job setting and uses 0.5 (ST).
+14. Manager's "Everyone who applied" tab not built (OF 10; ST). Unverified.
+15. Users and what each may see are not editable in Settings; admin edit of loaded data without code change (OF 4; ST). Unverified.
+16. Job description edit: UI done, back end does not store the description (OF 22). Unverified.
+17. Job templates and "where did my job go" flow (OF 7). Unverified.
+18. Shortlist routing by unit settings (approvers, reviewers) (OF 8): data and API ready, screen unverified.
+19. Old CVs: filter out of date, reuse for a new job (OF 18, 19). Open.
+20. Volumes: more than 100 CVs seeded, 25 real, Silico 1,000 a quarter, no CV cap (OF 24). Open.
+21. Import of 100 CVs at once from TopCV/LinkedIn on a manual trigger, as a module (OF 25). Open.
+22. Vietnamese and English on every screen (OF 20): most screens done; dark theme and Vietnamese not screenshotted (ST).
+23. AI scoring path cannot read one job setting and uses 0.5 (ST).
 
 ## Quality and ops
-19. A send or take-back made while the node builds can fail (load 7 to 8) (ST).
-20. `deploy/Caddyfile` answers 200 with the front page for a missing `/assets/*`, cacheable for a year (ST, gate 3 web).
-21. `react-router` advisories (ST).
-22. Headless walks of the screens in CI on the fake build (ST).
-23. Request models and generated web types (app/core/contracts) (ST).
-24. `fixtures/cvs/lib/seed.mjs` still writes the old unit and user lists (ST).
-26. No SQL test for `guest_view_cv` (ST).
-27. Plain client step 5 flaked once in three on a cold local stack (job page lagged the API 6 s) (ST).
-28. Guest body scan and contrast/px page-eval script for U7 are not yet scripts (GATES U7).
-30. Health row 6 `ts.as-casts` counts the English word "as" inside a string (two builders hit it, 9 Dec).
-31. `tests/ux`: the bundled Chromium is missing; builders used system Chrome (`channel: 'chrome'`). Pin or install it.
+24. A send or take-back made while the node builds can fail (load 7 to 8) (ST).
+25. `deploy/Caddyfile` answers 200 with the front page for a missing `/assets/*`, cacheable for a year (ST, gate 3 web).
+26. `react-router` advisories (ST).
+27. Headless walks of the screens in CI on the fake build (ST).
+28. Request models and generated web types (app/core/contracts) (ST).
+29. `fixtures/cvs/lib/seed.mjs` still writes the old unit and user lists (ST).
+30. No SQL test for `guest_view_cv` (ST).
+31. Plain client step 5 flaked once in three on a cold local stack (job page lagged the API 6 s) (ST).
+32. Guest body scan and contrast/px page-eval script for U7 are not yet scripts (GATES U7).
+33. Health row 6 `ts.as-casts` counts the English word "as" inside a string (two builders hit it, 9 Dec).
+34. `tests/ux`: the bundled Chromium is missing; builders used system Chrome (`channel: 'chrome'`). Pin or install it.
 
 ## Closed old INBOX items (default taken)
 - IN1 1,000-CV run on live: stays a local result; the demo says so.
