@@ -10,6 +10,7 @@ import { EndPicker } from './EndPicker';
 import { HeldList } from './Held';
 
 type Pick = { reviewer: Reviewer; level: string; step?: number; sent?: string };
+const firstName = (label: string) => label.split(' ')[0];
 type Result = { pick: Pick; link?: MadeLink; error?: string };
 
 /** "Send for review": the reviewers come filled in from the unit's review route; the level from the client's settings (api.md, step 13). */
@@ -91,7 +92,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
             {t('common.cancel')}
           </button>
           <button className="btn primary" onClick={go} disabled={busy || !picks?.length || !levels.length}>
-            {busy ? t('send.sending') : tn('send.go', picks?.length || 0)}
+            {busy ? t('send.sending') : picks?.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks?.length || 0)}
           </button>
         </>
       }
@@ -136,7 +137,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
                     </select>
                   </label>
                   <button className="btn small ghost" onClick={() => setPicks((ps) => ps && ps.filter((_, j) => j !== i))} aria-label={t('send.remove', { name: p.reviewer.label })}>
-                    {t('common.delete')}
+                    {t('send.removeBtn')}
                   </button>
                   <span className="hint pick-hint">{levelHint(p.level)}</span>
                 </li>
@@ -164,11 +165,6 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
             )}
             <EndPicker days={days} onChange={setDays} />
             {!levels.length && <p className="field-msg bad">{t('send.nolevels')}</p>}
-            {!hidden && (
-              <p className="hint" style={{ marginTop: 10 }} role="status">
-                {t('send.needHide')}
-              </p>
-            )}
             <p className="hint" style={{ marginTop: 10 }}>
               {t('send.how')}
             </p>
@@ -206,10 +202,11 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
     >
       <div className="send-body">
         {made.length > 0 && (
-          <div className="notice warn" role="status">
-            {t('sent.warn')}
+          <div className="notice good" role="status">
+            <b>{t('sent.line', { name: made.map((r) => r.pick.reviewer.label).join(', ') })}</b>
           </div>
         )}
+        {made.length > 0 && <div className="notice warn">{t('sent.warn')}</div>}
         {results.map((r) =>
           r.link ? (
             <div key={r.link.id} className="secret">
@@ -228,6 +225,11 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
           ),
         )}
         {made.length > 0 && <p className="hint">{t('sent.msgs')}</p>}
+        {made.length > 0 && (
+          <p role="status">
+            <b>{t('sent.next', { who: made.length === 1 ? t('sent.nextWho', { name: firstName(made[0].pick.reviewer.label) }) : t('sent.nextThey') })}</b>
+          </p>
+        )}
       </div>
     </Dialog>
   );

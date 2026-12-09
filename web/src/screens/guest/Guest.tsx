@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { guest, GuestError, type GuestCard, type GuestClient, type GuestList, type GuestPage, type GuestPerson } from '../../api/share';
 import { guestPagePath } from '../../api/pageimg';
 import { PageImage } from '../../ui/PageImage';
-import { t, tn } from '../../i18n';
+import { locale, t, tn } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
 import { Prefs } from '../../ui/prefs';
-import { Mark, RESULT_LABEL, when } from '../../ui/kit';
+import { Mark, RESULT_LABEL } from '../../ui/kit';
 import { levelHint, levelName, answerName, msg } from '../share/words';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
@@ -179,15 +179,27 @@ function Password({ code, note, onOpen }: { code: string; note: Why | null; onOp
 function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Promise<boolean>; lost: (w: Why) => void }) {
   const total = list.people.length;
   const answered = list.people.filter((p) => p.answer).length;
+  const prev = useRef(new Set(list.people.filter((p) => p.answer).map((p) => p.token)));
+  const [sent, setSent] = useState<string | null>(null);
+  // After "Send answer": say so, and bring the next person who has no answer into view.
+  useEffect(() => {
+    const just = list.people.findIndex((p) => p.answer && !prev.current.has(p.token));
+    if (just >= 0) {
+      const idx = list.people.findIndex((p) => !p.answer);
+      if (idx >= 0) {
+        setSent(t('g.nextOne', { a: t('g.person', { n: just + 1 }), b: t('g.person', { n: idx + 1 }) }));
+        document.getElementById(`g-p-${list.people[idx].token}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else setSent(null);
+    }
+    prev.current = new Set(list.people.filter((p) => p.answer).map((p) => p.token));
+  }, [answered]);
   return (
     <>
       <section className="g-top">
         <h1>{list.job_title}</h1>
         <p className="muted">
-          {list.reviewer_label ? `${t('g.shared', { who: list.reviewer_label })}. ` : ''}
-          {t('g.level', { level: levelName(list.level), hint: levelHint(list.level) })}
+          {list.client?.name && list.ends_at ? t('g.from', { who: list.client.name, date: day(list.ends_at) }) : list.ends_at ? t('g.ends', { at: day(list.ends_at) }) : ''}
         </p>
-        {list.ends_at && <p className="hint">{t('g.ends', { at: when(list.ends_at) })}</p>}
         {total > 0 && (
           <div className="g-progress" role="status">
             <span className="bar" aria-hidden="true">
@@ -202,12 +214,17 @@ function Shortlist({ list, reload, lost }: { list: GuestList; reload: () => Prom
           </p>
         )}
       </section>
+      {sent && answered < total && (
+        <p className="notice good" role="status" style={{ position: 'sticky', top: 8, zIndex: 5 }}>
+          {sent}
+        </p>
+      )}
       {total === 0 ? (
         <p className="g-card">{t('g.noPeople')}</p>
       ) : (
         <ol className="g-people">
           {list.people.map((p, i) => (
-            <Person key={p.token} card={p} n={i + 1} level={list.level} onSaved={reload} lost={lost} />
+            <Person key={p.token} card={p} n={i + 1} first={list.people.findIndex((x) => !x.answer) === i} level={list.level} onSaved={reload} lost={lost} />
           ))}
         </ol>
       )}
@@ -254,10 +271,12 @@ function CvPages({ token, pages, level, gaveUp, again }: { token: string; pages:
   );
 }
 
+const day = (x: string) => new Date(x).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+const guestAnswer = (v: string) => (v === 'hold' ? t('g.maybe') : answerName(v));
 const VALUES = ['yes', 'hold', 'no'] as const;
 const HINT = { yes: 'g.yesHint', hold: 'g.holdHint', no: 'g.noHint' } as const;
 
-function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number; level: string; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
+function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: number; first: boolean; level: string; onSaved: () => Promise<boolean>; lost: (w: Why) => void }) {
   const [more, setMore] = useState(false);
   const [detail, setDetail] = useState<GuestPerson | null>(null);
   const [v, setV] = useState<(typeof VALUES)[number] | ''>('');
@@ -308,10 +327,11 @@ function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number;
     setBusy(false);
   };
 
-  const name = card.label || t('g.person', { n });
+  // Never the name, whatever the link's level sends: the client's page names people "Person n" and shows no employer.
+  const name = t('g.person', { n });
   const sub = [card.title, card.years != null ? tn('cv.years', card.years) : null].filter(Boolean).join(', ');
   return (
-    <li className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
+    <li id={`g-p-${card.token}`} className={`g-card g-person${card.answer ? ' is-answered' : ''}`} aria-label={name}>
       <div className="g-p-head">
         <span className="g-n" aria-hidden="true">
           {n}
@@ -319,22 +339,6 @@ function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number;
         <div className="grow">
           <h2>{name}</h2>
           {sub && <p className="muted">{sub}</p>}
-          {(card.employer || card.place) && (
-            <p className="g-meta">
-              {card.employer && (
-                <span>
-                  <span className="hint">{t('g.employer')}: </span>
-                  {card.employer}
-                </span>
-              )}
-              {card.place && (
-                <span>
-                  <span className="hint">{t('g.place')}: </span>
-                  {card.place}
-                </span>
-              )}
-            </p>
-          )}
         </div>
       </div>
       <button className="linkbtn g-more" aria-expanded={more} onClick={() => setMore(!more)}>
@@ -398,7 +402,7 @@ function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number;
       )}
       {card.answer ? (
         <div className={`g-answered ${card.answer.value}`} role="status">
-          <b>{t('g.answered', { value: answerName(card.answer.value) })}</b>
+          <b>{t('g.answered', { value: guestAnswer(card.answer.value) })}</b>
           {card.answer.comment && <p>{card.answer.comment}</p>}
         </div>
       ) : (
@@ -407,7 +411,7 @@ function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number;
           <div className="g-choices" role="radiogroup" aria-label={t('g.q')}>
             {VALUES.map((x) => (
               <button key={x} type="button" role="radio" aria-checked={v === x} className={`g-choice ${x}${v === x ? ' on' : ''}`} onClick={() => (setV(x), setError(null))}>
-                <b>{answerName(x)}</b>
+                <b>{guestAnswer(x)}</b>
                 <span>{t(HINT[x])}</span>
               </button>
             ))}
@@ -421,7 +425,7 @@ function Person({ card, n, level, onSaved, lost }: { card: GuestCard; n: number;
               {error}
             </p>
           )}
-          <button type="button" className="btn primary g-big" onClick={send} disabled={busy}>
+          <button type="button" className={`btn g-big${first ? ' primary' : ''}`} onClick={send} disabled={busy}>
             {busy ? t('g.sending') : t('g.send')}
           </button>
         </fieldset>
