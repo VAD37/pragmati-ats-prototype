@@ -7,7 +7,7 @@ Headless Chromium walks run by the `checker` agent for GATES rows U3 to U7 (`.ag
 - [probe.js](probe.js): loaded into every page. Counts clicks, dead clicks, keys, mouse travel, long jumps, scrolls, screens, back and forward, layout shift, pop-ups, new tabs. Also works pasted by hand into a real Chrome.
 - [shots.mjs](shots.mjs): screenshots at 390, 768, 1024, 1366, 1920 px for any list of states or routes, per world.
   `node shots.mjs --base http://127.0.0.1:<your vite port> [home job candidate cv send /shortlists ...] [--worlds ink,ochre,seal] [--theme dark] [--lang vi] [--full]`
-  Writes `.agents/local/shots/<world>-<theme>-<lang>/<state>@<width>.png` and `report.json` (page overflow, smallest text); states are listed at the top of the file.
+  Writes `.agents/local/shots/<world>-<theme>-<lang>/<state>@<width>.png` and `report.json` (page overflow, smallest text); `node shots.mjs --list` names the states.
 - [selftest.mjs](selftest.mjs): proves the walk catches what it claims, on the pages in `fixture/`. Run it after any change here.
 - [paths/CLAUDE.md](paths/CLAUDE.md): one path file per task, user type and client.
 - [fixture/CLAUDE.md](fixture/CLAUDE.md): self-test pages.

@@ -1,7 +1,7 @@
 // shots.mjs: sign in once, then screenshot routes or scripted states at several window widths, per world, into one folder.
 // Usage: node shots.mjs --base <url> [state-or-route ...] [--widths 390,768,1024,1366,1920] [--worlds a,b] [--theme dark]
 //        [--lang vi] [--user u_si_recruiter] [--job /jobs/<id>] [--full] [--out <dir>]
-// States: sign-in home jobs cvs shortlists settings new-job job candidate cv send upload links; anything starting with "/" is a plain route.
+// States: `node shots.mjs --list`; anything starting with "/" is a plain route.
 // Files: <out>/<world>-<theme>-<lang>/<state>@<width>.png, plus report.json with horizontal overflow and the smallest text per shot.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ const DEFAULT_STATES = ['sign-in', 'home', 'jobs', 'job', 'candidate', 'cv', 'se
 
 /** @param {string[]} argv */
 function parse(argv) {
-  const o = { base: process.env.UX_BASE ?? 'http://127.0.0.1:5210', states: /** @type {string[]} */ ([]), widths: [390, 768, 1024, 1366, 1920], worlds: /** @type {string[]} */ ([]), theme: 'light', lang: 'en', user: 'u_si_recruiter', job: '', full: false, out: path.join(HERE, '../../.agents/local/shots') };
+  const o = { base: process.env.UX_BASE ?? 'http://127.0.0.1:5210', states: /** @type {string[]} */ ([]), widths: [390, 768, 1024, 1366, 1920], worlds: /** @type {string[]} */ ([]), theme: 'light', lang: 'en', user: 'u_si_recruiter', job: '', full: false, list: false, out: path.join(HERE, '../../.agents/local/shots') };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] ?? '';
     const v = () => argv[++i] ?? '';
@@ -26,6 +26,7 @@ function parse(argv) {
     else if (a === '--user') o.user = v();
     else if (a === '--job') o.job = v();
     else if (a === '--full') o.full = true;
+    else if (a === '--list') o.list = true;
     else if (a === '--out') o.out = path.resolve(v());
     else o.states.push(a);
   }
@@ -34,6 +35,28 @@ function parse(argv) {
 }
 
 const o = parse(process.argv.slice(2));
+/** What each named state shows (the --list output). */
+const ABOUT = /** @type {Record<string, string>} */ ({
+  'sign-in': 'sign-in page, signed out',
+  home: 'Home after sign-in',
+  jobs: '/jobs, the jobs table',
+  cvs: '/cvs, the CV library',
+  shortlists: '/shortlists',
+  links: '/links (manager pages; a recruiter may see an empty page)',
+  settings: '/settings',
+  'new-job': '/jobs/new, the new job form',
+  job: 'the demo job (first "DevOps Engineer" on /jobs, or --job <path>): the ranked list',
+  candidate: 'job, then the first row opened (candidate drawer, Summary tab)',
+  cv: 'candidate, then the "Read the CV" tab (CV page preview)',
+  send: 'job, then the send dialog from the shortlist bar',
+  upload: 'the demo job\'s upload page',
+});
+if (o.list) {
+  for (const [k, v] of Object.entries(ABOUT)) console.log(`${k.padEnd(11)} ${v}`);
+  console.log(`${'/<route>'.padEnd(11)} any app route, shown after sign-in`);
+  console.log(`default: ${DEFAULT_STATES.join(' ')}`);
+  process.exit(0);
+}
 const clientName = { si: 'Silico', cb: 'Carbon', nr: 'Northwind' }[o.user.split('_')[1] ?? 'si'] ?? 'Silico';
 const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, locale: o.lang === 'vi' ? 'vi-VN' : 'en-US', reducedMotion: 'reduce' });
@@ -70,7 +93,9 @@ async function job() {
 }
 async function candidate() {
   await job();
-  await page.locator('[data-testid=cv-row]').first().click();
+  // by keyboard: the row opens the same way at every width, whatever overlaps it
+  await page.locator('[data-testid=cv-row]').first().focus();
+  await page.keyboard.press('Enter');
   await seen(page.getByTestId('ql-close'));
 }
 
