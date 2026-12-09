@@ -223,14 +223,15 @@ export function Upload() {
             {tooBig.length > 0 && <div className="field-msg bad up-msg">{tn('up.tooBig', tooBig.length, { mb: lim?.request_mb ?? 0 })}</div>}
             {bigCv.length > 0 && lim && <div className="field-msg up-msg">{tn('up.bigCv', bigCv.length, { mb: lim.file_mb })}</div>}
             {wrong.length > 0 && <div className="field-msg up-msg">{tn('up.wrong', wrong.length)}</div>}
-            {error && (
-              <div className="notice bad up-msg" role="alert">
-                {error}
-              </div>
-            )}
 
             <div className="intake-bar">
-              <p className="intake-note">{files.length || toClose ? t('up.after') : t('up.chooseFirst')}</p>
+              {error ? (
+                <p className="intake-note bad" role="alert">
+                  {error}
+                </p>
+              ) : (
+                <p className="intake-note">{files.length || toClose ? t('up.after') : t('up.chooseFirst')}</p>
+              )}
               <div className="intake-acts">
                 <Link className="btn ghost" to={`/jobs/${j.id}`}>
                   {t('up.cancel')}

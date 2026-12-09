@@ -263,7 +263,7 @@ export function NewJob() {
           {refItems.error && refList && <p className="field-msg bad">{t('nj.posDown', { label })}</p>}
 
           {/* 2. What the client sent: the job text (or its file) and, beside it, the saved jobs */}
-          <div className={`nj-job${hasTemplates || !templates.data ? ' two' : ''}`}>
+          <div className={`nj-job${hasTemplates || (!templates.data && !templates.error) ? ' two' : ''}`}>
             <div className={`nj-textside${made === 'template' ? ' aside' : ''}`}>
               {from !== 'file' ? (
                 <div className="field">
@@ -308,7 +308,7 @@ export function NewJob() {
               )}
             </div>
 
-            {(hasTemplates || !templates.data) && (
+            {(hasTemplates || (!templates.data && !templates.error)) && (
               <div className="nj-tplside">
                 <span className="field-label" id="nj-tpl-l">
                   {t('nj.orSaved')} {hasTemplates && <span className="nj-count num">{tplList.length}</span>}
@@ -360,15 +360,16 @@ export function NewJob() {
           </label>
         </div>
 
-        {error && !error.field && (
-          <div className="notice bad nj-error" role="alert">
-            {error.msg}
-          </div>
-        )}
         <div className="intake-bar">
-          <p className="intake-note" aria-live="polite">
-            {next}
-          </p>
+          {error && !error.field ? (
+            <p className="intake-note bad" role="alert">
+              {error.msg}
+            </p>
+          ) : (
+            <p className="intake-note" aria-live="polite">
+              {next}
+            </p>
+          )}
           <div className="intake-acts">
             <Link className="btn ghost" to="/jobs">
               {t('common.cancel')}

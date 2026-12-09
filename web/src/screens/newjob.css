@@ -42,12 +42,11 @@
 .nj .tpl-main .meta { color: var(--ink-2); font-size: var(--fs-s); }
 .nj .skelcard { cursor: default; align-items: center; }
 .nj .skelcard .skel { flex: 1; }
-.nj-error { margin: 0 var(--sp-5) var(--sp-4); }
 
 @media (max-width: 767px) {
   .nj-body { padding: var(--sp-4); gap: var(--sp-4); }
   .nj-text { min-height: 180px; }
-  .nj-error { margin: 0 var(--sp-4) var(--sp-3); }
+
 }
 
 /* ---------- Check criteria: what the AI will look for, easy to scan, edited in place ---------- */

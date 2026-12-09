@@ -100,7 +100,6 @@ export const en = {
   'read.stoppedShort': 'Stopped',
   'read.notStopped': 'Did not stop. Try again.',
   'read.o.dup': 'Same file twice',
-  'read.heldTab': 'Already in library',
   'read.label': 'Reading',
   'read.support': 'Details for support',
   'read.pages.one': '{n} page',

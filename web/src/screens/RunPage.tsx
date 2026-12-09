@@ -18,14 +18,14 @@ import './run.css';
 // One set of CVs being read, file by file (Owner 2, intake). Everyone sees the same three words (ready, still reading,
 // could not be read, with the reason); managers and admins also get the reading line's stages, AI calls and cost under "Details for support".
 
-type View = 'all' | 'bad' | 'held';
+type View = 'all' | 'bad';
 const PAGE = 50;
 
-// The API filters on one outcome at a time: "could not be read" is failed + refused, "already in your library" is the two repeat kinds.
-const OUTCOMES: Record<Exclude<View, 'all'>, string[]> = { bad: ['failed', 'refused'], held: ['already_held', 'skipped_duplicate'] };
+// The API filters on one outcome at a time: "could not be read" is failed + refused.
+const BAD = ['failed', 'refused'];
 async function itemsOf(id: string, view: View, offset: number): Promise<List<RunItem>> {
   if (view === 'all') return api.runItems(id, { limit: PAGE, offset });
-  const parts = await Promise.all(OUTCOMES[view].map((o) => api.runItems(id, { outcome: o, limit: 200 })));
+  const parts = await Promise.all(BAD.map((o) => api.runItems(id, { outcome: o, limit: 200 })));
   const items = parts.flatMap((p) => p.items).sort((a, b) => a.no - b.no);
   return { items, total: items.length };
 }
@@ -80,7 +80,6 @@ export function RunPage() {
   const r = run.data;
   const tabs: { id: View; label: string; n?: number }[] = [{ id: 'all', label: t('run.all'), n: r.total }];
   if (r.failed > 0 || view === 'bad') tabs.push({ id: 'bad', label: t('read.problems'), n: r.failed });
-  if (r.skipped > 0 || view === 'held') tabs.push({ id: 'held', label: t('read.heldTab'), n: r.skipped });
 
   return (
     <div className="page runp">

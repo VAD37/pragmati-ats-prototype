@@ -64,6 +64,14 @@
   .up-drop label.btn { width: 100%; height: 48px; }
   .up-drop.small label.btn { width: auto; height: 40px; }
   .up-files, .up-msg { margin-left: var(--sp-3); margin-right: var(--sp-3); }
+  .up-files li { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; padding-top: 6px; padding-bottom: 6px; }
+  .up-files li > .ico { grid-row: 1 / 3; align-self: start; margin-top: 2px; }
+  .up-files .up-fsize { grid-column: 2; grid-row: 2; }
+  .up-files .up-fstate { grid-column: 3; grid-row: 1 / 3; }
+  .up-files li.is-refused .up-fstate { grid-column: 2 / -1; grid-row: 3; }
+  .up-files li.is-skip .up-fstate { display: contents; }
+  .up-files li.is-skip .up-why { grid-column: 2; grid-row: 3; }
+  .up-files li.is-skip .btn { grid-column: 3; grid-row: 1 / 4; align-self: center; }
 }
 /* The file input is hidden; its label button shows the keyboard focus (Tab lands on the input, Enter or Space opens the picker). */
 .up-drop:has(input:focus-visible) label.btn { outline: 2px solid var(--focus); outline-offset: 2px; }

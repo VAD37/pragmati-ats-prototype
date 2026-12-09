@@ -101,7 +101,6 @@ export const vi: Dict = {
   'read.stoppedShort': 'Đã dừng',
   'read.notStopped': 'Chưa dừng được. Thử lại nhé.',
   'read.o.dup': 'File bị trùng',
-  'read.heldTab': 'Đã có trong thư viện',
   'read.label': 'Tiến độ đọc',
   'read.support': 'Chi tiết cho bộ phận hỗ trợ',
   'read.pages.one': '{n} trang',
