@@ -74,7 +74,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
           <b className="num">{n}</b>
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
-        <button className={n > 0 && !sentSame && !quiet ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
+        <button className={n > 0 && !sentSame && !quiet ? 'btn primary' : 'btn'} data-testid="send-open" disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
           {n === 0 ? t('sh.sendNone') : sentSame ? t('sh.sendAgain') : sentOld ? tn('sh.sendUpdated', n) : tn('sh.sendN', n)}
         </button>
         {sentSame && <span className="sb-status" role="status">{status}</span>}

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walk } from './walk.mjs';
-import { measure, assertNotError, report, isLocal } from './screen-check.mjs';
+import { measure, watchProgress, langProblem, assertNotError, report, isLocal } from './screen-check.mjs';
 import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,6 +71,18 @@ try {
   await page.goto(`${base}/screen-leak.html`);
   const leak = Object.fromEntries((await measure(spec, { ...sc, id: 'guest', cvPreview: false, noLeak: true }, page, path.join(out, 'leak.png'), { lang: 'en' })).map((r) => [r.gate, r]));
   expect('leak page: S-leak FAIL on @ and a phone number', leak['S-leak']?.pass === false && /@/.test(leak['S-leak'].text) && /phone/.test(leak['S-leak'].text), leak['S-leak']?.text);
+  // the progress frame: the starting line and the numbered line both count; no line at all is UNREACHED, never a pass
+  const psc = spec.screens.find((/** @type {{ id: string }} */ x) => x.id === 'progress');
+  await page.goto(`${base}/screen-progress-start.html`);
+  const w1 = await watchProgress(page, psc, spec, path.join(out, 'progress-start.png'), 4000);
+  expect('progress: the starting line "Reading 12 CVs…" is the tier-1 item', w1.shot && [...w1.seen].some((x) => /^Reading line/.test(x)) && ![...w1.seen].includes('N still reading'), [...w1.seen].join(' | '));
+  await page.goto(`${base}/screen-progress-late.html`);
+  const w2 = await watchProgress(page, psc, spec, path.join(out, 'progress-late.png'), 4000);
+  expect('progress: the numbered line that arrives late is waited for, with "still reading"', w2.shot && [...w2.seen].some((x) => /^Reading line/.test(x)) && w2.seen.has('N still reading'), [...w2.seen].join(' | '));
+  await page.goto(`${base}/screen-progress-late.html?none=1`);
+  let noLine = '';
+  try { await watchProgress(page, psc, spec, path.join(out, 'progress-none.png'), 1500); } catch (e) { noLine = String(/** @type {Error} */ (e).message); }
+  expect('progress: no reading line throws (UNREACHED)', /no reading line/.test(noLine), noLine);
   await page.goto(`${base}/screen-error.html`);
   let threw = '';
   try { await assertNotError(page); } catch (e) { threw = String(/** @type {Error} */ (e).message); }
@@ -79,6 +91,7 @@ try {
   const code = report([{ id: 'guest', status: 'unreached', error: 'x', rows: [] }]);
   console.log = logged;
   expect('an unreached screen makes the exit code 2', code === 2, code);
+  expect('--lang: only en and vi are accepted (EN, fr, a typo exit 2)', !langProblem('en') && !langProblem('vi') && /must be en or vi/.test(langProblem('EN')) && !!langProblem('fr') && !!langProblem(''), langProblem('EN'));
   expect('a non-local base is not local', isLocal('http://localhost:18730') && isLocal('http://127.0.0.1:1') && !isLocal('https://pragmati-demo.vad37.com'), 'isLocal');
   // budgets only go down: each demo path stays within the flow.md stage sums
   const flow = fs.readFileSync(path.join(HERE, '../../.agents/ux/flow.md'), 'utf8');

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Brand, Job, Unit } from '../api/types';
-import { t } from '../i18n';
+import { getLang, isKey, t } from '../i18n';
 
 // The client's look comes from data (session.client.accent and .logo), never from a client code.
 
@@ -57,6 +57,9 @@ export function Logo({ brand, name, size = 40 }: { brand?: Brand | null; name: s
 /** The word for one unit, or several of the same kind. Without a label, the kind sent by the server. */
 export function unitWord(u: Unit | undefined, n = 1) {
   if (!u) return n === 1 ? 'unit' : 'units';
+  // Vietnamese: the client's word for this kind comes from the server in English; a translated word, if the dictionary has one, wins.
+  const k = `unit.${u.kind}.${n === 1 ? 'one' : 'other'}`;
+  if (getLang() === 'vi' && isKey(k)) return t(k);
   const one = u.kind_label || u.kind.replace(/_/g, ' ');
   if (n === 1) return one;
   return u.kind_label_plural || (/(s|x|ch|sh)$/.test(one) ? `${one}es` : `${one}s`);

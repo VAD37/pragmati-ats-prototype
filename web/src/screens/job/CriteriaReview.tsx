@@ -107,7 +107,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
                 {t('crit.saveDraft')}
               </button>
             )}
-            <button className="btn primary" onClick={() => void confirm()} disabled={busy || tooMany || blank || !lines.length}>
+            <button className="btn primary" data-testid="confirm-criteria" onClick={() => void confirm()} disabled={busy || tooMany || blank || !lines.length}>
               {t('crit.confirm')}
             </button>
           </div>

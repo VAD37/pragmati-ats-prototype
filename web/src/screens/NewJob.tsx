@@ -386,7 +386,7 @@ export function NewJob() {
           <Link className="btn ghost" to="/jobs">
             {t('common.cancel')}
           </Link>
-          <button className="btn primary" disabled={busy}>
+          <button className="btn primary" data-testid="create-job" disabled={busy}>
             {busy ? t('nj.creating') : t('nj.create')}
           </button>
         </div>

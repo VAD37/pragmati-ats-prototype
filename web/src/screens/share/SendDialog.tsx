@@ -91,7 +91,7 @@ export function SendDialog({ job, hidden, hide, onClose }: { job: Job; hidden: b
           <button className="btn ghost" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </button>
-          <button className="btn primary" onClick={go} disabled={busy || !picks?.length || !levels.length}>
+          <button className="btn primary" data-testid="send-confirm" onClick={go} disabled={busy || !picks?.length || !levels.length}>
             {busy ? t('send.sending') : !picks ? t('send.loading') : picks.length === 1 ? t('send.goTo', { name: firstName(picks[0].reviewer.label) }) : tn('send.go', picks.length)}
           </button>
         </>
@@ -194,7 +194,7 @@ function Sent({ results, onClose }: { results: Result[]; onClose: () => void }) 
               {t('sent.box')}
             </Link>
           )}
-          <button className="btn primary" onClick={onClose}>
+          <button className="btn primary" data-testid="sent-done" onClick={onClose}>
             {t('sent.done')}
           </button>
         </>
