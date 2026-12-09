@@ -20,6 +20,7 @@ export const pageviewEn = {
   'pv.checkAgain': 'Check again',
   'pv.withheld': 'Cannot show this page with identity hidden. Read the text below.',
   'pv.withheldShort': 'Cannot show this page with identity hidden. See the work history below.',
+  'pv.showText': 'Show text',
   'pv.withheldRec': 'Cannot show this page with identity hidden. Use the text instead.',
   'pv.withheldChip': 'Not shown',
   'pv.noteText': 'Quoted lines marked',

@@ -240,10 +240,20 @@ export type MenuItem = { label: string; onPick?: () => void; disabled?: boolean;
 export function Menu({ x, y, items, onClose, label }: { x: number; y: number; items: MenuItem[]; onClose: () => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x, y });
+  // Opened from a menu button (aria-haspopup="menu", focused by the click or the key): the menu's right edge lines up with
+  // the button's right edge, below it, or above it when there is no room below. From a right click: at the pointer.
+  const [opener] = useState(() => {
+    const a = document.activeElement;
+    return a instanceof HTMLElement && a.getAttribute('aria-haspopup') === 'menu' ? a : null;
+  });
   useLayoutEffect(() => {
     const el = ref.current!;
     const r = el.getBoundingClientRect();
-    setPos({ x: Math.min(x, window.innerWidth - r.width - 8), y: Math.min(y, window.innerHeight - r.height - 8) });
+    const b = opener?.getBoundingClientRect();
+    if (b) {
+      const below = b.bottom + 4 + r.height <= window.innerHeight - 8;
+      setPos({ x: Math.max(8, Math.min(b.right - r.width, window.innerWidth - r.width - 8)), y: below ? b.bottom + 4 : Math.max(8, b.top - r.height - 4) });
+    } else setPos({ x: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)), y: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) });
     (el.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus({ preventScroll: true });
   }, [x, y]);
   useEffect(() => {

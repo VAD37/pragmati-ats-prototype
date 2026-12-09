@@ -187,3 +187,12 @@
   .sl-body { grid-template-columns: minmax(0, 1fr); }
   .sl-side { border-right: 0; border-bottom: 1px solid var(--line-soft); }
 }
+/* beside the docked candidate drawer (1366 and up) the page is narrow: stack the bar as on a phone (merge, design lead) */
+@container page (max-width: 640px) {
+  .sharebar { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'count who' 'count status' 'act act'; column-gap: 14px; }
+  .sb-count { min-width: 0; padding-right: 14px; }
+  .sb-act { margin-top: 10px; }
+  .sb-status { column-gap: 12px; }
+  .sb-status > * + *::before { content: none; }
+  .sb-act .btn:first-child { flex: 1; }
+}

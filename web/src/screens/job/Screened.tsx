@@ -164,10 +164,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} /></div> : null}
       {liveRun && (
         <div className="liverun">
-          <ReadingLine run={liveRun} expect={expect} problems={{ to: `/runs/${liveRun.id}` }} />
-          <Link to={`/runs/${liveRun.id}`} className="liverun-link">
-            {t('scr.seeRun')}
-          </Link>
+          <ReadingLine run={liveRun} expect={expect} problems={{ to: `/runs/${liveRun.id}` }} files={`/runs/${liveRun.id}`} />
           {trouble && (
             <p className="hint" role="status">
               {t(trouble === 'down' ? 'run.aiDown' : 'run.aiRetry')}

@@ -22,6 +22,7 @@ export const pageviewVi: Record<keyof typeof pageviewEn, string> = {
   'pv.checkAgain': 'Kiểm tra lại',
   'pv.withheld': 'Không hiện trang này khi đã ẩn danh tính. Đọc phần chữ bên dưới.',
   'pv.withheldShort': 'Không hiện trang này khi đã ẩn danh tính. Xem quá trình làm việc bên dưới.',
+  'pv.showText': 'Xem văn bản',
   'pv.withheldRec': 'Không hiện trang này khi đã ẩn danh tính. Dùng bản chữ.',
   'pv.withheldChip': 'Không hiển thị',
   'pv.noteText': 'Đã đánh dấu các dòng trích',

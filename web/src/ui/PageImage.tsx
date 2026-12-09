@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageError, pageSrc, release } from '../api/pageimg';
+import { Icon } from './Icon';
 import { t } from '../i18n';
 
 const AUTO = 4; // a page not ready yet is asked for again by itself this many times, 3 seconds apart
@@ -8,7 +9,7 @@ type Why = 'withheld' | 'wait' | 'other';
 /** One page of a CV, an image. Loads when it comes near the screen; a skeleton until then. It is read with `fetch`, so the
  *  reason a page is refused is known: withheld (a plain line, no retry), not ready or busy (asked again by itself, then a
  *  button), anything else (a plain line and a retry). Not draggable, no link. */
-export function PageImage({ path, alt, held }: { path: string; alt: string; held: string }) {
+export function PageImage({ path, alt, held, onText }: { path: string; alt: string; held: string; onText?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
@@ -79,6 +80,12 @@ export function PageImage({ path, alt, held }: { path: string; alt: string; held
       {state === 'failed' && (
         <div className="pg-fail" role={why === 'wait' ? 'status' : 'alert'}>
           <p>{why === 'withheld' ? held : why === 'wait' ? (waiting ? t('pv.waiting') : t('pv.stillPending')) : t('pv.failed')}</p>
+          {why === 'withheld' && onText && (
+            <button className="btn small" onClick={onText}>
+              <Icon name="doc" />
+              {t('pv.showText')}
+            </button>
+          )}
           {why !== 'withheld' && !waiting && (
             <button className="btn small" onClick={again}>
               {why === 'wait' ? t('pv.checkAgain') : t('common.retry')}

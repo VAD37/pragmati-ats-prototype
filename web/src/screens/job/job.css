@@ -124,7 +124,7 @@
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface);
 }
-@container ql (max-width: 540px) {
+@container ql (max-width: 600px) {
   .ql-over .ql-head.drawer-head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who close' 'acts acts'; }
   .ql-acts .ql-main { flex: 1; }
 }

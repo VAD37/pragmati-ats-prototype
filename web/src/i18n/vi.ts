@@ -110,7 +110,7 @@ export const vi: Dict = {
   'nav.home': 'Trang chủ',
   'nav.jobs': 'Vị trí',
   'nav.cvs': 'Kho CV',
-  'nav.runs': 'Lượt xử lý',
+  'nav.runs': 'Đọc CV',
   'nav.running': '{n} đang chạy',
   'nav.activity': 'Nhật ký hoạt động',
   'nav.cost': 'Chi phí AI',

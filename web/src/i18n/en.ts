@@ -109,7 +109,7 @@ export const en = {
   'nav.home': 'Home',
   'nav.jobs': 'Jobs',
   'nav.cvs': 'CVs',
-  'nav.runs': 'Runs',
+  'nav.runs': 'CV reading',
   'nav.running': '{n} running',
   'nav.activity': 'Activity log',
   'nav.cost': 'AI cost',

@@ -693,8 +693,6 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 .need b { font-weight: 600; }
 
 /* A CV opens as a preview over the list (DONE 90): fixed to the right edge, the list stays under it and usable on its left. */
-.ql-over { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 40; overflow: auto; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -16px 0 40px -12px rgba(16, 24, 32, 0.22); padding: 0; outline: none; animation: ql-in 200ms var(--ease); }
-.ql-over .ql { box-shadow: none; border: 0; border-radius: 0; }
 @keyframes ql-in { from { transform: translateX(16px); opacity: 0.6; } }
 .ql-head { flex-wrap: wrap; }
 .ql-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 6px; }
@@ -875,20 +873,21 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 
 /* ---------- drawer: a panel from the right edge (candidate, details). Header: title, actions, close last. ---------- */
 .drawer, .ql-over {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); z-index: 40; overflow: auto; overscroll-behavior: contain;
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); z-index: 40; display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border-left: 1px solid var(--line); box-shadow: var(--shadow-2); outline: none; animation: ql-in 200ms var(--ease);
 }
 @media (min-width: 1920px) { .drawer, .ql-over { width: 760px; } }
 
-/* ---------- toast: bottom centre, never takes a click, 8 words at most ---------- */
+/* ---------- toast: top centre, never takes a click, 8 words at most. Top, so it never meets a sticky action bar,
+   the phone tabs or a bottom "Send answer"; on phones it sits under the top bar, full width. ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; pointer-events: none;
-  max-width: min(520px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px;
+  position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 70; pointer-events: none;
+  width: max-content; max-width: min(560px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px;
   background: var(--tip-bg); color: #fff; padding: 12px 18px 12px 14px; border-radius: var(--r-l); font-size: var(--fs-m); box-shadow: var(--shadow-2);
   animation: toast-up 200ms var(--ease) both;
 }
 .toast::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-@keyframes toast-up { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes toast-up { from { opacity: 0; transform: translate(-50%, -8px); } }
 
 /* ---------- tabs (views of one thing): text with an underline; seg (a setting): joined buttons ---------- */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
@@ -987,7 +986,7 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
   .head h1 { font-size: 22px; }
   .head-actions, .head > .btn { margin-left: 0; }
   .closer { width: 40px; height: 40px; }
-  .toast { bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom)); }
+  .toast { top: calc(var(--bar-h) + 8px); left: 12px; right: 12px; transform: none; width: auto; max-width: none; animation-name: toast-down; }
   /* dialogs become full-height sheets; the actions stay in reach at the bottom */
   .scrim { padding: 0; align-items: stretch; }
   .dialog { width: 100% !important; max-width: none; max-height: none; height: 100%; border-radius: 0; }
@@ -1005,6 +1004,7 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
   .tablewrap table.t.stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
   .tablewrap table.t.stack td { display: block; padding: 0; border: 0; }
 }
+@keyframes toast-down { from { opacity: 0; transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 /* ---------- panel head (shared): title with its count, a quiet link at the right ---------- */
@@ -1092,10 +1092,10 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 }
 
 /* ---------- drawer head and body (shared) ---------- */
-.drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; gap: 8px; padding: 14px 14px 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+.drawer-head { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 14px 14px 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
 .drawer-head h2 { font-size: var(--fs-l); overflow-wrap: anywhere; }
 .drawer-head .closer { margin-left: 4px; }
-.drawer-body { padding: 16px 24px 32px; }
+.drawer-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 24px 32px; }
 @media (max-width: 767px) { .drawer-head { padding-left: 16px; } .drawer-body { padding: 14px 16px 28px; } }
 
 /* ---------- state blocks ---------- */
@@ -1113,3 +1113,5 @@ body { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 .sys-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
 .sys-icons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .sys-icons li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line-soft); }
+/* every page is a size container: a screen part can follow the room it has (a drawer docked beside it), not the window */
+.page { container: page / inline-size; }

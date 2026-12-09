@@ -203,7 +203,7 @@ export function CvReader({ cvId, marked, goto }: { cvId: string; marked?: Set<st
         <div className="pv-pages" aria-label={t('pv.label')}>
           {Array.from({ length: info.pages }, (_, i) => (
             <section key={`${view}${i}`} className="pv-page" style={{ width: `${zoom * 100}%` }} data-page={i + 1} aria-label={t('pv.altOriginal', { n: i + 1, total: info.pages })}>
-              <PageImage path={cvPagePath(cvId, i + 1, view)} alt={t(view === 'masked' ? 'pv.altMasked' : 'pv.altOriginal', { n: i + 1, total: info.pages })} held={t('pv.withheldRec')} />
+              <PageImage path={cvPagePath(cvId, i + 1, view)} alt={t(view === 'masked' ? 'pv.altMasked' : 'pv.altOriginal', { n: i + 1, total: info.pages })} held={t('pv.withheldRec')} onText={() => setMode('text')} />
             </section>
           ))}
         </div>
