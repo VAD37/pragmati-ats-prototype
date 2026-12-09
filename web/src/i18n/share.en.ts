@@ -73,6 +73,12 @@ export const shareEn = {
   'sh.sendN.other': 'Send shortlist ({n})',
   'sh.sendNone': 'Send shortlist (0)',
   'sh.more': 'More',
+  'sh.sentLine': 'Sent to {who} · {a} of {b} answered',
+  'sh.sendAgain': 'Send again',
+  'sh.sendUpdated.one': 'Send updated shortlist ({n})',
+  'sh.sendUpdated.other': 'Send updated shortlist ({n})',
+  'sh.hideNote': 'Removes names and contact details now. Sending does it anyway.',
+  'sh.previewNote': 'See a CV before and after the details are removed.',
   'sh.linksFor': 'Links for this job',
   'sh.levelOne': 'Level: {level}. {hint}',
 

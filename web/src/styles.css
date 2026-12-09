@@ -723,6 +723,8 @@ tr.is-new td:first-child { box-shadow: inset 4px 0 0 var(--act); }
 .sb-count b { font-family: var(--font-head); font-size: var(--fs-num); line-height: 1; }
 .sb-count span { color: var(--ink-2); }
 .sb-actions { flex: 1; gap: var(--sp-2); }
+.sb-status { color: var(--ink-2); }
+.sb-opt { display: inline-flex; flex-direction: column; gap: 4px; max-width: 260px; }
 .sb-more { margin-left: auto; }
 .sb-moreRow { margin-top: 8px; gap: var(--sp-2); align-items: center; }
 .sb-moreRow .sb-links { margin-left: var(--sp-2); }

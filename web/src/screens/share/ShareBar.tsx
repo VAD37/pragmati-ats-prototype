@@ -24,11 +24,31 @@ export default function ShareBar({ job }: { job: Job }) {
   const [sentN, setSentN] = useState(0);
   const [compare, setCompare] = useState(false);
   const [more, setMore] = useState(false);
+  const [links, setLinks] = useState<LinkRow[]>([]);
+  const [addedAt, setAddedAt] = useState<string | null>(null);
   const n = job.counts.shortlisted;
   const changed = useChanged(n);
 
   // Someone was added or taken off: what was hidden no longer covers the list.
   useEffect(() => setHidden(null), [n]);
+  useEffect(() => {
+    let live = true;
+    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {});
+    void share.shortlists().then((l) => live && setAddedAt(l.items.find((x) => x.job.id === job.id)?.at ?? null), () => {});
+    return () => {
+      live = false;
+    };
+  }, [job.id, n, sentN]);
+  // The latest link per person. "The same list": someone put on the shortlist after the newest send makes it a changed list.
+  const latest = [...new Map([...links].sort((a, b) => a.sent_at.localeCompare(b.sent_at)).map((l) => [l.reviewer.id, l])).values()];
+  const live = latest.filter((l) => l.state === 'waiting' || l.state === 'answered');
+  const lastSent = live.reduce((x, l) => (l.sent_at > x ? l.sent_at : x), '');
+  const changed2 = !!addedAt && addedAt > lastSent;
+  const sentSame = n > 0 && live.length > 0 && !changed2;
+  const sentOld = n > 0 && live.length > 0 && changed2;
+  const status = sentSame
+    ? t('sh.sentLine', { who: live.map((l) => l.reviewer.label.split(' ')[0]).join(', '), a: live.reduce((x, l) => x + l.decided, 0), b: live.reduce((x, l) => x + l.total, 0) })
+    : '';
 
   const hide = async (): Promise<boolean> => {
     setBusy(true);
@@ -51,9 +71,10 @@ export default function ShareBar({ job }: { job: Job }) {
           <b className="num">{n}</b>
           <span>{tn('sh.count', n).replace(/^[\d.,\s]+/, '')}</span>
         </div>
-        <button className={n > 0 ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
-          {n === 0 ? t('sh.sendNone') : tn('sh.sendN', n)}
+        <button className={n > 0 && !sentSame ? 'btn primary' : 'btn'} disabled={n === 0} aria-describedby={n === 0 ? 'sb-why' : undefined} onClick={() => setSend(true)}>
+          {n === 0 ? t('sh.sendNone') : sentSame ? t('sh.sendAgain') : sentOld ? tn('sh.sendUpdated', n) : tn('sh.sendN', n)}
         </button>
+        {sentSame && <span className="sb-status" role="status">{status}</span>}
         {n === 0 && <p className="hint grow" id="sb-why">{t('sh.empty')}</p>}
         <button className="btn ghost sb-more" aria-expanded={more} aria-controls="sb-more" onClick={() => setMore((x) => !x)} onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
           {t('sh.more')}
@@ -71,14 +92,20 @@ export default function ShareBar({ job }: { job: Job }) {
             </div>
           )}
           {n > 0 && (
-            <button className="btn" onClick={hide} disabled={busy} title={t('sh.hideHint')}>
-              {busy ? t('sh.hiding') : t('sh.hide')}
-            </button>
+            <span className="sb-opt">
+              <button className="btn" onClick={hide} disabled={busy} title={t('sh.hideHint')}>
+                {busy ? t('sh.hiding') : t('sh.hide')}
+              </button>
+              <span className="hint">{t('sh.hideNote')}</span>
+            </span>
           )}
           {n > 0 && (
-            <button className="btn" onClick={() => setCompare(true)}>
-              {t('sh.preview')}
-            </button>
+            <span className="sb-opt">
+              <button className="btn" onClick={() => setCompare(true)}>
+                {t('sh.preview')}
+              </button>
+              <span className="hint">{t('sh.previewNote')}</span>
+            </span>
           )}
           <Link className="sb-links nowrap" to={`/links?job=${job.id}`}>
             {t('sh.linksFor')}
@@ -99,7 +126,7 @@ export default function ShareBar({ job }: { job: Job }) {
         </div>
       )}
       {hidden && <HeldList people={hidden.held_people} />}
-      {n > 0 && <Who job={job} n={n} refresh={sentN} />}
+      {n > 0 && <Who job={job} n={n} refresh={sentN} links={links} />}
       {send && (
         <SendDialog
           job={job}
@@ -118,13 +145,11 @@ export default function ShareBar({ job }: { job: Job }) {
 }
 
 /** Who is on the shortlist, to whom it went, and what still waits (DONE 91). */
-function Who({ job, n, refresh }: { job: Job; n: number; refresh: number }) {
+function Who({ job, n, refresh, links }: { job: Job; n: number; refresh: number; links: LinkRow[] }) {
   const [rows, setRows] = useState<ApplicationRow[]>([]);
-  const [links, setLinks] = useState<LinkRow[]>([]);
   useEffect(() => {
     let live = true;
     void api.applications(job.id, { shortlisted: true, sort: 'best_first', limit: 50 }).then((a) => live && setRows(a.items.filter((r) => r.shortlisted)), () => {});
-    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {});
     return () => {
       live = false;
     };

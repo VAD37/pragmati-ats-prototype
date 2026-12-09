@@ -74,6 +74,12 @@ export const shareVi: Record<keyof typeof shareEn, string> = {
   'sh.sendN.other': 'Gửi shortlist ({n})',
   'sh.sendNone': 'Gửi shortlist (0)',
   'sh.more': 'Thêm',
+  'sh.sentLine': 'Đã gửi cho {who} · {a} trên {b} đã trả lời',
+  'sh.sendAgain': 'Gửi lại',
+  'sh.sendUpdated.one': 'Gửi shortlist đã cập nhật ({n})',
+  'sh.sendUpdated.other': 'Gửi shortlist đã cập nhật ({n})',
+  'sh.hideNote': 'Xóa tên và thông tin liên hệ ngay. Khi gửi, việc này cũng tự chạy.',
+  'sh.previewNote': 'Xem CV như ban đầu và như khách hàng thấy.',
   'sh.linksFor': 'Liên kết của vị trí này',
   'sh.levelOne': 'Mức: {level}. {hint}',
 
