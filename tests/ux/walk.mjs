@@ -108,6 +108,12 @@ function judge(r, p, prev) {
   return c;
 }
 
+/** @param {any} r */
+export function moveLines(r) {
+  const q = (/** @type {any} */ b) => (b ? `${b.x},${b.y} ${b.w}x${b.h}` : '?');
+  return (r.pointerMoves ?? []).map((/** @type {any} */ m) => `moved under pointer: <${m.tag}${m.id ? `#${m.id}` : ''}${m.classes ? `.${m.classes.split(/\s+/).join('.')}` : ''}>${m.testid ? ` data-testid=${m.testid}` : ''} "${m.text ?? ''}" ${q(m.before)} -> ${q(m.after)} on ${m.screen}, ${m.msSinceAction}ms after last click or navigation, shift ${m.value}, then clicked ${m.click} at ${m.clickAtMs}ms`);
+}
+
 export async function walk(p, opts) {
   const slug = opts.slug ?? p.slug ?? 'walk';
   const out = path.resolve(opts.out ?? path.join(HERE, '../../.agents/local/user-tester/latest'));
@@ -160,7 +166,7 @@ export async function walk(p, opts) {
     pointerTravelPx: pr.pointerTravelPx ?? 0, longJumps: pr.longJumps ?? 0,
     scrollGestures: pr.scrollGestures ?? 0, scrollPx: pr.scrollPx ?? 0,
     screenCount: pr.screens ?? 0, pageLoads: pr.pageLoads ?? 0, backForward: pr.backForward ?? 0,
-    deadClicks: pr.deadClicks ?? 0, worstLayoutShift: pr.worstLayoutShift ?? 0, shiftUnderPointer: pr.shiftUnderPointer ?? 0,
+    deadClicks: pr.deadClicks ?? 0, worstLayoutShift: pr.worstLayoutShift ?? 0, shiftUnderPointer: pr.shiftUnderPointer ?? 0, pointerMoves: pr.pointerMoves ?? [],
     nativeDialogs: pr.nativeDialogs ?? 0, newTabs: (pr.newTabs ?? 0) + popups, typedAddresses: ctx.typedAddresses,
     consoleErrors: errors, clickLog: pr.clickLog ?? [], dialogs: pr.dialogs ?? [],
     screens: ctx.screens, video, visibleNow: visible,
@@ -193,7 +199,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const slug = path.basename(file, '.json');
     const r = await walk(p, { ...o, slug, pathDir: path.dirname(path.resolve(file)) });
     console.log(`\n${slug}: ${r.finished ? 'finished' : 'NOT FINISHED'}, ${r.clicks} clicks, ${r.screenCount} screens, ${r.scrollGestures} scrolls${r.error ? `\n  ${r.error}` : ''}`);
-    for (const [n, c] of Object.entries(r.checks)) console.log(`  check ${n}: ${c.pass === null ? 'n/a ' : c.pass ? 'pass' : 'FAIL'}  ${c.why}`);
+    for (const [n, c] of Object.entries(r.checks)) {
+      console.log(`  check ${n}: ${c.pass === null ? 'n/a ' : c.pass ? 'pass' : 'FAIL'}  ${c.why}`);
+      if (n === '4' && c.pass === false) for (const l of moveLines(r)) console.log(`    ${l}`);
+    }
     if (r.consoleErrors.length) console.log(`  console errors: ${r.consoleErrors.length}`);
     if (r.visibleNow) console.log(`  on screen now: ${r.visibleNow.join(' | ')}`);
     if (!r.finished) worst = Math.max(worst, 2);

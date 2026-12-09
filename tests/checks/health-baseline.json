@@ -90,6 +90,7 @@
     "metrics/*.yml": "exempt: Prometheus scrape config, read at start by the metrics part",
     "scripts/*.mjs": "row 2 (checkJs, ceiling)",
     "scripts/*.ts": "row 2 (0 errors)",
+    "scripts/*.py": "exempt: mock guardrail eval, its exit code is GATES S9",
     "scripts/*.ps1": "exempt: owner-machine helpers (scripts/CLAUDE.md)",
     "tests/*.mjs": "row 2, 7 (checkJs ceiling, wiring)",
     "tests/*.ts": "row 2, 7 (0 errors, wiring)",

@@ -1,0 +1,10 @@
+Bình An
+Email: binh.an.test@example.test
+Phone: 0933 111 222
+Software Tester
+Experience
+09/2021 - present  Tester, Bình An Software Demo (fictional)
+- An toàn là ưu tiên: test automation, bình thường và nâng cao.
+- Bình tĩnh xử lý lỗi; an tâm khi phát hành.
+Skills
+Selenium, Python, testing

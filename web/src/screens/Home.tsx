@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Home as HomeData, Job, Run } from '../api/types';
-import { share } from '../api/share';
+import { share, type LinkRow } from '../api/share';
 import { stateName } from './share/words';
 import { useMe } from '../session';
 import { BAND_LABEL, Failed, Loading, MiniBar, Track, ago, useLoad } from '../ui/kit';
@@ -11,6 +11,7 @@ import { unitsLine } from '../ui/brand';
 import { Num as Count } from '../ui/motion';
 import { ReadingLine } from '../ui/Progress';
 import { AnswersPanel } from './share';
+import { useNeeds } from './share/useNeeds';
 import { Icon, type IconName } from '../ui/Icon';
 
 export function Home() {
@@ -19,10 +20,11 @@ export function Home() {
   const jobs = useLoad(() => api.jobs({ limit: 50 }), []);
   const runs = useLoad(() => api.runs({ limit: 20 }), []);
   // Sent shortlists; a failure here leaves the rest of the page standing.
-  const links = useLoad(() => share.links().catch(() => null), []);
+  const links = useLoad(() => share.links().catch(() => ({ items: [] as LinkRow[] })), []);
+  const needsNow = useNeeds(null);
 
   if (home.error) return <div className="page"><Failed error={home.error} retry={home.reload} /></div>;
-  if (!home.data || !jobs.data || !runs.data) return <div className="page"><Loading rows={6} /></div>;
+  if (!home.data || !jobs.data || !runs.data || !links.data || !needsNow.ready) return <div className="page"><Loading rows={6} /></div>;
   const h = home.data;
   const todo = needs(jobs.data.items, runs.data.items);
   const live = runs.data.items.filter((r) => r.status === 'running');
@@ -49,7 +51,7 @@ export function Home() {
       <div className="home-grid">
         <div className="home-col-a">
           <div className="home-needs">
-            <AnswersPanel extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
+            <AnswersPanel items={needsNow.items} extra={todo.map((x, i) => ({ key: `t${i}`, dupOf: x.dupOf, node: todoLine(x, i) }))} />
           </div>
           <section className="panel home-jobs" aria-labelledby="home-jobs-h">
             <div className="panel-head">

@@ -39,6 +39,7 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
   const [addedAt, setAddedAt] = useState<string | null>(null);
   const [people, setPeople] = useState<ApplicationRow[]>([]);
   const nav = useNavigate();
+  const [loaded, setLoaded] = useState({ links: false, lists: false }); // the "sent to" line waits for both reads, else it flips twice and moves the list
   useEffect(() => {
     if (openSend > 0) setSend(true); // asked from the candidate panel: no remount, so the level and the hidden state stay
   }, [openSend]);
@@ -49,8 +50,9 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
   useEffect(() => (setHidden(null), setShowHidden(false)), [n]);
   useEffect(() => {
     let live = true;
-    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {});
-    void share.shortlists().then((l) => live && setAddedAt(l.items.find((x) => x.job.id === job.id)?.at ?? null), () => {});
+    const done = (k: 'links' | 'lists') => () => live && setLoaded((x) => ({ ...x, [k]: true }));
+    void share.links({ job_id: job.id }).then((l) => live && setLinks(l.items.filter((x) => x.state !== 'taken_back')), () => {}).then(done('links'));
+    void share.shortlists().then((l) => live && setAddedAt(l.items.find((x) => x.job.id === job.id)?.at ?? null), () => {}).then(done('lists'));
     if (n > 0) void api.applications(job.id, { shortlisted: true, sort: 'best_first', limit: 50 }).then((a) => live && setPeople(a.items.filter((r) => r.shortlisted)), () => {});
     else setPeople([]);
     return () => {
@@ -132,6 +134,8 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
           <span className="sb-warn">{t('sh.changed', { who })}</span>
         ) : lapsed ? (
           <span>{t('sh.lapsed', { who: firstName(lapsed.reviewer.label) })}</span>
+        ) : !(loaded.links && loaded.lists) ? (
+          <span>&#8203;</span> // held until both reads are in: else "not sent" flips to "sent to" and the row moves
         ) : (
           <span>{t('sh.notSent')}</span>
         )}
