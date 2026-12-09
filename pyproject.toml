@@ -26,11 +26,12 @@ dev = ["ruff==0.15.15", "pytest==9.2.0"]
 
 [tool.uv]
 package = false
-# The image is linux on arm64 (Pi) and amd64 (CI, dev); Windows is the dev machine.
+# The image is linux on arm64 (Pi) and amd64 (CI); the dev machine is a Mac (darwin); win32 kept for the old Windows machine.
 environments = [
   "sys_platform == 'linux' and platform_machine == 'aarch64'",
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
   "sys_platform == 'win32'",
+  "sys_platform == 'darwin'",
 ]
 
 [tool.ruff]
