@@ -70,6 +70,8 @@ jobs:
           # Row 14 compares the baseline with the one before this push.
           HEALTH_BASE_REF: ${{ github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'HEAD~1' }}
         run: node --no-warnings tests/checks/health.ts
+      - name: Shared-core list matches the code (scripts/shared-core.ts)
+        run: node --no-warnings scripts/shared-core.ts
       - name: Python unit tests (uv run pytest)
         run: uv run --frozen pytest
 

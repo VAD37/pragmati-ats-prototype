@@ -129,7 +129,7 @@ export function RunPage() {
       </>)}
       {running && trouble && (
         <div className="notice" role="status" style={{ marginBottom: 10 }}>
-          {admin ? t(troubleKey(trouble)) : t('read.slow')}
+          {admin || onRules(trouble) ? t(troubleKey(trouble)) : t('read.slow')}
         </div>
       )}
       {running && <p className="hint" style={{ marginBottom: 10 }}>{admin ? t('run.leave') : t('read.leave')}</p>}
@@ -178,7 +178,7 @@ export function RunPage() {
                         {admin ? stageText(it) : <span className={it.outcome === 'failed' || it.outcome === 'refused' ? 'miss' : it.outcome === 'ok' || it.stage === 'done' ? '' : 'muted'}>{plainWord(it)}</span>}
                       </td>
                       <td className="muted">
-                        {it.message || (running && trouble && it.outcome === null ? (admin ? t(onRules(trouble) ? 'run.rowAiRules' : trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : t('read.rowSlow')) : '')}
+                        {it.message || (running && trouble && it.outcome === null ? (onRules(trouble) ? t('run.rowAiRules') : admin ? t(trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : t('read.rowSlow')) : '')}
                         {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
                       </td>
                     </tr>
