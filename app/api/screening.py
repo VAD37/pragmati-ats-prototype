@@ -356,6 +356,9 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
         cur.execute("""select p.id, p.name, p.email, p.phone, (select count(*) from cvs where person_id = p.id) as cv_count
                        from persons p where p.id = %s""", (cv["person_id"],))
         p = cur.fetchone()
+        # Contact only once the CV is on a shortlist (data kept to the need); applications are read under the user's own rights.
+        cur.execute("select exists (select 1 from applications where cv_id = %s and shortlisted) as s", (cv["id"],))
+        on_list = bool(cur.fetchone()["s"])
         cur.execute("""select s.name, ps.consent_at, ps.consent_basis from person_sources ps left join sources s on s.id = ps.source_id
                        where ps.person_id = %s order by ps.created_at""", (cv["person_id"],))
         srcs = [{"name": r["name"], "consent_at": r["consent_at"], "consent_basis": r["consent_basis"] or "not_stated"} for r in cur.fetchall()]
@@ -382,7 +385,8 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
         cur.execute("select exists (select 1 from cv_files where cv_id = %s) as f", (cv["id"],))
         page_view = bool(cur.fetchone()["f"]) and cv["file_kind"] == "pdf"
     # page_view, round 004: the file can be shown as pages (GET /api/cvs/{id}/pages/{n})
-    return {"page_view": page_view, "card": card, "person": {**dict(p), "name": p["name"] or "Name not found", "sources": srcs},
+    return {"page_view": page_view, "card": card, "person": {"id": p["id"], "name": p["name"] or "Name not found", "email": p["email"] if on_list else None,
+                                                   "phone": p["phone"] if on_list else None, "cv_count": p["cv_count"], "sources": srcs},
             "pages_total": cv["pages_total"] or len(pages), "pages": pages, "roles": roles, "facts": fs,
             "on_jobs": on_jobs, "file": {"name": cv["file_name"] or "", "kind": cv["file_kind"],
                                          "bytes_size": cv["bytes_size"] or 0},

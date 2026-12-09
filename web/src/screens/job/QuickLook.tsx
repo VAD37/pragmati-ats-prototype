@@ -7,6 +7,7 @@ import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, RESULT_LAB
 import { likelyLine, summary } from './Screened';
 import { CvReader } from './CvReader';
 import { ref } from '../../ui/sameName';
+import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 
@@ -168,11 +169,17 @@ function ContactPanel({ q, name, jobTitle }: { q: QuickLook | null; name: string
         <p className="hint">{t('ct.none')}</p>
       ) : (
         <dl className="kv">
+          {!email && (
+            <>
+              <dt>{t('ct.email')}</dt>
+              <dd className="hint">{t('ct.noEmail')}</dd>
+            </>
+          )}
           {email && (
             <>
               <dt>{t('ct.email')}</dt>
               <dd className="row wrap" style={{ gap: 6 }}>
-                <a href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: name.split(/\s+/)[0] })}</a>
+                <a href={`mailto:${email}?subject=${encodeURIComponent(jobTitle)}`}>{t('ct.emailName', { name: givenName(name) })}</a>
                 <span className="hint">{email}</span>
                 <CopyBtn text={email} label={t('ct.copyEmail')} />
               </dd>
@@ -189,6 +196,7 @@ function ContactPanel({ q, name, jobTitle }: { q: QuickLook | null; name: string
           )}
         </dl>
       )}
+      {q && (email || phone) && <p className="hint">{t('ct.next', { name: givenName(name) })}</p>}
     </div>
   );
 }

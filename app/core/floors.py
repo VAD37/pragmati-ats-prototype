@@ -6,10 +6,10 @@ no client is named here. A refusal names what is missing in plain words.
 
 from __future__ import annotations
 
-# What each link level hides at the least (default 24): the masked level hides the ID number, phone and pay; the
+# What each link level hides at the least (default 24): the masked level hides email, phone, ID number, links and pay (the name stays; contact reaches a guest at no level); the
 # anonymous level shows no one's identity. There is no `photo` kind in the mask: a CV's text carries none.
 LEVEL_FLOOR: dict[str, tuple[str, ...]] = {
-    "masked": ("id_number", "phone", "pay"),
+    "masked": ("email", "phone", "id_number", "link", "pay"),
     "anonymous": ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer"),
 }
 KIND_WORDS = {
