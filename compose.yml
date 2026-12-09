@@ -100,6 +100,7 @@ services:
       DB_POOL_MAX: "6"
       DB_POOL_TIMEOUT: "20"   # a request waits for a connection up to 20 s instead of answering 500 after 5
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom
+      AI_FAULTS: ${AI_FAULTS:-on}   # the demo fault switch (PUT /api/admin/ai-control fault): on for the demo and test stacks; code default is off
     volumes:
       - spool:/spool
     healthcheck:

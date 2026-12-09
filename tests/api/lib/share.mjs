@@ -14,6 +14,19 @@ export async function jobWithCvs(/** @type {any} */ c, min = 8) {
   return job;
 }
 
+/** Like jobWithCvs, but only a job with at least `n` screened CVs whose card names a place or an employer (synthetic
+ *  upload jobs from other tests have none, and the leak checks need names to look for). */
+export async function jobWithNamedCvs(/** @type {any} */ c, n = SHORT) {
+  const jobs = (await c.ok('GET', '/api/jobs?status=confirmed&limit=50')).items;
+  for (const job of jobs.sort((/** @type {any} */ a, /** @type {any} */ b) => b.counts.cvs - a.counts.cvs)) {
+    if (job.counts.cvs < 8) continue;
+    const rows = (await c.ok('GET', `/api/jobs/${job.id}/applications?limit=200`)).items;
+    if (rows.filter(hasName).length >= n) return job;
+  }
+  throw new Error('no confirmed job with CVs that name a place or an employer: run scripts/seed-demo.mjs first');
+}
+export const hasName = (/** @type {any} */ r) => !!(r.card?.place || r.card?.employer);
+
 /** Takes back every link of the job that is still out, so a test starts with none waiting. */
 export async function clearLinks(/** @type {any} */ c, /** @type {any} */ job) {
   for (const l of (await c.ok('GET', `/api/links?job_id=${job.id}`)).items) if (l.state !== 'taken_back') await c.ok('POST', `/api/links/${l.id}/take-back`);

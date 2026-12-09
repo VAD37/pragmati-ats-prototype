@@ -325,7 +325,8 @@ def _after(client_id: str, kind: str, cv_id: str, job_id: str | None, run_id: st
     suffix = "" if kind == "read" else ":" + key[:12]
     with tx(client_id) as cur:
         queue.add(cur, "score", f"score:{job_id}:{cv_id}{suffix}",
-                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {})}, run_id)
+                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {}),
+                   **({"rules_only": key.split(":", 1)[1]} if key.startswith("rules-only:") else {})}, run_id)
 
 
 # ---------------------------------------------------------------- ai_draft

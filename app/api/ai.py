@@ -78,7 +78,16 @@ def ai_state(run_id: str | None = None, facts: dict = Depends(current)):
     # this client's switch shows through the same two states the run page already knows: `up: false` is the down
     # banner (AI off or a forced timeout), `failed > 0` the retry banner (a forced bad reply stored failed calls)
     up = ai_up() and ctl["fallback"] not in ("off", "timeout")
-    return {"up": up, "failed": failed, "control": _control_view(ctl, tb)}
+    mode = {
+        None: "ok",
+        "off": "off",
+        "timeout": "fault_timeout",
+        "invalid": "fault_invalid",
+        "low_confidence": "fault_low_conf",
+    }[ctl["fallback"]]
+    if mode == "ok" and tb["spent_usd"] >= tb["budget_usd"]:
+        mode = "budget_off"  # this client is at its monthly AI budget: rules only, the others go on
+    return {"up": up, "failed": failed, "mode": mode, "control": _control_view(ctl, tb)}
 
 
 def _control_view(ctl: dict, tb: dict | None = None) -> dict:
@@ -89,7 +98,13 @@ def _control_view(ctl: dict, tb: dict | None = None) -> dict:
         "invalid": "rules_only",
         "low_confidence": "needs_person",
     }[ctl["fallback"]]
-    out = {"enabled": ctl["enabled"], "fault": ctl["fault"], "fault_until": ctl["fault_until"], "screening": mode}
+    out = {
+        "enabled": ctl["enabled"],
+        "fault": ctl["fault"],
+        "fault_until": ctl["fault_until"],
+        "screening": mode,
+        "off_until": ctl["off_until"],
+    }
     if tb:  # this client's month: its own budget and spend (no other client's), no person, no text
         out["tenant_budget"] = tb
         if tb["spent_usd"] >= tb["budget_usd"] and mode == "ai":

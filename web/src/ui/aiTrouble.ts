@@ -8,12 +8,18 @@ import { usePoll } from './kit';
  * route's count of this run's failed AI calls)?
  * Anything the server refuses to tell leaves it null, and the run page just says it is running.
  */
-export type AiTrouble = 'down' | 'retry' | null;
+export type AiTrouble = 'down' | 'retry' | 'off' | 'fault_timeout' | 'fault_invalid' | 'fault_low_conf' | 'budget_off' | null;
+/** The run-page line for each state; the four forced states are the client's AI switch (`mode` of the same route). */
+const KEYS = { down: 'run.aiDown', retry: 'run.aiRetry', off: 'run.aiOff', fault_timeout: 'run.aiFaultTimeout', fault_invalid: 'run.aiFaultInvalid', fault_low_conf: 'run.aiFaultLow', budget_off: 'run.aiBudgetOff' } as const;
+export const troubleKey = (t: Exclude<AiTrouble, null>) => KEYS[t];
+const RULES = ['off', 'fault_timeout', 'fault_invalid', 'fault_low_conf', 'budget_off'] as const;
+const ruleMode = (m?: string) => RULES.find((r) => r === m);
+export const onRules = (t: AiTrouble) => t === 'off' || t === 'fault_timeout' || t === 'fault_invalid' || t === 'fault_low_conf' || t === 'budget_off';
 export function useAiTrouble(active: boolean, runId: string): AiTrouble {
   const [state, setState] = useState<AiTrouble>(null);
   const check = useCallback(() => {
-    call<{ up?: boolean; failed?: number }>('GET', `/api/ai/state?run_id=${encodeURIComponent(runId)}`).then(
-      (st) => setState(st?.up === false ? 'down' : (st?.failed ?? 0) > 0 ? 'retry' : null),
+    call<{ up?: boolean; failed?: number; mode?: string }>('GET', `/api/ai/state?run_id=${encodeURIComponent(runId)}`).then(
+      (st) => setState(ruleMode(st?.mode) ?? (st?.up === false ? 'down' : (st?.failed ?? 0) > 0 ? 'retry' : null)),
       () => setState(null),
     );
   }, [runId]);

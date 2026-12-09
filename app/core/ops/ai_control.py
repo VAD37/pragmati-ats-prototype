@@ -2,7 +2,8 @@
 
 Two rows of the existing `settings` table, per client, so one client's switch never reaches another (row-level
 security by client):
-    ai.enabled  true | false      false: the AI is off for this client; screening goes on by rules only
+    ai.enabled  true | {"enabled": false, "until"}  off: the AI is off for this client until `until` (screening goes on
+                                  by rules only); past `until` it is on again (read-time expiry, like a fault)
     ai.fault    {"mode", "until"} mode timeout | invalid | low_confidence; `until` an ISO time. A fault that is past
                                   its `until` counts as none (read-time expiry), so a live demo cannot stay broken.
 
@@ -23,7 +24,7 @@ from app.core.runstate import event
 
 FAULTS = ("none", "timeout", "invalid", "low_confidence")
 DEFAULT_MINUTES, MAX_MINUTES = 15, 60
-ADMIN_ROLES = tuple(r.strip() for r in os.environ.get("AI_CONTROL_ROLES", "admin,hr_director").split(",") if r.strip())
+ADMIN_ROLES = tuple(r.strip() for r in os.environ.get("AI_CONTROL_ROLES", "admin").split(",") if r.strip())
 FORBIDDEN = Refused(403, "forbidden", "Only an admin can switch the AI on or off or force a failure.")
 
 
@@ -31,23 +32,35 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _until(v) -> datetime | None:
+    try:
+        u = datetime.fromisoformat(str(v))
+    except ValueError:
+        return None
+    return u if u.tzinfo else u.replace(tzinfo=timezone.utc)
+
+
+def faults_on() -> bool:
+    return os.environ.get("AI_FAULTS", "off").lower() in ("on", "1", "true")
+
+
 def read(cur) -> dict:
     cur.execute("select key, value from settings where key in ('ai.enabled', 'ai.fault')")
     rows = {r["key"]: r["value"] for r in cur.fetchall()}
-    enabled = rows.get("ai.enabled") is not False  # no row: on
+    enabled, off_until = True, None  # no row: on
+    e = rows.get("ai.enabled")
+    if isinstance(e, dict) and e.get("enabled") is False:
+        u = _until(e.get("until"))
+        if u and u > _now():
+            enabled, off_until = False, u.isoformat(timespec="seconds")
     fault, until = "none", None
     f = rows.get("ai.fault")
     if isinstance(f, dict) and f.get("mode") in FAULTS[1:]:
-        try:
-            u = datetime.fromisoformat(str(f.get("until")))
-            if u.tzinfo is None:
-                u = u.replace(tzinfo=timezone.utc)
-        except ValueError:
-            u = None
+        u = _until(f.get("until"))
         if u and u > _now():
             fault, until = f["mode"], u.isoformat(timespec="seconds")
     fallback = "off" if not enabled else (fault if fault != "none" else None)
-    return {"enabled": enabled, "fault": fault, "fault_until": until, "fallback": fallback}
+    return {"enabled": enabled, "off_until": off_until, "fault": fault, "fault_until": until, "fallback": fallback}
 
 
 def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
@@ -61,6 +74,8 @@ def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
         )
     if enabled is not None and not isinstance(enabled, bool):
         raise Refused(422, "bad_request", "This is on or off.", "enabled")
+    if fault not in (None, "none") and fault in FAULTS and not faults_on():
+        raise Refused(403, "faults_disabled", "Forced faults are switched off on this stack.")
     if fault is not None and fault not in FAULTS:
         raise Refused(422, "bad_request", "The fault is none, timeout, invalid or low_confidence.", "fault")
     if budget is not None and (
@@ -77,7 +92,14 @@ def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
         cur.execute(
             """insert into settings (client_id, key, value) values (%s, 'ai.enabled', %s::jsonb)
                on conflict (client_id, key) do update set value = excluded.value""",
-            (cid, json.dumps(enabled)),
+            (
+                cid,
+                json.dumps(
+                    True
+                    if enabled
+                    else {"enabled": False, "until": (_now() + timedelta(minutes=mins)).isoformat(timespec="seconds")}
+                ),
+            ),
         )
         event(
             cur,
