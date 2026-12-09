@@ -226,7 +226,7 @@ def _results(cur, app_id, rendered: dict) -> list[dict]:
     return out
 
 
-def _short_cv(cur, cv_id, rendered: dict) -> dict:
+def _short_cv(cur, cv_id, rendered: dict, clean=lambda t: t) -> dict:
     """The anonymous body: roles by kind of employer and the facts found, each with its quotes at this level."""
     cur.execute(
         """select title, employer_kind, start_ym, end_ym, tags from cv_roles where cv_id = %s
@@ -235,7 +235,7 @@ def _short_cv(cur, cv_id, rendered: dict) -> dict:
     )
     roles = [
         {
-            "title": r["title"] or "",
+            "title": clean(r["title"] or ""),
             "employer_kind": r["employer_kind"] or "",
             "start": r["start_ym"] or "",
             "end": r["end_ym"] or "",
@@ -359,6 +359,19 @@ def pick_title(titles: list, place: str | None = None) -> str | None:
     return None
 
 
+def safe_title(title, person: dict, hidden: set[str], employers: list[str] | None, place: str | None) -> str:
+    """A role title as a level may show it: "" when it holds something of a hidden kind (this person's name, an
+    employer, a town) or is the CV's own place. Narrows only; at a level that hides none of those it is unchanged."""
+    t = (title or "").strip()
+    if not t:
+        return ""
+    if P.fold(t).strip(" ,.") in _PLACES or left_over([{"text": t}], person, hidden, employers):
+        return ""
+    if "address" in hidden and place and P.fold(place).strip(" ,.") and P.fold(place).strip(" ,.") in P.fold(t):
+        return ""
+    return t
+
+
 def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: dict) -> dict:
     """The shared view of each shortlisted person at each level: what a reviewer sees, made ready, so a guest never
     reads the CV tables. No AI call. One `share.view_made` event per CV and level, with counts by kind. A person
@@ -389,14 +402,20 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                 "select title from cv_roles where cv_id = %s order by end_ym desc nulls first, start_ym desc",
                 (p["cv_id"],),
             )
-            titles = [card_in.get("title")] + [r["title"] for r in cur.fetchall()]
-            card = {"title": pick_title(titles, card_in.get("place")), "years": card_in.get("years")}
+            employers = employer_names(cur, p["cv_id"]) if "employer" in hidden else None
+            place = card_in.get("place")
+
+            def clean(t, p=p, hidden=hidden, employers=employers, place=place):
+                return safe_title(t, p, hidden, employers, place)
+
+            titles = [clean(x) for x in [card_in.get("title")] + [r["title"] for r in cur.fetchall()]]
+            card = {"title": pick_title(titles, place), "years": card_in.get("years")}
             if "employer" not in hidden:
                 card["employer"] = card_in.get("employer")
             if "address" not in hidden:
                 card["place"] = card_in.get("place")
             if lv == "anonymous":
-                body = _short_cv(cur, p["cv_id"], rendered)
+                body = _short_cv(cur, p["cv_id"], rendered, clean)
             else:
                 pages: dict = {}
                 for x in lines:

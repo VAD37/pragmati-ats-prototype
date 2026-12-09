@@ -7,6 +7,7 @@ import { locale, t, tn } from '../../i18n';
 import { Logo, brandVars } from '../../ui/brand';
 import { Prefs } from '../../ui/prefs';
 import { Mark, RESULT_LABEL } from '../../ui/kit';
+import { yearsNeeded } from './years';
 import { levelHint, levelName, answerName, msg } from '../share/words';
 
 // The reviewer's page (api.md, steps 14 and 15): no sign-in, no sidebar. It looks like the client's own page: the logo,
@@ -301,7 +302,7 @@ function splitEvidence(rs: GuestResult[]): [GuestResult[], GuestResult[]] {
 
 /** "Needs 16 years · CV shows 8.2": the number the job asks for (read from the must-have's own words) next to the years on the card. */
 function yearsLine(r: GuestResult, have: number | null): string | null {
-  const need = r.kind === 'years' ? r.text.match(/\d+(?:[.,]\d+)?/)?.[0] : null;
+  const need = r.kind === 'years' ? yearsNeeded(r.text) : null;
   return need && have != null ? t('g.need', { need, have: have.toLocaleString(locale(), { maximumFractionDigits: 1 }) }) : null;
 }
 

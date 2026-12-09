@@ -2,6 +2,7 @@
 // The contract is `.agents/docs/architecture/api.md`, slice B (and its "Added in round 003" part). Where the contract
 // is one line only, the shapes below are what the screens expect; `normalise*` reads a reply without trusting its shape,
 // so a field the server names a little differently shows empty rather than breaking the page.
+import { t } from '../i18n';
 import { api, FAKE, HttpError, isBackground } from './client';
 import { FieldError } from './calls';
 import { reportStatus } from './signout';
@@ -371,7 +372,7 @@ const guestBody = (v: unknown): GuestBody => {
       kind: 'short',
       roles: arr(b.roles).map((r) => {
         const x = bag(r);
-        return [str(x.title), str(x.employer_kind), [str(x.start), str(x.end)].filter(Boolean).join(' to ')].filter(Boolean).join(', ');
+        return [str(x.title) || t('g.noRole'), str(x.employer_kind), [str(x.start), str(x.end)].filter(Boolean).join(' to ')].filter(Boolean).join(', ');
       }),
     };
   return null;
