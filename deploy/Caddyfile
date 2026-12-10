@@ -74,9 +74,35 @@
 			handle @telemetryHome {
 				redir * /telemetry/public-dashboards/707261676d6174692d7075626c696301 302
 			}
+			# The public client asks for feature flags, API discovery and annotations at startup.
+			# No organization settings or annotations are published.
+			@publicFlags {
+				method POST
+				path /telemetry/ofrep/v1/evaluate/flags
+			}
+			handle @publicFlags {
+				header Content-Type application/json
+				respond `{"flags":[]}`
+			}
+			@publicVersions {
+				method GET
+				path /telemetry/apis/dashboard.grafana.app/
+			}
+			handle @publicVersions {
+				header Content-Type application/json
+				respond `{"apiVersion":"v1","kind":"APIGroup","name":"dashboard.grafana.app","versions":[]}`
+			}
+			@publicAnnotations {
+				method GET
+				path /telemetry/api/public/dashboards/707261676d6174692d7075626c696301/annotations
+			}
+			handle @publicAnnotations {
+				header Content-Type application/json
+				respond `[]`
+			}
 			@telemetryRead {
 				method GET HEAD
-				path /telemetry/public-dashboards/707261676d6174692d7075626c696301 /telemetry/api/public/dashboards/707261676d6174692d7075626c696301 /telemetry/public/build/* /telemetry/public/img/* /telemetry/public/fonts/* /telemetry/public/locales/*
+				path /telemetry/public-dashboards/707261676d6174692d7075626c696301 /telemetry/api/public/dashboards/707261676d6174692d7075626c696301 /telemetry/public/build/* /telemetry/public/img/* /telemetry/public/fonts/* /telemetry/public/locales/* /telemetry/public/plugins/prometheus/*
 			}
 			handle @telemetryRead {
 				import public-grafana
