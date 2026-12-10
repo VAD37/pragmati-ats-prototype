@@ -47,7 +47,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
   // The quoted lines, marked in the CV text.
   const marked = new Set(row.results.map((r) => r.quote?.line_id).filter((x): x is string => !!x));
   const needsReview = row.screened_by !== 'ai' || row.card.instruction_flag;
-  const advisory = row.ats_advisory;
+  const advisory = row.card.instruction_flag ? null : row.ats_advisory;
   const openActions = (button: HTMLButtonElement) => {
     const bounds = button.getBoundingClientRect();
     onMenu(Math.max(8, bounds.right - 230), bounds.bottom + 4);
