@@ -1,3 +1,4 @@
+import { PublicTelemetryLink } from './inspector/PublicTelemetryLink';
 import { useLayoutEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Boundary } from './ui/Boundary';
@@ -71,6 +72,7 @@ export function Shell() {
             <Ico name="settings" />
             {t('nav.settings')}
           </NavLink>
+          <PublicTelemetryLink />
         </nav>
         <div className="side-prefs">
           <Bell userCode={me.user.code} />

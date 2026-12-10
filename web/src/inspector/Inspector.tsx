@@ -1,111 +1,69 @@
-// FDE Inspector drawer v0: the structured telemetry of the signed-in tenant as raw JSON, newest first, each row with its
-// metric tags. Toggle: the button or the `i` key. Admin and recruiter only; never mounted on a guest page (the shell is
-// for signed-in users). Reads GET /api/telemetry/stream with a `since` cursor every 2 s while open.
-// Tabs: "Events" now; a "Controls" tab (kill-switch, fault injection) is added to TABS later, nothing else changes.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
+import { track } from '../telemetry';
+import { store } from '../ui/store';
+import { Controls } from './Controls';
+import { Events } from './Events';
 import './inspector.css';
 
-type Item = { id: number; ts: string; tenant: string; role: string; event: string; flow: string; step: string; props: Record<string, unknown>; metrics: string[] };
-const ROLES = ['admin']; // U6: a recruiter never sees AI cost, model or row ids, so the drawer is admin only
-const KEEP = 300;
-const TABS = [{ id: 'events', label: 'insp.tab.events' as const }];
-
-export function Inspector({ role }: { role: string }) {
-  const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState('events');
-  const [items, setItems] = useState<Item[]>([]);
-  const [err, setErr] = useState('');
-  const [dialog, setDialog] = useState(false); // a dialog (.scrim) is open: the button steps aside
-  const dead = useRef(false); // the stream answered 401/403: stop polling
-  const cursor = useRef(0);
-  const allowed = ROLES.includes(role);
-
-  useEffect(() => {
-    if (!allowed) return;
-    const key = (e: KeyboardEvent) => {
-      const t = e.target instanceof HTMLElement ? e.target : null;
-      if (e.key !== 'i' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      setOpen((o) => !o);
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [allowed]);
-
-  const poll = useCallback(async () => {
-    try {
-      const r = await fetch(`/api/telemetry/stream?since=${cursor.current}&limit=100`, {
-        credentials: 'same-origin',
-        headers: { 'X-Requested-With': 'app', 'X-Background': '1' },
-      });
-      if (r.status === 401 || r.status === 403) dead.current = true;
-      if (!r.ok) return setErr(t('insp.err', { code: r.status }));
-      const b: { items: Item[]; cursor: number } = await r.json();
-      setErr('');
-      if (b.items.length) setItems((old) => [...b.items.slice().reverse(), ...old].slice(0, KEEP));
-      cursor.current = b.cursor;
-    } catch {
-      setErr(t('insp.err', { code: 0 }));
-    }
+type Tab = 'events' | 'controls';
+const tabs: Tab[] = ['events', 'controls'];
+function lastTab(): Tab {
+  const last = store.get('inspector.tab');
+  return last === 'controls' ? last : 'events';
+}
+export function Inspector({role}: {role: string}) {
+  return role === 'admin' ? <Drawer/> : null;
+}
+function Drawer() {
+  const [open,setOpen] = useState(false);
+  const [tab,setTab] = useState(lastTab);
+  const [dialog,setDialog] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const visible = useRef(false);
+  const show = useCallback((next: boolean) => {
+    visible.current = next;
+    setOpen(next);
+    track('inspector.toggled', {on: next});
   }, []);
-
   useEffect(() => {
-    if (!allowed || !open) return;
-    void poll();
-    const timer = setInterval(() => {
-      if (dead.current) clearInterval(timer);
-      else void poll();
-    }, 2000);
-    return () => clearInterval(timer);
-  }, [allowed, open, poll]);
-
-  useEffect(() => {
-    if (!allowed) return;
-    const look = () => setDialog(!!document.querySelector('.scrim'));
+    function key(e: KeyboardEvent) {
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (e.key !== 'i' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || target?.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName || '') || document.querySelector('.scrim')) return;
+      show(!visible.current);
+    }
+    function look() {
+      setDialog(Boolean(document.querySelector('.scrim')));
+    }
     look();
-    const mo = new MutationObserver(look);
-    mo.observe(document.body, { childList: true, subtree: true });
-    return () => mo.disconnect();
-  }, [allowed]);
-
-  if (!allowed) return null;
-  return (
-    <>
-      <button className="insp-btn" hidden={dialog} aria-label={t('insp.open')} title={t('insp.open')} onClick={() => setOpen((o) => !o)}>
-        i
-      </button>
-      {open && (
-        <aside className="insp" aria-label={t('insp.title')}>
-          <div className="insp-head">
-            <b>{t('insp.title')}</b>
-            <span className="t">{t('insp.count', { n: items.length })}{err ? ` · ${err}` : ''}</span>
-            <button className="btn ghost" onClick={() => setItems([])}>{t('insp.clear')}</button>
-            <button className="btn ghost" aria-label={t('insp.close')} onClick={() => setOpen(false)}>x</button>
-          </div>
-          <div className="insp-tabs" role="tablist">
-            {TABS.map((x) => (
-              <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>{t(x.label)}</button>
-            ))}
-          </div>
-          {tab === 'events' && (
-            <div className="insp-list">
-              {items.length === 0 && <div className="insp-empty">{t('insp.empty')}</div>}
-              {items.map((e) => (
-                <div className="insp-row" key={e.id}>
-                  <header>
-                    <b>{e.event}</b>
-                    <span>{e.ts.slice(11, 19)}</span>
-                    <span>{e.step}</span>
-                  </header>
-                  <div className="insp-chips">{e.metrics.map((m) => <span key={m}>{m}</span>)}</div>
-                  <pre>{JSON.stringify({ ts: e.ts, tenant: e.tenant, role: e.role, event: e.event, flow: e.flow, step: e.step, props: e.props, metrics: e.metrics })}</pre>
-                </div>
-              ))}
-            </div>
-          )}
-        </aside>
-      )}
-    </>
-  );
+    const observer = new MutationObserver(look);
+    observer.observe(document.body, {subtree:true, childList:true, attributes:false});
+    window.addEventListener('keydown', key);
+    return () => { observer.disconnect(); window.removeEventListener('keydown', key); };
+  }, [show]);
+  useEffect(() => {
+    if (open) panel.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
+    return () => { if (open) toggle.current?.focus(); };
+  }, [open]);
+  function select(next: Tab) {setTab(next); store.set('inspector.tab', next);}
+  return <>
+    <button ref={toggle} className="insp-btn" hidden={dialog || open} aria-label={t('insp.open')} title={t('insp.open')} onClick={() => show(true)}>{t('insp.title')}</button>
+    {open && <aside ref={panel} className="insp" aria-label={t('insp.title')} onKeyDown={e => {
+      if(e.key === 'Escape'){ e.stopPropagation(); show(false); }
+    }}>
+      <header className="insp-head"><b>{t('insp.title')}</b><button onClick={() => show(false)}>{t('insp.close')}</button></header>
+      <div role="tablist" className="insp-tabs" aria-label={t('insp.title')}>{tabs.map((item,i) =>
+        <button key={item} id={`insp-${item}`} role="tab" aria-selected={item === tab} aria-controls="insp-panel" tabIndex={item === tab ? 0 : -1}
+          onClick={() => select(item)} onKeyDown={e => {
+            const next = {ArrowRight: tabs[(i+1)%tabs.length], ArrowLeft: tabs[(i+tabs.length-1)%tabs.length], Home: tabs[0], End: tabs[tabs.length-1]}[e.key];
+            if(next){ e.preventDefault(); select(next); document.getElementById(`insp-${next}`)?.focus(); }
+          }}>{t(`insp.tab.${item}`)}</button>)}</div>
+      <div className="insp-list" id="insp-panel" role="tabpanel" aria-labelledby={`insp-${tab}`}>
+        {tab === 'events' && <Events/>}
+        {tab === 'controls' && <Controls onEvents={() => select('events')}/>}
+      </div>
+    </aside>}
+  </>;
 }

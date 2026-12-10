@@ -1,3 +1,4 @@
+import { PublicTelemetryLink } from '../inspector/PublicTelemetryLink';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
@@ -83,6 +84,7 @@ export function SignIn() {
             </div>
           )}
         </Show>
+        <PublicTelemetryLink />
       </div>
     </div>
   );

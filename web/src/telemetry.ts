@@ -1,7 +1,7 @@
 // Client UI telemetry: track(event, props) queues an event, a timer sends batches to POST /api/telemetry/events.
 // The server refuses an unknown event, an unknown prop key and any value that looks like a name, email, phone, URL or
 // long text (app/core/telemetry_registry.py). So send ids, counts, flags and short codes only. Never throws, never blocks.
-// Not used by any screen yet.
+import { onForget } from './api/signout';
 export type Props = Record<string, string | number | boolean | null>;
 type Queued = { event: string; props: Props };
 
@@ -10,6 +10,15 @@ const FLUSH_MS = 2000;
 let queue: Queued[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 let stopped = false; // set when the server answers 401/403: this user may not send
+
+let generation = 0;
+onForget(() => {
+  generation++;
+  queue = [];
+  clearTimeout(timer);
+  timer = undefined;
+  stopped = false;
+});
 
 export function track(event: string, props: Props = {}): void {
   if (stopped) return;
@@ -23,6 +32,7 @@ export async function flush(): Promise<void> {
   timer = undefined;
   const batch = queue.splice(0, MAX_BATCH);
   if (!batch.length) return;
+  const session = generation;
   try {
     const r = await fetch('/api/telemetry/events', {
       method: 'POST',
@@ -31,10 +41,10 @@ export async function flush(): Promise<void> {
       body: JSON.stringify({ events: batch }),
       keepalive: true,
     });
-    if (r.status === 401 || r.status === 403) stopped = true;
+    if (session === generation && (r.status === 401 || r.status === 403)) stopped = true;
     // 422: the batch was refused whole (a bug in a caller); dropped on purpose, never retried.
   } catch {
     /* offline: the events are dropped, telemetry never breaks a screen */
   }
-  if (queue.length) timer = setTimeout(() => void flush(), FLUSH_MS);
+  if (session === generation && !timer && queue.length) timer = setTimeout(() => void flush(), FLUSH_MS);
 }

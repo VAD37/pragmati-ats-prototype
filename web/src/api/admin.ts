@@ -241,3 +241,20 @@ export const admin = {
   waiting: () => call<{ items: WaitingSource[]; total: number }>('GET', '/api/sources/waiting'),
   importFrom: (module: string, b: { job_id: string; count?: number }) => call<ImportResult>('POST', `/api/sources/${encodeURIComponent(module)}/import`, b),
 };
+
+export type Fault = 'none' | 'timeout' | 'invalid' | 'low_confidence';
+export interface AiControl {
+  enabled: boolean;
+  off_until: string | null;
+  fault: Fault;
+  fault_until: string | null;
+  faults_allowed: boolean;
+  screening: 'ai' | 'rules_only' | 'needs_person';
+  tenant_budget: { budget_usd: number; spent_usd: number; held_usd: number; calls: number; source: string };
+}
+export interface ControlChange { enabled?: boolean; minutes?: number; fault?: Fault; budget_usd_month?: number }
+const controlPath = '/api/admin/ai-control';
+export const aiControl = {
+  get: () => call<AiControl>('GET', controlPath),
+  put: (change: ControlChange) => call<AiControl>('PUT', controlPath, change),
+};
