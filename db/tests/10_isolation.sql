@@ -207,7 +207,9 @@ BEGIN
   n := pg_temp.t_count('r_ai', NULL, 'carbon', 'SELECT count(*) FROM cv_masked_lines WHERE held_back OR text ILIKE ''%ignore the rules%''');
   PERFORM pg_temp.t_check('ai: no held_back line is readable (1 exists)', n = 0 AND (SELECT count(*) FROM cv_masked_lines WHERE held_back AND cv_id = pg_temp.id('t:cv:p1')) = 1, n::text);
   n := pg_temp.t_count('r_ai', NULL, 'carbon', format('SELECT count(*) FROM cv_masked_lines WHERE cv_id = %L', pg_temp.id('t:cv:p1')));
-  PERFORM pg_temp.t_check('ai: the other lines of that CV are readable (2)', n = 2, n::text);
+  PERFORM pg_temp.t_check('ai: only the work evidence line is readable', n = 1, n::text);
+  n := pg_temp.t_count('r_ai', NULL, 'carbon', 'SELECT count(*) FROM cv_masked_lines WHERE NOT ai_visible');
+  PERFORM pg_temp.t_check('ai: private sections inaccessible', n = 0, n::text);
   n := pg_temp.t_count('r_ai', NULL, 'silico', 'SELECT count(*) FROM keep.ai_calls WHERE client_id = md5(''client:carbon'')::uuid');
   PERFORM pg_temp.t_check('ai: Silico AI work sees 0 Carbon stored replies', n = 0, n::text);
   n := pg_temp.t_count('r_ai', NULL, 'silico', 'SELECT count(*) FROM keep.ai_calls WHERE call_key = ''ck-p1''');

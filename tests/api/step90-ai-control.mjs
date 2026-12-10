@@ -35,13 +35,23 @@ test('step 90 ai control', async (check) => {
   const screen = async (c, job, client, who) => {
     const run = await uploadOne(c, job.id, client, cv(who));
     const items = (await c.ok('GET', `/api/runs/${run.id}/items`)).items;
-    const apps = (await c.ok('GET', `/api/jobs/${job.id}/applications`)).items;
+    const url = `/api/jobs/${job.id}/applications`;
+    const { items: apps, by_screened: counts } = await c.ok('GET', url);
+    const manual = await c.ok('GET', `${url}?screened_by=needs_person`);
+    check(['ai', 'rules_only', 'needs_person'].every((mode) =>
+      counts?.[mode] === apps.filter((/** @type {{screened_by: string}} */ a) => a.screened_by === mode).length),
+    'each screening method has the same job total as its rows');
+    check(manual.total === counts?.needs_person && manual.items.every((/** @type {{screened_by: string}} */ a) =>
+      a.screened_by === 'needs_person'), 'check by hand shows only the applications that need a person');
+    check(manual.by_screened?.ai === counts?.ai && manual.by_screened?.rules_only === counts?.rules_only,
+      'filtering to manual checks keeps the job-wide counts');
     return { run, item: items[0], apps };
   };
 
   try {
     // 1. defaults and who may set it
     const d = await si.ok('GET', '/api/admin/ai-control');
+    check(d.faults_allowed === true, 'the mock stack advertises its demo fault switch');
     check(d.enabled === true && d.fault === 'none' && d.screening === 'ai', `default: AI on, no fault (${JSON.stringify(d)})`);
     const nope = await si.call('PUT', '/api/admin/ai-control', { enabled: false });
     check(nope.status === 403 && nope.body.error.code === 'forbidden', `a recruiter cannot switch the AI (${nope.status})`);

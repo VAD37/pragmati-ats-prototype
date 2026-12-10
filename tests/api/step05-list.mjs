@@ -11,6 +11,9 @@ test('step 5 screened list', async (check) => {
   check(run.status === 'done', `the run ends (${run.status})`);
   const list = await si.ok('GET', `/api/jobs/${job.id}/applications?limit=200`);
   check(list.total > 0 && ['strong', 'good', 'partial', 'low'].every((b) => typeof list.bands[b] === 'number'), `four bands (${JSON.stringify(list.bands)})`);
+  const beyond = await si.ok('GET', `/api/jobs/${job.id}/applications?limit=1&offset=${list.total}`);
+  check(beyond.items.length === 0 && beyond.by_screened?.ai === list.total,
+    'a page past the final result still reports every AI-screened application on the job');
   check(list.order === 'best_first', 'best fit first by default');
   const ranks = list.items.map((r) => RANK[r.person_band || r.band] ?? 4);
   check(ranks.every((x, i) => i === 0 || ranks[i - 1] <= x), 'rows run from the best band down');

@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import admin, ai, guest, imports, jobs, library, modules_api, runs, screening, session, share, skeleton, telemetry
+from app.api import admin, ai, export, guest, imports, jobs, library, modules_api, runs, screening, session, share, skeleton, telemetry
 from app.api import settings as settings_api
 from app.api.errors import ApiError, error
 from app.core.errors import NOT_FOUND_TEXT
@@ -131,6 +131,7 @@ app.include_router(settings_api.router)
 app.include_router(jobs.router)
 app.include_router(modules_api.router)
 app.include_router(screening.router)
+app.include_router(export.router)
 app.include_router(share.router)
 app.include_router(guest.router)
 app.include_router(telemetry.router)

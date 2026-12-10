@@ -56,7 +56,7 @@ def _merge(cur, cv: dict, client: str) -> tuple[str, str | None, dict]:
     pid = str(cv["person_id"])
     cur.execute("select key_salt from clients where id = %s", (client,))
     salt = (cur.fetchone() or {}).get("key_salt") or client
-    cur.execute("select email, phone from persons where id = %s", (pid,))
+    cur.execute("select name, email, phone from persons where id = %s", (pid,))
     me = cur.fetchone() or {}
     keys = [(k, _key_hash(salt, k, me[k])) for k in ("email", "phone") if me.get(k) and _tidy(k, me[k])]
     for kind, h in keys:
@@ -125,7 +125,9 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
         # exact values, whatever their format, and the last scan fails if one is left (gate 3, fix now 1).
         values = {k: [v for v in (held.get(k), own.get(k)) if v] for k in ("email", "phone")}
         m = M.mask_cv(
-            sorted(by_page.values(), key=lambda x: x["page"]), [n for n in [held.get("name")] if n], known_values=values
+            sorted(by_page.values(), key=lambda x: x["page"]),
+            [n for n in (held.get("name"), own.get("name")) if n],
+            known_values=values,
         )
         for t in ("mask_spans", "cv_masked_lines", "cv_masked"):
             cur.execute(f"delete from {t} where cv_id = %s", (cv_id,))
@@ -176,9 +178,19 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
             )
         for ln in m["lines"]:
             cur.execute(
-                """insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text, held_back)
-                           values (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (cv_id, ln["page"], ln["line"], client, person_id, ln["line_id"], ln["text"], ln["held_back"]),
+                """insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text, held_back, ai_visible)
+                           values (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (
+                    cv_id,
+                    ln["page"],
+                    ln["line"],
+                    client,
+                    person_id,
+                    ln["line_id"],
+                    ln["text"],
+                    ln["held_back"],
+                    ln["ai_visible"],
+                ),
             )
         text_hash = hashlib.sha256("\n".join(ln["text"] for ln in m["lines"]).encode()).hexdigest()
         cur.execute(
@@ -285,7 +297,7 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             )
             return
         app_band, app_rule = res["band"], res["rule_version"]
-        if rules_mode == "low_confidence":
+        if rules_mode in ("low_confidence", "no_evidence"):
             app_band, app_rule = None, app_rule + "+needs_person"
         elif rules_mode:
             app_rule = app_rule + "+rules_only"

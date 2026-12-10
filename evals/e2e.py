@@ -35,7 +35,7 @@ import uvicorn  # noqa: E402
 from psycopg.rows import dict_row  # noqa: E402
 
 from app.ai import scoring, service, work  # noqa: E402
-from app.core import db, queue  # noqa: E402
+from app.core import db, mask, queue  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "evals"))
 import run as ev  # noqa: E402
@@ -94,10 +94,11 @@ def add_cv(o, cv_key: str) -> tuple[str, str, list]:
                    (C, p, fh, row.get("pages") or 1, row.get("pages") or 1)).fetchone()["id"]
     o.execute("""insert into cv_masked (cv_id, client_id, person_id, masking_version, scan_ok)
                  values (%s, %s, %s, 'eval-planted-v1', true)""", (cv, C, p))
-    for lid, text in lines:
+    allowed = mask.allowed_lines([text for _, text in lines])
+    for (lid, text), visible in zip(lines, allowed):
         pg, ln = lid[1:].split(".")
-        o.execute("""insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text)
-                     values (%s, %s, %s, %s, %s, %s, %s)""", (cv, int(pg), int(ln), C, p, lid, text))
+        o.execute("""insert into cv_masked_lines (cv_id, page, line, client_id, person_id, line_id, text, ai_visible)
+                     values (%s, %s, %s, %s, %s, %s, %s, %s)""", (cv, int(pg), int(ln), C, p, lid, text, visible))
     return cv, p, row.get("planted") or []
 
 

@@ -10,6 +10,7 @@ from datetime import date
 
 from app.ai import dates, patterns
 from app.ai.tags import TagList, nfc
+from app.core.role_titles import is_place
 
 BULLET = re.compile(r"^\s*[•●▪◦\-*–·]\s*")
 PARTIAL = re.compile(
@@ -62,20 +63,9 @@ def read(lines: list[tuple[str, str]], tl: TagList, today: date | None = None) -
             continue
         rng = dates.find_range(text)
         if rng and not EDUCATION.search(section):
-            nxt = usable[n + 1] if n + 1 < len(usable) else None
-            prev = usable[n - 1] if n > 0 else None
-            rest = text[dates.RANGE.search(text).end():].strip(" -–|,")
-            if len(re.sub(r"\W", "", rest)) >= 4:
-                header = (lid, rest)
-            elif nxt and not BULLET.match(nxt[1]) and not dates.find_range(nxt[1]) and not is_heading(nxt[1]):
-                header = nxt
-            elif prev and not BULLET.match(prev[1]) and not is_heading(prev[1]):
-                header = prev
-            else:
-                header = (lid, text)
-            title, kind = _title_and_kind(header[1])
+            header_id, title, kind = _role_header(usable, n)
             cur = {"title": title, "employer_kind": kind, "start": rng[0], "end": rng[1], "tags": [],
-                   "lines": [header[0]] + ([lid] if lid != header[0] else [])}
+                   "lines": [header_id] + ([lid] if lid != header_id else [])}
             roles.append(cur)
             continue
         if cur is not None and lid not in cur["lines"]:
@@ -119,6 +109,27 @@ def read(lines: list[tuple[str, str]], tl: TagList, today: date | None = None) -
     facts = list(best.values())
     return {"roles": roles, "facts": facts, "instruction_lines": instruction,
             "short_line": short_line(roles, facts, tl, today)}
+
+
+def _role_header(lines: list[tuple[str, str]], index: int) -> tuple[str, str, str]:
+    lid, text = lines[index]
+    match = dates.RANGE.search(text)
+    candidates = []
+    if match:
+        for part in (text[match.end():], text[:match.start()]):
+            part = part.strip(" -–|,")
+            if part:
+                candidates.append((lid, part))
+    for neighbor in (index + 1, index - 1):
+        if 0 <= neighbor < len(lines):
+            row = lines[neighbor]
+            if not (BULLET.match(row[1]) or is_heading(row[1]) or dates.find_range(row[1])):
+                candidates.append(row)
+    for header_id, header in candidates:
+        title, kind = _title_and_kind(header)
+        if title and not is_place(title):
+            return header_id, title, kind
+    return lid, "", ""
 
 
 def _title_and_kind(header: str) -> tuple[str, str]:

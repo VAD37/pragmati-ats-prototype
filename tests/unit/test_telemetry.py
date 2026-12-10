@@ -7,6 +7,7 @@ import pathlib
 import re
 
 import pytest
+from starlette.requests import Request
 
 from app.api import telemetry
 from app.api.errors import ApiError
@@ -74,25 +75,16 @@ def test_rejection_never_echoes_the_value():
     assert "jane" not in str(e.value) and "@" not in str(e.value)
 
 
-def test_rate_limit_refuses_the_whole_batch_then_recovers():
-    telemetry._sent.clear()
-    telemetry._rate("u1", reg.RATE_PER_MIN, now=100.0)
-    with pytest.raises(ApiError) as e:
-        telemetry._rate("u1", 1, now=101.0)
-    assert e.value.status == 429
-    telemetry._rate("u2", 1, now=101.0)          # another user is unaffected
-    telemetry._rate("u1", 1, now=200.0)          # a minute later
-
-
 def test_batch_size_and_shape(monkeypatch):
     facts = {"role": "recruiter", "user_id": "u"}
+    request = Request({"type": "http", "headers": []})
     with pytest.raises(ApiError):
-        telemetry.post_events(telemetry.BatchIn(events=[]), facts)
+        telemetry.post_events(telemetry.BatchIn(events=[]), request, facts)
     with pytest.raises(ApiError) as e:
-        telemetry.post_events(telemetry.BatchIn(events=[{"event": "x"}] * (reg.MAX_BATCH + 1)), facts)
+        telemetry.post_events(telemetry.BatchIn(events=[{"event": "x"}] * (reg.MAX_BATCH + 1)), request, facts)
     assert e.value.code == "batch_too_large"
     with pytest.raises(ApiError) as e:
-        telemetry.post_events(telemetry.BatchIn(events=[{"event": "band.viewed"}, {"event": "bogus"}]), facts)
+        telemetry.post_events(telemetry.BatchIn(events=[{"event": "band.viewed"}, {"event": "bogus"}]), request, facts)
     assert e.value.extra["faults"][0]["index"] == 1
 
 
@@ -155,6 +147,7 @@ U = "3f2b8c1e-aaaa-bbbb-cccc-0123456789ab"
     {"event": "band.viewed", "props": {"position": 912345678}},
     {"event": "band.viewed", "props": {"ms": "0912345"}},
     {"event": "band.viewed", "props": {"ms": -1}},
+    {"event": "band.viewed", "props": {"ms": 1520.5}},
     {"event": "shortlist.added", "props": {"count": 1000000}},
     {"event": "error.shown", "props": {"reason": "NguyenVanAn"}},
     {"event": "error.shown", "props": {"screen": "tran-thi-mai"}},
@@ -169,7 +162,7 @@ def test_closed_lists_and_bounds_accept_their_own_values():
     for ev in [
         {"event": "rating.given", "props": {"score": 5, "screen": "list"}},
         {"event": "error.shown", "props": {"reason": "timeout", "screen": "jobs"}},
-        {"event": "band.viewed", "props": {"position": 10000, "job_id": U, "subject_key": U, "ms": 1520.5}},
+        {"event": "band.viewed", "props": {"position": 10000, "job_id": U, "subject_key": U, "ms": 1520}},
         {"event": "shortlist.added", "props": {"count": 100000}},
     ]:
         reg.validate_ui(ev)
@@ -192,3 +185,10 @@ def test_a_recruiter_row_has_no_cost_model_or_ids_and_an_admin_row_keeps_them():
     adm = telemetry.envelope(_row("run.finished", d, run_id="3f2b8c1e-aaaa-bbbb-cccc-0123456789ab"), "silico", admin=True)
     assert not ({"cost_usd", "ai_calls", "model", "run_id", "job_id", "subject_key"} & set(rec["props"]))
     assert {"cost_usd", "ai_calls", "run_id"} <= set(adm["props"])
+
+
+def test_inspector_shows_whole_milliseconds_for_existing_events():
+    ui = _row("ui.event", {"event": "band.viewed", "ms": 1520.6})
+    server = _row("run.finished", {"seconds": 2.0346})
+    assert telemetry.envelope(ui, "silico")["props"]["ms"] == 1521
+    assert telemetry.envelope(server, "silico")["props"]["ms"] == 2035

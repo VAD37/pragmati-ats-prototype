@@ -129,20 +129,20 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
         raise Stop("ai_call_blocked")
 
     worst = calls.worst_case(calls.MODEL if model == "mock" else model, req)
-    with tx(client_id) as cur:  # this client's month: its own budget before the site's cap
-        tb = tenant_budget.read(cur, client_id)
-    if tenant_budget.over(tb, worst):  # no call, no hold; only this client falls back to rules, the others go on
-        with tx(client_id) as cur:
-            event(cur, "ai.call_refused", {"reason": "tenant_budget", "purpose": purpose}, job_id=job_id,
-                  run_id=run_id, subject_key=subject_key)
-        raise Fallback("tenant_budget")
+    # Reserve per outbound attempt: overlapping identical cache misses may both incur cost.
+    monthly = False
+    reservation = uuid.uuid4().hex
     with tx(client_id) as cur:
-        ok, _ = budget.hold(cur, key, worst)
-        if not ok:  # stored as a refusal at $0; the raise comes after the commit
-            budget.settle(cur, "refused:" + uuid.uuid4().hex, {**base, "status": "refused", "cost_usd": 0})
-            event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id, run_id=run_id,
+        ok, _ = budget.hold(cur, reservation, worst)
+        if not ok:
+            monthly = tenant_budget.over(tenant_budget.read(cur, client_id), worst)
+            reason = "tenant_budget" if monthly else "budget"
+            budget.settle(cur, "refused:" + reservation, {**base, "status": "refused", "cost_usd": 0})
+            event(cur, "ai.call_refused", {"reason": reason, "purpose": purpose}, job_id=job_id, run_id=run_id,
                   subject_key=subject_key)
     if not ok:
+        if monthly:
+            raise Fallback("tenant_budget")
         raise Stop("ai_budget_reached")
 
     sent = client.send(kind, pv, req, m)
@@ -159,7 +159,7 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
             use["cost_usd"] = worst  # a real call that timed out may still be billed: keep the hold as spent
         status = "refused" if sent.status == "refused" else "failed"
         with tx(client_id) as cur:
-            budget.settle(cur, key, {**use, "status": status, "fail_code": sent.status})
+            budget.settle(cur, reservation, {**use, "status": status, "fail_code": sent.status})
             if sent.status == "refused":
                 event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id,
                       run_id=run_id, subject_key=subject_key)
@@ -180,7 +180,7 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
         raise Stop("ai_request_refused")
 
     with tx(client_id) as cur:
-        uid = budget.settle(cur, key, {**use, "status": "ok"})
+        uid = budget.settle(cur, reservation, {**use, "status": "ok"})
         budget.maybe_warn(cur)
     budget.spend_file({**use, "status": "ok"})
     try:  # the reply, stored under its call key before anything else
@@ -198,24 +198,30 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
 
 
 # ---------------------------------------------------------------- checks on a read reply
-def clean_read(reply: dict, ids: list[str], tl: TagList) -> dict:
+def clean_read(reply: dict, sent: list[tuple[str, str]], tl: TagList) -> dict:
     """Code checks every reply before it is stored (AI contract 3.3, security design question 7)."""
-    idset = set(ids)
-    instr = [i for i in reply.get("instruction_lines") or [] if i in idset]
-    bad = set(instr)
+    text_of = dict(sent)
+    cited = {i for key in ("roles", "facts") for entry in reply.get(key) or [] for i in entry.get("lines") or []}
+    bad = {i for i in reply.get("instruction_lines") or [] if i in text_of}
+    bad.update(i for i in cited & text_of.keys() if patterns.is_instruction(text_of[i]))
+    instr = [i for i, _ in sent if i in bad]
 
     def keep_lines(ls):
-        good = [x for x in ls or [] if x in idset and x not in bad]
+        good = [x for x in ls or [] if x in text_of and x not in bad]
         return good, len(good) != len(ls or [])
 
     roles = []
     for r in reply.get("roles") or []:
-        ls, _ = keep_lines(r.get("lines"))
+        quoted = r.get("lines") or []
+        ls, _ = keep_lines(quoted)
         start, end = (r.get("start") or "").strip(), (r.get("end") or "").strip().lower()
-        if not YM.match(start):
+        if not ls or ls[0] != quoted[0] or not YM.fullmatch(start) or end != "present" and not YM.fullmatch(end):
             continue
-        if end != "present" and not YM.match(end):
-            end = start
+        headers = [text_of[ls[0]]]
+        if len(quoted) > 1 and quoted[1] in ls and adjacent_lines(quoted[0], quoted[1]):
+            headers.append(text_of[quoted[1]])
+        if not any(dates.find_range(text) == (start, end) for text in headers):
+            continue
         tags = []
         for t in r.get("tags") or []:
             mt = tl.map_tag(t)
@@ -233,8 +239,8 @@ def clean_read(reply: dict, ids: list[str], tl: TagList) -> dict:
         if not tag:
             continue
         ls, flagged = keep_lines(f.get("lines"))
-        if flagged and not ls:
-            continue  # its only evidence was a missing line or an instruction line: no fact
+        if not ls:
+            continue
         kind = f.get("kind") if f.get("kind") in ("skill", "certificate", "language", "field") else "skill"
         level = (f.get("level") or "").strip().lower()
         if kind == "language":
@@ -248,6 +254,12 @@ def clean_read(reply: dict, ids: list[str], tl: TagList) -> dict:
         facts[tag] = {"kind": kind, "tag": tag, "level": level, "lines": ls[:3], "flagged": flagged}
     return {"roles": roles, "facts": list(facts.values()), "instruction_lines": instr,
             "short_line": patterns.safe_field(reply.get("short_line"), 90)}
+
+
+def adjacent_lines(a: str, b: str) -> bool:
+    page_a, _, row_a = a.partition(".")
+    page_b, _, row_b = b.partition(".")
+    return page_a == page_b and row_a.isdecimal() and row_b.isdecimal() and abs(int(row_a) - int(row_b)) == 1
 
 
 def card(clean: dict, tl: TagList, today: date) -> dict:
@@ -275,20 +287,20 @@ def handle_read(work: dict) -> None:
         tl = tag_list(cur)
         cur.execute("select call_id from cv_reads where cv_id = %s", (cv_id,))
         prev = cur.fetchone()
-    if not lines:
-        raise Stop("no_text_to_read")
     req = calls.read_request(lines, tl.prompt_block())
     key = calls.call_key("read", calls.PROMPT["read"], client.answering_model(req), req)
     if prev and prev["call_id"] == key:  # read before from the same text, prompt and list: nothing to do
         _after(c, "read", cv_id, job_id, run_id, key)
         return
     try:
+        if not lines:
+            raise Fallback("no_evidence")
         res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, run_id=run_id,
                       tag_list_version=tl.version, masking_version=m["masking_version"])
     except Fallback as fb:  # AI off or a demo fault: the keyword rules read the masked lines, no AI is named
         res = Result(rules.read(lines, tl), "rules-only:" + fb.mode, None, False, "rules-only:" + fb.mode)
     today = date.today()
-    clean = clean_read(res.reply, [i for i, _ in lines], tl)
+    clean = clean_read(res.reply, lines, tl)
     versions = {"prompt_version": calls.PROMPT["read"], "model": res.model, "tag_list_version": tl.version,
                 "masking_version": m["masking_version"]}
     with tx(c) as cur:
@@ -447,6 +459,16 @@ def pick_lines(lines: list[tuple[str, str]], roles: list[dict], open_crit: list[
     return [(i, t) for i, t in lines if i in pick]
 
 
+def judge_evidence(reply: dict, sent: dict[str, str]) -> tuple[str, list[str], set[str]]:
+    cited = reply.get("lines") or []
+    instructions = {i for i in cited if i in sent and patterns.is_instruction(sent[i])}
+    lines = [i for i in cited if i in sent and i not in instructions][:3]
+    verdict = reply.get("result")
+    if verdict not in ("met", "partly", "not_found") or not lines:
+        return "not_found", [], instructions
+    return verdict, lines, instructions
+
+
 def handle_judge(work: dict) -> None:
     c = str(work["client_id"])
     p = work.get("payload") or {}
@@ -480,14 +502,15 @@ def handle_judge(work: dict) -> None:
     except Fallback as fb:  # no judge: the open criteria stay "not checked" and the band says a person must look
         _after(c, "judge", cv_id, job_id, run_id, "rules-only:" + fb.mode)
         return
-    sent_ids = {i for i, _ in picked}
+    sent = dict(picked)
+    flagged: set[str] = set()
     with tx(c) as cur:
         for r in res.reply.get("results") or []:
             cr = by_ask.get(r.get("id"))
             if not cr:
                 continue
-            judged = r.get("result") if r.get("result") in ("met", "partly", "not_found") else "not_found"
-            ls = [x for x in r.get("lines") or [] if x in sent_ids][:3]
+            judged, ls, instructions = judge_evidence(r, sent)
+            flagged.update(instructions)
             kind = cr["kind"] if cr["kind"] != "years" else "skill"
             cur.execute("delete from facts where cv_id = %s and tag = %s and source = 'judge'", (cv_id, cr["tag"]))
             cur.execute("""insert into facts (client_id, person_id, cv_id, kind, tag, status, judged, level, lines,
@@ -497,6 +520,14 @@ def handle_judge(work: dict) -> None:
                         (c, m["person_id"], cv_id, kind, cr["tag"], "not_found" if judged == "not_found" else "found",
                          judged, ls, tl.version, res.call_key, calls.PROMPT["judge"], res.model, tl.version,
                          m["masking_version"], len(ls) != len(r.get("lines") or [])))
+        if flagged:
+            cur.execute("""update cv_reads
+                              set card = jsonb_set(card, '{flagged}', 'true'),
+                                  instruction_lines = array(
+                                    select distinct unnest(instruction_lines || %s::text[]))
+                            where cv_id = %s""", (sorted(flagged), cv_id))
+            event(cur, "cv.instruction_flagged", {"lines": len(flagged), "by": "pattern"},
+                  job_id=job_id, run_id=run_id, item_no=p.get("item_no"))
     _after(c, "judge", cv_id, job_id, run_id, res.call_key)
 
 

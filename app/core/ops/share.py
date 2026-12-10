@@ -20,6 +20,7 @@ from app.core import mask as M
 from app.core import modules, queue
 from app.core import patterns as P
 from app.core.errors import NOT_FOUND, Refused, blocked, uid
+from app.core.role_titles import is_place
 from app.core.runstate import event
 
 # Look-alike characters (0 O 1 l I) left out. 10 characters of 31 for the code, 12 of 54 for the password.
@@ -309,44 +310,6 @@ def held_now(cur, job_id, level: str, st: dict) -> list[dict]:
     return out
 
 
-# Towns and provinces a CV's header line can be mistaken for a role (the reader takes the line above a date range).
-_PLACES = {
-    P.fold(x)
-    for x in (
-        "Hà Nội",
-        "Hồ Chí Minh",
-        "TP. Hồ Chí Minh",
-        "Sài Gòn",
-        "Đà Nẵng",
-        "Hải Phòng",
-        "Cần Thơ",
-        "Huế",
-        "Nha Trang",
-        "Biên Hòa",
-        "Vũng Tàu",
-        "Bình Dương",
-        "Đồng Nai",
-        "Quy Nhơn",
-        "Đà Lạt",
-        "Hải Dương",
-        "Bắc Ninh",
-        "Thái Nguyên",
-        "Vinh",
-        "Buôn Ma Thuột",
-        "Long An",
-        "Quảng Ninh",
-        "Hanoi",
-        "Ho Chi Minh City",
-        "Saigon",
-        "Da Nang",
-        "Vietnam",
-        "Việt Nam",
-        "Singapore",
-        "Remote",
-    )
-}
-
-
 def pick_title(titles: list, place: str | None = None) -> str | None:
     """The card's role line: the first of `titles` (newest role first) that reads as a role, never a town or the
     CV's own place. None when there is none: the page then says so in plain words."""
@@ -354,7 +317,7 @@ def pick_title(titles: list, place: str | None = None) -> str | None:
     for t in titles:
         t = (t or "").strip()
         f = P.fold(t).strip(" ,.")
-        if f and f not in _PLACES and f != here:
+        if f and not is_place(t) and f != here:
             return t
     return None
 
@@ -365,7 +328,7 @@ def safe_title(title, person: dict, hidden: set[str], employers: list[str] | Non
     t = (title or "").strip()
     if not t:
         return ""
-    if P.fold(t).strip(" ,.") in _PLACES or left_over([{"text": t}], person, hidden, employers):
+    if is_place(t) or left_over([{"text": t}], person, hidden, employers):
         return ""
     if "address" in hidden and place and P.fold(place).strip(" ,.") and P.fold(place).strip(" ,.") in P.fold(t):
         return ""

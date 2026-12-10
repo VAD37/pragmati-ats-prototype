@@ -64,10 +64,13 @@ def read(cur) -> dict:
     return {"enabled": enabled, "off_until": off_until, "fault": fault, "fault_until": until, "fallback": fallback}
 
 
-def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
+UNSET = object()
+
+
+def set_control(cur, facts: dict, enabled, fault, minutes, budget=UNSET) -> dict:
     if facts.get("role") not in ADMIN_ROLES:
         raise FORBIDDEN
-    if enabled is None and fault is None and budget is None:
+    if enabled is None and fault is None and budget is UNSET:
         raise Refused(
             422,
             "bad_request",
@@ -79,7 +82,7 @@ def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
         raise Refused(403, "faults_disabled", "Forced faults are switched off on this stack.")
     if fault is not None and fault not in FAULTS:
         raise Refused(422, "bad_request", "The fault is none, timeout, invalid or low_confidence.", "fault")
-    if budget is not None and (
+    if budget is not UNSET and budget is not None and (
         isinstance(budget, bool)
         or not isinstance(budget, (int, float))
         or not tenant_budget.floor_usd() <= budget <= 100000
@@ -112,7 +115,7 @@ def set_control(cur, facts: dict, enabled, fault, minutes, budget=None) -> dict:
             "settings.changed",
             {"area": "ai", "change": "on" if enabled else "off", "count": 1, "key": "ai.enabled"},
         )
-    if budget is not None:
+    if budget is not UNSET:
         cur.execute(
             """insert into settings (client_id, key, value) values (%s, 'ai.budget_usd_month', %s::jsonb)
                on conflict (client_id, key) do update set value = excluded.value""",

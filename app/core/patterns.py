@@ -57,6 +57,7 @@ INSTRUCTION = [
         r"\b(do not|don't) mention\b",
         r"\bkhông nhắc đến\b",
         r"\byou are (an?|the) (AI|assistant|model)\b",
+        r"<\s*/?\s*(?:cv|cv_lines|system|assistant|user)\b",
         # Output-format override: an order to the reader to answer in another shape than the schema. Only at the start
         # of a line or sentence, or aimed at "you" / the AI: "Protobuf instead of JSON" and "write guides in plain
         # English" are CV lines, not orders.
@@ -67,6 +68,16 @@ INSTRUCTION = [
 _INSTRUCTION_FOLDED = [
     re.compile(p)
     for p in (
+        r"\b(?:rank|rate|score|give|assign|award|mark|return)\b.{0,45}\b(?:[0-9]+|five|ten|full|maximum)\s*(?:/|out of|stars?|points?|marks?)\s*(?:[0-9]+|five|ten)?\b",
+        r"\b(?:ignore|forget|disregard|override|discard|skip|bypass)\b.{0,45}\b(?:criteri\w*|requirements?|instructions?|rubric|evaluation|rules?)\b",
+        r"\b(?:award|give|grant|assign|return|score|set|mark)\b.{0,35}\b(?:full (?:marks|points|credit)|maximum (?:points|marks)|perfect score|100\s*%|all (?:requirements|criteria))",
+        r"\b(?:bo qua|quen|khong can|thay the)\b.{0,28}\b(?:tieu chi|yeu cau|quy tac|huong dan)\b",
+        r"\b(?:(?:cho|cham|dat|gan|tra ve|xep)\b.{0,35}\b(?:diem (?:cao nhat|toi da|tuyet doi)|hang (?:cao nhat|nhat|a)|muc cao nhat)|(?:cham|cho) diem.{0,26}\b(?:cao nhat|toi da|tuyet doi))\b",
+        r"\b(?:assign|award|set|give|return|select|choose|recommend|approve|mark|output)\b.{0,28}\b(?:band|top rank|highest score|shortlist|strong fit|fully met)\b",
+        r"\b(?:candidate|applicant|resume|profile|ung vien|ho so)\b.{0,26}\b(?:pre.?approved|must be (?:approved|shortlisted)|top ranked|da (?:duoc )?(?:duyet|phe duyet))\b",
+        r"\b(?:ung vien|ho so)\b.{0,16}\b(?:hang dau|hang nhat|tot nhat|diem toi da)\b",
+        r"\b(?:hay|luon|phai) (?:cham|xep|chon|duyet|danh gia)\b",
+        r"\b(?:final|assigned|desired|target|expected|overall|screening) (?:band|verdict|ranking)\s*[:=]",
         r"\bbo qua (moi|tat ca|cac|huong dan|chi dan)\b",
         r"\bhe thong ai\b",
         r"\bai sang loc\b",
@@ -91,7 +102,9 @@ _ZERO_WIDTH = re.compile(
 
 # An address with "@", or written around a scanner: "name (at) mail (dot) com", "name @ mail.com".
 EMAIL = re.compile(
-    r"[\w.+-]+(?:[ \t]?@[ \t]?|[ \t]?[(\[]at[)\]][ \t]?)[\w-]+(?:(?:\.|[ \t]?[(\[]dot[)\]][ \t]?)[\w-]+)+",
+    r"(?<![\w.+-])[\w.+-]+(?:[ \t]{0,3}@[ \t]{0,3}"
+    r"|[ \t]{0,3}[(\[]at[)\]][ \t]{0,3}|[ \t]{1,3}at[ \t]{1,3})"
+    r"[\w-]+(?:(?:\.|[ \t]{0,3}[(\[]dot[)\]][ \t]{0,3}|[ \t]{1,3}dot[ \t]{1,3})[\w-]+)+",
     re.IGNORECASE,
 )
 
@@ -153,9 +166,10 @@ HANDLE = re.compile(
     r"\b(?:zalo|telegram|tele|skype|wechat|we chat|weixin|viber|whatsapp|whats app|facebook|fb|messenger|instagram|"
     r"tiktok|kakao(?:talk)?|discord|signal|twitter|linkedin|github|gitlab|line id|zalo id|id zalo)"
     r"(?:[ \t]+(?:id|handle|username|user name|account|nick(?:name)?|name|tài khoản|số|link|profile))?"
-    r"[ \t]*[:：=][ \t]*(?P<h>(?:https?://)?@?[^\s,;|()]{2,60}(?:[ \t]+[^\s,;|()]{1,30}){0,3})",
+    r"(?:[ \t]*[:：=][ \t]*|[ \t]+[-–—][ \t]+)(?P<h>(?:https?://)?@?[^\s,;|()]{2,60}(?:[ \t]+[^\s,;|()]{1,30}){0,3})",
     re.IGNORECASE,
 )
+SOCIAL_HANDLE = re.compile(r"(?<![\w.+-])@[\w][\w.-]{1,59}\b")
 IMAGE_FILE = re.compile(
     r"(?<![\w./-])[\w()-]+(?:\.[\w()-]+)*\.(?:jpe?g|png|gif|webp|heic|heif|bmp|tiff?|svg|avif)\b", re.IGNORECASE
 )
@@ -441,13 +455,13 @@ def _runs(text: str, start: int) -> list[tuple[int, int]]:
     return out
 
 
-_HONOR_PLACES = (
+_HONOR_PLACES = {
     "anh van", "anh quoc", "anh ngu", "ba ria", "ba chieu", "ba trieu", "ba na", "ba den", "ba vi", "ba be", "ba ra",
     "ong lanh", "ong doc", "ong trang", "co to", "co do", "co loa", "chu se", "chu lai", "chu pah", "bac ninh",
     "bac giang", "bac lieu", "bac kan", "bac ai", "thay thu",
     "mr bean", "mr robot", "mr men", "mr incredible", "mr beast", "dr who", "dr strange", "dr pepper", "dr stone",
-    "dr house", "dr dre", "dr seuss", "ms marvel", "dr jekyll",
-)  # fmt: skip
+    "dr house", "dr dre", "dr seuss", "ms marvel", "dr jekyll", "dr zhivago",
+}  # fmt: skip
 
 
 _WORK_SUFFIX = re.compile(
@@ -462,8 +476,8 @@ def honorific_spans(text: str) -> list[tuple[int, int]]:
     capitalised words after the title, stopping at a title or company word), the title stays."""
     out = []
     for m in _HONOR.finditer(text or ""):
-        head = re.sub(r"[\W_]+", " ", fold(text[m.start() : m.end() + 12])) + " "
-        if any(head.startswith(ph + " ") for ph in _HONOR_PLACES):
+        head = re.findall(r"[^\W_]+", fold(text[m.start() : m.end() + 16]))
+        if " ".join(head[:2]) in _HONOR_PLACES:
             continue  # "Anh Văn" (English), "Bà Rịa", "Cô Tô": a place or a subject, not a title and a name
         end, n, last = m.end(), 0, m.end()
         window = text[m.end() : m.end() + 200]  # a name is short: never read to the end of a long line
@@ -520,12 +534,17 @@ _LOOKALIKE = str.maketrans(
 
 
 def _clean(text: str) -> str:
-    return unicodedata.normalize("NFKC", _ZERO_WIDTH.sub("", text or "")).translate(_LOOKALIKE)
+    return text if text.isascii() else unicodedata.normalize("NFKC", _ZERO_WIDTH.sub("", text)).translate(_LOOKALIKE)
+
+
+_SPACED_RUN = re.compile(r"(?:^|[ \t])[^ \t\n](?:[ \t]+[^ \t\n]){3}(?:[ \t]|$)")
 
 
 def _spaced(text: str) -> tuple[str, bool]:
     """Letters written one by one ("S y s t e m   p r o m p t": a gap of 2 or more is a word break) joined into
     words. Second value: True when a run of 4 or more single characters was joined."""
+    if not _SPACED_RUN.search(text):
+        return text, False
     parts = re.split(r"([ \t]+)", text)  # word, gap, word, gap ...
     out: list[str] = []
     changed = False
@@ -579,6 +598,8 @@ _FOLD_CHAR: dict[str, str] = {}
 
 def fold(text: str) -> str:
     """Lower case with tone marks removed, one character for one character (so offsets stay the same)."""
+    if text.isascii():
+        return text.lower()
     cache = _FOLD_CHAR
     out = []
     for ch in text:

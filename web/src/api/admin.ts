@@ -176,6 +176,8 @@ export interface WaitingSource {
   title: string;
   source: { id: string | null; name: string; kind: string };
   waiting: number | null;
+  /** Files in the next pull when no explicit count is requested. */
+  next_pull: number | null;
   max_per_pull: number;
   /** `all`: one click takes everything that waits; `count`: one click takes a batch, however many wait (a count is no use to show). */
   pick?: 'all' | 'count';

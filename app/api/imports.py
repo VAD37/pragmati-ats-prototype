@@ -42,6 +42,7 @@ async def waiting(facts: dict = Depends(current)):
                 "title": s["title"],
                 "source": {"id": src["id"] if src else None, "name": spec["source"], "kind": spec["kind"]},
                 "waiting": n,
+                "next_pull": min(n, ops.count_of(spec, {})) if n is not None else None,
                 "max_per_pull": most,
                 "pick": "all" if spec.get("pick") == "all_waiting" else "count",
                 "last": last,

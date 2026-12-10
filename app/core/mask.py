@@ -3,7 +3,7 @@
     m = mask_cv(pages, known_names, extra_tokens, known_values)
         known_values  {"email": [...], "phone": [...]}: the person's own stored email and phone. Each is hidden as
                       an exact value, however it is written, and the last scan fails if one is left.
-    m["lines"]   [{page, line, line_id, text, held_back}]  masked text, what the AI may see
+    m["lines"]   masked lines with their original coordinates and whether they were held or outside the allowlist
     m["spans"]   [{page, line, start, len, kind}]          what was replaced, on the original line
     m["counts"]  {kind: n}                                  for the cv.identity_hidden event
     m["name"]    the name found, or None (then the CV stops with no_name_found)
@@ -19,7 +19,7 @@ import re
 
 from app.core import patterns as P
 
-VERSION = "mask.v6"
+VERSION = "mask.v7"
 KINDS = ("name", "email", "phone", "id_number", "link", "address", "birth_date", "pay", "employer")
 MARK = {
     "name": "[NAME]",
@@ -63,6 +63,39 @@ HEADINGS = {
     "certificates",
     "languages",
 }
+_ALLOWED_SECTIONS = {
+    "experience", "work experience", "professional experience", "relevant experience", "employment",
+    "employment history", "work history", "career history", "kinh nghiem", "kinh nghiem lam viec",
+    "qua trinh cong tac", "qua trinh lam viec",
+    "skills", "technical skills", "key skills", "core skills", "skills and tools", "competencies", "ky nang",
+    "ky nang chuyen mon", "ky nang nghe nghiep", "ky nang ky thuat",
+    "education", "education and training", "educational background", "academic background", "qualifications",
+    "hoc van", "trinh do hoc van", "trinh do chuyen mon", "dao tao", "bang cap",
+    "experiance", "educaton", "certifcates", "selected projects and activities", "du an va hoat dong tieu bieu",
+    "currently learning", "dang hoc them",
+    "projects", "selected projects", "personal projects", "professional projects", "du an", "du an tieu bieu",
+    "certificates", "certifications", "licenses and certifications", "chung chi",
+    "languages", "language skills", "foreign languages", "ngon ngu", "ngoai ngu",
+}  # fmt: skip
+_OTHER_SECTIONS = {
+    "emergency contact", "emergency contacts", "next of kin", "family contacts", "on call contacts",
+    "personal contacts", "family information", "lien he khan cap", "thong tin gia dinh",
+    "sumary", "thong tin chung", "key facts", "personal interests", "referee", "reference",
+    "about", "about me", "overview", "personal information", "personal info", "personal profile", "profile summary",
+    "professional summary", "career objective", "contact information", "contact details", "references available",
+    "referees", "interests", "hobbies", "activities", "awards", "publications", "additional information",
+    "other information", "sex", "gender", "thong tin", "thong tin lien he", "lien he", "nguoi tham chieu",
+    "nguoi tham khao", "nguoi gioi thieu", "thong tin tham chieu", "tham chieu", "so thich", "hoat dong",
+    "thong tin bo sung", "thong tin khac", "gioi thieu", "gioi thieu ban than", "muc tieu nghe nghiep",
+} | {P.fold(h) for h in HEADINGS} - _ALLOWED_SECTIONS  # fmt: skip
+_SECTION_PREFIX = re.compile(r"^[ \t]*[#•▪*·–—-]*[ \t]*(?:\d{1,2}[.)][ \t]+)?")
+_CONTACT_LABEL = re.compile(
+    r"^\s*(?:e[ -]?mail|(?:mobile |cell |home )?(?:phone|tel)|mobile|sdt|dien thoai|mail|"
+    r"passport(?: (?:no\.?|number))?|national id(?: (?:no\.?|number))?|id number|cmnd|cccd|"
+    r"marital status|nationality|religion|gioi tinh|hon nhan|quoc tich|ton giao|"
+    r"ho chieu|can cuoc(?: cong dan)?|(?:date of |year of )?birth|dob|ngay sinh|nam sinh)"
+    r"[ \t]*[:：=]"
+)
 # One word of a name: "Nguyễn", "O'Brien", "Jean-Luc", "McDonald", "García". Then the small words inside a name.
 WORD = re.compile(r"^(?:Mc|Mac|[A-ZĐÀ-Ỹ]['’])?[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*(?:-[A-ZĐÀ-Ỹ][a-zà-ỹđ'’.]*)*$")
 PARTICLES = {
@@ -90,13 +123,16 @@ PARTICLES = {
 # Syllables that are a name and an everyday word at once ("Bình An": an toàn, bình tĩnh). Alone, such a token is not
 # hidden inside a common phrase or a place name below; as part of the whole name, or anywhere else, it still is.
 COMMON_SYLLABLES = {"an", "binh", "anh", "duc", "hoa", "lan", "hanh", "phuc", "tam", "thanh", "long", "nam", "hai",
-                    "trung", "nhan", "thien", "tien", "hong", "linh", "chi", "bao", "huong", "lien", "mai", "dung"}  # fmt: skip
+                    "trung", "nhan", "thien", "tien", "hong", "linh", "chi", "bao", "huong", "lien", "mai", "dung",
+                    "lam", "hoc"}  # fmt: skip
 COMMON_PHRASES = {
     "an toan", "an tam", "an ninh", "an nhien", "an cu", "binh tinh", "binh thuong", "binh luan", "binh dang",
     "binh quan", "binh chon", "hoa dong", "hoa hop", "hanh dong", "hanh chinh", "hanh trinh", "tam ly", "tam huyet",
     "thanh cong", "thanh cong", "thanh toan", "thanh vien", "thanh pho", "long tin", "nam bat", "nhan vien",
     "nhan su", "nhan dien", "tien do", "tien trinh", "tien bo", "bao cao", "bao mat", "bao ve", "bao hanh",
     "linh hoat", "chi tiet", "chi phi", "chi nhanh", "dung hop", "mai sau", "trung tam", "trung binh", "trung thuc",
+    "an sla", "anh van", "lam viec", "lam chu", "lam quen", "lam ro", "lam tai", "lam tot", "hoc hoi", "hoc tap",
+    "hoc van", "hoc may", "hoc sau", "dang hoc", "dai hoc", "tin hoc", "khoa hoc",
     # places
     "thu duc", "binh thanh", "binh tan", "binh duong", "binh chanh", "binh phuoc", "binh thuan", "binh dinh",
     "an giang", "an phu", "an khanh", "long an", "tan binh", "hoa binh", "hoa khanh", "hoa cuong", "hai chau",
@@ -108,6 +144,45 @@ SEP = r"(?:[^\w\n]|_){0,3}"  # what may stand between two digits of a phone or t
 
 def line_id(page: int, line: int) -> str:
     return f"p{page}.{line:02d}"
+
+
+def _section(text: str) -> str:
+    head = re.split(r"[:：|]", _SECTION_PREFIX.sub("", text), maxsplit=1)[0]
+    if len(head) > 55:
+        return ""
+    return re.sub(r"[^\w]+", " ", P.fold(head).replace("&", " and ")).strip()
+
+
+_PERSON_CONTACT = re.compile(
+    r"\b(?:references?|referees?|references? available|point of contact|emergency contact|next of kin|"
+    r"report(?:s|ed|ing)? (?:directly )?to|under (?:the )?(?:supervision|management) of|"
+    r"(?:line |direct |former |reporting )?(?:manager|supervisor|mentor)\s*[:=–—-]|"
+    r"nguoi (?:tham chieu|tham khao|gioi thieu|huong dan|quan ly|phu trach)|cap tren|"
+    r"bao cao (?:truc tiep )?(?:cho|voi)|quan ly truc tiep|lien he (?:xac minh|tham chieu)|"
+    r"(?:manager|mentor|boss|supervisor|sep|cap tren|truong nhom)(?: cu| truc tiep| cua toi)?\s*[:=–—-]|"
+    r"sep (?:cu|truc tiep|cua toi|ten|la)\b)"
+)
+_SECTION_TITLE = re.compile(r"^[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ -]{3,53}[:：]?$")
+
+
+def _unlisted_heading(text: str) -> bool:
+    title = text.strip()
+    return bool(_SECTION_TITLE.fullmatch(title) and any(len(w) >= 6 for w in title.split()))
+
+
+def allowed_lines(lines: list[str]) -> list[bool]:
+    """Experience, projects and qualification sections, in document order across page breaks."""
+    allowed = False
+    keep = []
+    for n, text in enumerate(lines):
+        section = _section(text)
+        if section in _ALLOWED_SECTIONS:
+            allowed = True
+        elif section in _OTHER_SECTIONS or (_unlisted_heading(text) and not _dated(lines, n)):
+            allowed = False
+        folded = P.fold(text) if allowed else ""
+        keep.append(allowed and not _CONTACT_LABEL.match(folded) and not _PERSON_CONTACT.search(folded))
+    return keep
 
 
 def find_name(pages: list[dict]) -> str | None:
@@ -122,7 +197,10 @@ def find_name(pages: list[dict]) -> str | None:
             seen += 1
             if seen > 8:
                 return None
-            if any(c.isdigit() for c in t) or len(t) > 50 or t.lower() in HEADINGS:
+            section = _section(t)
+            if section in _ALLOWED_SECTIONS:
+                return None
+            if any(c.isdigit() for c in t) or len(t) > 50 or section in _OTHER_SECTIONS:
                 continue
             words = t.split(" ")
             if (
@@ -229,6 +307,7 @@ def _spans(
             found.append((m.start(), m.end(), "name"))
     for rx in (P.HANDLE,):
         found += [(m.start("h"), m.end("h"), "link") for m in rx.finditer(text)]
+    found += [(m.start(), m.end(), "link") for m in P.SOCIAL_HANDLE.finditer(text)]
     found += [(m.start(), m.end(), "link") for m in P.IMAGE_FILE.finditer(text)]
     found += [(m.start(), m.end(), "address") for m in P.STREET.finditer(text)]
     found += [(a, b, "referee") for a, b in referees or []]
@@ -269,7 +348,11 @@ def scan(text: str, tokens: list[str], values: Values | None = None, referees: l
     # of one page must not reach the first lines of the next).
     pages = text.split("\f")
     text = text.replace("\f", "\n")
-    if P.layer1_hits(text, P.LAST_SCAN) or any(rx.search(text) for _, rx in values or []):
+    normalized = P.normalize_text(text)
+    if any(
+        P.layer1_hits(t, P.LAST_SCAN) or P.SOCIAL_HANDLE.search(t) or any(rx.search(t) for _, rx in values or [])
+        for t in {text, normalized}
+    ):
         return False
     if any(any(P.referee_spans(pg.split("\n"))) for pg in pages):
         return False
@@ -308,7 +391,8 @@ def mask_cv(
     tokens = _name_tokens(names, extra_tokens or []) if names else []
     values = value_patterns(known_values)
     lines, spans, counts, held = [], [], {k: 0 for k in KINDS}, 0
-    all_text = []  # per page, the masked lines; a held-back line stays as an empty one so the lines keep their places
+    all_text = []
+    allowed = iter(allowed_lines([line for p in pages for line in (p.get("lines") or [])]))
     learned = learned_employers(pages)
     ref_names: list[str] = []
     for p in pages:
@@ -320,6 +404,7 @@ def mask_cv(
             sp = _spans(raw, tokens, values, learned, _dated(plines, n - 1), refs[n - 1] + P.honorific_spans(raw))
             masked = _apply(raw, [s for s in sp if s[2] in kinds or s[2] == "referee"])
             hb = P.is_instruction(raw)
+            outside = not next(allowed)
             held += hb
             for a, b, kind in sp:
                 spans.append(
@@ -334,7 +419,14 @@ def mask_cv(
                 )
                 counts["name" if kind == "referee" else kind] += 1
             lines.append(
-                {"page": p["page"], "line": n, "line_id": line_id(p["page"], n), "text": masked, "held_back": hb}
+                {
+                    "page": p["page"],
+                    "line": n,
+                    "line_id": line_id(p["page"], n),
+                    "text": masked,
+                    "held_back": hb,
+                    "ai_visible": not outside and not hb and bool(raw.strip()),
+                }
             )
             page_text.append("" if hb else masked)
         all_text.append("\n".join(page_text))

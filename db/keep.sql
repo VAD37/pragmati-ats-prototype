@@ -87,6 +87,11 @@ CREATE TABLE IF NOT EXISTS keep.budget_holds (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE keep.budget_holds ADD COLUMN IF NOT EXISTS client_id uuid;
+ALTER TABLE keep.budget_holds ADD COLUMN IF NOT EXISTS booked_at timestamptz;
+CREATE INDEX IF NOT EXISTS budget_holds_client ON keep.budget_holds (client_id);
+DO $$ BEGIN PERFORM public._budget_reconcile(); END $$;
+
 CREATE TABLE IF NOT EXISTS keep.golden_pairs (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id      uuid NOT NULL,

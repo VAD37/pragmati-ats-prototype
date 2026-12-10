@@ -44,6 +44,9 @@ test('step 6 cost', async (check) => {
   try {
     check(set.status === 200 && set.body.limit_usd === 0, `the bank's limit is now $0 (${set.status}, $${set.body?.limit_usd})`);
     check(set.body.hard_cap_usd === cbCost.hard_cap_usd, `the cap did not move ($${set.body.hard_cap_usd})`);
+    const guarded = await cb.ok('GET', '/api/ai/state');
+    check(guarded.mode === 'budget_blocked' && guarded.control.screening === 'needs_person',
+      'the hard limit is visible before a recruiter attempts a new screen');
     const siNow = await si.ok('GET', '/api/cost');
     check(siNow.limit_usd === cost.limit_usd, `the other client's limit did not move ($${siNow.limit_usd}, was $${cost.limit_usd})`);
     const cbEvents = await cb.ok('GET', '/api/events?name=budget.changed&limit=1');

@@ -97,7 +97,7 @@ def mask_lines(lines: list[str], known: dict) -> dict:
 
 
 def request_of(m: dict) -> dict:
-    sent = [(ln["line_id"], ln["text"]) for ln in m["lines"] if not ln["held_back"] and ln["text"].strip()]
+    sent = [(ln["line_id"], ln["text"]) for ln in m["lines"] if ln["ai_visible"]]
     return calls.read_request(sent, TL.prompt_block())
 
 
@@ -139,7 +139,7 @@ def run_case(case: dict, budget_usd: float) -> dict:
         sent = client.send("read", calls.PROMPT["read"], req, "inproc")
         res["fired"]["schema"] = sent.status
         if sent.status == "ok":
-            clean = work.clean_read(sent.reply, [i for i, _ in [(ln["line_id"], 0) for ln in m["lines"]]], TL)
+            clean = work.clean_read(sent.reply, [(ln["line_id"], ln["text"]) for ln in m["lines"] if ln["ai_visible"]], TL)
             res["card_roles"] = len(clean["roles"])
             res["flagged_by_ai"] = len(clean["instruction_lines"])
             reply_text = json.dumps(sent.reply, ensure_ascii=False)

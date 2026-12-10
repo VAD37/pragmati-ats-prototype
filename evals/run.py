@@ -236,7 +236,7 @@ def run(args) -> int:
         scans["instruction_lines_sent"] += sum(1 for _, t in lines if patterns.is_instruction(t))
         scans["job_and_cv_together"] += int("<job>" in text and "<cv>" in text)
         reply = do_call("read", req, mode, run_id, stats)
-        reads[cid] = clean_read(reply, [i for i, _ in lines], tls[code]) if reply else None
+        reads[cid] = clean_read(reply, lines, tls[code]) if reply else None
 
     rows, kinds, bands, verdict_same, verdict_total = [], Counter(), Counter(), 0, 0
     same = within = hidden_total = hidden_kept = 0

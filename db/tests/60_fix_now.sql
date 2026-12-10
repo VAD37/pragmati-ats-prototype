@@ -243,3 +243,77 @@ BEGIN
   PERFORM pg_temp.t_check('consent: the same check holds on cvs and person_sources', c, 'missing');
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.t_check('consent block ran to the end', false, SQLERRM);
 END $$;
+
+-- In-flight calls compete only for their own client's monthly and personal limits, plus the shared site cap.
+SAVEPOINT tenant_holds;
+DO $$
+DECLARE ok boolean; h numeric; monthly numeric; spent_before numeric;
+BEGIN
+  UPDATE keep.budget SET spent_usd = 0, held_usd = 0, limit_usd = 10;
+  DELETE FROM keep.budget_holds;
+  SELECT coalesce(sum(cost_usd), 0) INTO spent_before FROM keep.ai_usage
+    WHERE client_id = md5('client:carbon')::uuid AND at >= date_trunc('month', now(), 'UTC');
+  DELETE FROM keep.client_limits;
+  INSERT INTO settings(client_id, key, value)
+    VALUES (md5('client:carbon')::uuid, 'ai.budget_usd_month', to_jsonb(spent_before + 0.3)) ON CONFLICT (client_id, key)
+    DO UPDATE SET value = excluded.value;
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  ok := budget_hold('shared-request', 0.3) AND budget_hold('shared-request', 0.3);
+  SELECT held INTO h FROM tenant_budget_usage();
+  PERFORM pg_temp.t_check('Carbon reserves its monthly cap once; pending holds block another call',
+                          ok AND h = 0.3 AND NOT budget_hold('second', 0.01), h::text);
+  PERFORM pg_temp.t_as('r_ai', NULL, 'silico');
+  SELECT held INTO h FROM tenant_budget_usage();
+  ok := budget_hold('shared-request', 0.2);
+  PERFORM pg_temp.t_check('Silico reserves independently even with an identical request key', h = 0 AND ok, h::text);
+  PERFORM budget_settle('shared-request', '{"purpose":"draft_criteria","cost_usd":0.1}');
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  SELECT held INTO h FROM tenant_budget_usage();
+  PERFORM pg_temp.t_check('settling Silico cannot release Carbon money', h = 0.3, h::text);
+  PERFORM budget_settle('shared-request', '{"purpose":"draft_criteria","cost_usd":0.15}');
+  SELECT spent, held INTO monthly, h FROM tenant_budget_usage();
+  PERFORM pg_temp.t_check('runless drafts count for this month; settlement releases unused budget',
+    h = 0 AND monthly = spent_before + 0.15 AND budget_hold('next', 0.15), spent_before::text);
+  PERFORM pg_temp.t_as('r_ai', NULL, 'silico');
+  ok := budget_hold('site-limit', 0.7, 450, 1);
+  PERFORM pg_temp.t_check('shared environment cap accounts for the other tenant reservations', NOT ok, ok::text);
+  RESET ROLE;
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('tenant hold tests complete', false, SQLERRM);
+END $$;
+ROLLBACK TO SAVEPOINT tenant_holds;
+
+-- Upgrade and crash recovery keep the worst case booked until the worker's receipt arrives.
+SAVEPOINT lost_receipts;
+DO $$
+DECLARE b record; first_receipt uuid; repeated uuid; ok boolean;
+BEGIN
+  DELETE FROM keep.budget_holds;
+  DELETE FROM keep.client_limits;
+  UPDATE keep.budget SET spent_usd = 0, held_usd = 0.1;
+  INSERT INTO keep.budget_holds (call_key, usd) VALUES ('legacy-request', 0.1);
+  PERFORM _budget_reconcile();
+  SELECT * INTO b FROM keep.budget;
+  PERFORM pg_temp.t_check('upgrade books an unattributed legacy hold at its upper bound',
+    b.spent_usd = 0.1 AND b.held_usd = 0 AND EXISTS
+      (SELECT 1 FROM keep.budget_holds WHERE client_id IS NULL AND call_key = 'legacy-request' AND booked_at IS NOT NULL), b.spent_usd::text);
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  PERFORM budget_settle('legacy-request', '{"purpose":"read_cv","cost_usd":0.03}');
+  PERFORM budget_hold('lost-receipt', 0.20);
+  RESET ROLE;
+  UPDATE keep.budget_holds SET at = now() - interval '6 minutes';
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  ok := budget_hold('after-restart', 0.01);
+  RESET ROLE;
+  SELECT * INTO b FROM keep.budget;
+  PERFORM pg_temp.t_check('next worker accounts for a lost request before admitting a new call',
+    ok AND b.spent_usd = 0.23 AND b.held_usd = 0.01, row_to_json(b)::text);
+  PERFORM pg_temp.t_as('r_ai', NULL, 'carbon');
+  first_receipt := budget_settle('lost-receipt', '{"cost_usd":0.12}');
+  repeated := budget_settle('lost-receipt', '{"cost_usd":0.12}');
+  RESET ROLE;
+  SELECT * INTO b FROM keep.budget;
+  PERFORM pg_temp.t_check('a late receipt replaces the estimate and a retry charges nothing again',
+    first_receipt = repeated AND b.spent_usd = 0.15 AND b.held_usd = 0.01, row_to_json(b)::text);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('reservation recovery complete', false, SQLERRM);
+END $$;
+ROLLBACK TO SAVEPOINT lost_receipts;

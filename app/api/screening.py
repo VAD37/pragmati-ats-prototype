@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import LiteralString
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
@@ -22,6 +23,15 @@ from app.core.ops import people as ops
 router = APIRouter()
 BANDS = ("strong", "good", "partial", "low")
 RANK = "array_position(array['strong','good','partial','low']::text[], coalesce(a.person_band, a.band))"
+BEST_FIRST_SQL = f"{RANK} nulls last, a.missing_musts nulls last, a.order_key desc nulls last, p.name, a.id"
+SCREENED_APPLICATIONS_SQL = """with scored as (
+    select a.*, case
+        when right(rule_version, length('+needs_person')) = '+needs_person' then 'needs_person'
+        when right(rule_version, length('+rules_only')) = '+rules_only' then 'rules_only'
+        when scored_at is not null or rule_version is not null or band is not null then 'ai'
+        end as screened_by
+    from applications a
+) """
 ACTIONS = ["move_up", "move_down", "pass", "hold", "reject", "note", "tag", "open_original"]
 LINE_ID = re.compile(r"^p(\d+)\.(\d+)$")
 
@@ -194,9 +204,7 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
             results.append(row)
         out.append({
             "id": a["id"], "card": cards.get(str(a["cv_id"])), "band": a["band"], "person_band": a["person_band"],
-            # ai | rules_only (AI off or forced fault: a rules band, no AI verdict) | needs_person (low confidence)
-            "screened_by": "needs_person" if str(a.get("rule_version") or "").endswith("+needs_person")
-            else "rules_only" if str(a.get("rule_version") or "").endswith("+rules_only") else "ai",
+            "screened_by": a["screened_by"],
             "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
             "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
             "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),
@@ -205,8 +213,14 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
     return out
 
 
-APP_SQL = """select a.*, p.name as person_name from applications a join persons p on p.id = a.person_id"""
-COUNT_WITH_CV = "select count(*) as n from applications a join persons p on p.id = a.person_id join cvs c on c.id = a.cv_id"
+def screened_query(select: LiteralString) -> str:
+    """Read the scored relation with the same provenance for lists, totals and downloads."""
+    return SCREENED_APPLICATIONS_SQL + select
+
+
+APP_SQL = screened_query("select a.*, p.name as person_name from scored a join persons p on p.id = a.person_id")
+COUNT_SQL = screened_query("select count(*) as n from scored a join persons p on p.id = a.person_id")
+COUNT_WITH_CV = COUNT_SQL + " join cvs c on c.id = a.cv_id"
 
 
 # ---------------------------------------------------------------- the screened list (steps 5, 7)
@@ -214,7 +228,7 @@ COUNT_WITH_CV = "select count(*) as n from applications a join persons p on p.id
 def applications(job_id: str, band: str | None = None, decision: str | None = None, shortlisted: bool | None = None,
                  tag: str | None = None, source_id: str | None = None, q: str | None = None, sort: str | None = None,
                  limit: int = 50, offset: int = 0, track: str | None = None, older: str = "show",
-                 facts: dict = Depends(current)):
+                 screened_by: str | None = None, facts: dict = Depends(current)):
     limit, offset = page(limit, offset)
     if older not in ("hide", "show"):
         raise ApiError(422, "bad_request", "Older is hide or show.", "older")
@@ -228,6 +242,12 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         else:
             where.append("coalesce(a.person_band, a.band) = any(%s)"), args.append(band.split(","))
         keys.append("band")
+    if screened_by is not None:
+        if screened_by not in ("ai", "rules_only", "needs_person"):
+            raise ApiError(422, "bad_request", "Choose AI, keyword check or check by hand.", "screened_by")
+        where.append("a.screened_by = %s")
+        args.append(screened_by)
+        keys.append("screened_by")
     if decision:
         where.append("a.decision = %s"), args.append(decision), keys.append("decision")
     if shortlisted is not None:
@@ -248,7 +268,7 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         order = f"a.missing_musts desc nulls last, {RANK} nulls last, p.name"
         sort = "missing_first"
     elif sort in (None, "", "best_first"):
-        order = f"{RANK} nulls last, a.missing_musts nulls last, a.order_key desc nulls last, p.name"
+        order = BEST_FIRST_SQL
         sort = "best_first"
     else:
         raise ApiError(422, "bad_request", "Sort is not one of best_first or missing_first.", "sort")
@@ -271,16 +291,21 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
             w = " where " + " and ".join(where)
         cur.execute(APP_SQL + w + f" order by {order} limit %s offset %s", (*args, limit, offset))
         apps = cur.fetchall()
-        cur.execute("select count(*) as n from applications a join persons p on p.id = a.person_id" + w, args)
+        cur.execute(COUNT_SQL + w, args)
         total = cur.fetchone()["n"]
         if q and not total:
             blocked(cur, "text", q)
-        cur.execute("""select count(*) filter (where coalesce(person_band, band) = 'strong') as strong,
+        cur.execute(screened_query("""select count(*) filter (where coalesce(person_band, band) = 'strong') as strong,
                               count(*) filter (where coalesce(person_band, band) = 'good') as good,
                               count(*) filter (where coalesce(person_band, band) = 'partial') as partial,
-                              count(*) filter (where coalesce(person_band, band) = 'low') as low
-                       from applications where job_id = %s""", (jid,))
-        bands = dict(cur.fetchone())
+                              count(*) filter (where coalesce(person_band, band) = 'low') as low,
+                              count(*) filter (where screened_by = 'ai') as ai,
+                              count(*) filter (where screened_by = 'rules_only') as rules_only,
+                              count(*) filter (where screened_by = 'needs_person') as needs_person
+                       from scored where job_id = %s"""), (jid,))
+        counts = cur.fetchone()
+        bands = {band: counts[band] for band in BANDS}
+        by_screened = {mode: counts[mode] for mode in ("ai", "rules_only", "needs_person")}
         # Calls for this job since its last finished run: 0 after a filter change or a repeat run.
         cur.execute("""select count(*) filter (where u.status = 'ok') as calls, coalesce(sum(u.cost_usd), 0) as usd
                        from keep.ai_usage u join runs r on r.id = u.run_id
@@ -291,7 +316,8 @@ def applications(job_id: str, band: str | None = None, decision: str | None = No
         if track == "filter":
             event(cur, "list.filtered", {"keys": "+".join(keys) or "none", "shown": total,
                                          "ai_calls_added": ai["calls"]}, job_id=str(jid))
-    return {"items": items, "total": total, "bands": bands, "hidden_old": hidden_old, "max_age_months": age,
+    return {"items": items, "total": total, "bands": bands, "by_screened": by_screened,
+            "hidden_old": hidden_old, "max_age_months": age,
             "ai": {"calls_added": ai["calls"], "cost_added_usd": float(ai["usd"])}, "order": sort}
 
 
@@ -413,8 +439,8 @@ def quick_look(cv_id: str, facts: dict = Depends(current)):
 
 @router.get("/api/cvs/{cv_id}/text")
 def cv_text(cv_id: str, view: str = "read", facts: dict = Depends(current)):
-    """view=read: the text as read. view=masked: the text with identity hidden, as the AI is sent it; a line
-    held back as an instruction carries held_back true and is never sent. `masked` is null until the mask ran."""
+    """view=read: the text as read. view=masked: the text with identity hidden; ai_visible identifies the allowed
+    evidence, and held_back identifies an instruction. `masked` is null until the mask ran."""
     if view not in ("read", "masked"):
         raise ApiError(422, "bad_request", "View is read or masked.", "view")
     with user_tx(facts) as cur:
@@ -424,7 +450,7 @@ def cv_text(cv_id: str, view: str = "read", facts: dict = Depends(current)):
         if view == "masked":
             cur.execute("select masking_version, scan_ok, counts from cv_masked where cv_id = %s", (cv["id"],))
             masked = cur.fetchone()
-            cur.execute("select page, line, text, held_back from cv_masked_lines where cv_id = %s order by page, line",
+            cur.execute("select page, line, text, held_back, ai_visible from cv_masked_lines where cv_id = %s order by page, line",
                         (cv["id"],))
         else:
             masked = None
@@ -432,6 +458,8 @@ def cv_text(cv_id: str, view: str = "read", facts: dict = Depends(current)):
                         (cv["id"],))
         for r in cur.fetchall():
             line = {"id": f"p{r['page']}.{r['line']:02d}", "text": r["text"]}
+            if view == "masked":
+                line["ai_visible"] = r["ai_visible"]
             if r["held_back"]:
                 line["held_back"] = True
             pages.setdefault(r["page"], {"page": r["page"], "status": "text", "lines": []})["lines"].append(line)

@@ -143,6 +143,7 @@ CREATE TABLE sessions (
   user_id       uuid NOT NULL,
   client_id     uuid NOT NULL,
   token_hash    text NOT NULL UNIQUE,
+  telemetry_at  timestamptz[] NOT NULL DEFAULT '{}',
   last_seen_at  timestamptz NOT NULL DEFAULT now(),
   expires_at    timestamptz NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now(),
@@ -463,6 +464,7 @@ CREATE TABLE cv_masked_lines (
   line_id     text NOT NULL,
   text        text NOT NULL,
   held_back   boolean NOT NULL DEFAULT false,
+  ai_visible  boolean NOT NULL DEFAULT false,
   created_at  timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (cv_id, page, line),
   FOREIGN KEY (cv_id, client_id)     REFERENCES cvs(id, client_id)     ON DELETE CASCADE,
@@ -1321,7 +1323,7 @@ CREATE POLICY u ON cv_masked_lines TO r_user USING (client_id = ctx_client() AND
 CREATE POLICY c ON cv_masked       TO r_jobs USING (client_id = ctx_client());
 CREATE POLICY a ON cv_masked       TO r_ai   USING (client_id = ctx_client() AND scan_ok);
 CREATE POLICY c ON cv_masked_lines TO r_jobs USING (client_id = ctx_client());
-CREATE POLICY a ON cv_masked_lines TO r_ai   USING (client_id = ctx_client() AND NOT held_back
+CREATE POLICY a ON cv_masked_lines TO r_ai   USING (client_id = ctx_client() AND ai_visible AND NOT held_back
   AND EXISTS (SELECT 1 FROM cv_masked m WHERE m.cv_id = cv_masked_lines.cv_id AND m.scan_ok));
 
 -- Jobs
@@ -1568,6 +1570,25 @@ BEGIN
   END IF;
   IF p_renew THEN UPDATE sessions SET last_seen_at = now() WHERE token_hash = p_token_hash; END IF;
   RETURN QUERY SELECT * FROM _session_facts(p_token_hash);
+END $$;
+
+-- Reserve one slot for each event in the batch in the same transaction as event_add.
+-- A session row lock serializes submissions across all API workers.
+CREATE FUNCTION telemetry_accept(p_hash text, p_count int) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE stamps timestamptz[]; stamp timestamptz;
+BEGIN
+  SELECT telemetry_at INTO stamps FROM sessions
+   WHERE token_hash = p_hash AND user_id = ctx_user() AND client_id = ctx_client() AND expires_at > now()
+   FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  stamp := clock_timestamp();
+  stamps := ARRAY(SELECT t FROM unnest(stamps) t WHERE t > stamp - interval '1 minute');
+  IF p_count IS NULL OR p_count NOT BETWEEN 1 AND 25 OR cardinality(stamps) + p_count > 120 THEN
+    RETURN false;
+  END IF;
+  UPDATE sessions SET telemetry_at = stamps || array_fill(stamp, ARRAY[p_count]) WHERE token_hash = p_hash;
+  RETURN true;
 END $$;
 
 CREATE FUNCTION session_end(p_token_hash text) RETURNS void
@@ -2189,15 +2210,71 @@ BEGIN
           FROM keep.budget b WHERE b.id = 1);
 END $$;
 
--- One update. Refuses when spent + held + this call would pass the caller's client's limit or the site's.
-CREATE FUNCTION budget_hold(p_call_key text, p_usd numeric) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+-- All active reservations count against this month's available money, even across month end.
+CREATE FUNCTION tenant_budget_usage(p_site_max numeric DEFAULT 10)
+RETURNS TABLE (spent numeric, held numeric, calls bigint, hard_remaining numeric)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE month_start timestamptz := date_trunc('month', now(), 'UTC');
 BEGIN
-  IF EXISTS (SELECT 1 FROM keep.budget_holds WHERE call_key = p_call_key) THEN RETURN true; END IF;
-  UPDATE keep.budget SET held_usd = held_usd + p_usd
-  WHERE id = 1 AND spent_usd + held_usd + p_usd <= _budget_limit(ctx_client());
+  RETURN QUERY
+    WITH usage AS (
+      SELECT coalesce(sum(cost_usd) FILTER (WHERE at >= month_start), 0) AS monthly,
+             count(*) FILTER (WHERE at >= month_start AND status = 'ok') AS calls,
+             coalesce(sum(cost_usd), 0) AS lifetime
+      FROM keep.ai_usage WHERE client_id = ctx_client()
+    ), reservations AS (
+      SELECT coalesce(sum(usd) FILTER (WHERE booked_at IS NULL), 0) AS pending,
+             coalesce(sum(usd) FILTER (WHERE booked_at >= month_start), 0) AS monthly,
+             coalesce(sum(usd), 0) AS total
+      FROM keep.budget_holds WHERE client_id = ctx_client()
+    )
+    SELECT u.monthly + r.monthly, r.pending, u.calls,
+           least(least(b.limit_usd, p_site_max) - b.spent_usd - b.held_usd,
+                 c.limit_usd - u.lifetime - r.total)
+    FROM usage u CROSS JOIN reservations r CROSS JOIN keep.budget b
+    LEFT JOIN keep.client_limits c ON c.client_id = ctx_client() WHERE b.id = 1;
+END $$;
+
+-- A lost worker may already have sent its call. Book the upper bound after the 3-minute
+-- queue lease, or on upgrade for legacy holds without an owner. A late receipt replaces it.
+CREATE FUNCTION _budget_reconcile() RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE total numeric;
+BEGIN
+  PERFORM 1 FROM keep.budget WHERE id = 1 FOR UPDATE;
+  WITH expired AS (
+    UPDATE keep.budget_holds SET booked_at = now()
+    WHERE booked_at IS NULL AND (client_id IS NULL OR at < now() - interval '5 minutes')
+    RETURNING usd
+  ) SELECT sum(usd) INTO total FROM expired;
+  IF total IS NOT NULL THEN
+    UPDATE keep.budget SET spent_usd = spent_usd + total, held_usd = greatest(0, held_usd - total) WHERE id = 1;
+  END IF;
+END $$;
+
+-- Serialize admission and settlement on the site row. Use fresh reads after taking its lock.
+CREATE FUNCTION budget_hold(p_call_key text, p_usd numeric, p_month_default numeric DEFAULT 450,
+                            p_site_max numeric DEFAULT 10) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE c uuid := ctx_client(); month_cap numeric; usage record; hold_key text := p_call_key || ':' || c::text;
+BEGIN
+  IF c IS NULL OR p_usd IS NULL OR p_usd < 0 THEN RETURN false; END IF;
+  PERFORM _budget_reconcile();
+  IF EXISTS (SELECT 1 FROM keep.ai_usage WHERE ledger_key = 'reservation:' || hold_key) THEN RETURN false; END IF;
+  IF EXISTS (SELECT 1 FROM keep.budget_holds WHERE call_key = hold_key AND booked_at IS NULL AND usd = ceil(p_usd * 1e6) / 1e6)
+    THEN RETURN true; END IF;
+  p_usd := ceil(p_usd * 1e6) / 1e6;
+  SELECT (value #>> '{}')::numeric INTO month_cap FROM settings
+    WHERE client_id = c AND key = 'ai.budget_usd_month' AND jsonb_typeof(value) = 'number';
+  SELECT * INTO usage FROM tenant_budget_usage(p_site_max);
+  IF usage.hard_remaining <= 0 OR p_usd > usage.hard_remaining THEN RETURN false; END IF;
+  month_cap := coalesce(month_cap, p_month_default);
+  IF usage.spent + usage.held >= month_cap OR usage.spent + usage.held + p_usd > month_cap
+    THEN RETURN false; END IF;
+  INSERT INTO keep.budget_holds (client_id, call_key, usd) VALUES (c, hold_key, p_usd)
+    ON CONFLICT (call_key) DO NOTHING;
   IF NOT FOUND THEN RETURN false; END IF;
-  INSERT INTO keep.budget_holds (call_key, usd) VALUES (p_call_key, p_usd);
+  UPDATE keep.budget SET held_usd = held_usd + p_usd WHERE id = 1;
   RETURN true;
 END $$;
 
@@ -2206,8 +2283,21 @@ END $$;
 CREATE FUNCTION budget_settle(p_call_key text, p_usage jsonb) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE h numeric; u jsonb := coalesce(p_usage, '{}'); uid uuid; cost numeric;
+        receipt text := 'reservation:' || p_call_key || ':' || ctx_client()::text;
+        reserved record; estimated numeric := 0;
 BEGIN
-  DELETE FROM keep.budget_holds WHERE call_key = p_call_key RETURNING usd INTO h;
+  PERFORM 1 FROM keep.budget WHERE id = 1 FOR UPDATE;
+  SELECT id INTO uid FROM keep.ai_usage WHERE ledger_key = receipt;
+  IF FOUND THEN RETURN uid; END IF;
+  DELETE FROM keep.budget_holds WHERE
+    (client_id = ctx_client() AND call_key = p_call_key || ':' || ctx_client()::text)
+    OR (client_id IS NULL AND call_key = p_call_key)
+    RETURNING usd, booked_at INTO reserved;
+  IF FOUND THEN
+    IF reserved.booked_at IS NULL THEN h := reserved.usd;
+    ELSE estimated := reserved.usd;
+    END IF;
+  END IF;
   INSERT INTO keep.ai_usage (at, client_id, run_id, subject_key, purpose, call_key, model, prompt_version,
                              input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, ms,
                              status, origin, ledger_key, fail_code)
@@ -2218,10 +2308,10 @@ BEGIN
           coalesce((u ->> 'input_tokens')::int, 0), coalesce((u ->> 'output_tokens')::int, 0),
           coalesce((u ->> 'cache_read_tokens')::int, 0), coalesce((u ->> 'cache_write_tokens')::int, 0),
           coalesce((u ->> 'cost_usd')::numeric, 0), (u ->> 'ms')::int,
-          coalesce(u ->> 'status', 'ok'), coalesce(u ->> 'origin', 'product'), u ->> 'ledger_key',
+          coalesce(u ->> 'status', 'ok'), coalesce(u ->> 'origin', 'product'), coalesce(u ->> 'ledger_key', receipt),
           left(u ->> 'fail_code', 40))
   RETURNING id, cost_usd INTO uid, cost;
-  UPDATE keep.budget SET held_usd = greatest(held_usd - coalesce(h, 0), 0), spent_usd = spent_usd + cost
+  UPDATE keep.budget SET held_usd = greatest(held_usd - coalesce(h, 0), 0), spent_usd = spent_usd + cost - estimated
   WHERE id = 1;
   RETURN uid;
 END $$;
@@ -2740,6 +2830,7 @@ GRANT EXECUTE ON FUNCTION ctx_client(), ctx_user(), ctx_role(), ctx_units(), ctx
 GRANT EXECUTE ON FUNCTION job_visible(uuid), person_visible(uuid), run_visible(uuid), sees_all() TO r_user;
 GRANT EXECUTE ON FUNCTION event_add(text, jsonb, uuid, uuid, uuid, int, uuid, text, uuid)
   TO r_gate, r_user, r_guest, r_jobs, r_ai, r_module;
+GRANT EXECUTE ON FUNCTION telemetry_accept(text, int) TO r_user;
 GRANT EXECUTE ON FUNCTION session_start(text, text), session_get(text, boolean), session_end(text), session_users(),
                           link_gate(text), link_result(uuid, boolean, text), guest_session_get(text) TO r_gate;
 GRANT EXECUTE ON FUNCTION link_make(uuid, uuid, text, text, text, text, text, int), link_take_back(uuid), link_confirm(uuid),
@@ -2762,8 +2853,8 @@ GRANT EXECUTE ON FUNCTION golden_pair_set(uuid, uuid, text) TO r_user;
 GRANT EXECUTE ON FUNCTION eval_collect() TO r_ai;
 REVOKE EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ai_calls_list(uuid, uuid, int, int), ai_calls_totals(uuid, uuid) TO r_user;
-GRANT EXECUTE ON FUNCTION budget_hold(text, numeric), budget_settle(text, jsonb) TO r_ai;
-GRANT EXECUTE ON FUNCTION budget_get() TO r_user, r_ai;
+GRANT EXECUTE ON FUNCTION budget_hold(text, numeric, numeric, numeric), budget_settle(text, jsonb) TO r_ai;
+GRANT EXECUTE ON FUNCTION budget_get(), tenant_budget_usage(numeric) TO r_user, r_ai;
 GRANT EXECUTE ON FUNCTION budget_set_limit(numeric, numeric) TO r_user;
 GRANT EXECUTE ON FUNCTION hidden_match(text, text), erase_person(uuid), split_person(uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION restrict_person(uuid, uuid[], text) TO r_module, r_user;

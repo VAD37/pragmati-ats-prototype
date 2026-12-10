@@ -100,6 +100,8 @@ services:
       DB_POOL_MAX: "6"
       DB_POOL_TIMEOUT: "20"   # a request waits for a connection up to 20 s instead of answering 500 after 5
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom
+      AI_BUDGET_USD: ${AI_BUDGET_USD:-10}
+      AI_TENANT_BUDGET_USD_MONTH: ${AI_TENANT_BUDGET_USD_MONTH:-450}
       AI_FAULTS: ${AI_FAULTS:-on}   # the demo fault switch (PUT /api/admin/ai-control fault): on for the demo and test stacks; code default is off
     volumes:
       - spool:/spool
@@ -146,6 +148,7 @@ services:
       DB_PASS_AI: ${DB_PASS_AI:-${REDIS_PASSWORD:-local-only-ai-pass}}
       AI_MODE: ${AI_MODE:-mock}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_TENANT_BUDGET_USD_MONTH: ${AI_TENANT_BUDGET_USD_MONTH:-450}
       AI_BUDGET_USD: ${AI_BUDGET_USD:-10}
       AI_BUDGET_WARN_USD: ${AI_BUDGET_WARN_USD:-8}
       AI_LEDGER_DIR: /data/ai

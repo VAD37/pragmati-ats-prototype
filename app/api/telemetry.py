@@ -8,16 +8,12 @@ Admin and recruiter only. A guest has its own cookie and never reaches these rou
 
 from __future__ import annotations
 
-import threading
-import time
-from collections import defaultdict, deque
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
 from app.api.common import event
-from app.api.errors import ApiError
-from app.api.session import current, user_tx
+from app.api.errors import NOT_SIGNED_IN, ApiError
+from app.api.session import COOKIE, current, token_hash, user_tx
 from app.core import telemetry_registry as reg
 
 router = APIRouter()
@@ -28,25 +24,11 @@ class BatchIn(BaseModel):
 
 
 ROLES = ("admin", "recruiter")
-_sent: dict[str, deque] = defaultdict(deque)
-_lock = threading.Lock()
 
 
 def _allowed(facts: dict) -> None:
     if facts.get("role") not in ROLES:
         raise ApiError(403, "not_allowed", "The inspector is for admins and recruiters.")
-
-
-def _rate(user_id: str, n: int, now: float | None = None) -> None:
-    """At most RATE_PER_MIN events a minute per user; the whole batch is refused when it would go over."""
-    now = time.monotonic() if now is None else now
-    with _lock:
-        q = _sent[str(user_id)]
-        while q and now - q[0] > 60:
-            q.popleft()
-        if len(q) + n > reg.RATE_PER_MIN:
-            raise ApiError(429, "too_many_events", "Too many events a minute. Slow down.")
-        q.extend([now] * n)
 
 
 @router.get("/api/telemetry/registry")
@@ -56,7 +38,7 @@ def registry(facts: dict = Depends(current)):
 
 
 @router.post("/api/telemetry/events", status_code=202)
-def post_events(body: BatchIn, facts: dict = Depends(current)):
+def post_events(body: BatchIn, request: Request, facts: dict = Depends(current)):
     _allowed(facts)
     items = body.events
     if not isinstance(items, list) or not items:
@@ -76,8 +58,13 @@ def post_events(body: BatchIn, facts: dict = Depends(current)):
             "An event is not in the registry or holds a value that is not allowed.",
             extra={"faults": faults},
         )
-    _rate(facts["user_id"], len(clean))
     with user_tx(facts) as cur:
+        cur.execute("select telemetry_accept(%s, %s) as accepted", (token_hash(request.cookies[COOKIE]), len(clean)))
+        accepted = cur.fetchone()["accepted"]
+        if accepted is None:
+            raise NOT_SIGNED_IN
+        if not accepted:
+            raise ApiError(429, "too_many_events", "Too many events a minute. Slow down.")
         for c in clean:
             event(cur, "ui.event", {"event": c["event"], "flow": c["flow"], "step": c["step"], **c["props"]})
     return {"accepted": len(clean)}
@@ -124,6 +111,8 @@ def _envelope(row: dict, tenant: str) -> dict:
     }
     if row["name"] == "ui.event":
         name, flow, step = d.pop("event", "?"), d.pop("flow", None), d.pop("step", None)
+        if d.get("ms") is not None:  # Earlier clients could store fractional milliseconds.
+            d["ms"] = round(d["ms"])
         return {**base, "event": name, "flow": flow, "step": step, "props": d, "metrics": reg.metrics_of(name)}
     names = reg.server_names().get(row["name"])
     if not names:  # a stored event the registry does not map: shown as it is, with no metric
@@ -135,7 +124,8 @@ def _envelope(row: dict, tenant: str) -> dict:
         name = "shortlist.added" if d.get("on") else "shortlist.removed"
     for old, new in reg.RENAME.get(row["name"], {}).items():
         if old in d:
-            d[new] = d.pop(old) * (1000 if old == "seconds" else 1)
+            value = d.pop(old)
+            d[new] = round(value * 1000) if old == "seconds" and value is not None else value
     if row["name"] == "run.finished":
         d["count"] = d.get("total")
     for col in ("job_id", "run_id", "subject_key"):

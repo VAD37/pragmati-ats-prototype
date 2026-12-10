@@ -30,7 +30,7 @@ test('telemetry', async (check) => {
     { event: 'reason.opened', props: { subject_key: 'https://linkedin.com/in/jane' } },
     { event: 'reason.opened', props: { subject_key: 'Nguyen Van An' } },
     { event: 'reason.opened', props: { subject_key: 'x'.repeat(80) } },
-    { event: 'job.created' },
+    { event: 'job.created' }, { event: 'band.viewed', props: { ms: 1.5 } },
   ];
   for (const ev of bad) {
     r = await post(si, [ev]);
@@ -43,9 +43,14 @@ test('telemetry', async (check) => {
   check(r.status === 422 && r.body.error.code === 'batch_too_large', 'a batch over 25 is refused');
 
   // rate limit per session
-  let limited = false;
-  for (let i = 0; i < 8 && !limited; i++) limited = (await post(cb, Array.from({ length: 25 }, () => ({ event: 'band.viewed' })))).status === 429;
-  check(limited, 'a flood from one user gets 429');
+  const flood = await Client.as(LEAD.carbon);
+  const batch = Array.from({ length: reg.max_batch }, () => ({ event: 'band.viewed' }));
+  const submissions = await Promise.all(Array.from({ length: 6 }, () => post(flood, batch)));
+  const fitting = Math.floor(reg.rate_per_min / reg.max_batch);
+  check(submissions.filter((r) => r.status === 202).length === fitting
+    && submissions.filter((r) => r.status === 429).length === submissions.length - fitting,
+  'concurrent batches share one session quota across workers');
+  check((await post(cb, [{ event: 'band.viewed' }])).status === 202, 'another session of the same user still accepts events');
 
   // guardrails: a run with a planted name, email, phone and an instruction line
   const job = await templateJob(si, md5id('unit:silico:pod_eu_fintech'));

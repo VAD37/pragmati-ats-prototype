@@ -717,7 +717,9 @@ export function adminRoute(c: Ctx): Reply | null {
   if (p === '/sources/waiting' && method === 'GET') {
     const items = MODS.map((x) => {
       const src = sourceOf(x.title);
-      return { module: x.module, title: x.title, source: { id: src?.id ?? null, name: x.title, kind: x.kind }, waiting: waitingNow(x.module), max_per_pull: x.max, pick: x.module === 'mock_import' ? 'count' : 'all', last: S.last[x.module] ?? null, up: true, installed: true };
+      const waiting = waitingNow(x.module);
+      const next_pull = Math.min(waiting, x.module === 'mock_import' ? 10 : x.max);
+      return { module: x.module, title: x.title, source: { id: src?.id ?? null, name: x.title, kind: x.kind }, waiting, next_pull, max_per_pull: x.max, pick: x.module === 'mock_import' ? 'count' : 'all', last: S.last[x.module] ?? null, up: true, installed: true };
     });
     return ok({ items, total: items.length });
   }

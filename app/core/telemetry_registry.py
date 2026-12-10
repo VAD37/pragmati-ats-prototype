@@ -328,8 +328,9 @@ def validate_ui(ev: object) -> dict:
             lo, hi = NUM_BOUNDS[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
                 raise Rejected("bad_value", f"{name}.{k} must be a number from {lo} to {hi}")
-            if k != "ms" and v != int(v):
+            if v != int(v):
                 raise Rejected("bad_value", f"{name}.{k} must be a whole number")
+            v = int(v)
         elif t == "bool":
             if not isinstance(v, bool):
                 raise Rejected("bad_value", f"{name}.{k} must be true or false")

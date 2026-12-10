@@ -37,11 +37,13 @@ test('step 91 tenant budget', async (check) => {
   };
   const tb = async (/** @type {Client} */ c) => (await c.ok('GET', '/api/admin/ai-control')).tenant_budget;
 
+  const before = await tb(cbAdmin);
   try {
-    await siAdmin.call('PUT', '/api/admin/ai-control', { enabled: true, fault: 'none' });
     // 1. the default, who may set it, bad values
     const d0 = await tb(si);
     check(d0.budget_usd === 450 && d0.spent_usd >= 0, `default budget is a safe constant $450 (${JSON.stringify(d0)})`);
+    check((await siAdmin.call('PUT', '/api/admin/ai-control', { enabled: false, 'ai.enabled': true })).status === 422,
+      'a mixed request with an unknown dotted key makes no change');
     const nope = await si.call('PUT', '/api/admin/ai-control', { budget_usd_month: 1 });
     check(nope.status === 403, `a recruiter cannot set the budget (${nope.status})`);
     check((await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: -1 })).status === 422, 'a negative budget is refused');
@@ -51,6 +53,9 @@ test('step 91 tenant budget', async (check) => {
     const ev0 = (await cbAdmin.ok('GET', '/api/events?name=ai.call_refused&limit=1')).total;
     const siEv0 = (await siAdmin.ok('GET', '/api/events?name=ai.call_refused&limit=1')).total;
     const cbCalls0 = (await tb(cb)).calls, siCalls0 = (await tb(si)).calls;
+    const tiny = await cbAdmin.ok('PUT', '/api/admin/ai-control', { budget_usd_month: 0.002 });
+    const tight = await cb.ok('GET', '/api/ai/state');
+    check(tiny.tenant_budget.held_usd === 0 && tight.mode === 'budget_off', 'a positive balance below the minimum read reservation disables screening');
     const set = await cbAdmin.ok('PUT', '/api/admin/ai-control', { budget_usd_month: 0 });
     check(set.tenant_budget.budget_usd === 0 && set.tenant_budget.source === 'setting' && set.screening === 'rules_only', `Carbon budget set to $0: screening says rules_only (${set.screening})`);
     check((await tb(si)).budget_usd === 450, "Silico's budget did not move");
@@ -75,7 +80,10 @@ test('step 91 tenant budget', async (check) => {
     check(Object.keys(e.details).every((k) => ['reason', 'purpose'].includes(k)) && !/@|Mai|\d{6,}/.test(JSON.stringify(e.details)), `no personal data in it (${JSON.stringify(e.details)})`);
     check((await siAdmin.ok('GET', '/api/events?name=ai.call_refused&limit=1')).total === siEv0, "Silico's log has no new refusal");
   } finally {
-    try { await cbAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 }); } catch (e) { console.error("reset failed", String(e)); }
-    try { await siAdmin.call('PUT', '/api/admin/ai-control', { budget_usd_month: 450 }); } catch (e) { console.error("reset failed", String(e)); }
+    await cbAdmin.ok('PUT', '/api/admin/ai-control', { budget_usd_month: before.source === 'default' ? null : before.budget_usd });
   }
+  check((await tb(cbAdmin)).source === before.source, 'restores the original budget source');
+  check((await cb.ok('GET', '/api/ai/state')).mode === 'ok', 'Carbon recovers after restoring its budget');
+  const recovered = await screen(cb, await freshCb(), 'carbon', 'Phạm Quang Hải');
+  check(recovered.apps.length === 1 && recovered.apps[0].screened_by === 'ai', 'Carbon screens the next CV with AI');
 });

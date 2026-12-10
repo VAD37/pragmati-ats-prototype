@@ -51,7 +51,7 @@ export function ImportPanel({ jobId }: { jobId: string }) {
       {load.data.items.map((m) => {
         const sample = m.pick === 'count';
         const off = m.installed === false || !m.up;
-        const n = m.waiting ?? 0;
+        const n = m.next_pull ?? 0;
         const empty = !off && n === 0;
         const status =
           busy === m.module ? t('imp.busy') : m.installed === false ? t('imp.off') : !m.up ? t('imp.downShort') : empty ? t('imp.zero') : t(sample ? 'imp.ready' : 'imp.new', { n });

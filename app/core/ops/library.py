@@ -44,7 +44,8 @@ def _load_many(cur, cv_ids: list[str], job_id: str) -> tuple[list[dict], float, 
     )
     criteria = [dict(r) for r in cur.fetchall()]
     cur.execute("select nice_half from jobs where id = %s", (job_id,))
-    nice = float((cur.fetchone() or {}).get("nice_half") or 0.5)
+    job = cur.fetchone()
+    nice = float(job["nice_half"]) if job else 0.5
     cur.execute("select coalesce(max(list_version), 1) as v from skill_tags")
     version = cur.fetchone()["v"]
     cur.execute("select tag_id, kind, names, implies from skill_tags where list_version = %s", (version,))

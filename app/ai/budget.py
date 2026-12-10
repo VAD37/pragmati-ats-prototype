@@ -16,6 +16,8 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from app.ai import tenant_budget
+
 log = logging.getLogger("ai.budget")
 _warned = {"done": False}
 
@@ -30,7 +32,7 @@ def env_usd(name: str, default: float) -> float:
 def state(cur) -> dict:
     cur.execute("select * from budget_get()")
     r = cur.fetchone() or {}
-    limit = min(float(r.get("limit_usd") or 10), env_usd("AI_BUDGET_USD", 10.0))
+    limit = min(float(r.get("site_limit_usd", r.get("limit_usd", 10))), env_usd("AI_BUDGET_USD", 10.0))
     warn = min(float(r.get("warn_usd") or 8), env_usd("AI_BUDGET_WARN_USD", 8.0))
     return {"limit": limit, "warn": warn, "spent": float(r.get("spent_usd") or 0), "held": float(r.get("held_usd") or 0)}
 
@@ -38,9 +40,10 @@ def state(cur) -> dict:
 def hold(cur, call_key: str, usd: float) -> tuple[bool, dict]:
     """True when the money is held. One update in the database refuses past its own limit too."""
     s = state(cur)
-    if s["spent"] + s["held"] >= s["limit"] or s["spent"] + s["held"] + usd > s["limit"]:
+    if not s["held"] and (s["spent"] >= s["limit"] or s["spent"] + usd > s["limit"]):
         return False, s
-    cur.execute("select budget_hold(%s::text, %s::numeric) as ok", (call_key, usd))
+    cur.execute("select budget_hold(%s::text, %s::numeric, %s::numeric, %s::numeric) as ok",
+                (call_key, usd, tenant_budget.default_usd(), s["limit"]))
     return bool(cur.fetchone()["ok"]), s
 
 

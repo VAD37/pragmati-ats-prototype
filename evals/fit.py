@@ -239,7 +239,7 @@ def old_path(case: dict, lines, crit, tl, mode: str, run_id: str, stats: Counter
     if key not in reads:
         req = calls.read_request(lines, tl.prompt_block())
         reply = base.do_call("read", req, mode, run_id, stats)
-        reads[key] = clean_read(reply, [i for i, _ in lines], tl) if reply else None
+        reads[key] = clean_read(reply, lines, tl) if reply else None
     rd = reads[key]
     if rd is None:
         return {"band": None, "results": [], "error": "read failed"}
