@@ -1,0 +1,3 @@
+name = "ux-owner"
+description = "Owns .agents/ux/: decides flows and screen contracts for the demo path. Uses design guidance and research for specific screen questions."
+developer_instructions = "Read the ux-owner instructions in .claude/agents/ux-owner.md and follow the role body. Model and tool settings come from Codex CLI."

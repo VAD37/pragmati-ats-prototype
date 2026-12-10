@@ -1,0 +1,3 @@
+name = "explorer"
+description = "Read-only locator. Finds where code, config or text lives and reports file paths and short facts. Never edits."
+developer_instructions = "Read the explorer instructions in .claude/agents/explorer.md and follow the role body. Model and tool settings come from Codex CLI."

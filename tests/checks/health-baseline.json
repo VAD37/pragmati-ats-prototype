@@ -39,7 +39,7 @@
     "py.unit-test-files": 5
   },
   "coverage": {
-    "**/*.md": "row 9, 11 (doc truth on CLAUDE.md, RULES.md and architecture pages; secret scan on all)",
+    "**/*.md": "row 9, 11 (doc truth on AGENTS.md, CLAUDE.md, RULES.md and architecture pages; secret scan on all)",
     "**/.gitignore": "exempt: git settings, no code",
     "**/*.png": "exempt: pictures",
     "./*.json": "row 2, 8 (root package.json, package-lock.json, tsconfig.json: the script checker, its lock)",
@@ -52,6 +52,8 @@
     "./.dockerignore": "exempt: build context allow-list, proven by the CI image build",
     "./.gitattributes": "exempt: git settings, no code",
     "./.nvmrc": "exempt: Node version pin read by CI (setup-node)",
+    ".codex/*.toml": "row 11 (secret scan on Codex project settings)",
+    ".codex/agents/*.toml": "row 11 (secret scan on Codex role definitions)",
     ".claude/*.json": "row 11 (secret scan only; Claude Code settings, no code)",
     ".claude/skills/*LICENSE": "exempt: vendored third-party licence text (humanizer, MIT, see .claude/skills/humanizer/SOURCE.md; impeccable, Apache 2.0, see .claude/skills/impeccable/SOURCE.md)",
     ".agents/local/.gitignore": "exempt: git settings, no code",

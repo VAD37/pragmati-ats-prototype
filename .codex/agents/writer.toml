@@ -1,0 +1,3 @@
+name = "writer"
+description = "Owns the words on screen: .agents/ux/voice.md and the wording of every string in web/src/i18n/. Loads the humanizer skill."
+developer_instructions = "Read the writer instructions in .claude/agents/writer.md and follow the role body. Model and tool settings come from Codex CLI."

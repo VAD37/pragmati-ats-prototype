@@ -14,7 +14,7 @@ Ranked by what blocks the persona on the demo path (flow.md). Size: S ≤2 h, M 
 9. **Home: one "Needs you"** (S–M). Merge "Answers waiting for you" into "Needs you"; running uploads link to the job, not the run; counters, 14-day chart and fit bar go below the fold. No API. Group G5.
 10. **Guest: Yes / Maybe / No and auto-next** (S). Guest-only label "Maybe" for hold; after "Send answer" scroll to the next unanswered person; header "from Silico · answer by <date>". No API. Group G6.
 11. **Words sweep** (S). Banned words per contract out of `en.ts`/`vi.ts` for recruiter screens ("run", "screened", "identity hidden", "AI cost", "Delete" → "Remove" for reviewers). Each group does its own keys.
-12. **Persona quiz after each group** (S, no code). Fresh screenshots + [persona-quiz.md](persona-quiz.md) with a cold Haiku; a wrong answer reopens the item.
+12. **Persona quiz after each group** (S, no code). Fresh screenshots + [persona-quiz.md](persona-quiz.md) with a fresh persona tester; a wrong answer reopens the item.
 
 ## Parallel groups (disjoint files)
 | Group | Items | Files it owns |

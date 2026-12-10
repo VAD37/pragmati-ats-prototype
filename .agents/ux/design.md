@@ -1,6 +1,6 @@
 # Design system: minimalist modern
 
-Owner: `designer` agent. Applied in `web/src/styles.css` (tokens at the top). Owner, 9 Dec: "a theme of minimalist modern for all UX, UI text design"; "a few text is way better than 20 words bloat". Kept at 45 lines (GATES W5).
+Owner: `designer` agent. Applied in `web/src/styles.css` (tokens at the top). Owner, 9 Dec: "a theme of minimalist modern for all UX, UI text design"; "a few text is way better than 20 words bloat".
 
 ## Direction
 - Quiet paper, one ink: a white working surface where space and one hairline do the structuring, and the client's colour marks only the next action.
