@@ -53,3 +53,9 @@ The earlier work used 22 distinct subagents, 16 Astra Medium and six Astra High.
 
 The coach-style Aspire dashboard at http://127.0.0.1:18888/traces showed an actual HTTP 200 and 503 for the same session route. It covers HTTP request spans and service metrics. Cross-queue distributed tracing remains open. Public deployment last returned `adf4d59`. The approved public path is `/telemetry/`; verify the active deployment, viewer access, real data and denied control routes before calling it live. The schema initializer rebuilds changed schemas, so preserve the live database before promotion.
 
+## Integrated recovery rehearsal
+
+The isolated local app runs at http://127.0.0.1:18874. In http://127.0.0.1:18888/traces select `ats-recovery-api`. A real HTTP exchange with the mock model returned a malformed result. One readable CV remained unranked with 29% advisory term coverage. The flagged CV had no advisory and opened for manual review. The damaged PDF was marked unreadable. Retrying after restoring the provider produced an AI Low fit on the same application. The recruiter's Good fit and On hold decision both survived reload. Aspire captured the two decision requests and the rescreen request. No paid model was used. [Repeatable browser test](../../../tests/ux/provider-recovery.ts).
+
+The read path also suppresses stale ATS advice on historical CVs with currently held instruction lines (`1dab889`). Historical records remain intact. The run page exposes queued screening and batch activity (`6c52914`). The browser acceptance with persisted human decisions is `fb636d5`.
+
