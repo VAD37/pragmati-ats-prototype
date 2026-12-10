@@ -40,8 +40,10 @@ def events(monkeypatch):
 
 
 def test_person_with_no_identity_step_is_held_and_logged(events):
-    out = ops.build_views(Cur(None), {}, "j1", {}, ["anonymous"], ST)["anonymous"]
+    cur = Cur(None)
+    out = ops.build_views(cur, {}, "j1", {}, ["anonymous"], ST)["anonymous"]
     assert out["made"] == 0 and out["held"] == 1
+    assert "delete from shared_views where application_id = %s and level = %s" in cur.sql
     h = out["held_people"][0]
     assert h["application_id"] == "a1" and h["reason"] == "identity_step_missing" and h["reason_text"]
     assert events == [("share.held", {"level": "anonymous", "reason": "identity_step_missing", "count": 0})]

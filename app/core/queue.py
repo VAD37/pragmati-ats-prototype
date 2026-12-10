@@ -4,8 +4,8 @@
                                                   names the client. The same (kind, key) twice is one row.
     claim(kinds, worker)                       -> one row (dict, with client_id and payload) or None.
                                                   Skips rows another worker holds; a lease that ran out is taken again.
-    done(work_id)
-    fail(work_id, code, retry=True)            -> 'ready' (tried again later) or 'failed' (after the client's claim limit,
+    done(work)
+    fail(work, code, retry=True)            -> 'ready' (tried again later) or 'failed' (after the client's claim limit,
                                                   setting work_claims_max, 3 if not set; or retry=False)
 
 Payload holds ids only. claim/done/fail run as r_jobs; the ai part passes role="r_ai".
@@ -28,6 +28,11 @@ def add(cur, kind: str, key: str, payload: dict | None = None, run_id: str | Non
     return row["id"] if row else None
 
 
+def add_draft(cur, job_id: str, key: str) -> None:
+    work_id = add(cur, "ai_draft", key, {"job_id": job_id})
+    cur.execute("update job_texts set draft_work_id = %s where job_id = %s", (work_id, job_id))
+
+
 def claim(kinds: list[str], worker: str, role: str = "r_jobs") -> dict | None:
     with db.tx(role) as cur:
         cur.execute("select * from work_claim(%s::text[], %s, %s)", (kinds, worker, LEASE_SECONDS))
@@ -39,13 +44,14 @@ def claim(kinds: list[str], worker: str, role: str = "r_jobs") -> dict | None:
     return row
 
 
-def done(work_id: int, role: str = "r_jobs") -> None:
+def done(work: dict, role: str = "r_jobs") -> bool:
     with db.tx(role) as cur:
-        cur.execute("select work_done(%s)", (work_id,))
+        cur.execute("select work_done(%s, %s, %s) as finished", (work["id"], work["attempts"], work["locked_by"]))
+        return cur.fetchone()["finished"]
 
 
-def fail(work_id: int, code: str, retry: bool = True, role: str = "r_jobs") -> str | None:
+def fail(work: dict, code: str, retry: bool = True, role: str = "r_jobs") -> str | None:
     with db.tx(role) as cur:
-        cur.execute("select work_fail(%s, %s, %s) as state", (work_id, code, retry))
-        row = cur.fetchone()
-    return row["state"] if row else None
+        cur.execute("select work_fail(%s, %s, %s, %s, %s) as state",
+                    (work["id"], work["attempts"], work["locked_by"], code, retry))
+        return cur.fetchone()["state"]

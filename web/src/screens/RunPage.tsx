@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, HttpError } from '../api/client';
 import type { RunItem } from '../api/types';
 import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track, ago, duration, mb, toast, usdSmall, useLoad, usePoll, when } from '../ui/kit';
@@ -13,6 +13,7 @@ import { aiRun } from '../api/aicalls';
 import { isKey, t, tn } from '../i18n';
 import { Icon } from '../ui/Icon';
 import { runTitle } from './Runs';
+import { FileTriage } from './upload/FileTriage';
 
 const stageWord = (k: string): string => {
   const key = `run.stage.${k}`;
@@ -30,15 +31,20 @@ export function RunPage() {
   const { id = '' } = useParams();
   const admin = useMe().user.role === 'admin';
   const [stopping, setStopping] = useState(false);
-  const [view, setView] = useState<'all' | 'problem'>('all');
+  const [params, setParams] = useSearchParams();
+  const unread = params.get('view') === 'unread';
   const [offset, setOffset] = useState(0);
+  const showUnread = (on: boolean) => {
+    setOffset(0);
+    setParams(on ? { view: 'unread' } : {});
+  };
   const run = useLoad(() => api.run(id), [id]);
-  const items = useLoad(() => api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }), [id, view, offset]);
+  const items = useLoad(() => api.runItems(id, { outcome: unread ? 'unread' : undefined, limit: 50, offset }), [id, unread, offset]);
   const running = run.data?.status === 'running';
   const trouble = useAiTrouble(running, id);
   usePoll(running, 4000, () => {
-    api.run(id).then(run.set, () => {});
-    api.runItems(id, { outcome: view === 'problem' ? 'problem' : undefined, limit: 50, offset }).then(items.set, () => {});
+    run.reload();
+    items.reload();
   });
 
   const stop = async () => {
@@ -53,10 +59,9 @@ export function RunPage() {
     setStopping(false);
   };
 
-  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={{ to: '/runs', label: t('run.back') }} /></div>;
+  if (run.error) return <div className="page"><Failed error={run.error} retry={run.reload} back={admin ? { to: '/runs', label: t('run.back') } : undefined} /></div>;
   if (!run.data) return <div className="page"><Loading /></div>;
   const r = run.data;
-  const problems = r.failed + r.skipped;
 
   return (
     <div className="page wide" style={{ maxWidth: 1180 }}>
@@ -88,12 +93,13 @@ export function RunPage() {
         {admin && <EntryButton title={t('run.entryTitle', { title: runTitle(r) })} path={`/api/runs/${r.id}`} initial={{ ...r }} />}
         {r.job && (
           <Link className={admin ? 'btn' : 'btn primary'} to={`/jobs/${r.job.id}`}>
+            <Icon name="list" />
             {admin ? t('run.openJob') : t('read.openJob')}
           </Link>
         )}
       </div>
 
-      {admin ? <Track run={r} /> : <ReadingLine run={r} problems={problems > 0 && view !== 'problem' ? { onClick: () => (setView('problem'), setOffset(0)) } : undefined} />}
+      {admin ? <Track run={r} /> : <ReadingLine run={r} problems={r.failed > 0 && !unread ? { onClick: () => showUnread(true) } : undefined} />}
       {admin && (<>
       <div className="facts">
         <div>
@@ -129,28 +135,29 @@ export function RunPage() {
       </>)}
       {running && trouble && (
         <div className="notice" role="status" style={{ marginBottom: 10 }}>
-          {admin || onRules(trouble) ? t(troubleKey(trouble)) : t('read.slow')}
+          {admin || onRules(trouble) || trouble === 'budget_blocked' ? t(troubleKey(trouble)) : t('read.slow')}
         </div>
       )}
       {running && <p className="hint" style={{ marginBottom: 10 }}>{admin ? t('run.leave') : t('read.leave')}</p>}
       {r.status === 'failed' && (
         <div className="notice bad" style={{ marginBottom: 10 }}>
           {admin ? tn('run.failedNote', r.stages.done) : t('read.failedNote', { done: r.stages.done, total: r.total })}
+          {!admin && r.kind === 'upload' && r.job && <> <Link to={`/jobs/${r.job.id}/upload`}>{t('scr.upload')}</Link></>}
         </div>
       )}
 
       <div className="row" style={{ marginBottom: 8 }}>
         <h2 className="grow">{t('run.files')}</h2>
         <div className="seg" role="group" aria-label={t('run.show')}>
-          <button aria-pressed={view === 'all'} onClick={() => (setView('all'), setOffset(0))}>
+          <button aria-pressed={!unread} onClick={() => showUnread(false)}>
             {t('run.all')}
           </button>
-          <button aria-pressed={view === 'problem'} onClick={() => (setView('problem'), setOffset(0))}>
-            {admin ? t('run.problems', { n: problems }) : t('read.problems', { n: problems })}
+          <button aria-pressed={unread} onClick={() => showUnread(true)}>
+            {t('read.problems', { n: r.failed })}
           </button>
         </div>
       </div>
-      <Show load={items} empty={(d) => (d.items.length ? null : <Empty title={view === 'problem' ? t(admin ? 'run.noProblems' : 'read.noProblems') : t(admin ? 'run.noFiles' : 'read.noFiles')}>{view === 'problem' ? t('run.everyRead') : r.kind === 'upload' ? t('run.filesArrive') : t('run.noFilesKind')}</Empty>)}>
+      <Show load={items} empty={(d) => (d.items.length ? null : <Empty title={unread ? t('read.noProblems') : t(admin ? 'run.noFiles' : 'read.noFiles')}>{unread ? null : r.kind === 'upload' ? t('run.filesArrive') : t('run.noFilesKind')}</Empty>)}>
         {(d) => (
           <>
             <div className="tablewrap">
@@ -170,7 +177,7 @@ export function RunPage() {
                     <tr key={it.no}>
                       <td className="r num hint">{it.no}</td>
                       <td style={{ maxWidth: 320 }} className="clip">
-                        {it.cv?.file_name || t('run.unnamed')}
+                        {it.cv?.file_name || t('run.fileNumber', { n: it.no })}
                       </td>
                       <td className="r num">{it.bytes_size ? mb(it.bytes_size) : '0 KB'}</td>
                       <td className="r num">{it.pages ?? ''}</td>
@@ -178,7 +185,12 @@ export function RunPage() {
                         {admin ? stageText(it) : <span className={it.outcome === 'failed' || it.outcome === 'refused' ? 'miss' : it.outcome === 'ok' || it.stage === 'done' ? '' : 'muted'}>{plainWord(it)}</span>}
                       </td>
                       <td className="muted">
-                        {it.message || (running && trouble && it.outcome === null ? (onRules(trouble) ? t('run.rowAiRules') : admin ? t(trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : t('read.rowSlow')) : '')}
+                        {it.outcome === 'failed' || it.outcome === 'refused'
+                          ? <FileTriage runId={id} item={it} reload={items.reload} />
+                          : it.message || (running && trouble && it.outcome === null && (
+                            trouble === 'budget_blocked' ? t('scr.aiStopped') : onRules(trouble) ? t('run.rowAiRules') :
+                            admin ? t(trouble === 'down' ? 'run.rowAiDown' : 'run.rowAiRetry') : t('read.rowSlow')
+                          ))}
                         {it.fail_code === 'no_name_found' && it.cv?.person_id && <NameFix item={it} onSaved={() => items.reload()} />}
                       </td>
                     </tr>

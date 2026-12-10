@@ -9,3 +9,4 @@ Written by the demo and validation owner, round 003 (Artifact 11, the Saturday c
 - [clinic-questions.md](clinic-questions.md): sheet 2 for a questions-only clinic. Mom Test questions about what people did last time.
 - [live-demo-interview.md](live-demo-interview.md): one 35-minute session with a user on the live product: warm-up on last time, the feature shown without selling, watching the tasks, debrief and the ask; then say against do, inner or outer loop, and the four channels.
 - [change-log.md](change-log.md): the Clinic Change Log. The clinic rows are empty until the clinic; the owner's own shipped feedback is listed.
+- [prototype-readiness.md](prototype-readiness.md): verified two-client hiring workflows, security boundaries, recovery and showcase decisions.

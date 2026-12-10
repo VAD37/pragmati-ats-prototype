@@ -9,7 +9,7 @@ score_cv(client, payload, key, run_id) the band in code from stored facts (app/a
                                         must-have nobody has answered yet: one `ai_judge` for the AI part, which adds a
                                         `score` again when it is done. Then the application, its verdicts, cv.scored.
                                         A rescreen (no cv_id) fans out one score per CV already on the job.
-store_job_text(client, job_id, raw)    a job file's text, cleaned, then `ai_draft`; None: the draft failed.
+store_job_text(client, job_id, raw, file_id)    a job file's text, cleaned, then `ai_draft`; None: the draft failed.
 
 No name, email, phone or file name in a log line.
 """
@@ -92,7 +92,7 @@ def mask_cv(client: str, cv_id: str, item_no: int | None) -> None:
             (cv_id,),
         )
         cv = cur.fetchone()
-        if not cv or cv["state"] not in ("read", "failed", "identity_hidden"):
+        if not cv or cv["state"] not in ("read", "failed"):
             return
         if cv["state"] == "failed" and cv["fail_code"] != "no_name_found":
             return
@@ -291,13 +291,13 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             queue.add(
                 cur,
                 "ai_judge",
-                f"ai_judge:{job_id}:{cv_id}",
+                f"ai_judge:{job_id}:{cv_id}-r{rid}" if rid else f"ai_judge:{job_id}:{cv_id}",
                 {"cv_id": str(cv_id), "job_id": str(job_id), **({"run_id": str(rid)} if rid else {})},
                 rid,
             )
             return
         app_band, app_rule = res["band"], res["rule_version"]
-        if rules_mode in ("low_confidence", "no_evidence"):
+        if rules_mode in ("low_confidence", "no_evidence", "needs_person"):
             app_band, app_rule = None, app_rule + "+needs_person"
         elif rules_mode:
             app_rule = app_rule + "+rules_only"
@@ -370,9 +370,10 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                 "input_tokens": int(use.get("input_tokens") or 0),
                 "output_tokens": int(use.get("output_tokens") or 0),
                 "cost_usd": round(float(use.get("cost_usd") or 0), 6),
-                "reused": (bool(p.get("rescreen")) or bool(use.get("reused")) or not use.get("read_fresh")),
-                "judge_calls": 1 if judged and not p.get("rescreen") else 0,
-                "rule_version": res["rule_version"],
+                "reused": (bool(p.get("rescreen")) or bool(use.get("reused"))
+                           or (bool(model) and not model.startswith("rules-only:") and not use.get("read_fresh"))),
+                "judge_calls": int(bool(p.get("judge_called"))),
+                "rule_version": app_rule,
             },
             job_id=job_id,
             run_id=rid,
@@ -385,38 +386,47 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
 
 
 def _fan_out(client: str, job_id: str, rid: str | None) -> None:
-    """A rescreen run: one item and one score per CV already on the job. Stored facts only, no AI call."""
+    """Reuse completed AI results and retry the missing read or judgment for fallback results."""
     with db.tx("r_jobs", client_id=client) as cur:
-        cur.execute("select cv_id from applications where job_id = %s order by created_at", (job_id,))
-        cvs = [str(r["cv_id"]) for r in cur.fetchall()]
-        for n, cv_id in enumerate(cvs, 1):
+        cur.execute(
+            """select a.cv_id, a.rule_version, r.model from applications a
+               left join cv_reads r on r.cv_id = a.cv_id where a.job_id = %s order by a.created_at, a.id""", (job_id,)
+        )
+        cvs = cur.fetchall()
+        for n, row in enumerate(cvs, 1):
+            cv_id = str(row["cv_id"])
             cur.execute(
                 """insert into run_items (run_id, client_id, no, cv_id, stage) values (%s, %s, %s, %s,
                            'identity_hidden') on conflict (run_id, no) do nothing""",
                 (rid, client, n, cv_id),
             )
-            queue.add(
-                cur,
-                "score",
-                f"score:{job_id}:{cv_id}:rescreen-{rid}",
-                {"cv_id": cv_id, "job_id": str(job_id), "run_id": str(rid), "rescreen": True},
-                rid,
-            )
+            payload: dict[str, str | bool] = {"cv_id": cv_id, "job_id": str(job_id), "run_id": str(rid)}
+            model = row["model"] or ""
+            version = row["rule_version"] or ""
+            if model.startswith("rules-only:") and model != "rules-only:no_evidence":
+                kind = "ai_read"
+            elif model != "rules-only:no_evidence" and version.endswith(("+rules_only", "+needs_person")):
+                kind = "ai_judge" if model else "ai_read"
+                payload["prior_fallback"] = version.rsplit("+", 1)[-1]
+            else:
+                kind = "score"
+                payload["rescreen"] = True
+            queue.add(cur, kind, f"{kind}:{job_id}:{cv_id}:rescreen-{rid}", payload, rid)
         cur.execute("update runs set total = %s where id = %s", (len(cvs), rid))
         runstate.advance(cur, rid)
 
 
 # ---------------------------------------------------------------- job_file
-def job_text_state(client: str, job_id: str) -> str | None:
+def store_job_text(client: str, job_id: str, raw: str | None, file_id: str | None) -> None:
+    """Write only the current attachment. Clearing its ID and queuing the draft commit together."""
     with db.tx("r_jobs", client_id=client) as cur:
-        cur.execute("select criteria_state from job_texts where job_id = %s", (job_id,))
-        row = cur.fetchone()
-    return row["criteria_state"] if row else None
-
-
-def store_job_text(client: str, job_id: str, raw: str | None) -> None:
-    """A job file's text (None: it could not be read), cleaned as a pasted text is, then the AI drafts."""
-    with db.tx("r_jobs", client_id=client) as cur:
+        cur.execute(
+            "update job_texts set pending_file_id = null where job_id = %s"
+            " and pending_file_id is not distinct from %s::uuid and criteria_state = 'drafting'"
+            " returning job_id", (job_id, file_id),
+        )
+        if not cur.fetchone():
+            return
         if raw is None:
             cur.execute("update job_texts set criteria_state = 'failed' where job_id = %s", (job_id,))
             return
@@ -437,4 +447,4 @@ def store_job_text(client: str, job_id: str, raw: str | None) -> None:
         cur.execute("select title from jobs where id = %s", (job_id,))
         if (cur.fetchone() or {}).get("title") == "New job":
             pass  # r_jobs may not write jobs; the title stays as the recruiter gave it
-        queue.add(cur, "ai_draft", f"ai_draft:{job_id}:{h[:16]}", {"job_id": str(job_id)})
+        queue.add_draft(cur, str(job_id), f"ai_draft:{job_id}:{file_id or h[:16]}")

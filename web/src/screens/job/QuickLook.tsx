@@ -4,14 +4,13 @@ import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
 import { lowWhy, whyHead, whyLine } from './why';
-import { BAND_LABEL, BandChip, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
-import { summary } from './Screened';
+import { BAND_LABEL, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
 import { CvReader } from './CvReader';
 import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 import { Icon } from '../../ui/Icon';
-import { MustStrip } from './MustStrip';
+import { CandidateFit, MustStrip } from './MustStrip';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
 const cache = new Map<string, QuickLook>();
@@ -44,7 +43,6 @@ export function useQuickLook(cvId: string, shortlisted = false) {
 export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShortlist, onSend }: { row: ApplicationRow; job: Job; crit: Map<string, Criterion>; apart?: string; onMenu: (x: number, y: number) => void; onClose: () => void; onShortlist?: () => void; onSend?: () => void }) {
   const ql = useQuickLook(row.card.cv_id, row.shortlisted);
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
-  const s = summary(row, crit);
   // The quoted lines, marked in the CV text.
   const marked = new Set(row.results.map((r) => r.quote?.line_id).filter((x): x is string => !!x));
   const order = [...row.results].sort((a, b) => {
@@ -55,7 +53,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
   });
 
   return (
-    <div className="panel ql">
+    <div className="panel ql" data-cv-id={row.card.cv_id}>
       <div className="ql-head">
         <div className="grow">
           <h2 className="clip">{row.card.name}</h2>
@@ -104,17 +102,12 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
         {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} onSend={onSend} />}
         <div className="row wrap" style={{ gap: 8 }}>
           <MustStrip results={row.results} crit={crit} big />
-          {row.person_band && row.person_band !== row.band ? (
-            <>
-              <span className="hint">{t('scr.you')}:</span> <BandChip band={row.person_band} person />
-              <span className="hint">{t('scr.ai')}:</span> <BandChip band={row.band} />
-            </>
-          ) : (
-            <BandChip band={row.band} />
-          )}
+          <CandidateFit row={row} />
           {row.decision && <span className={`dec ${row.decision}`}>{DECISION_LABEL[row.decision]}</span>}
-          <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit)}</span>
+          <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit, job.nice_half)}</span>
         </div>
+        {row.screened_by === 'rules_only' && <p className="ql-line">{t('scr.keywordsWhy')}</p>}
+        {row.screened_by === 'needs_person' && !row.person_band && <p className="ql-line">{t('scr.manualWhy')}</p>}
         {row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
         {row.card.instruction_flag ? (
           <div className="notice warn" style={{ marginTop: 8 }}>
@@ -241,7 +234,7 @@ function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number
             <span className="pg">{t('ql.pg', { n: r.quote.page })}</span>
           </button>
         ) : (
-          <div className="ev-none">{r.years ? t('ql.noLine') : r.result === 'not_checked' ? t('ql.notAsked') : t('ql.inCv', { r: t(`ql.res.${r.result}`) })}</div>
+          <div className="ev-none">{r.result === 'not_checked' ? t('ql.notAsked') : t('ql.noLine')}</div>
         )}
       </div>
     </li>

@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMe } from '../session';
 import { unitsTitle } from '../ui/brand';
 import { t, type Key } from '../i18n';
@@ -44,6 +44,7 @@ export function Settings() {
               {s.label ? t(s.label) : unitsTitle(me.units)}
             </button>
           ))}
+          <Link className="btn ghost" to="/modules">{t('mod.view')}</Link>
         </nav>
         <div className="set-body">
           <SettingsProvider>

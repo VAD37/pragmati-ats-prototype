@@ -39,7 +39,7 @@ def event(cur, name: str, details: dict, **kw) -> None:
 def advance(cur, run_id) -> None:
     # not `for update`: see app/core/ops/runs.py _run
     cur.execute(
-        "select id, job_id, stage, status, closed_at, created_at, total from runs where id = %s for no key update",
+        "select id, job_id, kind, stage, status, closed_at, created_at, total from runs where id = %s for no key update",
         (run_id,),
     )
     run = cur.fetchone()
@@ -106,6 +106,13 @@ def advance(cur, run_id) -> None:
             )
         cur.execute("select calls, cost_usd from ai_usage_sum(%s, null)", (run_id,))
         use = cur.fetchone() or {}
+        if run["kind"] == "rescreen":
+            cur.execute(
+                """select count(*) as reused from run_items i cross join lateral ai_usage_sum(i.run_id, i.cv_id) u
+                   where i.run_id = %s and i.outcome = 'ok' and u.calls = 0""", (run_id,)
+            )
+            event(cur, "run.repeated", {"reused": cur.fetchone()["reused"], "new_calls": use["calls"]},
+                  job_id=run["job_id"], run_id=run_id)
         event(
             cur,
             "run.finished",

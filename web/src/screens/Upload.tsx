@@ -168,7 +168,12 @@ export function Upload() {
             )}
           </div>
           {tried && !files.length && <div className="field-msg bad">{t('up.needFiles')}</div>}
-          {tooBig.length > 0 && <div className="field-msg bad">{t('up.tooBig', { names: tooBig.map((f) => f.name).join(', '), mb: lim?.request_mb ?? 0 })}</div>}
+          {tooBig.length > 0 && <div className="field-msg bad">
+            {t('up.tooBig', { names: tooBig.map((f) => f.name).join(', '), mb: lim?.request_mb ?? 0 })}{' '}
+            <button className="linkbtn" disabled={busy} onClick={() => setFiles(f => f.filter(file => !tooBig.includes(file)))}>
+              {t('up.skipOversized')}
+            </button>
+          </div>}
           {bigCv.length > 0 && lim && <div className="field-msg">{tn('up.bigCv', bigCv.length, { mb: lim.file_mb })}</div>}
           {wrong.length > 0 && <div className="field-msg">{tn('up.wrong', wrong.length)}</div>}
 

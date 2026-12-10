@@ -259,7 +259,9 @@ async def job_file(job_id: str, request: Request, facts: dict = Depends(current)
     if int(request.headers.get("content-length") or 0) > JOB_FILE_MAX:
         raise ApiError(413, "job_file_too_large", "This job file is over 10 MB. Save a smaller copy and try again.")
     config.SPOOL.mkdir(parents=True, exist_ok=True)
-    part = config.SPOOL / f"job-{jid}.{uuid.uuid4().hex}.part"
+    file_id = uuid.uuid4().hex
+    spool = config.SPOOL / f"job-{jid}.{file_id}"
+    part = config.SPOOL / f"{spool.name}.part"
     size = 0
     try:
         with open(part, "wb") as f:
@@ -275,8 +277,8 @@ async def job_file(job_id: str, request: Request, facts: dict = Depends(current)
 
         def attach():
             with user_tx(facts) as cur:
-                ops.attach_file(cur, facts, jid)
-                part.replace(config.SPOOL / f"job-{jid}")
+                ops.attach_file(cur, facts, jid, file_id)
+                part.replace(spool)
         await run_in_threadpool(attach)
     finally:
         part.unlink(missing_ok=True)

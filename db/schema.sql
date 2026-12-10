@@ -226,6 +226,8 @@ CREATE TABLE job_texts (
   client_id         uuid NOT NULL,
   source_text       text NOT NULL DEFAULT '',
   source_text_hash  text,
+  pending_file_id   uuid,    -- the current job-file upload, cleared when extraction commits
+  draft_work_id     bigint,  -- the AI draft whose result may update these criteria
   criteria_state    text NOT NULL DEFAULT 'none' CHECK (criteria_state IN ('none','drafting','drafted','failed')),
   created_at        timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (job_id, client_id) REFERENCES jobs(id, client_id) ON DELETE CASCADE
@@ -652,6 +654,7 @@ CREATE TABLE shared_views (
   results          jsonb,
   counts           jsonb,
   masking_version  text,
+  mask_created_at  timestamptz NOT NULL,
   created_at       timestamptz NOT NULL DEFAULT now(),
   CHECK (card IS NULL OR NOT (card ? 'short_line')),
   PRIMARY KEY (application_id, level),
@@ -659,6 +662,15 @@ CREATE TABLE shared_views (
   FOREIGN KEY (person_id, client_id)      REFERENCES persons(id, client_id)      ON DELETE CASCADE
 );
 CREATE INDEX shared_views_person ON shared_views (person_id);
+
+-- A saved view records every kind it hid in counts, even when the CV had zero matches.
+-- Read the current policy and mask at review time, including on links already open.
+CREATE VIEW current_shared_views WITH (security_invoker = true) AS
+  SELECT sv.* FROM shared_views sv
+  JOIN cv_masked m ON m.cv_id = sv.cv_id AND m.person_id = sv.person_id AND m.created_at = sv.mask_created_at
+  JOIN settings s ON s.client_id = sv.client_id AND s.key = 'level_hides'
+  WHERE to_jsonb(ARRAY(SELECT jsonb_object_keys(sv.counts))) @> (s.value -> sv.level)
+    AND (m.scan_ok OR NOT (sv.counts ? 'name'));
 
 -- The CV's pages as a reviewer on a link sees them (round 004): each page of the PDF with identity hidden in place at
 -- the view's level, made by the jobs part when the view is made, never when the guest asks. `view_at` is the view's
@@ -991,6 +1003,7 @@ INSERT INTO event_keys (name, key, type) VALUES
  ('run.stage_changed','done','num'),('run.stage_changed','total','num'),
  ('cv.read','file_kind','code'),('cv.read','pages_found','num'),('cv.read','pages_read','num'),('cv.read','pages_image','num'),('cv.read','pages_unreadable','num'),('cv.read','hidden_dropped','num'),
  ('cv.failed','fail_code','code'),
+ ('run.file_ignored','reason','code'),('run.file_reported','reason','code'),
  ('run.finished','total','num'),('run.finished','ok','num'),('run.finished','skipped','num'),('run.finished','failed','num'),('run.finished','seconds','num'),('run.finished','ai_calls','num'),('run.finished','cost_usd','num'),
  ('upload.refused','reason','code'),('upload.refused','file_kind','code'),('upload.refused','bytes_size','num'),
  ('cv.duplicate_skipped','reason','code'),
@@ -1407,6 +1420,7 @@ GRANT SELECT, INSERT, UPDATE ON applications TO r_user;
 GRANT SELECT ON verdicts TO r_user;
 GRANT SELECT, INSERT ON decisions TO r_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON notes, tags, tag_links, shared_views, recent_views TO r_user;
+GRANT SELECT ON current_shared_views TO r_user;
 GRANT SELECT (id, client_id, job_id, level, reviewer_id, reviewer_role, wrong_tries, state, sent_at, ends_at,
               first_opened_at, taken_back_at, confirmed_at, made_by, created_at) ON links TO r_user;
 GRANT SELECT ON link_answers TO r_user;       -- links and answers are written by link functions
@@ -1718,7 +1732,7 @@ BEGIN
           uuid_send(gen_random_uuid()), now(), ends, ctx_user(), nullif(left(coalesce(p_box, ''), 64), ''))
   RETURNING id INTO lid;
   SELECT count(*) INTO people FROM applications a
-    JOIN shared_views sv ON sv.application_id = a.id AND sv.level = p_level
+    JOIN current_shared_views sv ON sv.application_id = a.id AND sv.level = p_level
     WHERE a.job_id = p_job_id AND a.shortlisted;
   PERFORM _event_write(c, 'link.made', jsonb_build_object('level', p_level,
             'ends_at', to_char(ends AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
@@ -1809,8 +1823,29 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT left(encode(sha256(l.people_key || convert_to(a.id::text, 'UTF8')), 'hex'), 16), a.id,
          row_number() OVER (ORDER BY a.shortlisted_at NULLS LAST, a.created_at, a.id)
   FROM applications a
-  JOIN shared_views sv ON sv.application_id = a.id AND sv.level = l.level
+  JOIN current_shared_views sv ON sv.application_id = a.id AND sv.level = l.level
   WHERE a.job_id = l.job_id AND a.client_id = l.client_id AND a.shortlisted
+$$;
+
+-- Recruiter tracking and completion notices use the same audience. Live links follow
+-- eligible shortlisted people, retaining answers already given if someone is removed.
+-- After closing a link, its original send receipt and submitted answers remain available.
+CREATE FUNCTION link_people_count(p_link uuid) RETURNS int
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp AS $$
+  SELECT coalesce(
+    CASE WHEN l.state <> 'live' OR l.ends_at <= now() THEN
+      (SELECT greatest((e.details->>'people')::int,
+              (SELECT count(*) FROM link_answers past WHERE past.link_id = l.id))
+       FROM events e WHERE e.job_id = l.job_id AND e.link_id = l.id AND e.name = 'link.made'
+       ORDER BY e.id LIMIT 1)
+    END,
+    (SELECT count(*) FROM (
+       SELECT a.id FROM applications a
+       JOIN current_shared_views sv ON sv.application_id = a.id AND sv.level = l.level
+       WHERE a.job_id = l.job_id AND a.shortlisted
+       UNION SELECT past.application_id FROM link_answers past WHERE past.link_id = l.id
+    ) recipients)
+  )::int FROM links l WHERE l.id = p_link AND l.client_id = ctx_client()
 $$;
 
 CREATE FUNCTION guest_shortlist()
@@ -2073,7 +2108,7 @@ BEGIN
   IF current_setting('role') <> 'r_jobs' THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
   RETURN QUERY
     SELECT l.sender_box, j.title, rv.label,
-           (SELECT count(*)::int FROM applications a WHERE a.job_id = l.job_id AND a.shortlisted),
+           link_people_count(l.id),
            (SELECT count(*)::int FROM link_answers la WHERE la.link_id = l.id),
            EXISTS (SELECT 1 FROM events e WHERE e.link_id = l.id AND e.name = 'message.sent' AND e.details ->> 'kind' = 'notice_opened'),
            EXISTS (SELECT 1 FROM events e WHERE e.link_id = l.id AND e.name = 'message.sent' AND e.details ->> 'kind' = 'notice_answered')
@@ -2127,6 +2162,33 @@ BEGIN
   RETURN wid;
 END $$;
 
+-- Transfer a terminal job-file or draft result to its own input. A cleanup row survives the gap
+-- between acknowledging a file and unlinking its spool path. Neither branch touches a later upload.
+CREATE FUNCTION _job_work_ended() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF NEW.kind = 'job_file' THEN
+    IF NEW.state = 'failed' THEN
+      UPDATE job_texts SET pending_file_id = NULL, criteria_state = 'failed'
+      WHERE client_id = NEW.client_id AND job_id::text = NEW.payload ->> 'job_id' AND criteria_state = 'drafting'
+        AND pending_file_id IS NOT NULL AND replace(pending_file_id::text, '-', '') = NEW.payload ->> 'file_id';
+    END IF;
+    IF NEW.payload ? 'file_id' THEN
+      INSERT INTO work (client_id, kind, key, payload)
+      VALUES (NEW.client_id, 'remove_job_file', 'remove_job_file:' || NEW.id, NEW.payload)
+      ON CONFLICT (kind, key) DO NOTHING;
+    END IF;
+  ELSE
+    UPDATE job_texts SET criteria_state = 'failed'
+    WHERE client_id = NEW.client_id AND job_id::text = NEW.payload ->> 'job_id' AND draft_work_id = NEW.id
+      AND pending_file_id IS NULL AND criteria_state = 'drafting';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER job_work_ended AFTER UPDATE OF state ON work FOR EACH ROW
+WHEN ((NEW.kind = 'job_file' AND NEW.state IN ('done', 'failed')) OR (NEW.kind = 'ai_draft' AND NEW.state = 'failed'))
+EXECUTE FUNCTION _job_work_ended();
+
 -- How many times one work row may be claimed: the client's setting work_claims_max, or 3.
 CREATE FUNCTION _work_claims_max(p_client uuid) RETURNS int
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -2159,13 +2221,17 @@ BEGIN
     WHERE id = wid RETURNING *;
 END $$;
 
-CREATE FUNCTION work_done(p_id bigint) RETURNS void
+-- The attempt and worker identify this claim even when the same worker later reclaims the row.
+CREATE FUNCTION work_done(p_id bigint, p_attempt int, p_worker text) RETURNS boolean
 LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  UPDATE work SET state = 'done', locked_by = NULL, locked_until = NULL WHERE id = p_id
+  WITH finished AS (
+    UPDATE work SET state = 'done', locked_by = NULL, locked_until = NULL
+    WHERE id = p_id AND state = 'running' AND attempts = p_attempt AND locked_by = p_worker RETURNING id
+  ) SELECT EXISTS (SELECT 1 FROM finished)
 $$;
 
 -- Fails one try. Tries again later until the row has been claimed _work_claims_max times (3), unless p_retry is false.
-CREATE FUNCTION work_fail(p_id bigint, p_error_code text, p_retry boolean DEFAULT true) RETURNS text
+CREATE FUNCTION work_fail(p_id bigint, p_attempt int, p_worker text, p_error_code text, p_retry boolean DEFAULT true) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE st text;
 BEGIN
@@ -2173,7 +2239,7 @@ BEGIN
     state = CASE WHEN p_retry AND attempts < _work_claims_max(client_id) THEN 'ready' ELSE 'failed' END,
     run_after = now() + make_interval(secs => 10 * attempts),
     last_error_code = p_error_code, locked_by = NULL, locked_until = NULL
-  WHERE id = p_id RETURNING state INTO st;
+  WHERE id = p_id AND state = 'running' AND attempts = p_attempt AND locked_by = p_worker RETURNING state INTO st;
   RETURN st;
 END $$;
 
@@ -2507,7 +2573,9 @@ BEGIN
   PERFORM _need_user();
   SELECT * INTO pr FROM persons WHERE id = p_person_id AND client_id = c FOR UPDATE;
   IF NOT FOUND OR NOT person_visible(pr.id) THEN RAISE EXCEPTION 'person_not_found' USING ERRCODE = 'P0002'; END IF;
-  IF (SELECT count(*) FROM events WHERE client_id = c AND name = 'person.erased' AND at > now() - interval '1 hour') >= 10 THEN
+  -- Erases of different people share this client's hourly allowance until the receipt and event commit.
+  PERFORM pg_advisory_xact_lock(hashtextextended('erase:' || c::text, 0));
+  IF (SELECT count(*) FROM events WHERE client_id = c AND name = 'person.erased' AND at > clock_timestamp() - interval '1 hour') >= 10 THEN
     RAISE EXCEPTION 'slow_down' USING ERRCODE = '53400';
   END IF;
   SELECT coalesce(array_agg(id), '{}') INTO cv_ids FROM cvs WHERE person_id = pr.id;
@@ -2840,11 +2908,12 @@ GRANT EXECUTE ON FUNCTION guest_pages(text), guest_page(text, int) TO r_guest;
 GRANT EXECUTE ON FUNCTION guest_pages_start(uuid, text, timestamptz, text), guest_view_cv(uuid, text, timestamptz),
                           guest_page_put(uuid, text, timestamptz, text, int, text, text, bytea) TO r_jobs;
 REVOKE EXECUTE ON FUNCTION outbox_set_aside() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION link_people_count(uuid) TO r_user;
 GRANT EXECUTE ON FUNCTION outbox_set_aside() TO r_user;
 GRANT EXECUTE ON FUNCTION outbox_take(text, text[], int, boolean, xid8), outbox_fail(text, bigint, text, int), feed_put(bigint, text, uuid, uuid, uuid, uuid, uuid, timestamptz, jsonb),
                           outbox_link_info(uuid), outbox_module_on(uuid, text) TO r_jobs;
 GRANT EXECUTE ON FUNCTION work_add(text, text, jsonb, uuid, timestamptz) TO r_user, r_jobs, r_ai;
-GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint), work_fail(bigint, text, boolean) TO r_jobs, r_ai;
+GRANT EXECUTE ON FUNCTION work_claim(text[], text, int), work_done(bigint, int, text), work_fail(bigint, int, text, text, boolean) TO r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION work_stuck(int), uploads_stuck(int) TO r_jobs;
 GRANT EXECUTE ON FUNCTION ai_usage_sum(uuid, uuid) TO r_user, r_jobs, r_ai;
 GRANT EXECUTE ON FUNCTION job_nice_half(uuid) TO r_ai, r_jobs;

@@ -115,7 +115,7 @@ def shortlist_view(job_id: str, level: str | None = None, facts: dict = Depends(
         cur.execute(
             """select a.id as application_id, a.shortlisted_at, sv.label, sv.card, sv.results, sv.counts,
                               sv.body is not null as has_view
-                       from applications a left join shared_views sv on sv.application_id = a.id and sv.level = %s
+                       from applications a left join current_shared_views sv on sv.application_id = a.id and sv.level = %s
                        where a.job_id = %s and a.shortlisted
                        order by a.shortlisted_at nulls last, a.created_at, a.id""",
             (lv, job["id"]),
@@ -149,7 +149,7 @@ def shared_view(app_id: str, level: str | None = None, facts: dict = Depends(cur
         lv = ops.check_level(st, level)
         cur.execute(
             """select sv.level, sv.label, sv.card, sv.body, sv.results, sv.counts, sv.masking_version
-                       from shared_views sv where sv.application_id = %s and sv.level = %s""",
+                       from current_shared_views sv where sv.application_id = %s and sv.level = %s""",
             (uid(app_id), lv),
         )
         r = cur.fetchone()
@@ -246,12 +246,13 @@ def send_one(
         rv = ops.reviewer_of(cur, reviewer_id)
         ops.check_ready(cur, job["id"])
         res = prepare(cur, facts, job["id"], [lv], st)
-        if not res[lv]["made"]:
-            raise ApiError(
-                422,
-                "nothing_to_send",
-                "No one on the shortlist can be shown at this level yet. Open the list and check them.",
-            )
+    # Commit withdrawal of old views even when everyone is now held.
+    if not res[lv]["made"]:
+        raise ApiError(
+            422,
+            "nothing_to_send",
+            "No one on the shortlist can be shown at this level yet. Open the list and check them.",
+        )
     code, password = ops.new_code(), ops.new_password()
     origin = str(request.base_url).rstrip("/")
     url = f"{origin}/r/#{code}"

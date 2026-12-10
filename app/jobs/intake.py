@@ -15,15 +15,16 @@ import re
 import subprocess
 import sys
 from collections.abc import Iterator
+from pathlib import Path
 
 from app.core import config, db, queue, runstate, zips
 from app.core.patterns import PHONE
 from app.core import limits
 from app.core.zips import sniff, zip_members
+from app.jobs.extract import PARSER_BYTES_MAX
 
 log = logging.getLogger("jobs.intake")
 
-CHILD_MEMORY = 256 * 1024 * 1024
 CHILD_SECONDS = 20
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _event = runstate.event
@@ -50,15 +51,20 @@ def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, st
     """One file of an upload: a duplicate is skipped, a new one becomes a person, a CV and a `read` work row.
     -> None when a run item was added, or the code it is refused with."""
     rid, job_id, client = run["id"], run["job_id"], work["client_id"]
+    if len(body) > file_max:
+        return "file_too_large"
+    if len(body) > PARSER_BYTES_MAX:
+        return "parser_size_limit"
     fkind = sniff(body)
     if fkind == "zip" or fkind is None:
         return "wrong_type"
-    if len(body) > file_max:
-        return "file_too_large"
     fhash = hashlib.sha256(body).hexdigest()
-    cur.execute("select id, state, event_key from cvs where file_hash = %s", (fhash,))
+    cur.execute("select c.id, c.state, c.fail_code, exists (select 1 from cv_files f where f.cv_id = c.id) as has_file"
+                " from cvs c where file_hash = %s", (fhash,))
     held = cur.fetchone()
     if held:
+        if held["state"] == "failed" and not held["has_file"] and held["fail_code"]:
+            return held["fail_code"]
         # The same file again. On this job already (or no job): skipped. Held, and new to this job: a link to
         # the job, scored from stored facts, no new read (api.md "Runs", "The same file again").
         on_job = True
@@ -81,7 +87,7 @@ def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, st
             queue.add(cur, "score", f"score:{job_id}:{held['id']}",
                       {"cv_id": str(held["id"]), "job_id": str(job_id), "run_id": str(rid)}, str(rid))
         return None
-    cur.execute("select coalesce(sum(bytes_size), 0) as n from cvs")
+    cur.execute("select coalesce(sum(c.bytes_size), 0) as n from cvs c join cv_files f on f.cv_id = c.id")
     if cur.fetchone()["n"] + len(body) > stored_max:
         return "storage_full"
     no = _next_no(cur, rid)
@@ -111,28 +117,40 @@ def _keep(cur, work: dict, run: dict, upload_id: str, name: str, body: bytes, st
 def _members(spool_path, kind: str | None, size: int, file_name: str, file_max: int) -> Iterator[zips.Member]:
     """The files of one spooled upload, one at a time: the members of a ZIP, or the file itself."""
     if kind == "zip":
-        yield from zip_members(spool_path, file_max)
+        for member in zip_members(spool_path, min(file_max, PARSER_BYTES_MAX)):
+            if isinstance(member, zips.NotKept) and member.code == "file_too_large" and member.size <= file_max:
+                yield zips.NotKept(member.name, "parser_size_limit", member.size)
+            else:
+                yield member
     elif size > file_max:
         yield zips.NotKept(file_name, "file_too_large", size)
+    elif size > PARSER_BYTES_MAX:
+        yield zips.NotKept(file_name, "parser_size_limit", size)
     else:
         yield zips.Kept(file_name, spool_path.read_bytes())
 
 
-def unpack(work: dict) -> None:
+def unpack(work: dict) -> Path | None:
     upload_id = work["payload"]["upload_id"]
-    spool_path = None
     with db.tx("r_jobs", client_id=work["client_id"]) as cur:
+        # Hash deduplication and stored-byte limits are shared by every run of this client.
+        cur.execute("select pg_advisory_xact_lock(hashtextextended('intake:' || ctx_client()::text, 0))")
+        cur.execute("""select r.* from runs r join run_uploads u on r.id = u.run_id where u.id = %s
+                       for no key update of r""", (upload_id,))
+        run = cur.fetchone()
+        if not run:
+            return None
         cur.execute("select * from run_uploads where id = %s", (upload_id,))
         up = cur.fetchone()
-        if not up or up["state"] != "spooled":
-            return  # done before: nothing to do again
-        cur.execute("select * from runs where id = %s for no key update", (up["run_id"],))  # one unpack per run at a time
-        run = cur.fetchone()
-        rid, job_id = run["id"], run["job_id"]
+        if not up or not up["spool_name"]:
+            return None
         spool_path = config.SPOOL / up["spool_name"]
+        if up["state"] != "spooled" or run["status"] != "running":
+            return spool_path
+        rid, job_id = run["id"], run["job_id"]
         try:
             kind, size = zips.spool_kind(spool_path)
-        except OSError:
+        except FileNotFoundError:
             cur.execute("update run_uploads set state = 'refused', refuse_code = 'spool_missing', file_name = null"
                         " where id = %s", (upload_id,))
             _refuse_item(cur, work, run, upload_id, "spool_missing", int(up["bytes_size"] or 0))
@@ -167,44 +185,64 @@ def unpack(work: dict) -> None:
         _event(cur, "run.received", {"kind": "upload", "source_id": str(run["source_id"]), "files": items},
                job_id=job_id, run_id=rid, stage="received")
         runstate.advance(cur, rid)
-    if spool_path:
-        spool_path.unlink(missing_ok=True)
-
-
-def _limit_child() -> None:
-    import resource  # not on Windows: only the worker's child process calls this
-
-    resource.setrlimit(resource.RLIMIT_AS, (CHILD_MEMORY, CHILD_MEMORY))
+    return spool_path
 
 
 def read_file(kind: str, data: bytes) -> dict:
     """Bytes in, pages out, in a child with an empty environment, a memory cap and a time limit."""
+    with limits.parser_slot(CHILD_SECONDS + 5) as ready:
+        if not ready:
+            return {"error": "parser_unavailable"}
+        return _read_in_slot(kind, data)
+
+
+def _read_in_slot(kind: str, data: bytes) -> dict:
+    if len(data) > PARSER_BYTES_MAX:
+        return {"error": "parser_size_limit"}
     try:
-        r = subprocess.run([sys.executable, "-m", "app.jobs.extract", kind], input=data, capture_output=True,
-                           timeout=CHILD_SECONDS, env={}, cwd=str(config.ROOT), preexec_fn=_limit_child)
+        r = subprocess.run([sys.executable, "-m", "app.jobs.extract", kind], input=data, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=CHILD_SECONDS, env={}, cwd=str(config.ROOT))
     except subprocess.TimeoutExpired:
         return {"error": "read_timeout"}
     try:
-        return json.loads(r.stdout or b"{}") or {"error": "unreadable_file"}
+        answer = json.loads(r.stdout)
     except ValueError:
-        return {"error": "unreadable_file" if r.returncode else "read_crashed"}
+        return {"error": "unreadable_file"}
+    if isinstance(answer, dict) and ("error" in answer or (r.returncode == 0 and isinstance(answer.get("pages"), list))):
+        return answer
+    return {"error": "unreadable_file"}
 
 
 def read(work: dict) -> None:
     cv_id, client = work["payload"]["cv_id"], work["client_id"]
-    with db.tx("r_jobs", client_id=client) as cur:
-        cur.execute("select c.*, f.bytes from cvs c join cv_files f on f.cv_id = c.id where c.id = %s", (cv_id,))
-        cv = cur.fetchone()
-    if not cv or cv["state"] != "received":
-        return
-    result = read_file(cv["file_kind"], bytes(cv["bytes"]))
+    with limits.parser_slot(CHILD_SECONDS + 5) as ready:
+        if not ready:
+            raise RuntimeError("parser_unavailable")
+        with db.tx("r_jobs", client_id=client) as cur:
+            cur.execute("select c.*, case when octet_length(f.bytes) <= %s then f.bytes end as bytes"
+                        " from cvs c join cv_files f on f.cv_id = c.id where c.id = %s and c.state = 'received'",
+                        (PARSER_BYTES_MAX, cv_id))
+            cv = cur.fetchone()
+        if not cv:
+            return
+        data = cv.pop("bytes")
+        result: dict = _read_in_slot(cv["file_kind"], data) if data is not None else {"error": "parser_size_limit"}
+    if result.get("error") == "parser_unavailable":
+        raise RuntimeError("parser_unavailable")
     rid, item_no = cv["run_id"], work["payload"].get("item_no")
     with db.tx("r_jobs", client_id=client) as cur:
-        cur.execute("select job_id from runs where id = %s", (rid,))
-        job_id = (cur.fetchone() or {}).get("job_id")
+        cur.execute("select job_id, status from runs where id = %s for no key update", (rid,))
+        run = cur.fetchone()
+        if not run or run["status"] != "running":
+            return
+        cur.execute("select state from cvs where id = %s for no key update", (cv_id,))
+        if (cur.fetchone() or {}).get("state") != "received":
+            return  # a reclaimed worker already committed the parse or the CV was erased
+        job_id = run["job_id"]
         if "error" in result:
             code = result["error"]
             cur.execute("update cvs set state = 'failed', fail_code = %s where id = %s", (code, cv_id))
+            cur.execute("delete from cv_files where cv_id = %s", (cv_id,))
             cur.execute("update run_items set outcome = 'failed', fail_code = %s where cv_id = %s and run_id = %s",
                         (code, cv_id, rid))
             _event(cur, "cv.failed", {"fail_code": code}, job_id=job_id, run_id=rid, item_no=item_no,

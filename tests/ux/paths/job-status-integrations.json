@@ -1,0 +1,24 @@
+{
+  "task": "Check a draft job's status in the ATS and on job boards, then inspect enabled integrations",
+  "userType": "recruiter",
+  "client": "silico",
+  "start": "/",
+  "budget": { "clicks": 6 },
+  "shortest": 6,
+  "steps": 4,
+  "actions": [
+    { "click": { "role": "button", "name": "Open Silico" } },
+    { "click": { "role": "link", "name": "Jobs", "exact": true } },
+    { "click": { "role": "button", "name": "Drafts", "exact": true } },
+    { "click": { "role": "link", "name": "Review criteria", "exact": true } },
+    { "wait": { "role": "button", "name": "Add a must-have" } },
+    { "click": { "text": "Job status · Draft" } },
+    { "expect": { "text": "Publication status is tracked there." } },
+    { "screen": "posting-status", "main": { "role": "link", "name": "View integrations" } },
+    { "click": { "role": "link", "name": "View integrations" } },
+    { "wait": { "css": ".modcard:has(h2:text-is('LinkedIn')) .modstate.on" } },
+    { "expect": { "text": "External services are simulated in this demo." } },
+    { "expect": { "css": ".modcard:has(h2:text-is('LinkedIn')) .modlast p:not(:empty)" } },
+    { "screen": "installed-integrations", "main": { "role": "heading", "name": "Modules and integrations" } }
+  ]
+}

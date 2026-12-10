@@ -1,6 +1,10 @@
 # Now
 
-Updated: 10 Dec 2026, 13:30. Written by the planning orchestrator (no build this run). Build orchestrator: start at [docs/handoff-2026-12-10.md](docs/handoff-2026-12-10.md).
+Updated 10 Dec 2026 after the browser and security verification round. [Prototype readiness and open decisions](docs/validation/prototype-readiness.md).
+
+Carbon reached 160 ranked candidates across three sources. Silico screened 49 and completed an anonymous reviewer handoff that persisted after reload. Both used mock AI.
+
+The older planning round below records historical state. The public reviewer site still served adf4d59 at the last check. The guided Inspector and real-provider fallback policy await owner approval.
 
 ## Live
 - URL: https://pragmati-demo.vad37.com serves `adf4d59` (before #23). **main `62e8fc7` is red** (CI health row 6 `ts.as-casts 55 > 54`, from #23), so `live` did not move. Fix first (handoff P0a).

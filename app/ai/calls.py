@@ -5,6 +5,7 @@ One request shape for the mock and the provider (AI contract sections 2 and 4). 
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,9 @@ EFFORT = "low"
 
 PROMPT = {"read": "read-cv.v2", "draft": "draft-criteria.v3", "judge": "judge.v2"}
 MAX_TOKENS = {"read": 4000, "draft": 2000, "judge": 1500}
+# Per call, including the schema, tag list and JSON envelope. Measured locally before any network call.
+MAX_REQUEST_BYTES = 64 * 1024
+MAX_CV_LINES = 2048
 PURPOSE = {"read": "read_cv", "draft": "draft_criteria", "judge": "judge"}
 MASKING_VERSION_UNKNOWN = "unknown"
 
@@ -124,13 +128,18 @@ def check(value, schema: dict, path: str = "$") -> list[str]:
 
 
 # ---------------------------------------------------------------- requests
+def cv_rows(lines: list[tuple[str, str]]) -> str:
+    """Keep stored text inside its numbered line and the prompt's data delimiters."""
+    return "\n".join(f"{i} {html.escape(' '.join(t.splitlines()), quote=False)}" for i, t in lines)
+
+
 def cv_block(lines: list[tuple[str, str]]) -> str:
-    return "<cv>\n" + "\n".join(f"{i} {t}" for i, t in lines) + "\n</cv>"
+    return "<cv>\n" + cv_rows(lines) + "\n</cv>"
 
 
 def request(kind: str, system_text: str, user_text: str, *, model: str = MODEL, cache: bool = True,
             prompt_version: str | None = None) -> dict:
-    sys_block = {"type": "text", "text": system_text}
+    sys_block: dict = {"type": "text", "text": system_text}
     if cache:
         sys_block["cache_control"] = {"type": "ephemeral"}
     return {
@@ -149,7 +158,7 @@ def read_request(lines: list[tuple[str, str]], tag_block: str, **kw) -> dict:
 
 def draft_request(job_text: str, tag_block: str, **kw) -> dict:
     v = kw.pop("prompt_version", None) or PROMPT["draft"]
-    return request("draft", prompt_text("draft", v) + "\n" + tag_block, f"<job>\n{job_text}\n</job>",
+    return request("draft", prompt_text("draft", v) + "\n" + tag_block, f"<job>\n{html.escape(job_text, quote=False)}\n</job>",
                    prompt_version=v, **kw)
 
 
@@ -160,7 +169,9 @@ def judge_request(criteria: list[dict], lines: list[tuple[str, str]], **kw) -> d
     crit = json.dumps([{"id": c["id"], "kind": c["kind"], "tag": c["tag"], "text": c["text"],
                         "names": list(c.get("names") or [])[:6]} for c in criteria],
                       ensure_ascii=False, separators=(",", ":"))
-    user = f"Criteria:\n{crit}\n<cv_lines>\n" + "\n".join(f"{i} {t}" for i, t in lines) + "\n</cv_lines>"
+    # Preserve JSON semantics for criteria containing angle brackets, including in the mock parser.
+    crit = crit.replace("<", "\\u003c").replace(">", "\\u003e")
+    user = f"Criteria:\n{crit}\n<cv_lines>\n" + cv_rows(lines) + "\n</cv_lines>"
     return request("judge", prompt_text("judge", v), user, cache=False, prompt_version=v, **kw)
 
 
@@ -175,6 +186,20 @@ def call_key(kind: str, prompt_version: str, model: str, req: dict) -> str:
 def request_text(req: dict) -> str:
     """What was sent about the person: the user turn only (the system part is the fixed prompt and tag list)."""
     return "\n".join(m["content"] for m in req["messages"] if isinstance(m.get("content"), str))
+
+
+def request_bytes(req: dict) -> int:
+    """Size of the complete compact JSON request, including the schema and framing."""
+    return len(json.dumps(req, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def fits_request(req: dict) -> bool:
+    """Short-circuit an oversized field before copying it. Include UTF-8 and escaping in the final check."""
+    if any(len(m["content"]) > MAX_REQUEST_BYTES for m in req.get("messages", [])):
+        return False
+    system = req.get("system", [])
+    blocks = [system] if isinstance(system, str) else (b["text"] for b in system)
+    return all(len(t) <= MAX_REQUEST_BYTES for t in blocks) and request_bytes(req) <= MAX_REQUEST_BYTES
 
 
 # ---------------------------------------------------------------- money
@@ -195,5 +220,5 @@ def estimate_tokens(text: str) -> int:
 def worst_case(model: str, req: dict) -> float:
     """The most a call can cost: every input token at the cache-write price plus max_tokens of output."""
     p = PRICE.get(model, PRICE[MODEL])
-    tin = estimate_tokens(req["system"][0]["text"] + request_text(req))
+    tin = request_bytes(req)  # conservative byte allowance includes schema and framing
     return round((tin * max(p["in"], p["cw"]) + req["max_tokens"] * p["out"]) / 1e6, 7)

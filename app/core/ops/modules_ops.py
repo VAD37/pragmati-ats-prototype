@@ -54,6 +54,7 @@ def list_modules(cur, facts: dict) -> list[dict]:
                 "title": getattr(mod, "TITLE", None) or _title(name),
                 "description": getattr(mod, "DESCRIPTION", None) or "This module is not installed on this site.",
                 "on": on,
+                "installed": mod is not None,
                 "position": position,
                 "translations": {"vi": getattr(mod, "VI", None)} if getattr(mod, "VI", None) else {},
                 "last": _last(cur, name, mod) if mod else None,

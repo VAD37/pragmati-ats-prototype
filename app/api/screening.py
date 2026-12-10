@@ -14,7 +14,7 @@ from app.api.common import blocked, event, page, uid
 from app.api.errors import NOT_FOUND, ApiError
 from app.api.session import current, user_tx
 from app.core import mask as M
-from app.core import pageview
+from app.core import limits, pageview
 from app.core.ops import aicheck as aicheck_ops
 from app.core.ops import budget as budget_ops
 from app.core.ops import library as library_ops
@@ -470,8 +470,27 @@ def cv_text(cv_id: str, view: str = "read", facts: dict = Depends(current)):
     return out
 
 
+def _preview_capacity():
+    with limits.parser_slot(0) as ready:
+        if not ready:
+            raise ApiError(503, "busy", "Too many pages are being prepared. Try again in a moment.",
+                           headers={"Retry-After": "5"})
+        yield
+
+
+def _stored_file(cur, cv_id):
+    cur.execute("select case when octet_length(bytes) <= %s then bytes end as bytes from cv_files where cv_id = %s",
+                (pageview.PARSER_BYTES_MAX, cv_id))
+    row = cur.fetchone()
+    if not row:
+        raise NOT_FOUND
+    if row["bytes"] is None:
+        raise ApiError(422, "file_unavailable", "This file is too large to open. Ask for a smaller copy.")
+    return bytes(row["bytes"])
+
+
 @router.get("/api/cvs/{cv_id}/file")
-def cv_file(cv_id: str, facts: dict = Depends(current)):
+def cv_file(cv_id: str, facts: dict = Depends(current), capacity=Depends(_preview_capacity)):
     """The original file, shown in the page, never as a download (gate 3, review item 11): `inline`, not stored by
     the browser or anything between, its type not guessed, no address sent on to a link inside it. One
     `cv.original_opened` event each time."""
@@ -481,22 +500,27 @@ def cv_file(cv_id: str, facts: dict = Depends(current)):
         on = cur.fetchone()
         if not (on and on["value"] is True):  # default 90: a CV is never downloaded unless the client turned it on
             raise ApiError(403, "download_off", "Downloading CVs is turned off.")
-        cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
-        row = cur.fetchone()
-        if not row:
-            raise NOT_FOUND
+        if not cv["pages_total"]:
+            raise ApiError(409, "file_unavailable", "The original file is unavailable until it has been read.")
+        data = _stored_file(cur, cv["id"])
+    if cv["file_kind"] == "pdf":
+        # Recheck older stored originals with today's limits before sending a PDF to a browser.
+        out, _ = pageview.render_in_slot(data, {"check_original": True})
+        if not out.get("checked"):
+            raise ApiError(422, "file_unavailable", "This PDF could not be opened. Ask for a simpler copy.")
+    with user_tx(facts) as cur:
         event(cur, "cv.original_opened", {}, subject_key=str(cv["event_key"]))
     ext = {"pdf": "pdf", "docx": "docx", "text": "txt"}[cv["file_kind"]]
     mime = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "txt": "text/plain; charset=utf-8"}[ext]
-    return Response(bytes(row["bytes"]), media_type=mime, headers={
+    return Response(data, media_type=mime, headers={
         "Content-Disposition": f'inline; filename="cv-{str(cv["id"])[:8]}.{ext}"',
         "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store, private", "Pragma": "no-cache",
         "Referrer-Policy": "no-referrer"})
 
 
 @router.get("/api/cvs/{cv_id}/pages/{n}")
-def cv_page(cv_id: str, n: int, view: str = "original", facts: dict = Depends(current)):
+def cv_page(cv_id: str, n: int, view: str = "original", facts: dict = Depends(current), capacity=Depends(_preview_capacity)):
     """Round 004: one page of the uploaded PDF as a PNG, read in the page (not a download, so not tied to
     `cv_download`). view=masked: identity hidden as the AI is sent it, checked as a guest's page is. Rendered on
     request in a child process, from the file the caller may read (the row filters of cv_files hold)."""
@@ -506,9 +530,7 @@ def cv_page(cv_id: str, n: int, view: str = "original", facts: dict = Depends(cu
         cv = _cv(cur, cv_id)
         cur.execute("select status from cv_pages where cv_id = %s and page = %s", (cv["id"], n))
         page = cur.fetchone()
-        cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
-        row = cur.fetchone()
-        if not row or cv["file_kind"] != "pdf":
+        if cv["file_kind"] != "pdf":
             raise ApiError(409, "no_page_view", "This file type is shown as text.")
         if not page:
             raise NOT_FOUND
@@ -520,11 +542,8 @@ def cv_page(cv_id: str, n: int, view: str = "original", facts: dict = Depends(cu
             person = cur.fetchone()
             refs = pageview.referee_names(cur, cv["id"])
             found = pageview.name_found(cur, cv["id"])
-        pdf = bytes(row["bytes"])
-    out, png = pageview.render(pdf, spec, wait=0)  # never hold an api thread waiting for a slot
-    if out.get("error") == "busy":
-        raise ApiError(503, "busy", "Too many pages are being prepared. Try again in a moment.",
-                       headers={"Retry-After": "5"})
+        pdf = _stored_file(cur, cv["id"])
+    out, png = pageview.render_in_slot(pdf, spec)
     if out.get("error") == "no_page":
         raise NOT_FOUND
     if "error" in out:

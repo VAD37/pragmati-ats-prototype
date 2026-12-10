@@ -190,10 +190,15 @@ INSERT INTO links (id, client_id, job_id, level, reviewer_id, reviewer_role, cod
  (pg_temp.id('t:link_cb'), md5('client:carbon')::uuid, pg_temp.id('t:job_cb_td_teller'), 'masked', md5('reviewer:rv_cb_bankmgr')::uuid, 'bank_manager', 'code-cb', 'pw', 'salt', now() + interval '72 hours', md5('user:u_cb_recruiter_khanh')::uuid),
  (pg_temp.id('t:link_si'), md5('client:silico')::uuid, pg_temp.id('t:job_si_eu'), 'anonymous', md5('reviewer:rv_si_clientmgr')::uuid, 'client_manager', 'code-si', 'pw', 'salt', now() + interval '72 hours', md5('user:u_si_recruiter_eu')::uuid),
  (pg_temp.id('t:link_cb_ended'), md5('client:carbon')::uuid, pg_temp.id('t:job_cb_td_teller'), 'masked', NULL, 'bank_manager', 'code-cb-ended', 'pw', 'salt', now() - interval '1 hour', NULL);
-INSERT INTO shared_views (application_id, level, client_id, job_id, cv_id, person_id, label, card, body, results, counts, masking_version)
-SELECT a.id, l.level, a.client_id, a.job_id, a.cv_id, a.person_id, 'Candidate ' || substr(a.id::text, 1, 4),
-       '{"title":"Teller"}', '{"lines":["[NAME]"]}', '{"band":"strong"}', '{"name":1}', 'm1'
-FROM applications a JOIN links l ON l.job_id = a.job_id AND l.id IN (pg_temp.id('t:link_cb'), pg_temp.id('t:link_si'));
+INSERT INTO shared_views (application_id, level, client_id, job_id, cv_id, person_id, label, card, body, results, counts, masking_version, mask_created_at)
+SELECT a.id, l.level, a.client_id, a.job_id, a.cv_id, a.person_id,
+       CASE WHEN l.level = 'masked' THEN 'Candidate ' || substr(a.id::text, 1, 4) END,
+       '{"title":"Teller"}', '{"lines":["[NAME]"]}', '{"band":"strong"}',
+       (SELECT jsonb_object_agg(k, 0) FROM jsonb_array_elements_text(s.value -> l.level) k),
+       m.masking_version, m.created_at
+FROM applications a JOIN links l ON l.job_id = a.job_id AND l.id IN (pg_temp.id('t:link_cb'), pg_temp.id('t:link_si'))
+JOIN cv_masked m ON m.cv_id = a.cv_id
+JOIN settings s ON s.client_id = a.client_id AND s.key = 'level_hides';
 -- round 004: one stored page of p1's CV at the masked level (the erase walk)
 INSERT INTO guest_pages (application_id, level, page, client_id, cv_id, person_id, view_at, pages_key, state, png)
 SELECT sv.application_id, sv.level, 1, sv.client_id, sv.cv_id, sv.person_id, sv.created_at, 'k1', 'ready',

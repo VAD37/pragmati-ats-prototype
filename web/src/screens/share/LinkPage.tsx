@@ -21,7 +21,9 @@ export default function LinkPage() {
   if (!load.data) return <div className="page"><Loading rows={6} /></div>;
   const l = load.data;
   const stage = done?.next_stage_label || me.client.next_stage_label;
-  const yes = l.detailed ? l.answers.filter((a) => a.value === 'yes').length : l.yes;
+  const pending = l.answers.filter((a) => a.value && !(a.confirmed ?? l.confirmed_at));
+  const yes = l.detailed ? pending.filter((a) => a.value === 'yes').length : l.yes;
+  const confirmed = l.confirmed_at && pending.length === 0;
   const answered = l.detailed ? l.answers.filter((a) => a.value).length : l.decided;
 
   const confirm = async () => {
@@ -56,7 +58,12 @@ export default function LinkPage() {
         <span className={`lstate ${l.state}`} title={stateHint(l.state)}>
           {stateName(l.state)}
         </span>
-        <b className="num">{t('lp.progress', { a: answered, b: l.total })}</b>
+        <b className="num" role="status">{t('lp.progress', { a: answered, b: l.total })}</b>
+        {(l.state === 'waiting' || l.state === 'answered') && answered < l.total && (
+          <button type="button" className="btn small" onClick={load.reload} disabled={load.loading}>
+            {t('lp.refreshAnswers')}
+          </button>
+        )}
       </p>
 
       {!l.detailed && (
@@ -85,7 +92,7 @@ export default function LinkPage() {
 
       <section className="panel panel-pad check" aria-label={t('lp.check')} style={{ marginTop: 16 }}>
         <h2>{t('lp.check')}</h2>
-        {l.confirmed_at ? (
+        {confirmed && l.confirmed_at ? (
           <p className="notice good" role="status">
             {done ? t('lp.done', { a: done.accepted, stage, h: done.held, d: done.declined }) : t('lp.confirmed', { at: when(l.confirmed_at) })}
           </p>

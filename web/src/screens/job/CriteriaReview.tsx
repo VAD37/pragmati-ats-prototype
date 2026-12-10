@@ -95,7 +95,7 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
     }
   };
 
-  const drafting = job.criteria_state === 'drafting' || job.criteria_state === 'none';
+  const drafting = job.criteria_state === 'drafting';
   const failed = job.criteria_state === 'failed';
 
   return (
@@ -125,6 +125,8 @@ export function CriteriaReview({ job, onChange }: { job: Job; onChange: (j: Job)
               <b>{job.made_from === 'file' ? t('crit.draftingFile') : t('crit.draftingText')}</b> {t('crit.draftingLong')}
             </span>
           </>
+        ) : job.criteria_state === 'none' ? (
+          <span>{t('posting.manualCriteria')}</span>
         ) : failed ? (
           <span>
             <b>{t('crit.failed')}</b> {t('crit.failedLong')}

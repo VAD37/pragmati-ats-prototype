@@ -42,19 +42,14 @@ def step(worker: str) -> dict | None:
     t = time.perf_counter()
     try:
         w.KINDS[kind](item)
-        queue.done(item["id"], role=w.ROLE)
-        outcome = "ok"
     except w.Stop as e:
         log.info("%s %s: %s", kind, item["id"], e.code)
-        queue.fail(item["id"], e.code, retry=e.retry, role=w.ROLE)
-        outcome = e.code
-    except Exception:  # noqa: BLE001 - one bad item never stops the loop
+        outcome = e.code if queue.fail(item, e.code, retry=e.retry, role=w.ROLE) else "superseded"
+    except Exception:  # one bad item never stops the loop
         log.exception("%s %s crashed", kind, item["id"])
-        try:
-            queue.fail(item["id"], "crash", role=w.ROLE)
-        except psycopg.Error:
-            pass
-        outcome = "crash"
+        outcome = "crash" if queue.fail(item, "crash", role=w.ROLE) else "superseded"
+    else:
+        outcome = "ok" if queue.done(item, role=w.ROLE) else "superseded"
     WORK.labels("ai", kind, outcome).inc()
     WORK_SECONDS.labels("ai", kind).observe(time.perf_counter() - t)
     return {"id": item["id"], "kind": kind, "outcome": outcome}
@@ -71,7 +66,7 @@ def loop(worker: str, stop: threading.Event) -> None:
             stop.wait(30)
             continue
         except psycopg.Error as e:
-            log.warning("claim failed: %s", type(e).__name__)
+            log.warning("queue unavailable: %s", type(e).__name__)
             stop.wait(5)
             continue
         if not done:

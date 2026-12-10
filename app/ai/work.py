@@ -20,6 +20,7 @@ import re
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from typing import NoReturn
 
 import psycopg
 
@@ -99,8 +100,19 @@ def tag_list(cur) -> TagList:
 
 
 # ---------------------------------------------------------------- one call
+def input_too_large(client_id: str, kind: str, job_id=None, run_id=None) -> NoReturn:
+    with tx(client_id) as cur:
+        event(cur, "ai.call_blocked", {"reason": "input_too_large", "purpose": calls.PURPOSE[kind]},
+              job_id=job_id, run_id=run_id)
+    if kind == "draft":
+        raise Stop("ai_input_too_large")
+    raise Fallback("needs_person")
+
+
 def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None, job_id=None, run_id=None,
             subject_key=None, tag_list_version=None, masking_version=None) -> Result:
+    if not calls.fits_request(req):
+        input_too_large(client_id, kind, job_id, run_id)
     pv = calls.PROMPT[kind]
     purpose = calls.PURPOSE[kind]
     ctl = control(client_id)
@@ -154,28 +166,32 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
            "cache_read_tokens": sent.usage.get("cache_read_input_tokens", 0),
            "cache_write_tokens": sent.usage.get("cache_creation_input_tokens", 0)}
 
-    if sent.status != "ok":
-        if sent.status == "timeout" and model != "mock":
-            use["cost_usd"] = worst  # a real call that timed out may still be billed: keep the hold as spent
+    if sent.status != "ok" or sent.reply is None:
+        if sent.status == "ok":
+            sent.status = "malformed"
+        missing_usage = not {"input_tokens", "output_tokens"} <= sent.usage.keys()
+        estimated = model != "mock" and (sent.status == "timeout" or
+                                        (sent.status == "malformed" and sent.http == 200 and missing_usage))
+        if estimated:  # A paid request may have completed. Retain the reserve without inventing token counts.
+            use["cost_usd"] = worst
+        fail_code = "malformed_cost_estimated" if estimated and sent.status == "malformed" else sent.status
+        use.update(fail_code=fail_code, cost_basis="reserved_estimate" if estimated else "provider_usage")
         status = "refused" if sent.status == "refused" else "failed"
         with tx(client_id) as cur:
-            budget.settle(cur, reservation, {**use, "status": status, "fail_code": sent.status})
+            budget.settle(cur, reservation, {**use, "status": status})
             if sent.status == "refused":
                 event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id,
                       run_id=run_id, subject_key=subject_key)
             elif sent.status == "malformed":  # telemetry: a code and the purpose only, never the reply
                 event(cur, "ai.schema_rejected", {"purpose": purpose}, job_id=job_id, run_id=run_id,
                       subject_key=subject_key)
-            elif sent.status in ("down", "timeout"):
-                event(cur, "ai.fallback", {"reason": sent.status, "purpose": purpose}, job_id=job_id,
-                      run_id=run_id, subject_key=subject_key)
         budget.spend_file({**use, "status": status})
         if sent.status == "refused":
             raise Stop("ai_budget_reached")
         if sent.status in ("down", "timeout"):
             raise Stop("ai_unavailable", retry=True)
         if sent.status == "malformed":
-            log.info("%s reply failed the schema check: %s", kind, "; ".join(sent.faults))
+            log.info("%s reply failed the schema check", kind)
             raise Stop("ai_reply_malformed")
         raise Stop("ai_request_refused")
 
@@ -271,6 +287,20 @@ def card(clean: dict, tl: TagList, today: date) -> dict:
 
 
 # ---------------------------------------------------------------- ai_read
+def masked_lines(cur, cv_id: str) -> list[tuple[str, str]] | None:
+    """A whole CV or no evidence payload. The database withholds text exceeding the worker budget."""
+    cur.execute("""select line_id, case when sum(octet_length(text) + octet_length(line_id) + 2) over () <= %s
+                                 then text end as text
+                     from (select line_id, text, page, line from cv_masked_lines where cv_id = %s
+                            order by page, line limit %s) as visible
+                    order by page, line""", (calls.MAX_REQUEST_BYTES, cv_id, calls.MAX_CV_LINES + 1))
+    rows = cur.fetchall()
+    if len(rows) > calls.MAX_CV_LINES or (rows and rows[0]["text"] is None):
+        return None
+    # Use today's instruction filter even for evidence masked by an older version.
+    return [(r["line_id"], r["text"]) for r in rows if not patterns.is_instruction(r["text"])]
+
+
 def handle_read(work: dict) -> None:
     c = str(work["client_id"])
     p = work.get("payload") or {}
@@ -282,22 +312,25 @@ def handle_read(work: dict) -> None:
         m = cur.fetchone()
         if not m:
             raise Stop("identity_not_hidden")  # no masked text this role may read (scan failed or not run)
-        cur.execute("select line_id, text from cv_masked_lines where cv_id = %s order by page, line", (cv_id,))
-        lines = [(r["line_id"], r["text"]) for r in cur.fetchall()]
+        lines = masked_lines(cur, cv_id)
         tl = tag_list(cur)
         cur.execute("select call_id from cv_reads where cv_id = %s", (cv_id,))
         prev = cur.fetchone()
-    req = calls.read_request(lines, tl.prompt_block())
-    key = calls.call_key("read", calls.PROMPT["read"], client.answering_model(req), req)
-    if prev and prev["call_id"] == key:  # read before from the same text, prompt and list: nothing to do
-        _after(c, "read", cv_id, job_id, run_id, key)
-        return
     try:
+        if lines is None:
+            input_too_large(c, "read", job_id, run_id)
         if not lines:
             raise Fallback("no_evidence")
-        res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, run_id=run_id,
+        req = calls.read_request(lines, tl.prompt_block())
+        if prev and calls.fits_request(req):
+            key = calls.call_key("read", calls.PROMPT["read"], client.answering_model(req), req)
+            if prev["call_id"] == key:
+                _after(c, "read", cv_id, job_id, run_id, key)
+                return
+        res = ai_call(c, "read", req, person_id=m["person_id"], cv_id=cv_id, job_id=job_id, run_id=run_id,
                       tag_list_version=tl.version, masking_version=m["masking_version"])
     except Fallback as fb:  # AI off or a demo fault: the keyword rules read the masked lines, no AI is named
+        lines = [] if fb.mode == "needs_person" else (lines or [])
         res = Result(rules.read(lines, tl), "rules-only:" + fb.mode, None, False, "rules-only:" + fb.mode)
     today = date.today()
     clean = clean_read(res.reply, lines, tl)
@@ -336,14 +369,17 @@ def handle_read(work: dict) -> None:
     _after(c, "read", cv_id, job_id, run_id, res.call_key)
 
 
-def _after(client_id: str, kind: str, cv_id: str, job_id: str | None, run_id: str | None, key: str) -> None:
+def _after(client_id: str, kind: str, cv_id: str, job_id: str | None, run_id: str | None, key: str,
+           *, judge_called: bool = False) -> None:
     """Hand the CV to the backend's score kind when there is a job to score against."""
     if not job_id:
         return
     suffix = "" if kind == "read" else ":" + key[:12]
+    if run_id:
+        suffix += "-r" + str(run_id)  # each run needs its own completion, even for the same cached call
     with tx(client_id) as cur:
         queue.add(cur, "score", f"score:{job_id}:{cv_id}{suffix}",
-                  {"cv_id": cv_id, "job_id": job_id, **({"run_id": run_id} if run_id else {}),
+                  {"cv_id": cv_id, "job_id": job_id, "judge_called": judge_called, **({"run_id": run_id} if run_id else {}),
                    **({"rules_only": key.split(":", 1)[1]} if key.startswith("rules-only:") else {})}, run_id)
 
 
@@ -354,14 +390,14 @@ def handle_draft(work: dict) -> None:
     if not job_id:
         raise Stop("bad_payload")
     with tx(c) as cur:
-        cur.execute("select source_text, source_text_hash, criteria_state from job_texts where job_id = %s", (job_id,))
+        cur.execute("""select case when octet_length(source_text) <= %s then source_text end as source_text,
+                              source_text_hash, criteria_state, pending_file_id, draft_work_id from job_texts where job_id = %s""",
+                    (calls.MAX_REQUEST_BYTES, job_id))
         jt = cur.fetchone()
         if not jt:
             raise Stop("job_not_found")
-        cur.execute("select count(*) as n from criteria where job_id = %s and drafted_by = 'ai'", (job_id,))
-        if jt["criteria_state"] == "drafted" and cur.fetchone()["n"]:
-            return  # drafted before: 0 calls
-        text, dropped = patterns.clean_job_text(jt["source_text"])
+        if jt["pending_file_id"] or jt["criteria_state"] != "drafting" or jt["draft_work_id"] not in (None, work["id"]):
+            return  # a replacement attachment or a recruiter's saved criteria superseded this draft
         tl = tag_list(cur)
         h = jt["source_text_hash"]
         reuse = None
@@ -378,20 +414,23 @@ def handle_draft(work: dict) -> None:
                     (job_id,))
         if cur.fetchone()["n"]:
             raise Stop("criteria_already_set")
-    if not text.strip():
-        raise Stop("no_text_to_read")
     if reuse:
-        _write_criteria(c, job_id, reuse, reused=True, usage_id=None)
+        _write_criteria(c, job_id, work["id"], h, reuse, reused=True, usage_id=None)
         return
-    req = calls.draft_request(text, tl.prompt_block())
     try:
+        if jt["source_text"] is None:
+            input_too_large(c, "draft", job_id)
+        text, _ = patterns.clean_job_text(jt["source_text"])
+        if not text.strip():
+            raise Stop("no_text_to_read")
+        req = calls.draft_request(text, tl.prompt_block())
         res = ai_call(c, "draft", req, job_id=job_id, tag_list_version=tl.version)
     except Stop as e:
         if not e.retry:
             with tx(c) as cur:
-                cur.execute("update job_texts set criteria_state = 'failed' where job_id = %s", (job_id,))
+                _finish_draft(cur, job_id, work["id"], h, "failed")
         raise
-    _write_criteria(c, job_id, parse_draft(res.reply.get("criteria") or [], tl), reused=False,
+    _write_criteria(c, job_id, work["id"], h, parse_draft(res.reply.get("criteria") or [], tl), reused=False,
                     usage_id=res.usage_id)
 
 
@@ -427,8 +466,20 @@ def parse_draft(criteria: list[dict], tl) -> list[dict]:
     return out
 
 
-def _write_criteria(c: str, job_id: str, rows: list[dict], reused: bool, usage_id: str | None) -> None:
+def _finish_draft(cur, job_id: str, work_id: int, text_hash: str | None, state: str) -> bool:
+    """Apply a result only while its input is current and its criteria are still open."""
+    cur.execute("""update job_texts set criteria_state = %s
+                   where job_id = %s and source_text_hash is not distinct from %s and pending_file_id is null
+                     and (draft_work_id is null or draft_work_id = %s) and criteria_state = 'drafting'
+                   returning job_id""", (state, job_id, text_hash, work_id))
+    return cur.fetchone() is not None
+
+
+def _write_criteria(c: str, job_id: str, work_id: int, text_hash: str | None, rows: list[dict], reused: bool,
+                    usage_id: str | None) -> None:
     with tx(c) as cur:
+        if not _finish_draft(cur, job_id, work_id, text_hash, "drafted"):
+            return
         cur.execute("delete from criteria where job_id = %s and drafted_by = 'ai' and not edited", (job_id,))
         for i, r in enumerate(rows, 1):
             cur.execute("""insert into criteria (client_id, job_id, position, must, kind, tag, any_of, level, text,
@@ -436,7 +487,6 @@ def _write_criteria(c: str, job_id: str, rows: list[dict], reused: bool, usage_i
                                %s::jsonb)""",
                         (c, job_id, i, r["must"], r["kind"], r["tag"], list(r.get("any_of") or []), r["level"],
                          r["text"], json.dumps(r.get("ai_draft"))))
-        cur.execute("update job_texts set criteria_state = 'drafted' where job_id = %s", (job_id,))
         event(cur, "criteria.drafted", {"count": len(rows), "must_count": sum(1 for r in rows if r["must"]),
                                         "reused": reused, "usage_id": usage_id}, job_id=job_id)
 
@@ -481,14 +531,23 @@ def handle_judge(work: dict) -> None:
         m = cur.fetchone()
         if not m:
             raise Stop("identity_not_hidden")
-        cur.execute("select line_id, text from cv_masked_lines where cv_id = %s order by page, line", (cv_id,))
-        lines = [(r["line_id"], r["text"]) for r in cur.fetchall()]
+        lines = masked_lines(cur, cv_id)
+        if lines is None:
+            event(cur, "ai.call_blocked", {"reason": "input_too_large", "purpose": calls.PURPOSE["judge"]},
+                  job_id=job_id, run_id=run_id)
+    if lines is None:
+        _after(c, "judge", cv_id, job_id, run_id, "rules-only:needs_person")
+        return
     tl = inp["tl"]
     result = scoring.score(inp["criteria"], inp["roles"], inp["facts"], tl, inp["read_tags"], inp["nice_half"])
     open_ids = set(result["open"])
     open_crit = [cr for cr in inp["criteria"] if cr["id"] in open_ids]
     if not open_crit:  # every criterion has a stored answer: 0 calls
-        _after(c, "judge", cv_id, job_id, run_id, "nothing-open")
+        previous = p.get("prior_fallback")
+        _after(c, "judge", cv_id, job_id, run_id, "rules-only:" + previous if previous else "nothing-open")
+        return
+    if not lines:
+        _after(c, "judge", cv_id, job_id, run_id, "rules-only:no_evidence")
         return
     picked = pick_lines(lines, inp["roles"], open_crit, tl)
     ask = [{"id": f"c{n}", "kind": cr["kind"], "tag": cr["tag"], "text": cr["text"],
@@ -528,7 +587,7 @@ def handle_judge(work: dict) -> None:
                             where cv_id = %s""", (sorted(flagged), cv_id))
             event(cur, "cv.instruction_flagged", {"lines": len(flagged), "by": "pattern"},
                   job_id=job_id, run_id=run_id, item_no=p.get("item_no"))
-    _after(c, "judge", cv_id, job_id, run_id, res.call_key)
+    _after(c, "judge", cv_id, job_id, run_id, res.call_key, judge_called=not res.reused)
 
 
 def handle_eval(work: dict) -> None:

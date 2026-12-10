@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import time
 import uuid
+from typing import Literal
 from urllib.parse import unquote
 
 from fastapi import APIRouter, Depends, Header, Request
@@ -35,8 +36,12 @@ select r.id, r.kind, r.stage, r.status, r.total, r.created_at as started_at, r.d
        (select count(*) from run_items i where i.run_id = r.id and i.stage in ('identity_hidden','screened','done')) as n_hidden,
        (select count(*) from run_items i where i.run_id = r.id and i.stage in ('screened','done')) as n_screened,
        (select count(*) from run_items i where i.run_id = r.id and i.stage = 'done') as n_done,
+       (select count(*) from run_items i where i.run_id = r.id and i.outcome = 'ok') as n_ready,
        (select count(*) from run_items i where i.run_id = r.id and i.outcome in ('skipped_duplicate','already_held')) as n_skipped,
        (select count(*) from run_items i where i.run_id = r.id and i.outcome in ('failed','refused')) as n_failed,
+       (select count(*) from run_items i where i.run_id = r.id and i.outcome in ('failed','refused')
+          and not exists (select 1 from events e where e.run_id = i.run_id and e.item_no = i.no
+                          and e.name = 'run.file_ignored')) as needs_file_review,
        r.consent_at, r.consent_basis,
        (select count(*) from keep.ai_usage u where u.run_id = r.id and u.status = 'ok') as ai_calls,
        (select coalesce(sum(u.cost_usd), 0) from keep.ai_usage u where u.run_id = r.id) as cost_usd,
@@ -60,7 +65,7 @@ def run_shape(r: dict) -> dict:
         "stage": r["stage"], "status": r["status"], "total": r["total"],
         "stages": {"received": r["n_received"], "read": r["n_read"], "identity_hidden": r["n_hidden"],
                    "screened": r["n_screened"], "done": r["n_done"]},
-        "skipped": r["n_skipped"], "failed": r["n_failed"],
+        "ready": r["n_ready"], "skipped": r["n_skipped"], "failed": r["n_failed"], "needs_file_review": r["needs_file_review"],
         "ai_calls": r["ai_calls"], "cost_usd": float(r["cost_usd"] or 0),
         # what answered this run's AI calls; before any call, what the AI part answers with now
         "ai": {"mode": r["ai_mode"] or current_ai()["mode"], "model": r["ai_model"] or current_ai()["model"]},
@@ -220,20 +225,40 @@ def run_items(run_id: str, limit: int = 50, offset: int = 0, outcome: str | None
         where, args = "where i.run_id = %s", [uid(run_id)]
         if outcome == "problem":  # added by backend, round 002: failed, refused or skipped
             where += " and i.outcome in ('failed', 'refused', 'skipped_duplicate')"
+        elif outcome == "unread":
+            where += " and i.outcome in ('failed', 'refused')"
         elif outcome:
             where += " and i.outcome = %s"
             args.append(outcome)
         cur.execute(
             f"""select i.no, i.stage, i.outcome, i.fail_code, i.file_kind, i.bytes_size, i.pages,
-                       c.id as cv_id, c.file_name, c.person_id
-                from run_items i left join cvs c on c.id = i.cv_id {where}
-                order by i.no limit %s offset %s""", (*args, limit, offset))
+                       c.id as cv_id, c.file_name, c.person_id,
+                       case when i.outcome in ('failed', 'refused') and (i.cv_id is null or c.id is not null)
+                            then exists (select 1 from cv_files f where f.cv_id = c.id) end as original_stored,
+                       coalesce(t.ignored, false) as ignored, coalesce(t.reported, false) as reported
+                from run_items i left join cvs c on c.id = i.cv_id
+                left join (select item_no, bool_or(name = 'run.file_ignored') as ignored,
+                                  bool_or(name = 'run.file_reported') as reported from events
+                           where run_id = %s and name in ('run.file_ignored', 'run.file_reported')
+                           group by item_no) t on t.item_no = i.no
+                {where} order by i.no limit %s offset %s""", (uid(run_id), *args, limit, offset))
         items = [{"no": r["no"], "stage": r["stage"], "outcome": r["outcome"], "fail_code": r["fail_code"],
                   "message": ITEM_MESSAGES[r["fail_code"]].format(**lim) if r["fail_code"] in ITEM_MESSAGES
                   else None,
                   "file_kind": r["file_kind"], "bytes_size": r["bytes_size"], "pages": r["pages"],
+                  "original_stored": r["original_stored"], "ignored": r["ignored"], "reported": r["reported"],
                   "cv": ({"id": r["cv_id"], "file_name": r["file_name"], "person_id": r["person_id"]}
                          if r["cv_id"] else None)}
                  for r in cur.fetchall()]
         cur.execute(f"select count(*) as n from run_items i {where}", args)
         return {"items": items, "total": cur.fetchone()["n"]}
+
+
+class FileTriage(BaseModel):
+    action: Literal["ignore", "report"]
+
+
+@router.post("/api/runs/{run_id}/items/{item_no}/triage", status_code=204)
+def triage_item(run_id: str, item_no: int, body: FileTriage, facts: dict = Depends(current)):
+    with user_tx(facts) as cur:
+        ops.triage_item(cur, run_id, item_no, body.action)

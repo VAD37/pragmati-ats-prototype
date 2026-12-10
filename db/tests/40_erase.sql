@@ -30,6 +30,10 @@ BEGIN
   before := (SELECT count(*) FROM run_items WHERE cv_id = cv);
   rid := pg_temp.t_val('r_user', 'u_cb_recruiter_khanh', NULL, format('SELECT erase_person(%L)::text', p));
   PERFORM pg_temp.t_check('erase: a recruiter who sees the person erases and gets a receipt id', rid ~ '^[0-9a-f-]{36}$', rid);
+  SELECT count(*) INTO n FROM pg_locks
+   WHERE pid = pg_backend_pid() AND locktype = 'advisory' AND granted AND mode = 'ExclusiveLock' AND objsubid = 1
+     AND (classid::bigint << 32 | objid::bigint) = hashtextextended('erase:' || md5('client:carbon')::uuid::text, 0);
+  PERFORM pg_temp.t_check('erase: the tenant quota lock is held through the transaction that records the erase', n = 1, n::text);
 
   -- (a) 0 rows for the person, per table, in both schemas
   bad := '';
@@ -114,3 +118,15 @@ BEGIN
   PERFORM pg_temp.t_check('erase: other people are untouched', n = 3, n::text);
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('erase block ran to the end', false, SQLERRM);
 END $$;
+
+SAVEPOINT erase_at_quota;
+INSERT INTO events (client_id, name, actor_kind, actor_role)
+SELECT md5('client:carbon')::uuid, 'person.erased', 'system', 'test' FROM generate_series(1, 9);
+DO $$
+DECLARE p uuid := pg_temp.id('t:p2'); result text;
+BEGIN
+  result := pg_temp.t_val('r_user', 'u_cb_admin_hoang', NULL, format('SELECT erase_person(%L)::text', p));
+  PERFORM pg_temp.t_check('erase: ten events refuse a further erase and preserve the person',
+    result LIKE 'error: 53400%' AND EXISTS (SELECT 1 FROM persons WHERE id = p), result);
+END $$;
+ROLLBACK TO SAVEPOINT erase_at_quota;

@@ -175,6 +175,14 @@ BEGIN
   RESET ROLE;
   PERFORM pg_temp.t_check('queue: with work_claims_max = 1 a client''s row fails after one claim; the default client''s row is claimed again',
     w.key = 't-cb-one' AND w.attempts = 2 AND (SELECT state FROM work WHERE key = 't-si-one') = 'failed', coalesce(w.key, 'none'));
+  PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
+  PERFORM pg_temp.t_check('queue: superseded attempts and wrong workers cannot acknowledge a replacement claim',
+    NOT work_done(w.id, 1, 'worker-1') AND NOT work_done(w.id, 2, 'other')
+    AND work_fail(w.id, 1, 'worker-1', 'late') IS NULL AND work_fail(w.id, 2, 'other', 'late') IS NULL, w.key);
+  PERFORM pg_temp.t_check('queue: the current claim can finish once', work_done(w.id, 2, 'worker-1'), w.key);
+  PERFORM pg_temp.t_check('queue: a late failure cannot requeue a completed row',
+    work_fail(w.id, 2, 'worker-1', 'late') IS NULL AND NOT work_done(w.id, 2, 'worker-1'), w.key);
+  RESET ROLE;
   t := pg_temp.t_run(NULL, NULL, NULL, format($q$UPDATE settings SET value = '0' WHERE client_id = %L AND key = 'work_claims_max'$q$, si));
   PERFORM pg_temp.t_check('queue: work_claims_max = 0 is refused', t LIKE '23514%setting_bad_shape%', t);
   t := pg_temp.t_run(NULL, NULL, NULL, format($q$UPDATE settings SET value = '"many"' WHERE client_id = %L AND key = 'work_claims_max'$q$, si));
@@ -182,10 +190,11 @@ BEGIN
   DELETE FROM settings WHERE client_id = si AND key = 'work_claims_max';
 
   -- a try that fails by itself counts the same way
-  INSERT INTO work (client_id, kind, key, state, attempts) VALUES (cb, 'noop', 't-f2', 'running', 2), (cb, 'noop', 't-f3', 'running', 3);
+  INSERT INTO work (client_id, kind, key, state, attempts, locked_by) VALUES
+    (cb, 'noop', 't-f2', 'running', 2, 'worker-1'), (cb, 'noop', 't-f3', 'running', 3, 'worker-1');
   f2 := (SELECT id FROM work WHERE key = 't-f2'); f3 := (SELECT id FROM work WHERE key = 't-f3');
   PERFORM pg_temp.t_as('r_jobs', NULL, NULL);
-  t := work_fail(f2, 'crash') || ' ' || work_fail(f3, 'crash');
+  t := work_fail(f2, 2, 'worker-1', 'crash') || ' ' || work_fail(f3, 3, 'worker-1', 'crash');
   RESET ROLE;
   PERFORM pg_temp.t_check('queue: a failed try is retried after 2 claims and failed for good after 3', t = 'ready failed', t);
 
@@ -207,6 +216,42 @@ BEGIN
   PERFORM pg_temp.t_check('queue: a user cannot call uploads_stuck', t LIKE '42501%', t);
   DELETE FROM work WHERE key LIKE 't-%' OR run_id = r;
 EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('queue block ran to the end', false, SQLERRM);
+END $$;
+
+-- Crashed draft work only ends its own job input. Each accepted attachment has an independent cleanup row.
+DO $$
+DECLARE cb uuid := md5('client:carbon')::uuid; j uuid := pg_temp.id('t:job_cb_td_teller');
+        old_file uuid := pg_temp.id('t:old-file'); new_file uuid := pg_temp.id('t:new-file');
+        stale bigint; current_file bigint; old_ai bigint; current_ai bigint; st text;
+BEGIN
+  INSERT INTO job_texts(job_id, client_id, pending_file_id, criteria_state) VALUES(j, cb, new_file, 'drafting')
+    ON CONFLICT (job_id) DO UPDATE SET pending_file_id = excluded.pending_file_id, criteria_state = 'drafting';
+  INSERT INTO work(client_id,kind,key,payload,state,attempts,locked_by) VALUES
+    (cb,'job_file','recovery-old',jsonb_build_object('job_id',j,'file_id',replace(old_file::text,'-','')),
+     'running',1,'worker') RETURNING id INTO stale;
+  PERFORM work_fail(stale, 1, 'worker', 'crash', false);
+  PERFORM pg_temp.t_check('attachment: a stale worker failure keeps the replacement pending',
+    (SELECT pending_file_id = new_file AND criteria_state = 'drafting' FROM job_texts WHERE job_id = j), j::text);
+  INSERT INTO work(client_id,kind,key,payload,state,attempts,locked_by,locked_until) VALUES
+    (cb,'job_file','recovery-new',jsonb_build_object('job_id',j,'file_id',replace(new_file::text,'-','')),
+     'running',3,'worker',now()-interval '1 second') RETURNING id INTO current_file;
+  PERFORM work_claim(ARRAY['job_file'], 'replacement-worker');
+  PERFORM pg_temp.t_check('attachment: final worker death marks the current file failed and clears its pending ID',
+    (SELECT pending_file_id IS NULL AND criteria_state = 'failed' FROM job_texts WHERE job_id = j), j::text);
+  PERFORM pg_temp.t_check('attachment: both terminal job files have durable cleanup for their own paths',
+    (SELECT count(*) = 2 FROM work WHERE kind = 'remove_job_file' AND key IN
+      ('remove_job_file:' || stale, 'remove_job_file:' || current_file)), j::text);
+  INSERT INTO work(client_id,kind,key,payload,state,attempts,locked_by) VALUES
+    (cb,'ai_draft','recovery-old-ai',jsonb_build_object('job_id',j),'running',1,'worker') RETURNING id INTO old_ai;
+  INSERT INTO work(client_id,kind,key,payload,state,attempts,locked_by) VALUES
+    (cb,'ai_draft','recovery-new-ai',jsonb_build_object('job_id',j),'running',1,'worker') RETURNING id INTO current_ai;
+  UPDATE job_texts SET criteria_state = 'drafting', draft_work_id = current_ai WHERE job_id = j;
+  PERFORM work_fail(old_ai, 1, 'worker', 'crash', false);
+  SELECT criteria_state INTO st FROM job_texts WHERE job_id = j;
+  PERFORM work_fail(current_ai, 1, 'worker', 'crash', false);
+  PERFORM pg_temp.t_check('draft: a terminal model failure only changes the currently assigned draft',
+    st = 'drafting' AND (SELECT criteria_state = 'failed' FROM job_texts WHERE job_id = j), j::text);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; PERFORM pg_temp.t_check('draft recovery block ran to the end', false, SQLERRM);
 END $$;
 
 -- ---------------------------------------------------------------- a user reads the masked text (round 002, server fix pass)

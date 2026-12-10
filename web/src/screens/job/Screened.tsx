@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, HttpError } from '../../api/client';
-import type { AppQuery, ApplicationRow, Band, Criterion, Job } from '../../api/types';
-import { troubleKey, useAiTrouble } from '../../ui/aiTrouble';
-import { BAND_HINT, BAND_LABEL, BandChip, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
-import { ReadingLine, ReadingStart } from '../../ui/Progress';
+import type { AppQuery, ApplicationList, ApplicationRow, Band, Criterion, Job } from '../../api/types';
+import { useAiStatus } from '../../ui/aiTrouble';
+import { BAND_HINT, BAND_LABEL, DECISION_LABEL, Empty, Failed, Loading, Pager, ago, toast, useLoad, usePoll } from '../../ui/kit';
+import { readingCounts, ReadingLine, ReadingStart } from '../../ui/Progress';
 import { QuickLookPanel } from './QuickLook';
 import { Over } from './Over';
 import { useCvActions } from './actions';
 import { JobSteps } from './steps';
 import { Num, stagger, useChanged } from '../../ui/motion';
-import { JobHead, JobTags, JobText } from './JobHead';
+import { ExportList, JobHead, JobTags, JobText } from './JobHead';
 import { whyLine } from './why';
 import { TagFilter } from '../../ui/TagPicker';
 import { tellApart } from '../../ui/sameName';
@@ -19,7 +19,7 @@ import { ShareBar } from '../share';
 import { setShortlist } from '../share/toggle';
 import { msg } from '../share/words';
 import { Icon } from '../../ui/Icon';
-import { MustStrip } from './MustStrip';
+import { CandidateFit, MustStrip } from './MustStrip';
 
 const LIMIT = 50;
 const BANDS: Band[] = ['strong', 'good', 'partial', 'low'];
@@ -33,14 +33,21 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
   const [critOpen, setCritOpen] = useState(false);
   const [sendReq, setSendReq] = useState(0);
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
-  const [meta, setMeta] = useState<{ total: number; bands: Record<Band, number>; ai: { calls_added: number; cost_added_usd: number } } | null>(null);
+  const [meta, setMeta] = useState<Pick<ApplicationList, 'total' | 'by_screened' | 'bands'> | null>(null);
   const [error, setError] = useState<HttpError | null>(null);
   const [n, setN] = useState(0);
   const sources = useLoad(() => api.sources(), []);
   const tags = useLoad(() => api.tags().catch(() => ({ items: [], total: 0 })), []);
   const running = useLoad(() => api.runs({ job_id: job.id, status: 'running', limit: 5 }), [job.id, n]);
   const liveRun = running.data?.items[0];
-  const trouble = useAiTrouble(!!liveRun, liveRun?.id ?? '');
+  const latest = useLoad(() => api.runs({ job_id: job.id, limit: 1 }), [job.id, liveRun?.id]);
+  const finished = latest.data?.items[0];
+  const keywordCount = meta?.by_screened.rules_only ?? 0;
+  const manualCount = meta?.by_screened.needs_person ?? 0;
+  const hasFallback = keywordCount + manualCount > 0;
+  const { trouble, available } = useAiStatus(!!liveRun || hasFallback, liveRun?.id ?? '');
+  const troubleText = trouble === 'budget_blocked' ? t('scr.aiStopped') : trouble === 'off' || trouble === 'budget_off' ? t('scr.aiPaused')
+    : trouble === 'fault_low_conf' ? t('scr.aiUnsure') : trouble ? t('scr.aiUnanswered') : '';
 
   // Ask for the running run every 5 seconds while it runs; stops when it ends or the tab is hidden.
   const lastDone = useRef<number>(-1);
@@ -61,7 +68,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       (d) => {
         if (!live) return;
         setRows(d.items);
-        setMeta({ total: d.total, bands: { ...d.bands }, ai: d.ai });
+        setMeta({ total: d.total, bands: d.bands, by_screened: d.by_screened });
       },
       (e) => live && setError(e),
     );
@@ -100,8 +107,9 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
     setSendReq((k) => k + 1);
   };
   const selected = rows?.find((r) => r.id === sel) || null;
-  const totalCvs = meta ? BANDS.reduce((s, b) => s + meta.bands[b], 0) : 0;
-  const filtered = !!(f.band || f.decision || f.source_id || f.tag || f.q);
+  const totalCvs = meta ? Object.values(meta.by_screened).reduce((sum, count) => sum + count, 0) : 0;
+  const starting = !running.data && !!expect;
+  const filtered = !!(f.band || f.screened_by || f.decision || f.source_id || f.tag || f.q);
   const apart = useMemo(() => tellApart((rows || []).map((r) => ({ card: r.card, extra: { sources: r.sources } }))), [rows]);
 
   const rescreen = async () => {
@@ -139,8 +147,10 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
               <Icon name="upload" />
               {t('scr.upload')}
             </Link>
+            {totalCvs > 0 && <ExportList jobId={job.id} count={totalCvs} still={liveRun ? readingCounts(liveRun).still : 0} />}
           </div>
         )}
+        {job.status === 'closed' && totalCvs > 0 && <ExportList jobId={job.id} count={totalCvs} still={0} />}
       </JobHead>
       {critOpen && (
         <section id="job-criteria" className="stack" aria-label={t('scr.criteria')} style={{ marginBottom: 10 }}>
@@ -151,10 +161,10 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
       )}
       {job.status === 'confirmed' && <ShareBar job={job} openSend={sendReq} quiet={!!selected} />}
 
-      {!running.data && expect ? <div className="liverun"><ReadingStart n={expect} leave /></div> : null}
+      {starting && expect ? <div className="liverun"><ReadingStart n={expect} leave /></div> : null}
       {liveRun && (
         <div className="liverun">
-          <ReadingLine run={liveRun} expect={expect} leave problems={{ to: `/runs/${liveRun.id}` }} />
+          <ReadingLine run={liveRun} expect={expect} leave problems={{ to: `/runs/${liveRun.id}?view=unread` }} />
           <div className="row" style={{ marginTop: 6 }}>
             <Link to={`/runs/${liveRun.id}`} className="nowrap">
               {t('scr.seeRun')}
@@ -162,42 +172,62 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           </div>
           {trouble && (
             <p className="hint" role="status" style={{ marginTop: 6 }}>
-              {t(troubleKey(trouble))}
+              {troubleText}
             </p>
           )}
         </div>
+      )}
+
+      {!liveRun && !starting && hasFallback && (
+        <p className="hint" role="status">
+          {keywordCount > 0 && t('scr.keywordCount', { n: keywordCount })}{' '}
+          {manualCount > 0 && t('scr.manualCount', { n: manualCount })}{' '}
+          {troubleText || (available && t('scr.aiAvailable'))}{' '}
+          {t('scr.canReview')}
+        </p>
+      )}
+      {!liveRun && !starting && finished && finished.status !== 'running' && finished.failed > 0 && (
+        <p className="hint" role="status">
+          {t('scr.latestUnread', { n: finished.failed })}{' '}
+          <Link to={`/runs/${finished.id}?view=unread`}>{t('read.seeWhich')}</Link>
+        </p>
       )}
 
       {error ? (
         <Failed error={error} retry={() => setN((x) => x + 1)} />
       ) : !rows || !meta ? (
         <Loading rows={8} />
-      ) : totalCvs === 0 && !liveRun ? (
+      ) : totalCvs === 0 && !liveRun && !starting ? (
         <>
-          <JobSteps now={2} />
-          <div className="nextline" role="status">
-            <span>
-              <b>{t('scr.nextUpload')}</b>
-            </span>
-          </div>
-          <Empty title={t('scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}><Icon name="upload" />{t('scr.upload')}</Link>}>
-            {t('scr.noneLong')}
-          </Empty>
+          {job.status === 'confirmed' ? (
+            <>
+              {!finished && <JobSteps now={2} />}
+              <Empty title={t(finished?.failed ? 'scr.noneReady' : 'scr.none')} action={<Link className="btn primary" to={`/jobs/${job.id}/upload`}><Icon name="upload" />{t('scr.upload')}</Link>}>
+                {t('scr.noneLong')}
+              </Empty>
+            </>
+          ) : <Empty title={t('scr.none')} />}
         </>
       ) : (
         <>
           <div className="row" style={{ marginBottom: 8, alignItems: 'stretch' }}>
             <div className="bandbar" role="group" aria-label={t('scr.showFit')}>
-              <button className="all" aria-pressed={!f.band} onClick={() => set({ band: undefined })}>
+              <button className="all" aria-pressed={!f.band && !f.screened_by} onClick={() => set({ band: undefined, screened_by: undefined })}>
                 <span className="n"><Num value={totalCvs} /></span>
                 <span className="l">{t('scr.all')}</span>
               </button>
               {BANDS.map((b) => (
-                <button key={b} className={b} aria-pressed={f.band === b} title={BAND_HINT[b]} onClick={() => set({ band: f.band === b ? undefined : b })}>
+                <button key={b} className={b} aria-pressed={f.band === b} title={BAND_HINT[b]} onClick={() => set({ band: f.band === b ? undefined : b, screened_by: undefined })}>
                   <span className="n"><Num value={meta.bands[b]} /></span>
                   <span className="l">{BAND_LABEL[b]}</span>
                 </button>
               ))}
+              {meta.by_screened.needs_person > 0 && (
+                <button aria-pressed={f.screened_by === 'needs_person'} onClick={() => set({ band: undefined, screened_by: f.screened_by ? undefined : 'needs_person' })}>
+                  <span className="n"><Num value={meta.by_screened.needs_person} /></span>
+                  <span className="l">{t('scr.manualReview')}</span>
+                </button>
+              )}
             </div>
           </div>
           {filterOpen && (
@@ -226,20 +256,20 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
                 {t('scr.missingFirst')}
               </button>
             </div>
-            <button className="btn small ghost" onClick={rescreen}>
+            {job.status === 'confirmed' && <button className="btn small ghost" onClick={rescreen}>
               {t('scr.screenAgain')}
-            </button>
+            </button>}
           </div>
           )}
 
           <div>
             <div className="split-list">
               {rows.length === 0 ? (
-                liveRun && !filtered ? (
+                (liveRun || starting) && !filtered ? (
                   <Empty title={t('scr.readingEmpty')} />
                 ) : (
                 <Empty title={t('scr.noMatch')}>
-                  <button className="linkbtn" onClick={() => set({ band: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined })}>
+                  <button className="linkbtn" onClick={() => set({ band: undefined, screened_by: undefined, decision: undefined, source_id: undefined, tag: undefined, q: undefined })}>
                     {t('scr.clear')}
                   </button>
                 </Empty>
@@ -248,6 +278,8 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
                 <ul className="cvlist" aria-label={t('scr.list')}>
                   {rows.map((r, i) => (
                     <CvRow
+                      niceHalf={job.nice_half}
+                      rank={!filtered && f.sort === 'best_first' ? offset + i + 1 : undefined}
                       key={r.id}
                       i={i}
                       r={r}
@@ -265,7 +297,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
             </div>
             {selected && (
               <Over onClose={() => setSel(null)}>
-                <QuickLookPanel row={selected} job={job} crit={crit} apart={apart.get(selected.card.cv_id)} onSend={openSend} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
+                <QuickLookPanel key={selected.id} row={selected} job={job} crit={crit} apart={apart.get(selected.card.cv_id)} onSend={openSend} onMenu={(x, y) => actions.open(selected, x, y)} onClose={() => setSel(null)} onShortlist={() => toggleShortlist(selected)} />
               </Over>
             )}
           </div>
@@ -305,7 +337,7 @@ export function likelyLine(c: string, l?: { name: string; years: number } | null
   return l ? t('scr.likely', { c, via: l.name, n: l.years }) : `${c}: ${t('result.likely')}`;
 }
 
-function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: ApplicationRow; i: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void; onShortlist: () => void }) {
+function CvRow({ r, i, rank, niceHalf, crit, apart, on, onOpen, onMenu, onShortlist }: { r: ApplicationRow; i: number; rank?: number; niceHalf: number; crit: Map<string, Criterion>; apart?: string; on: boolean; onOpen: () => void; onMenu: (x: number, y: number) => void; onShortlist: () => void }) {
   // After a move or a decision, the row flashes once and the changed chip flips in.
   const changed = useChanged(`${r.person_band}|${r.decision}`);
   return (
@@ -334,6 +366,7 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         }}
       >
         <span className="cv-l1">
+          {rank && <span className="hint" aria-label={t('scr.rank', { n: rank })}>#{rank}</span>}
           <b className="clip">{r.card.name}</b>
           <span className="muted clip">
             {r.card.title}
@@ -344,26 +377,11 @@ function CvRow({ r, i, crit, apart, on, onOpen, onMenu, onShortlist }: { r: Appl
         {r.card.instruction_flag ? (
           <span className="cv-l2 clip part">{t('scr.flag')}</span>
         ) : (
-          <span className="cv-l2">{whyLine(r, crit, false)}</span>
+          <span className="cv-l2">{whyLine(r, crit, niceHalf, false)}</span>
         )}
       </button>
       <span className="cv-right">
-        {r.person_band && r.person_band !== r.band ? (
-          <>
-            <span className="who-band">
-              <span className="hint">{t('scr.you')}</span>
-              <span className="flip" key={r.person_band}>
-                <BandChip band={r.person_band} person />
-              </span>
-            </span>
-            <span className="who-band">
-              <span className="hint">{t('scr.ai')}</span>
-              <BandChip band={r.band} />
-            </span>
-          </>
-        ) : (
-          <BandChip band={r.band} />
-        )}
+        <CandidateFit row={r} />
         {r.decision && (
           <span className={`dec ${r.decision} flip`} key={r.decision}>
             {DECISION_LABEL[r.decision]}

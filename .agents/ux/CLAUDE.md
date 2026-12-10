@@ -10,3 +10,4 @@ The UX flow for the recruiter demo path, owned by the UX flow owner. Builders re
 - [build-list.md](build-list.md): ranked gap list with sizes, files, API marks and parallel groups.
 - [persona-quiz.md](persona-quiz.md): one question per screen for a cold tester.
 - [research.md](research.md): how other ATS products do upload progress, contact, AI reasons and client review. Notes in `.agents/local/ux/research_notes/` (gitignored); screenshots of today in `.agents/local/ux/`.
+- [integrations.md](integrations.md): tenant integrations and the job status entry point.

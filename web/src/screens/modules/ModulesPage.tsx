@@ -1,4 +1,5 @@
 import { listModules, type ModuleCard, type ModuleLast } from '../../api/modules';
+import { Link } from 'react-router-dom';
 import { Empty, Show, ago, useLoad, when } from '../../ui/kit';
 import { getLang, isKey, t, tn } from '../../i18n';
 
@@ -27,7 +28,7 @@ function Card({ m }: { m: ModuleCard }) {
     <li className="modcard panel panel-pad">
       <div className="row">
         <h2 className="grow">{own.title}</h2>
-        <span className={`modstate ${m.enabled ? 'on' : 'off'}`}>{m.enabled ? t('mod.on') : t('mod.off')}</span>
+        <span className={`modstate ${m.installed && m.enabled ? 'on' : 'off'}`}>{!m.installed ? t('mod.absent') : m.enabled ? t('mod.on') : t('mod.off')}</span>
       </div>
       <p className="muted">{own.line}</p>
       <div className="modlast">
@@ -58,6 +59,7 @@ export function ModulesPage() {
     <div className="page">
       <div className="head">
         <div className="grow">
+          <Link className="crumb" to="/settings">{t('nav.settings')}</Link>
           <h1>{t('mod.title')}</h1>
           <p className="muted">
             {t('mod.sub')}

@@ -1,6 +1,6 @@
 """The CV shown as pages (round 004): one page of the uploaded PDF as a PNG, as uploaded or with identity hidden in
 place. The PDF is never opened in this process: `render` runs app/jobs/render.py as a child with an empty
-environment, a memory cap and a time cap (the limits of intake.read_file), at most RENDERS_AT_ONCE per process.
+environment, a memory cap and a time cap. Each container admits one native parser at a time.
 
     spec(cur, cv_id, page, hidden)      what to hide on one page: the stored lines, the spans of the hidden kinds and
                                          every referee (mask_spans), the lines held back as instructions. hidden None:
@@ -21,22 +21,20 @@ import logging
 import re
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 
-from app.core import config, db
+from app.core import config, db, limits
 from app.core import mask as M
 from app.core import patterns as P
 from app.core.ops.share import employer_names, hides, left_over
 from app.core.runstate import event
+from app.jobs.extract import PARSER_BYTES_MAX
 
 log = logging.getLogger("pageview")
 
 CHILD_SECONDS = 20
-RENDERS_AT_ONCE = 2
 WAIT_SECONDS = 25
-_slots = threading.BoundedSemaphore(RENDERS_AT_ONCE)
 VERSION = "pages.v1"
 # A page image is read in the page: not stored by the browser or anything between, its type never guessed.
 PNG_HEADERS = {
@@ -51,22 +49,27 @@ PNG_HEADERS = {
 def render(pdf: bytes, spec: dict, wait: float = WAIT_SECONDS) -> tuple[dict, bytes]:
     """One page, in a child process (it sets its own memory cap). -> (answer, png). Errors: busy (no slot within
     `wait` seconds; the api waits 0), render_timeout, unreadable_file, no_page."""
-    got = _slots.acquire(timeout=wait) if wait > 0 else _slots.acquire(blocking=False)
-    if not got:
-        return {"error": "busy"}, b""
+    with limits.parser_slot(wait) as ready:
+        if not ready:
+            return {"error": "busy"}, b""
+        return render_in_slot(pdf, spec)
+
+
+def render_in_slot(pdf: bytes, spec: dict) -> tuple[dict, bytes]:
+    if len(pdf) > PARSER_BYTES_MAX:
+        return {"error": "parser_size_limit"}, b""
     try:
         r = subprocess.run(
             [sys.executable, "-m", "app.jobs.render"],
             input=json.dumps(spec).encode() + b"\n" + pdf,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             timeout=CHILD_SECONDS,
             env={},
             cwd=str(config.ROOT),
         )
     except subprocess.TimeoutExpired:
         return {"error": "render_timeout"}, b""
-    finally:
-        _slots.release()
     head, _, png = (r.stdout or b"").partition(b"\n")
     try:
         out = json.loads(head)
@@ -74,7 +77,9 @@ def render(pdf: bytes, spec: dict, wait: float = WAIT_SECONDS) -> tuple[dict, by
         return {"error": "unreadable_file"}, b""
     if not isinstance(out, dict):
         return {"error": "unreadable_file"}, b""
-    if "error" in out or not png.startswith(b"\x89PNG"):
+    if spec.get("check_original") and r.returncode == 0 and out == {"checked": True} and not png:
+        return out, b""
+    if r.returncode or "error" in out or not png.startswith(b"\x89PNG"):
         return {
             "error": out.get("error") or "unreadable_file",
             **({"pages": out["pages"]} if "pages" in out else {}),
@@ -173,6 +178,7 @@ def withheld(
 # The rules the check uses: a change to them makes every view's pages again (pages_key).
 RULES = hashlib.sha256(b"".join(Path(f).read_bytes() for f in (P.__file__, M.__file__, __file__))).hexdigest()[:12]
 VIEW_SECONDS = 120  # one view's pages: stop rendering here, well inside the queue's lease (180 s); the rest withheld
+VIEW_BYTES_MAX = 12 * 1024 * 1024
 NOT_MADE = "not_made"
 
 
@@ -262,7 +268,9 @@ def _make_guest_pages(work: dict) -> None:
         cur.execute("select page, status from cv_pages where cv_id = %s order by page", (cv["id"],))
         pages = cur.fetchall()
         specs = {pg["page"]: spec(cur, cv["id"], pg["page"], hidden) for pg in pages if pg["status"] == "text"}
-        cur.execute("select bytes from cv_files where cv_id = %s", (cv["id"],))
+        cur.execute(
+            "select bytes from cv_files where cv_id = %s and octet_length(bytes) <= %s", (cv["id"], PARSER_BYTES_MAX)
+        )
         row = cur.fetchone()
         pdf = bytes(row["bytes"]) if row else b""
         employers = employer_names(cur, cv["id"]) if "employer" in hidden else None
@@ -270,6 +278,7 @@ def _make_guest_pages(work: dict) -> None:
         found = name_found(cur, cv["id"])
     person = {"name": cv["name"], "email": cv["email"], "phone": cv["phone"]}
     done: list[tuple[int, str, str | None, bytes | None]] = []
+    remaining = VIEW_BYTES_MAX
     t0 = time.monotonic()
     for pg in pages:
         n = pg["page"]
@@ -281,7 +290,7 @@ def _make_guest_pages(work: dict) -> None:
             else "identity_step_missing"
             if not cv["scan_ok"]
             else NOT_MADE
-            if time.monotonic() - t0 > VIEW_SECONDS
+            if time.monotonic() - t0 > VIEW_SECONDS or remaining <= 0
             else None
         )
         if why:
@@ -291,6 +300,11 @@ def _make_guest_pages(work: dict) -> None:
         if out.get("error") == "busy":
             raise RuntimeError("renders_busy")  # a try again later, not a withheld page
         why = withheld(out, pg["status"], person, hidden, employers, refs, found)
+        if not why and len(png) > remaining:
+            why = NOT_MADE
+            remaining = 0
+        elif not why:
+            remaining -= len(png)
         done.append((n, "withheld" if why else "ready", why, None if why else png))
     if not _put(client, app_id, level, view_at, key, done):
         return

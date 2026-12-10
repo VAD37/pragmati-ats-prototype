@@ -11,6 +11,7 @@ export type ModuleCard = {
   name: string; // the server's title, in English
   description: string; // the server's line, in English
   translations: Record<string, { title: string; description: string }>; // `{vi: {title, description}}` when the module has them
+  installed: boolean;
   enabled: boolean;
   last: ModuleLast | null;
 };
@@ -36,6 +37,7 @@ function card(r: Raw): ModuleCard {
     name: str(r.title ?? r.name),
     description: str(r.description ?? r.does ?? r.about),
     translations,
+    installed: r.installed !== false,
     enabled: typeof r.on === 'boolean' ? r.on : typeof r.enabled === 'boolean' ? r.enabled : str(r.state ?? r.status) !== 'off',
     last: at || text ? { at, text, code: last ? str(last.code ?? last.event) : '', values } : null,
   };

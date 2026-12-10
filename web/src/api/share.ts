@@ -89,6 +89,7 @@ export interface LinkRow {
   no: number;
 }
 export interface AnswerRow {
+  confirmed?: boolean;
   application_id: string;
   name: string;
   title: string | null;
@@ -305,6 +306,7 @@ const answerRow = (v: unknown): AnswerRow => {
     years: numOrNull(b.years) ?? numOrNull(c.years),
     value: value(b.value),
     comment: str(b.comment),
+    confirmed: typeof b.confirmed === 'boolean' ? b.confirmed : undefined,
     at: str(b.at),
   };
 };

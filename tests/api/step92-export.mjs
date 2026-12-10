@@ -1,5 +1,5 @@
 // Export through the recruiter session. The guest and another tenant cannot retrieve the sheet.
-import { Client, LEAD, freshCv, md5id, runOf, templateJob, test } from './lib.mjs';
+import { BASE, Client, LEAD, freshCv, md5id, runOf, templateJob, test } from './lib.mjs';
 import { reviewer, sendOne } from './lib/share.mjs';
 
 test('ranked CSV export', async (check) => {
@@ -15,10 +15,14 @@ test('ranked CSV export', async (check) => {
   const { items } = await si.ok('GET', `/api/jobs/${job.id}/applications`);
   await si.ok('PUT', `/api/applications/${items[0].id}/shortlist`, { on: true });
   await si.ok('POST', `/api/jobs/${job.id}/shortlist/hide-identity`, {});
-  const sheet = await si.call('GET', path);
-  check(sheet.status === 200 && sheet.body.includes(cv.given), 'owner downloads the screened candidate');
-  check(sheet.body.startsWith('Rank,Name,Title,Years,Fit,Why,Must-haves met,Checked by'), 'expected export headers');
-  check(!sheet.body.includes(email) && !sheet.body.includes(phone), 'even a shortlisted row omits contact information');
+  const download = await fetch(BASE + path, { headers: { Cookie: [...si.jar].map(([k, v]) => `${k}=${v}`).join('; ') } });
+  check(download.headers.get('x-row-count') === '1', 'download receipt counts the exported candidate rows');
+  const bytes = Buffer.from(await download.arrayBuffer());
+  check(bytes.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])), 'CSV includes the UTF-8 byte-order mark for Excel');
+  const sheet = bytes.subarray(3).toString('utf8');
+  check(download.status === 200 && sheet.includes(cv.given), 'owner downloads the screened candidate');
+  check(sheet.startsWith('Rank,Name,Title,Years,Fit,Why,Must-haves met,Checked by'), 'expected export headers');
+  check(!sheet.includes(email) && !sheet.includes(phone), 'even a shortlisted row omits contact information');
   const cb = await Client.as(LEAD.carbon);
   check((await cb.call('GET', path)).status === 404, 'other tenant cannot see the export');
   const { g, r } = await reviewer(await sendOne(si, job));

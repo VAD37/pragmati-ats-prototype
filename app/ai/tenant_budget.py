@@ -42,7 +42,7 @@ def read(cur, client_id: str) -> dict:
     v = row["value"] if row else None
     custom = isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
     budget = float(v) if custom else default_usd()
-    cur.execute("select * from tenant_budget_usage(%s)", (cap_usd(),))
+    cur.execute("select * from tenant_budget_usage(%s::numeric)", (cap_usd(),))
     usage = cur.fetchone()
     spent, held = float(usage["spent"]), float(usage["held"])
     return {

@@ -29,6 +29,8 @@ test('step 3 duplicates and merge', async (check) => {
   check(r2.run.status === 'done' && i2.length === 2, `run 2 ends with 2 items (${r2.run.status}; ${i2.length})`);
   check(dup.length === 1 && taken.length === 1, `run 2: the repeated file is skipped once, the new file is taken once (${dup.length}, ${taken.length})`);
   check(r2.run.skipped === 1, `the run counts exactly 1 skipped (${r2.run.skipped})`);
+  const unread = await cb.ok('GET', `/api/runs/${r2.run.id}/items?outcome=unread`);
+  check(r2.run.ready === 1 && unread.total === 0, 'one file ready and one already held, zero unreadable files');
   const skippedEvents = await runEvents(cb, r2.run.id, 'cv.duplicate_skipped');
   check(skippedEvents.length === 1 && skippedEvents[0].details.reason === 'same_file', `one cv.duplicate_skipped event, same_file (${skippedEvents.length})`);
   const merged2 = await runEvents(cb, r2.run.id, 'person.merged');

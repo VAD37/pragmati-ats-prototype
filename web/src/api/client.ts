@@ -133,6 +133,7 @@ export const api = {
   runs: (f: { job_id?: string; kind?: string; status?: string; limit?: number; offset?: number } = {}) => request<List<Run>>('GET', `/api/runs${qs(f)}`),
   run: (id: string) => request<Run>('GET', `/api/runs/${id}`),
   runItems: (id: string, f: { outcome?: string; limit?: number; offset?: number } = {}) => request<List<RunItem>>('GET', `/api/runs/${id}/items${qs(f)}`),
+  triageItem: (id: string, no: number, action: 'ignore' | 'report') => request<void>('POST', `/api/runs/${id}/items/${no}/triage`, { action }),
 
   // screening
   applications: (jobId: string, f: AppQuery) => request<ApplicationList>('GET', `/api/jobs/${jobId}/applications${qs(f)}`),

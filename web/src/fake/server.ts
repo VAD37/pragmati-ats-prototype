@@ -430,6 +430,23 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     tick(r);
     return ok({ ...strip(r), ai: FAKE_AI });
   }
+  mm = m(/^\/runs\/([^/]+)\/items\/(\d+)\/triage$/);
+  if (mm && method === 'POST') {
+    const r = D.runs.find((x: Run) => x.id === mm![1] && runVisible(user, x));
+    const item: RunItem | undefined = r && D.run_items[r.id]?.find((x: RunItem) => x.no === Number(mm![2]));
+    if (!item) return notFound();
+    if (item.outcome !== 'failed' && item.outcome !== 'refused') return err(409, 'item_not_failed', 'Only a file that could not be read can be marked here.');
+    if (body?.action !== 'report' && body?.action !== 'ignore') return err(422, 'bad_request', 'Choose a file action.');
+    const flag = body.action === 'report' ? 'reported' : 'ignored';
+    if (!item[flag]) {
+      item[flag] = true;
+      if (flag === 'ignored') r.needs_file_review = Math.max(0, (r.needs_file_review ?? r.failed) - 1);
+      D.events.unshift({ id: uid(), at: new Date().toISOString(), name: `run.file_${flag}`, item_no: item.no,
+        actor_kind: 'user', actor_role: user.role, actor_name: user.name, job_id: r.job?.id, run_id: r.id,
+        details: { reason: item.fail_code }, _client: ck, _unit: r._unit });
+    }
+    return ok(null, 204);
+  }
   mm = m(/^\/runs\/([^/]+)\/items$/);
   if (mm) {
     const r = D.runs.find((x: any) => x.id === mm![1] && runVisible(user, x));
@@ -448,6 +465,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     }
     const o = q.get('outcome');
     if (o === 'problem') items = items.filter((it) => it.outcome && it.outcome !== 'ok');
+    else if (o === 'unread') items = items.filter((it) => it.outcome === 'failed' || it.outcome === 'refused');
     else if (o) items = items.filter((it) => it.outcome === o);
     return ok(page(items, q));
   }
@@ -461,8 +479,15 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
       const c = D.quick[r.card.cv_id];
       return !c || cvVisible(user, c);
     });
+    rows = rows.map((r) => ({ ...r, screened_by: r.screened_by ?? 'ai' }));
     const bands = { strong: 0, good: 0, partial: 0, low: 0 };
-    for (const r of rows) if (r.band) bands[r.band]++;
+    const by_screened = { ai: 0, rules_only: 0, needs_person: 0 };
+    for (const r of rows) {
+      const band = r.person_band || r.band;
+      if (band) bands[band]++;
+      if (r.screened_by) by_screened[r.screened_by]++;
+    }
+    if (q.has('screened_by')) rows = rows.filter((r) => r.screened_by === q.get('screened_by'));
     const band = q.get('band');
     if (band) rows = rows.filter((r) => (r.person_band || r.band) === band);
     const dec = q.get('decision');
@@ -485,7 +510,7 @@ async function route(method: string, url: string, body?: any, rawBody?: { data: 
     );
     if (q.get('track') === 'filter') D.events.unshift({ id: uid(), at: new Date().toISOString(), name: 'list.filtered', actor_kind: 'user', actor_role: user.role, job_id: j.id, details: { keys: [...q.keys()].filter((k) => !['track', 'limit', 'offset'].includes(k)), shown: rows.length, ai_calls_added: 0 }, _client: ck, _unit: j._unit });
     const pg = page(rows.map((r: any) => strip(r)), q);
-    return ok({ ...pg, bands, ai: { calls_added: 0, cost_added_usd: 0 }, order: sort });
+    return ok({ ...pg, bands, by_screened, ai: { calls_added: 0, cost_added_usd: 0 }, order: sort });
   }
   mm = m(/^\/applications\/([^/]+)\/decisions$/);
   if (mm && method === 'POST') {

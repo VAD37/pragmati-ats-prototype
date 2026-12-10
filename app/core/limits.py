@@ -5,6 +5,11 @@ every message with a size in it read these; no other file holds the number (gate
 
 from __future__ import annotations
 
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
 MB = 1024 * 1024
 DEFAULTS = {"file_mb": 10, "request_mb": 95, "zip_mb": 95}
 
@@ -14,6 +19,29 @@ DEFAULTS = {"file_mb": 10, "request_mb": 95, "zip_mb": 95}
 # db/tests/70_share.sql checks the two agree.
 LINK_HOURS_MIN, LINK_HOURS_MAX = 1, 1440
 LINK_DAYS_MIN, LINK_DAYS_MAX = 1, LINK_HOURS_MAX // 24
+
+
+@contextmanager
+def parser_slot(wait: float):
+    """One native parser per service container, shared by its processes and threads.
+
+    Each container has its own /tmp. Closing the file releases the lock even if a worker exits.
+    """
+    import fcntl
+
+    deadline = time.monotonic() + wait
+    with (Path(tempfile.gettempdir()) / "pragmati-parser.lock").open("a+b") as slot:
+        while True:
+            try:
+                fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    yield False
+                    return
+                time.sleep(min(remaining, 0.05))
+        yield True
 
 
 def link_limits() -> dict:

@@ -1,0 +1,18 @@
+{
+  "task": "Find the bank's HCM integration in Settings and check its activity",
+  "client": "bank",
+  "userType": "recruiter",
+  "start": "/",
+  "budget": { "clicks": 3 },
+  "shortest": 3,
+  "steps": 3,
+  "actions": [
+    { "click": { "role": "button", "name": "Open Carbon" } },
+    { "click": { "role": "link", "name": "Settings", "exact": true } },
+    { "click": { "role": "link", "name": "View integrations" } },
+    { "wait": { "css": ".modcard:has(h2:text-is('HCM')) .modstate.on" } },
+    { "expect": { "text": "External services are simulated in this demo." } },
+    { "expect": { "css": ".modcard:has(h2:text-is('HCM')) .modlast p:not(:empty)" } },
+    { "screen": "bank-integrations", "main": { "role": "heading", "name": "HCM", "exact": true } }
+  ]
+}

@@ -290,7 +290,7 @@ def _held_entry(p: dict, reason: str, kinds: list[str]) -> dict:
 def judge(cur, p: dict, hidden: set[str]):
     """Can this person be shown with these kinds hidden? -> (the masking row, the reason held or None, the kinds
     left over, the lines at the level, the counts by kind)."""
-    cur.execute("select masking_version, scan_ok from cv_masked where cv_id = %s", (p["cv_id"],))
+    cur.execute("select masking_version, created_at, scan_ok from cv_masked where cv_id = %s", (p["cv_id"],))
     masked = cur.fetchone()
     if not masked or ("name" in hidden and not masked["scan_ok"]):
         return masked, "identity_step_missing", [], [], {}
@@ -350,6 +350,8 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
             hidden = hides(st, lv)
             masked, reason, kinds, lines, counts = judge(cur, p, hidden)
             if reason:
+                # A held rebuild withdraws any previous view and its cached pages from every open link.
+                cur.execute("delete from shared_views where application_id = %s and level = %s", (p["id"], lv))
                 out[lv]["held"] += 1
                 out[lv]["held_people"].append(_held_entry(p, reason, kinds))
                 event(
@@ -387,12 +389,12 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
             label = None if "name" in hidden else (p["name"] or None)
             cur.execute(
                 """insert into shared_views (application_id, level, client_id, job_id, cv_id, person_id, label,
-                                                     card, body, results, counts, masking_version)
-                           values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                                                     card, body, results, counts, masking_version, mask_created_at)
+                           values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s)
                            on conflict (application_id, level) do update set label = excluded.label,
                               card = excluded.card, body = excluded.body, results = excluded.results,
                               counts = excluded.counts, masking_version = excluded.masking_version,
-                              created_at = now()
+                              mask_created_at = excluded.mask_created_at, created_at = now()
                            returning created_at""",
                 (
                     p["id"],
@@ -407,6 +409,7 @@ def build_views(cur, facts: dict, job_id, cards: dict, levels: list[str], st: di
                     _json(_results(cur, p["id"], rendered)),
                     _json(counts),
                     masked["masking_version"],
+                    masked["created_at"],
                 ),
             )
             made_at = (cur.fetchone() or {}).get("created_at")
@@ -543,7 +546,7 @@ def links(cur, job_id: str | None = None, link_id: str | None = None) -> list[di
                                 when l.state = 'locked' then 'locked' else 'live' end as state, l.sent_at, l.ends_at,
                            l.first_opened_at, l.taken_back_at, l.confirmed_at, l.wrong_tries,
                            rv.id as reviewer_id, rv.label, rv.role, rv.unit_id, un.name as unit_name,
-                           (select count(*) from applications a where a.job_id = l.job_id and a.shortlisted) as people,
+                           link_people_count(l.id) as people,
                            (select count(*) from link_answers la where la.link_id = l.id) as answered,
                            (select count(*) from link_answers la where la.link_id = l.id and la.value = 'yes') as yes,
                            (select count(*) from link_answers la where la.link_id = l.id and la.value = 'hold') as hold,
@@ -560,7 +563,7 @@ def links(cur, job_id: str | None = None, link_id: str | None = None) -> list[di
     words = role_words(settings(cur))
     out = []
     for r in rows:
-        if r["confirmed_at"]:
+        if r["confirmed_at"] and r["waiting"] == 0 and r["answered"] >= r["people"]:
             status = "confirmed"
         elif r["state"] != "live":
             status = r["state"]
@@ -630,7 +633,7 @@ def needs_you(cur, job_id: str | None = None, kind: str | None = None) -> list[d
                                count(la.*) filter (where la.confirmed_at is null and la.value = 'hold') as hold,
                                count(la.*) filter (where la.confirmed_at is null and la.value = 'no') as no,
                                max(la.created_at) as at,
-                               (select count(*) from applications a where a.job_id = l.job_id and a.shortlisted) as people
+                               link_people_count(l.id) as people
                         from links l join jobs j on j.id = l.job_id join link_answers la on la.link_id = l.id
                         left join reviewers rv on rv.id = l.reviewer_id
                         where (%s::uuid is null or l.job_id = %s::uuid) group by l.id, j.title, rv.label
@@ -763,7 +766,8 @@ def shortlists(cur, job_id: str | None = None) -> list[dict]:
         return []
     ids = [str(j["id"]) for j in jobs]
     cur.execute(
-        """select a.job_id, a.id, a.cv_id, a.status, coalesce(a.person_band, a.band) as band, p.name
+        """select a.job_id, a.id, a.cv_id, a.status, coalesce(a.person_band, a.band) as band, p.name,
+                          array(select v.level from current_shared_views v where v.application_id = a.id) as levels
                    from applications a join persons p on p.id = a.person_id
                    where a.job_id = any(%s::uuid[]) and a.shortlisted
                    order by a.shortlisted_at nulls last, a.created_at, a.id""",
@@ -802,17 +806,13 @@ def shortlists(cur, job_id: str | None = None) -> list[dict]:
                             "confirmed": bool((answers.get((str(x["id"]), str(p["id"]))) or {}).get("confirmed_at")),
                         }
                         for x in lks
+                        if x["level"] in p["levels"] or (str(x["id"]), str(p["id"])) in answers
                     ],
                 }
             )
-        open_answers = sum(1 for p in ppl for a in p["answers"] if a["value"] is None)
-        live_open = sum(
-            1
-            for p in ppl
-            for a in p["answers"]
-            if a["value"] is None and next(x for x in lks if x["id"] == a["link_id"])["state"] == "live"
-        )
-        unconfirmed = sum(1 for p in ppl for a in p["answers"] if a["value"] is not None and not a["confirmed"])
+        open_answers = sum(lk["people"] - lk["answered"] for lk in lks)
+        live_open = sum(lk["people"] - lk["answered"] for lk in lks if lk["state"] == "live")
+        unconfirmed = sum(lk["waiting"] for lk in lks)
         if not lks:
             state = "not_sent"
         elif live_open:

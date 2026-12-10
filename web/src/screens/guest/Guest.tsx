@@ -459,10 +459,10 @@ function Person({ card, n, first, level, onSaved, lost }: { card: GuestCard; n: 
               </button>
             ))}
           </div>
-          <label className="field" htmlFor={`c-${card.token}`}>
-            <span>{t('g.comment')}</span>
-          </label>
-          <textarea id={`c-${card.token}`} className="input" rows={3} maxLength={1000} value={comment} placeholder={t('g.commentPh')} onChange={(e) => setComment(e.target.value)} />
+          <details>
+            <summary className="linkbtn">{t('g.comment')}</summary>
+            <textarea aria-label={t('g.comment')} className="input" rows={3} maxLength={1000} value={comment} placeholder={t('g.commentPh')} onChange={(e) => setComment(e.target.value)} />
+          </details>
           {error && (
             <p className="g-msg bad" role="alert">
               {error}

@@ -138,6 +138,22 @@ def close_run(cur, facts: dict, run_id: str) -> None:
     runstate.advance(cur, run["id"])
 
 
+def triage_item(cur, run_id: str, item_no: int, action: str) -> None:
+    """Record a recruiter's decision once without changing the worker outcome or stored CV."""
+    run = _run(cur, run_id, lock=True)
+    cur.execute("select outcome, fail_code from run_items where run_id = %s and no = %s", (run["id"], item_no))
+    item = cur.fetchone()
+    if not item:
+        raise NOT_FOUND
+    if item["outcome"] not in ("failed", "refused"):
+        raise Refused(409, "item_not_failed", "Only a file that could not be read can be marked here.")
+    name = {"ignore": "run.file_ignored", "report": "run.file_reported"}[action]
+    cur.execute("select 1 from events where run_id = %s and item_no = %s and name = %s", (run["id"], item_no, name))
+    if not cur.fetchone():
+        runstate.event(cur, name, {"reason": item["fail_code"]}, job_id=run["job_id"], unit_id=run["unit_id"],
+                       run_id=run["id"], item_no=item_no)
+
+
 def stop_run(cur, facts: dict, run_id: str) -> int:
     run = _run(cur, run_id)
     if run["status"] != "running":

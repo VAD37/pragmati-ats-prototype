@@ -192,6 +192,8 @@ def send_real(req: dict) -> tuple[str, dict | None, dict, int]:
 
     from app.ai import client
 
+    if not calls.fits_request(req):
+        return "input_too_large", None, {}, 0
     headers = {"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": client.API_VERSION,
                "content-type": "application/json"}
     for attempt in range(3):

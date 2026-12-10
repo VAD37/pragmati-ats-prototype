@@ -20,23 +20,27 @@ snapshot() {
     $PSQL -tA -c \"SELECT md5(string_agg(j::text, '' ORDER BY j::text)) FROM (SELECT to_jsonb(x) - 'created_at' - 'key_salt' AS j FROM (SELECT * FROM jobs) x UNION ALL SELECT to_jsonb(c) - 'created_at' FROM criteria c UNION ALL SELECT to_jsonb(u) - 'created_at' FROM users u UNION ALL SELECT to_jsonb(s) - 'created_at' FROM settings s) y\""
 }
 
-OUT=$(build); [ -n "$OUT" ] && { echo "$OUT"; echo "FAIL: build 1"; exit 1; }
-S1=$(snapshot)
-OUT=$(build); [ -n "$OUT" ] && { echo "$OUT"; echo "FAIL: build 2"; exit 1; }
-S2=$(snapshot)
-OUT=$(docker exec "$C" sh -c "cd /db && $PSQL \$(ls seed/*.sql | sort | sed 's/^/-f /')" 2>&1)
-S3=$(snapshot)
+if ! OUT=$(build) || [ -n "$OUT" ]; then echo "$OUT"; echo "FAIL: build 1"; exit 1; fi
+S1=$(snapshot) || exit 1
+if ! OUT=$(build) || [ -n "$OUT" ]; then echo "$OUT"; echo "FAIL: build 2"; exit 1; fi
+S2=$(snapshot) || exit 1
+if ! OUT=$(docker exec "$C" sh -c "cd /db && $PSQL \$(ls seed/*.sql | sort | sed 's/^/-f /')" 2>&1); then
+  echo "$OUT"; echo "FAIL: seed run twice"; exit 1
+fi
+S3=$(snapshot) || exit 1
 R=$(mktemp)
 {
   [ -z "$OUT" ] && echo "PASS: seed runs a second time with no error" || echo "FAIL: seed run twice ($OUT)"
   [ "$S1" = "$S2" ] && echo "PASS: build twice from nothing gives the same schema, seed counts and seed rows" || echo "FAIL: build twice differs"
   [ "$S2" = "$S3" ] && echo "PASS: seed twice on the same schema gives the same rows" || echo "FAIL: seed twice differs"
   echo "INFO: $(echo "$S2" | sed -n 2p)"
-  docker exec "$C" sh -c "cd /db && psql -X -U ats -d ats -f tests/00_setup.sql \$(ls tests/[1-8]*.sql | sort | sed 's/^/-f /') -f tests/99_end.sql" 2>&1 \
-    | grep -E 'PASS|FAIL|ERROR|test error' | sed 's/^psql:[^ ]* //; s/^NOTICE:  //'
+  # Notices can carry a full, shortened or absent psql source prefix.
+  { docker exec "$C" sh -c "cd /db && $PSQL -f tests/00_setup.sql \$(ls tests/[1-8]*.sql | sort | sed 's/^/-f /') -f tests/99_end.sql >/dev/null" 2>&1 ||
+    echo "FAIL: SQL test command exited unsuccessfully"; } |
+    awk '{sub(/^.*NOTICE:[[:space:]]*/, "")} /^(PASS|FAIL):|ERROR:|FATAL:|PANIC:|test error/ {print}'
 } > "$R"
 cat "$R"
-P=$(grep -c '^PASS' "$R"); F=$(grep -cE '^(FAIL|ERROR)|ERROR:' "$R")
+P=$(grep -c '^PASS' "$R"); F=$(grep -cE '^FAIL|ERROR:|FATAL:|PANIC:|test error' "$R")
 echo "== $P pass, $F fail"
 rm -f "$R"
 [ "$F" -eq 0 ]

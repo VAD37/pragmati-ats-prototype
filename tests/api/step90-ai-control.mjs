@@ -10,6 +10,11 @@ async function uploadOne(c, jobId, client, file) {
   let run = await c.ok('POST', '/api/runs', { job_id: jobId, source_id: md5id(`source:${client}:board_a`), consent_at: '2026-11-20T09:00:00+07:00', kind: 'upload' });
   await c.ok('PUT', `/api/runs/${run.id}/files`, undefined, file);
   run = await c.ok('POST', `/api/runs/${run.id}/close`);
+  return finished(c, run);
+}
+
+/** @param {Client} c @param {any} run */
+async function finished(c, run) {
   const t = Date.now();
   while (run.status === 'running' && Date.now() - t < 120_000) { await sleep(1000); run = await c.ok('GET', `/api/runs/${run.id}`); }
   return run;
@@ -82,7 +87,8 @@ test('step 90 ai control', async (check) => {
     check(Object.keys(e.details).every((k) => ['area', 'change', 'key', 'count'].includes(k)) && !/@|Jason|Huy|\d{6,}/.test(JSON.stringify(e.details)), `no personal data in the event (${JSON.stringify(e.details)})`);
     check((await cbAdmin.ok('GET', '/api/events?name=settings.changed&limit=1')).total === cbEv0, "the other client's log did not move");
 
-    const a = await screen(si, await freshSi(), 'silico', 'Trần Văn Bình');
+    const fallbackJob = await freshSi();
+    const a = await screen(si, fallbackJob, 'silico', 'Trần Văn Bình');
     check(a.run.status === 'done' && a.item.outcome === 'ok', `Silico screens with the AI off (${a.run.status}, ${a.item.outcome} ${a.item.fail_code ?? ''})`);
     check(a.apps.length === 1 && a.apps[0].screened_by === 'rules_only', `its band says rules only (${a.apps.map((/** @type {any} */ x) => `${x.band}/${x.screened_by}`)})`);
     const calls = await si.ok('GET', `/api/ai/calls?run_id=${a.run.id}`);
@@ -93,6 +99,18 @@ test('step 90 ai control', async (check) => {
     // 3. back on
     const on = await siAdmin.ok('PUT', '/api/admin/ai-control', { enabled: true });
     check(on.enabled === true && on.screening === 'ai', 'Silico AI is on again');
+    const retry = await finished(si, await si.ok('POST', `/api/jobs/${fallbackJob.id}/rescreen`));
+    const retried = await si.ok('GET', `/api/jobs/${fallbackJob.id}/applications`);
+    const receipts = await si.ok('GET', `/api/ai/calls?run_id=${retry.id}`);
+    check(retry.status === 'done' && retried.items[0]?.id === a.apps[0].id && retried.items[0]?.screened_by === 'ai'
+      && receipts.items.some((/** @type {any} */ r) => r.kind === 'read' && ['ok', 'reused'].includes(r.outcome)),
+    'the same keyword-screened application becomes AI-screened after a recorded read on recovery');
+    const repeatedEvent = await si.ok('GET', `/api/events?run_id=${retry.id}&name=run.repeated`);
+    check(repeatedEvent.total === 1 && repeatedEvent.items[0].details.new_calls === retry.ai_calls,
+      'the repeat audit counts actual AI calls after recovery');
+    const stored = await finished(si, await si.ok('POST', `/api/jobs/${fallbackJob.id}/rescreen`));
+    check(stored.status === 'done' && stored.ai_calls === 0 && stored.cost_usd === 0,
+      'the next repeat uses the recovered evidence with no new AI call');
     const again = await screen(si, await freshSi(), 'silico', 'Phạm Quang Hải');
     check(again.apps.length === 1 && again.apps[0].screened_by === 'ai', `and its next CV is read by the AI (${again.apps.map((/** @type {any} */ x) => x.screened_by)})`);
 

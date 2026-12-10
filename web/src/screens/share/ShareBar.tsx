@@ -52,8 +52,9 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
   const changed2 = !!addedAt && addedAt > lastSent;
   const sentSame = n > 0 && live.length > 0 && !changed2;
   const sentOld = n > 0 && live.length > 0 && changed2;
+  const answered = live.reduce((count, link) => count + link.decided, 0);
   const status = sentSame
-    ? t('sh.sentLine', { who: live.map((l) => l.reviewer.label.split(' ')[0]).join(', '), a: live.reduce((x, l) => x + l.decided, 0), b: live.reduce((x, l) => x + l.total, 0) })
+    ? t('sh.sentLine', { who: live.map((l) => l.reviewer.label.split(' ')[0]).join(', '), a: answered, b: live.reduce((x, l) => x + l.total, 0) })
     : '';
 
   const hide = async (): Promise<boolean> => {
@@ -81,7 +82,14 @@ export default function ShareBar({ job, openSend = 0, quiet = false }: { job: Jo
           <Icon name="send" />
           {n === 0 ? t('sh.sendNone') : sentSame ? t('sh.sendAgain') : sentOld ? tn('sh.sendUpdated', n) : tn('sh.sendN', n)}
         </button>
-        {sentSame && <span className="sb-status" role="status">{status}</span>}
+        {sentSame && (
+          <span className="sb-status" role="status">
+            {status}{' '}
+            <Link to={live.length === 1 ? `/links/${live[0].id}` : `/links?job=${job.id}`}>
+              {t(answered ? 'sh.reviewAnswers' : 'sh.trackAnswers')}
+            </Link>
+          </span>
+        )}
         {n === 0 && <p className="hint grow" id="sb-why">{t('sh.empty')}</p>}
         <button className="btn ghost sb-more" aria-expanded={more} aria-controls="sb-more" onClick={() => setMore((x) => !x)} onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
           <Icon name="more" />

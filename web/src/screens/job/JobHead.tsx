@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { calls, FieldError } from '../../api/calls';
 import type { Job } from '../../api/types';
-import { t } from '../../i18n';
+import { t, tn } from '../../i18n';
 import { jobRefText } from '../../ui/brand';
 import { toast } from '../../ui/kit';
 import { NotesDialog } from '../../ui/Notes';
@@ -10,6 +10,38 @@ import { TagsDialog } from '../../ui/Tags';
 import { TITLE_MAX } from '../NewJob';
 import { Icon } from '../../ui/Icon';
 import { useMe } from '../../session';
+import { reportStatus } from '../../api/signout';
+
+export function ExportList({ jobId, count, still }: { jobId: string; count: number; still: number }) {
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    const path = `/api/jobs/${encodeURIComponent(jobId)}/export.csv`;
+    try {
+      const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'text/csv' } });
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/csv')) {
+        reportStatus(response.status, path);
+        throw new Error();
+      }
+      const encoded = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get('content-disposition') || '')?.[1];
+      const link = document.createElement('a');
+      link.download = encoded ? decodeURIComponent(encoded) : 'candidates.csv';
+      const url = URL.createObjectURL(await response.blob());
+      link.href = url;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const saved = Number(response.headers.get('X-Row-Count') ?? count);
+      toast([tn('scr.exportSaved', saved), still > 0 && t('read.still', { n: still })].filter(Boolean).join(' · '));
+    } catch {
+      toast(t('scr.exportFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <button className="btn ghost" disabled={busy} onClick={save}><Icon name="download" />{t('scr.export', { n: count })}</button>;
+}
 
 // DONE 79: the job page shows the title and the full description; both can be edited (PATCH /api/jobs/{id}).
 // The server decides what may change; its refusal shows beside the field (for example a confirmed job).
@@ -87,6 +119,12 @@ export function JobHead({ job, onChange, children, sub, hideTags }: { job: Job; 
           {job.place ? `, ${job.place}` : ''}
           {sub}
         </p>
+        <details className="job-status">
+          <summary>{t('posting.status')} · {t(job.status === 'confirmed' ? 'posting.open' : job.status === 'closed' ? 'jobs.state.closed' : 'posting.draft')}</summary>
+          <p>{t(job.status === 'confirmed' ? 'posting.openHelp' : job.status === 'closed' ? 'posting.closedHelp' : 'posting.draftHelp')}</p>
+          <p>{t('posting.boards')}</p>
+          <Link to="/modules">{t('mod.view')}</Link>
+        </details>
         {!hideTags && <JobTags job={job} onChange={onChange} />}
       </div>
       {children}

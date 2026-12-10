@@ -16,7 +16,7 @@ export function jobState(j: Job): { label: string; tone: 'todo' | 'wait' | 'open
   if (j.status === 'confirmed') return { label: t('jobs.state.open'), tone: 'open' };
   if (j.criteria_state === 'drafting') return { label: t('jobs.state.drafting'), tone: 'wait' };
   if (j.criteria_state === 'failed') return { label: t('jobs.state.failed'), tone: 'bad' };
-  if (j.criteria_state === 'none') return { label: t('jobs.state.waiting'), tone: 'wait' };
+  if (j.criteria_state === 'none') return { label: t('posting.draft'), tone: 'todo' };
   return { label: t('jobs.state.check'), tone: 'todo' };
 }
 
@@ -113,6 +113,11 @@ export function Jobs() {
                         <td className="hint nowrap">{j.confirmed ? ago(j.confirmed.at) : ''}</td>
                         <td className="r actions" onClick={(e) => e.stopPropagation()}>
                           {/* DONE 89: the two common actions are on the row, one click each */}
+                          {j.status === 'draft' && (
+                            <Link className="btn small" to={`/jobs/${j.id}`}>
+                              {t(j.criteria_state === 'drafting' ? 'posting.viewDraft' : j.criteria_state === 'drafted' ? 'crit.confirm' : 'posting.reviewCriteria')}
+                            </Link>
+                          )}
                           {j.status === 'confirmed' && (
                             <Link className="btn small" to={`/jobs/${j.id}/upload`} aria-label={`${t('jobs.upload')}: ${j.title}`}>
                               {t('jobs.upload')}

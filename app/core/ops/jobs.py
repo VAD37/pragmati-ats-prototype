@@ -212,27 +212,20 @@ def make_job(cur, facts: dict, body: dict) -> str:
     _confirmed(cur, answered, "job.make", job_id)
     modules.emit(cur, facts, "job.made", {"job_id": job_id, "details": {"made_from": made_from}})
     if made_from == "text":
-        queue.add(cur, "ai_draft", f"ai_draft:{job_id}", {"job_id": job_id})
+        queue.add_draft(cur, job_id, f"ai_draft:{job_id}")
     return job_id
 
 
-def attach_file(cur, facts: dict, job_id: str) -> None:
-    """The route has put the bytes in the spool as job-<id>; `jobs` reads them (work kind job_file)."""
+def attach_file(cur, facts: dict, job_id: str, file_id: str) -> None:
+    """Queue extraction of this attachment and replace any earlier pending upload for the job."""
     job = _job(cur, job_id, lock=True)
     if job["status"] != "draft":
         raise Refused(
             409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them."
         )
-    cur.execute("update job_texts set criteria_state = 'drafting' where job_id = %s", (job["id"],))
-    cur.execute("select count(*) as n from events where name = 'job.made' and job_id = %s", (job["id"],))
-    queue.add(
-        cur, "job_file", f"job_file:{job['id']}:{cur.fetchone()['n']}:{_now_key(cur)}", {"job_id": str(job["id"])}
-    )
-
-
-def _now_key(cur) -> str:
-    cur.execute("select (extract(epoch from clock_timestamp()) * 1000)::bigint as t")
-    return str(cur.fetchone()["t"])
+    cur.execute("update job_texts set criteria_state = 'drafting', pending_file_id = %s where job_id = %s",
+                (file_id, job["id"]))
+    queue.add(cur, "job_file", f"job_file:{job['id']}:{file_id}", {"job_id": str(job["id"]), "file_id": file_id})
 
 
 PATCH_FIELDS = ("description", "title", "level", "place", "nice_half")
@@ -322,6 +315,9 @@ def put_criteria(cur, facts: dict, job_id: str, body: dict) -> None:
     if not isinstance(rows, list) or len(rows) > 40:
         raise _bad("Criteria are missing or in the wrong form. Reload the page and try again.")
     new = [_criterion(c, i) for i, c in enumerate(rows, 1)]
+    # Lock the same input row that extraction and AI drafting claim before writing criteria.
+    cur.execute("update job_texts set pending_file_id = null, criteria_state = %s where job_id = %s",
+                ("drafted" if new else "none", job["id"]))
     cur.execute(
         "select id::text, must, kind, tag, any_of, level, text, drafted_by, edited, ai_draft from criteria"
         " where job_id = %s",
@@ -351,8 +347,6 @@ def put_criteria(cur, facts: dict, job_id: str, body: dict) -> None:
                 json.dumps(o["ai_draft"]) if o and o["ai_draft"] else None,
             ),
         )
-    if job["criteria_state"] in ("none", "failed", "drafting") and new:
-        cur.execute("update job_texts set criteria_state = 'drafted' where job_id = %s", (job["id"],))
 
 
 def confirm_job(cur, facts: dict, job_id: str, confirmed: bool = False) -> None:
@@ -361,6 +355,10 @@ def confirm_job(cur, facts: dict, job_id: str, confirmed: bool = False) -> None:
         raise Refused(
             409, "job_locked", "This job is confirmed, so its criteria are fixed. Make a new job to change them."
         )
+    cur.execute("select pending_file_id, criteria_state from job_texts where job_id = %s for update", (job["id"],))
+    draft = cur.fetchone()
+    if draft and (draft["pending_file_id"] or draft["criteria_state"] == "drafting"):
+        raise Refused(409, "criteria_pending", "The criteria are being drafted. Wait for the draft or save your own criteria.")
     cur.execute(
         "select count(*) as n, count(*) filter (where must) as musts, count(*) filter (where edited) as edited"
         " from criteria where job_id = %s",
@@ -391,7 +389,7 @@ def confirm_job(cur, facts: dict, job_id: str, confirmed: bool = False) -> None:
 
 
 def rescreen(cur, facts: dict, job_id: str) -> str:
-    """The same job again, from stored facts: one run of kind rescreen, 0 new AI calls (step 7)."""
+    """Repeat the job using stored AI evidence; fallback results retry the missing AI step."""
     job = _job(cur, job_id)
     if job["status"] != "confirmed":
         raise Refused(
@@ -409,5 +407,4 @@ def rescreen(cur, facts: dict, job_id: str) -> str:
     queue.add(
         cur, "score", f"rescreen:{run_id}", {"job_id": str(job["id"]), "run_id": run_id, "rescreen": True}, run_id
     )
-    event(cur, "run.repeated", {"reused": n, "new_calls": 0}, job_id=str(job["id"]), run_id=run_id)
     return run_id

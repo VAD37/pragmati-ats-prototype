@@ -1,4 +1,5 @@
 import type { ApplicationRow, Criterion } from '../../api/types';
+import { BandChip } from '../../ui/kit';
 import { t } from '../../i18n';
 
 /** The must-have strip: one cell per must-have, in the job's order, filled by what the CV shows.
@@ -20,5 +21,26 @@ export function MustStrip({ results, crit, big = false }: { results: Application
         <small>/{must.length}</small>
       </span>
     </span>
+  );
+}
+
+/** Keep an initial fit and a recruiter's later call distinct in both views. */
+export function CandidateFit({ row }: { row: ApplicationRow }) {
+  const manual = row.screened_by === 'needs_person';
+  const source = row.screened_by === 'rules_only' ? t('scr.keywords') : row.screened_by === 'ai' ? t('scr.aiAssisted') : null;
+  return (
+    <>
+      {row.person_band && (
+        <span className="who-band"><span className="hint">{t('scr.you')}</span><BandChip band={row.person_band} person /></span>
+      )}
+      {manual ? (
+        <span className="hint">{t(row.person_band ? 'scr.manualReview' : 'scr.checkByHand')}</span>
+      ) : (
+        <span className="who-band">
+          {source && <span className="hint">{source}</span>}
+          <BandChip band={row.band} />
+        </span>
+      )}
+    </>
   );
 }

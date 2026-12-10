@@ -28,3 +28,5 @@
 
 ## Words
 - Use: "must-have", "nice-to-have", "years". Banned: "rubric", "weights", "criteria state", "draft v3".
+
+A draft with no automated draft in progress lets the recruiter review the description and write criteria in place. Only an active drafting job shows the loading state in `web/src/screens/JobPage.tsx`.

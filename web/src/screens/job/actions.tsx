@@ -11,7 +11,7 @@ const ORDER: Band[] = ['strong', 'good', 'partial', 'low'];
 // The shortest reason kept with a decision (api.md, reason_too_short).
 const REASON_MIN = 20;
 
-type Act = { kind: 'up' | 'down' | 'reject' | 'hold' | 'pass'; row: ApplicationRow };
+type Act = { kind: 'up' | 'down' | 'reject' | 'hold'; row: ApplicationRow } | { kind: 'set'; row: ApplicationRow; band: Band };
 
 /** One actions menu per CV. The same list opens from the button and from a right click. */
 export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: ApplicationRow) => void, unitId?: string, onShortlist?: (r: ApplicationRow) => void) {
@@ -30,8 +30,14 @@ export function useCvActions(onSaved: (r: ApplicationRow) => void, onOpen: (r: A
       { label: t('act.open'), onPick: () => onOpen(row) },
       { label: t('act.nextStage', { stage: me.client.next_stage_label }), disabled: true, note: later },
       'sep',
+      ...(cur ? [
       { label: i > 0 ? t('act.upTo', { band: BAND_LABEL[ORDER[i - 1]] }) : t('act.up'), disabled: !can('move_up') || i <= 0, note: i === 0 ? t('act.top') : undefined, onPick: () => setAct({ kind: 'up', row }) },
       { label: i >= 0 && i < 3 ? t('act.downTo', { band: BAND_LABEL[ORDER[i + 1]] }) : t('act.down'), disabled: !can('move_up') || i < 0 || i >= 3, onPick: () => setAct({ kind: 'down', row }) },
+      ] : ORDER.map((band) => ({
+        label: t('scr.setFit', { band: BAND_LABEL[band] }),
+        disabled: !can('move_up'),
+        onPick: () => setAct({ kind: 'set', row, band }),
+      }))),
       { label: t('act.hold'), disabled: !can('reject') || row.decision === 'hold', onPick: () => setAct({ kind: 'hold', row }) },
       { label: t('act.reject'), danger: true, disabled: !can('reject') || row.decision === 'reject', note: row.decision === 'reject' ? t('decision.reject') : undefined, onPick: () => setAct({ kind: 'reject', row }) },
       'sep',
@@ -85,12 +91,12 @@ function DecisionDialog({ act, onClose, onSaved }: { act: Act; onClose: () => vo
   const { row } = act;
   const cur = row.person_band || row.band;
   const at = cur ? ORDER.indexOf(cur) : -1;
-  const target = act.kind === 'up' ? ORDER[at - 1] : act.kind === 'down' ? ORDER[at + 1] : null;
+  const target = act.kind === 'set' ? act.band : act.kind === 'up' ? ORDER[at - 1] : act.kind === 'down' ? ORDER[at + 1] : null;
   const name = row.card.name;
   const left = REASON_MIN - reason.trim().length;
   const title =
-    act.kind === 'reject' ? t('dec.rejectTitle', { name }) : act.kind === 'hold' ? t('dec.holdTitle', { name }) : t(act.kind === 'up' ? 'dec.upTitle' : 'dec.downTitle', { name, band: target ? BAND_LABEL[target] : '' });
-  const button = act.kind === 'reject' ? t('act.reject') : act.kind === 'hold' ? t('act.hold') : act.kind === 'up' ? t('act.up') : t('act.down');
+    act.kind === 'set' ? t('scr.setFitTitle', { name, band: BAND_LABEL[act.band] }) : act.kind === 'reject' ? t('dec.rejectTitle', { name }) : act.kind === 'hold' ? t('dec.holdTitle', { name }) : t(act.kind === 'up' ? 'dec.upTitle' : 'dec.downTitle', { name, band: target ? BAND_LABEL[target] : '' });
+  const button = act.kind === 'set' ? t('scr.saveFit') : act.kind === 'reject' ? t('act.reject') : act.kind === 'hold' ? t('act.hold') : act.kind === 'up' ? t('act.up') : t('act.down');
 
   const save = async () => {
     if (left > 0) {
@@ -141,7 +147,7 @@ function DecisionDialog({ act, onClose, onSaved }: { act: Act; onClose: () => vo
         {error || (left > 0 ? t('dec.toGo', { min: REASON_MIN, n: left }) : t('dec.ready'))}
       </div>
       <p className="hint" style={{ marginTop: 10 }}>
-        {act.kind === 'reject' || act.kind === 'hold' ? t('dec.noteDecision') : t('dec.noteBand', { band: row.band ? BAND_LABEL[row.band] : t('result.not_checked') })}
+        {act.kind === 'reject' || act.kind === 'hold' ? t('dec.noteDecision') : row.band ? t('dec.noteBand', { band: BAND_LABEL[row.band] }) : t('dec.noteDecision')}
       </p>
     </Dialog>
   );

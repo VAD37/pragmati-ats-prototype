@@ -69,8 +69,9 @@ def export_csv(job_id: str, facts: dict = Depends(current)):
                         where a.job_id = %s and a.screened_by is not null
                         order by {}""").format(sql.SQL(SCREENED_APPLICATIONS_SQL), sql.SQL(BEST_FIRST_SQL))
         cur.execute(query, (job["id"],))
-        data = _csv(cur.fetchall())
+        rows = cur.fetchall()
     filename = _filename(job["title"])
-    return Response(data, media_type="text/csv; charset=utf-8", headers={
+    return Response(_csv(rows), media_type="text/csv; charset=utf-8", headers={
+        "X-Row-Count": str(len(rows)),
         "Content-Disposition": f"attachment; filename*=UTF-8''{filename}", "X-Content-Type-Options": "nosniff",
     })

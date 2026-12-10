@@ -7,6 +7,9 @@ job_file  {"job_id"}                                  -> read the spooled file, 
 """
 from __future__ import annotations
 
+from pathlib import Path
+from uuid import UUID
+
 from app.core import config
 from app.core.ops import work as ops
 from app.jobs.intake import read_file, sniff
@@ -28,23 +31,32 @@ def handle_score(work: dict) -> None:
         raise WorkFailed(e.code)
 
 
-def handle_job_file(work: dict) -> None:
+def job_spool(work: dict) -> Path:
+    job_id = str(UUID(work["payload"]["job_id"]))
+    file_id = work["payload"].get("file_id")
+    return config.SPOOL / (f"job-{job_id}.{UUID(file_id).hex}" if file_id else f"job-{job_id}")
+
+
+def remove_job_file(work: dict) -> None:
+    job_spool(work).unlink(missing_ok=True)
+
+
+def handle_job_file(work: dict) -> Path:
     client, job_id = str(work["client_id"]), work["payload"]["job_id"]
-    spool = config.SPOOL / f"job-{job_id}"
+    file_id = work["payload"].get("file_id")
+    spool = job_spool(work)
     try:
         data = spool.read_bytes()
-    except OSError:
+    except FileNotFoundError:
         data = b""
-    try:
-        if ops.job_text_state(client, job_id) not in ("drafting", "none"):
-            return
-        kind = sniff(data) if data else None
-        result = read_file(kind, data) if kind in ("pdf", "docx", "text") else {"error": "wrong_type"}
-        raw = None if "error" in result else "\n".join(
-            line for pg in result.get("pages") or [] for line in pg.get("lines") or [])
-        ops.store_job_text(client, job_id, raw)
-    finally:
-        spool.unlink(missing_ok=True)
+    kind = sniff(data) if data else None
+    result: dict = read_file(kind, data) if kind in ("pdf", "docx", "text") else {"error": "wrong_type"}
+    if result.get("error") == "parser_unavailable":
+        raise RuntimeError("parser_unavailable")
+    raw = None if "error" in result else "\n".join(
+        line for pg in result.get("pages") or [] for line in pg.get("lines") or [])
+    ops.store_job_text(client, job_id, raw, file_id)
+    return spool
 
 
-KINDS = {"mask": handle_mask, "score": handle_score, "job_file": handle_job_file}
+KINDS = {"mask": handle_mask, "score": handle_score, "job_file": handle_job_file, "remove_job_file": remove_job_file}

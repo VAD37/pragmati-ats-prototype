@@ -36,14 +36,14 @@ export default function Shortlists() {
                   </h2>
                   <p className="muted">{tn('sl.people', s.people.length)}</p>
                 </div>
-                <span className={`lstate ${s.unanswered > 0 ? 'waiting' : 'answered'}`}>{s.unanswered > 0 ? tn('sl.waiting', s.unanswered) : t('sl.allIn')}</span>
+                <span className={`lstate ${s.unanswered > 0 ? 'waiting' : 'answered'}`}>{s.sent_to.length === 0 ? t('sl.notSent') : s.unanswered > 0 ? tn('sl.waiting', s.unanswered) : t('sl.allIn')}</span>
               </header>
               <h3 className="sl-sub">{t('sl.who')}</h3>
               <ul className="sl-people">
                 {s.people.map((p) => (
                   <li key={p.application_id} className={`sl-p ${p.answer || 'none'}`}>
                     <b>{p.name}</b>
-                    <span className={`ans ${p.answer || 'none'}`}>{p.answer ? answerName(p.answer) : t('sl.answerWaiting')}</span>
+                    <span className={`ans ${p.answer || 'none'}`}>{p.answer ? answerName(p.answer) : t(Object.keys(p.by_link).length ? 'sl.answerWaiting' : 'sl.notSent')}</span>
                   </li>
                 ))}
               </ul>

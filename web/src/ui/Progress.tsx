@@ -7,7 +7,7 @@ import './progress.css';
 /** What the recruiter reads about a batch: ready to review, still reading, could not be read. */
 export function readingCounts(run: Run) {
   const total = Math.max(0, run.total);
-  const ready = Math.min(run.stages.done, total);
+  const ready = Math.min(run.ready ?? run.stages.done, Math.max(0, total - run.failed - run.skipped));
   const failed = run.failed;
   const held = run.skipped;
   const still = run.status === 'running' ? Math.max(0, total - ready - failed - held) : 0;
@@ -29,7 +29,7 @@ export function ReadingStart({ n, leave }: { n?: number; leave?: boolean }) {
 
 /** "12 of 40 ready to review · 28 still reading · 2 could not be read", with one bar. `problems` makes "see which" a link or a button. */
 export function ReadingLine({ run, problems, expect, leave }: { run: Run; problems?: { to?: string; onClick?: () => void }; expect?: number; leave?: boolean }) {
-  const { total, ready, failed, still } = readingCounts(run);
+  const { total, ready, failed, held, still } = readingCounts(run);
   // The server counts files only once reading has begun: until then total is 0. Never show "0 of 0".
   if (run.status === 'running' && total === 0) {
     return <ReadingStart n={expect} leave={leave} />;
@@ -44,6 +44,7 @@ export function ReadingLine({ run, problems, expect, leave }: { run: Run; proble
         </b>{' '}
         {t('read.ofReady', { n: total })}
         {still > 0 && <span className="muted"> · {t('read.still', { n: still })}</span>}
+        {held > 0 && <span className="muted"> · {t('read.held', { n: held })}</span>}
         {failed > 0 && (
           <span className="miss">
             {' · '}

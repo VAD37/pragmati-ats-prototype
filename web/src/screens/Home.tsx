@@ -19,7 +19,8 @@ export function Home() {
   const runs = useLoad(() => api.runs({ limit: 20 }), []);
   const needsNow = useNeeds(null);
 
-  if (home.error) return <div className="page"><Failed error={home.error} retry={home.reload} /></div>;
+  const failed = [home, jobs, runs].find((load) => load.error);
+  if (failed?.error) return <div className="page"><Failed error={failed.error} retry={failed.reload} /></div>;
   if (!home.data || !jobs.data || !runs.data || !needsNow.ready) return <div className="page"><Loading rows={6} /></div>;
   const h = home.data;
   const todo = needs(jobs.data.items, runs.data.items);
@@ -55,7 +56,7 @@ export function Home() {
                     {r.source ? t('home.startedAgo', { source: r.source.name, ago: ago(r.started_at) }) : t('home.startedAgoNoSource', { ago: ago(r.started_at) })}
                   </span>
                 </div>
-                {recruiter ? <ReadingLine run={r} problems={r.job ? { to: `/jobs/${r.job.id}` } : undefined} /> : <Track run={r} small />}
+                {recruiter ? <ReadingLine run={r} problems={{ to: `/runs/${r.id}?view=unread` }} /> : <Track run={r} small />}
               </li>
             ))}
           </ul>
@@ -123,8 +124,9 @@ function needs(jobs: Job[], runs: Run[]): Todo[] {
   }
   for (const r of runs) {
     if (!['upload', 'rescreen', 'reapply'].includes(r.kind)) continue;
-    if (r.kind === 'upload' && r.failed > 0) out.push({ what: tn('home.todo.notRead', r.failed, { job: r.job?.title || '' }), sub: t('home.todo.askAgain', { source: r.source?.name || t('home.todo.upload'), ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
-    if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
+    const needsReview = r.needs_file_review ?? r.failed;
+    if (r.kind === 'upload' && needsReview > 0) out.push({ what: tn('home.todo.notRead', needsReview, { job: r.job?.title || '' }), sub: t('home.todo.askAgain', { source: r.source?.name || t('home.todo.upload'), ago: ago(r.started_at) }), act: t('read.seeWhich'), to: `/runs/${r.id}?view=unread` });
+    else if (r.status === 'failed') out.push({ what: t('home.todo.stopped', { job: r.job?.title || t('home.run') }), sub: t('home.todo.finished', { done: r.stages.done, total: r.total, ago: ago(r.started_at) }), act: t('home.todo.openJob'), to: r.job ? `/jobs/${r.job.id}` : `/runs/${r.id}` });
   }
   for (const j of jobs) {
     if (j.status === 'confirmed' && j.counts.by_band.strong > 0) out.push({ what: j.title, sub: tn('home.todo.strong', j.counts.by_band.strong, { cvs: tn('home.cvsN', j.counts.cvs) }), act: t('home.todo.review'), to: `/jobs/${j.id}`, ico: 'star' });

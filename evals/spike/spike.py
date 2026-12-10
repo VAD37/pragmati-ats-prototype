@@ -18,6 +18,9 @@ from pathlib import Path
 import anthropic
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from app.ai import calls  # noqa: E402
+
 SPIKE = ROOT / "evals" / "spike"
 PROMPTS = ROOT / "evals" / "prompts"
 OUT = SPIKE / "out"
@@ -124,6 +127,12 @@ client = None
 records = []
 
 
+def within_limit(req):
+    if not calls.fits_request(req):
+        raise ValueError("AI input exceeds the request limit")
+    return req
+
+
 def call(name, purpose, prompt_version, system_text, user_text, schema, *, cache=True,
          thinking=None, max_tokens=4000):
     spent = ledger_total()
@@ -139,7 +148,7 @@ def call(name, purpose, prompt_version, system_text, user_text, schema, *, cache
     if thinking:
         kw["thinking"] = thinking
     t0 = time.time()
-    r = client.messages.create(**kw)
+    r = client.messages.create(**within_limit(kw))
     ms = int((time.time() - t0) * 1000)
     u = r.usage
     c = cost_of(u)
@@ -221,11 +230,12 @@ def main():
     # 1. Token counts, free.
     counts = {}
     for name, sysx in [("read_system", read_sys), ("draft_system", draft_sys), ("judge_system", judge_sys)]:
-        counts[name] = client.messages.count_tokens(
-            model=MODEL, system=sysx, messages=[{"role": "user", "content": "x"}]).input_tokens
+        req = dict(model=MODEL, system=sysx, messages=[{"role": "user", "content": "x"}])
+        counts[name] = client.messages.count_tokens(**within_limit(req)).input_tokens
     for name, lines in cvs.items():
         pages = len({i.split(".")[0] for i, _ in lines})
-        n = client.messages.count_tokens(model=MODEL, messages=[{"role": "user", "content": cv_block(lines)}]).input_tokens
+        req = dict(model=MODEL, messages=[{"role": "user", "content": cv_block(lines)}])
+        n = client.messages.count_tokens(**within_limit(req)).input_tokens
         counts[name] = {"tokens": n, "pages": pages, "lines": len(lines), "chars": sum(len(t) for _, t in lines)}
     print(json.dumps(counts, ensure_ascii=False))
 

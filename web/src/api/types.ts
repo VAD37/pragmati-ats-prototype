@@ -154,6 +154,8 @@ export interface Run {
   total: number;
   stages: { received: number; read: number; identity_hidden: number; screened: number; done: number };
   skipped: number;
+  ready?: number;
+  needs_file_review?: number;
   failed: number;
   ai_calls: number;
   cost_usd: number;
@@ -163,6 +165,9 @@ export interface Run {
 }
 export interface RunItem {
   no: number;
+  ignored?: boolean;
+  reported?: boolean;
+  original_stored?: boolean | null;
   stage: Stage;
   outcome: 'ok' | 'skipped_duplicate' | 'already_held' | 'failed' | 'refused' | null;
   fail_code?: string;
@@ -189,7 +194,9 @@ export interface Quote {
   page: number;
   text: string;
 }
+export type ScreeningMethod = 'ai' | 'rules_only' | 'needs_person';
 export interface ApplicationRow {
+  screened_by: ScreeningMethod | null;
   id: string;
   card: Card;
   band: Band | null;
@@ -206,11 +213,13 @@ export interface ApplicationRow {
   actions: string[];
 }
 export interface ApplicationList extends List<ApplicationRow> {
+  by_screened: Record<ScreeningMethod, number>;
   bands: Omit<BandCounts, 'none'>;
   ai: { calls_added: number; cost_added_usd: number };
   order: string;
 }
 export interface AppQuery {
+  screened_by?: ScreeningMethod;
   band?: string;
   decision?: string;
   source_id?: string;

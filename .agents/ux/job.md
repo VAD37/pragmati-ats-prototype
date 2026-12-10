@@ -26,6 +26,7 @@ Files: `web/src/screens/job/Screened.tsx`, `job/JobHead.tsx`, `job/CvRow.tsx` (a
 - Every screened row of the job in ranked order, whatever the filter (Excel filters it). Columns: Rank, Name, Title, Years, Fit, Why, Must-haves met ("5 of 6"), Checked by (AI / Keywords / By hand), Your call, On shortlist, Email, Phone. Email and phone only on shortlisted rows (as in the panel; Decree 13). UTF-8 with BOM (Vietnamese names in Excel); a cell starting `=`, `+`, `-`, `@` gets a leading `'`. File "<job title> <yyyy-mm-dd>.csv". Hidden when the list is empty.
 
 ## Tier 2 (behind one "More" menu, a "Filter" button or a collapse)
+- On `web/src/screens/Jobs.tsx`, each draft row links to its criteria task. In `JobHead.tsx` the job status opens a short explanation of its ATS lifecycle, where to check external publication, and a link to integrations.
 - Decision, source, tag filters and name search → one "Filter" button opening the row of filters.
 - "Missing must-haves first" order. "Screen again". Tags, Notes, Edit title.
 - Job description and "What this job asks" → one "Job criteria" button (side panel today takes a third of the width).
@@ -41,5 +42,4 @@ Files: `web/src/screens/job/Screened.tsx`, `job/JobHead.tsx`, `job/CvRow.tsx` (a
 ## States
 - Loading: 8 grey rows. Empty (no CVs): steps strip + "Next: upload CVs" + one primary "Upload CVs" (exists, keep). No match for filters: "No CVs match. Clear the filters." Error: "The list did not load. Try again."
 
-## Words
-- Use: "fit", "meets", "short", "must-have", "shortlist", "send shortlist", "keyword check", "check by hand", "export list". Banned: "screened", "screen again" (as a top-level button), "AI cost", "decision" (say "your call"), "band", "partly" (say "short").
+**Words.** Use: "fit", "meets", "short", "must-have", "shortlist", "send shortlist", "keyword check", "check by hand", "export list". Banned: "screened", "screen again" (as a top-level button), "AI cost", "decision" (say "your call"), "band", "partly" (say "short").

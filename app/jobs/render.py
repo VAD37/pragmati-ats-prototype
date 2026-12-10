@@ -20,17 +20,22 @@ may be shown; this file decides nothing. The memory cap is set in `main`, before
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from typing import Any
 
+from app.jobs import extract
+
 DPI = 110
 WIDTH_MAX = 1240
 HEIGHT_MAX = 4000
+OUTPUT_PIXELS_MAX = 2_000_000
+PNG_BYTES_MAX = 4 * 1024 * 1024
+REDACTIONS_MAX = 512
 FILL = (0.9, 0.9, 0.9)
 INK = (0.25, 0.25, 0.25)
 LINE_MAX = 1000  # extract.clean cuts a stored line here
-MEMORY_MAX = 256 * 1024 * 1024
 
 
 def clean(s: str) -> str:
@@ -41,7 +46,9 @@ def clean(s: str) -> str:
 def pdf_lines(page) -> list[tuple[str, object]]:
     """The page's lines as extract.py reads them (one per text line of a block, empty ones left out), with their box."""
     out = []
-    for b in page.get_text("dict")["blocks"]:
+    import pymupdf
+
+    for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)["blocks"]:
         if b.get("type") != 0:
             continue
         for ln in b["lines"]:
@@ -107,6 +114,11 @@ def hide(pymupdf, page, spec: dict) -> int:
     """Removes the images and drawings, then the spans and held lines. -> how many spans or held lines were not found
     (a span with no text counts as not found)."""
     lines = spec.get("lines") or []
+    if (
+        len(lines) > extract.DOCUMENT_LINES_MAX
+        or len(spec.get("spans") or []) + len(spec.get("held") or []) > REDACTIONS_MAX
+    ):
+        raise extract.FileRefused("pdf_work_limit")
     boxes = _boxes(pdf_lines(page), lines)
     missing = 0
     marks = []
@@ -128,6 +140,8 @@ def hide(pymupdf, page, spec: dict) -> int:
         if not hits:
             missing += 1
             continue
+        if len(marks) + len(hits) > REDACTIONS_MAX:
+            raise extract.FileRefused("pdf_work_limit")
         marks += [(r, s.get("mark") or "[HIDDEN]") for r in hits]
     for rect, mark in marks:
         if mark:
@@ -142,13 +156,17 @@ def hide(pymupdf, page, spec: dict) -> int:
 def render(data: bytes, spec: dict) -> tuple[dict, bytes]:
     import pymupdf
 
-    with pymupdf.open(stream=data, filetype="pdf") as doc:
-        if doc.needs_pass:
-            return {"error": "unreadable_file"}, b""
+    with extract.open_pdf(data) as doc:
+        extract.check_document(doc)
         n = int(spec.get("page") or 0)
         if not 1 <= n <= doc.page_count:
             return {"error": "no_page", "pages": doc.page_count}, b""
         page: Any = doc[n - 1]
+        if extract.page_pixels(page) > extract.DOCUMENT_PIXELS_MAX:
+            raise extract.FileRefused("pdf_work_limit")
+        original_text = page.get_text("text")
+        if len(original_text) > extract.PAGE_CHARS_MAX:
+            raise extract.FileRefused("text_work_limit")
         out: dict = {"pages": doc.page_count, "missing": 0, "drawings_left": 0}
         if spec.get("redact"):
             if spec.get("images") == "remove":
@@ -156,33 +174,39 @@ def render(data: bytes, spec: dict) -> tuple[dict, bytes]:
                 out["drawings_left"] = len(page.get_drawings())
             out["missing"] = hide(pymupdf, page, spec)
         # the whole lines, not cut at 1,000 characters as the stored text is: what is after the cut is checked too
-        full = [re.sub(r"\s+", " ", x).strip() for x in page.get_text("text").splitlines()]
+        text = page.get_text("text") if spec.get("redact") else original_text
+        full = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
         out["text"] = [t for t in full if t]
         out["long_lines"] = sum(1 for t in full if len(t) > LINE_MAX)
         out["legacy_fonts"] = legacy_fonts(page)
         out["images_left"] = len(page.get_image_info())
         r = page.rect
-        zoom = min(DPI / 72, WIDTH_MAX / max(r.width, 1), HEIGHT_MAX / max(r.height, 1))
+        # MuPDF rounds the destination width and height up. Reserve both edges before scaling.
+        area = OUTPUT_PIXELS_MAX - WIDTH_MAX - HEIGHT_MAX - 1
+        zoom = min(DPI / 72, WIDTH_MAX / r.width, HEIGHT_MAX / r.height, math.sqrt(area / (r.width * r.height)))
         pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False, annots=not spec.get("redact"))
         out["width"], out["height"] = pix.width, pix.height
-        return out, pix.tobytes("png")
-
-
-def _limit() -> None:
-    """The memory cap, set here before PyMuPDF is loaded (not by the parent: a fork in a threaded process may hang)."""
-    if sys.platform != "win32":  # a unit test run on Windows has no cap to set
-        import resource
-
-        resource.setrlimit(resource.RLIMIT_AS, (MEMORY_MAX, MEMORY_MAX))
+        png = pix.tobytes("png")
+        if len(png) > PNG_BYTES_MAX:
+            raise extract.FileRefused("pdf_work_limit")
+        return out, png
 
 
 def main() -> int:
-    _limit()
-    raw = sys.stdin.buffer.read()
-    head, _, data = raw.partition(b"\n")
     try:
+        extract.limit_child()
+        head = sys.stdin.buffer.readline(2 * 1024 * 1024)
+        if not head.endswith(b"\n"):
+            raise extract.FileRefused("pdf_work_limit")
+        data = extract.read_input()
         spec = json.loads(head)
-        out, png = render(data, spec)
+        if spec.get("check_original"):
+            extract.pdf(data)
+            out, png = {"checked": True}, b""
+        else:
+            out, png = render(data, spec)
+    except extract.FileRefused as e:
+        out, png = {"error": str(e)}, b""
     except Exception:  # any failure of the file is one plain code
         out, png = {"error": "unreadable_file"}, b""
     sys.stdout.buffer.write(json.dumps(out, ensure_ascii=True).encode() + b"\n" + png)
