@@ -41,3 +41,15 @@ The earlier work used 22 distinct subagents, 16 Astra Medium and six Astra High.
 | Independent browser regression | journey | Record the outage, manual decision, retry, and malformed/flagged-file paths against the built stack. |
 | Integration and saving | orchestrator | Commit only owned changes on main. Preserve unrelated workspace edits. Check all release claims against the running version. |
 
+## Saved checkpoints and operational state
+
+| Commit on main | Change verified at checkpoint |
+|---|---|
+| `1e8e288` | Locally licensed ATS keyword coverage, four unit checks, and five parity examples against the pinned upstream. |
+| `a311e86` | Discoverable public report link when the viewer exists, readable admin event stream, tenant switch and timed demo controls. |
+| `8b23768` | Standalone Docker Aspire, OpenTelemetry collector, redacted HTTP request spans and metrics for four ATS services. |
+| `917b6c4` | Recruiter sees AI status separately from ATS evidence and can open the CV, make a human decision and request another screening run. |
+| `4d735ed` | Actual model transport and malformed-reply failures enter local fallback. The AI fit and rank stay empty. The recruiter's explicit retry controls when to use AI again. Twenty-four focused backend checks passed. |
+
+The coach-style Aspire dashboard at http://127.0.0.1:18888/traces showed an actual HTTP 200 and 503 for the same session route. It covers HTTP request spans and service metrics. Cross-queue distributed tracing remains open. Public deployment last returned `adf4d59`. The approved public path is `/telemetry/`; verify the active deployment, viewer access, real data and denied control routes before calling it live. The schema initializer rebuilds changed schemas, so preserve the live database before promotion.
+
