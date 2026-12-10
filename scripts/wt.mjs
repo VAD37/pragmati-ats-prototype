@@ -8,7 +8,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const USAGE = `node scripts/wt.mjs <command>
-  new <name>          worktree ../pragmati-wt-<name> on branch <name> from origin/main, installs deps
+  new <name>          worktree <main clone>/.worktrees/<name> on branch <name> from origin/main, installs deps
   sync <name>         merge origin/main into the branch (refuses a dirty tree)
   stack <name> <port> [--real]  compose project pragmati-<name>, proxy on 127.0.0.1:<port>, mock AI (--real: real AI, see below)
   pr <name> [--title t] [--body-file f]   push and open the pull request against main
@@ -34,9 +34,9 @@ const here = dirname(fileURLToPath(import.meta.url)); // this repo, wherever the
 const common = resolve(here, out('git', ['rev-parse', '--git-common-dir'], here));
 const main = dirname(common);
 /** @param {string} name */
-const wtPath = (name) => join(dirname(main), `pragmati-wt-${name}`);
+const wtPath = (name) => join(main, '.worktrees', name);
 /** @param {string} name */
-const ctxPath = (name) => join(dirname(main), `pragmati-ctx-${name}`); // outside the worktree: tsc and health would read a copy inside it
+const ctxPath = (name) => join(main, '.worktrees', `.ctx-${name}`); // beside the worktree, not inside it: tsc and health would read a copy inside it
 /** @param {string} name */
 const project = (name) => `pragmati-${name}`;
 
@@ -53,17 +53,24 @@ function ownStackOnly(name, p) {
   if (up.some((/** @type {any} */ s) => s.Name === project(name)) && !existsSync(join(p, '.agents', 'local', `stack-${name}.yml`)))
     die(`refused: compose project ${project(name)} exists and was not started by wt.mjs`);
 }
+/** Worktree path of a branch, from git itself (finds old-layout ../pragmati-wt-<name> trees too); the new layout if none. */
+/** @param {string} name */
+function treeOf(name) {
+  for (const b of out('git', ['worktree', 'list', '--porcelain'], main).split('\n\n'))
+    if (/^branch refs\/heads\/(.*)$/m.exec(b)?.[1] === name) return /^worktree (.*)$/m.exec(b)?.[1] ?? wtPath(name);
+  return wtPath(name);
+}
 /** @param {string} name */
 function needTree(name) {
-  const p = wtPath(name);
-  if (!existsSync(p)) die(`no worktree at ${p}`);
+  const p = treeOf(name);
+  if (!existsSync(p)) die(`no worktree for branch ${name} (expected ${wtPath(name)})`);
   return p;
 }
 
 /** @param {string} name */
 function cmdNew(name) {
   const p = wtPath(name);
-  if (existsSync(p)) die(`${p} already exists`);
+  if (existsSync(p) || treeOf(name) !== p) die(`${treeOf(name)} already exists`);
   run('git', ['fetch', 'origin'], main);
   run('git', ['worktree', 'add', p, '-b', name, '--track', 'origin/main'], main);
   run('npm', ['ci'], p);
@@ -226,6 +233,7 @@ async function cmdDone(name) {
   run('docker', ['compose', '-p', project(name), 'down', '-v'], main);
   for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
   rmSync(ctxPath(name), { recursive: true, force: true });
+  rmSync(join(dirname(main), `pragmati-ctx-${name}`), { recursive: true, force: true }); // old layout
   run('git', ['worktree', 'remove', p], main);
   run('git', ['branch', '-D', branch], main); // merged into origin/main was proved above
   console.log(`removed ${p} and branch ${branch}`);

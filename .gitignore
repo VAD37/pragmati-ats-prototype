@@ -1,5 +1,6 @@
 # junctions into the course repo (D:\studies\641labs); local only
 /sources/
+/.worktrees/
 
 .env
 .env.*
