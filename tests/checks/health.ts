@@ -347,7 +347,7 @@ add(8, 'pins and locks', /Dockerfile|compose[^/]*\.yml$|package(-lock)?\.json$|p
 });
 
 // ---- 9. doc truth: backticked repo paths exist; "enforced"-style claims sit beside a script that exists
-const DOCS = files(/^\.agents\/docs\/architecture\/[^/]+\.md$|^\.agents\/(RULES|GATES|NOW|BACKLOG)\.md$|(^|\/)CLAUDE\.md$/);
+const DOCS = files(/^\.agents\/docs\/architecture\/[^/]+\.md$|^\.agents\/(RULES|GATES|NOW|BACKLOG)\.md$|(^|\/)(AGENTS|CLAUDE)\.md$/);
 const EXT = /\.(md|mjs|ts|tsx|js|py|sql|json|jsonl|yml|yaml|sh|ps1|txt|toml|lock|html|css|png|pdf|docx)$/;
 function pathLike(s: string): boolean {
   if (/[\s<>*{}$|"'`,;=]|^[-~@/.]?$|^(https?:|\/|~|-|@|\.[a-z]+$)|\.\.\.|^\.env/.test(s)) return false;

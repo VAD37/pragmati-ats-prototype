@@ -1,0 +1,3 @@
+name = "designer"
+description = "Owns the visual system and text budgets: .agents/ux/design.md and web/src/styles.css. Loads the frontend-design skill."
+developer_instructions = "Read the designer instructions in .claude/agents/designer.md and follow the role body. Model and tool settings come from Codex CLI."

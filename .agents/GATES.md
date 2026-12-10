@@ -1,11 +1,11 @@
 # Gates
 
-Pass = the stated number or output. Run = who runs it (model). Base = `http://localhost:8080` for a local stack, or the live URL. A failed row blocks merge. Add a row for every new lesson. `<base>` in git diffs = `origin/main`.
+Each applicable check names the expected result and the role that verifies it. Base = `http://localhost:8080` for a local stack, or the live URL. A failed row blocks merge. `<base>` in git diffs = `origin/main`.
 Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 to SC3. Every merge: W1, W2, W6, W7. After a code push: L1, L2.
 
 ## UX (every screen on a user path; contracts in `.agents/ux`)
 - U1 Tier-1 info: at most 3 items above the fold at 1366x768, all present. Method: `cd tests/ux && node screen-check.mjs --base <base> --reset` (runs `scripts/demo-reset.mjs` first, prints one line per screen and gate, writes screenshots and a JSON file); every U1 line reads PASS and the command exits 0 (exit 1, a FAIL, or 2, a screen not reached, fails the row). Facts per screen are in `tests/ux/screens.json`, taken from the contracts. Run: checker.
-- U2 Cold read: a persona-tester shown ONE screenshot plus the persona's goal states correctly what is happening and what to do next (stand-in for "knows tier-1 in 20 s"). Method: fresh Haiku, screenshot and goal only, 3 screens minimum. Run: persona-tester.
+- U2 Cold read: a persona-tester shown ONE screenshot plus the persona's goal states correctly what is happening and what to do next (stand-in for "knows tier-1 in 20 s"). Method: fresh persona tester, screenshot and goal only, 3 screens minimum. Run: persona-tester.
 - U3 Reach: the next stage is reachable within the contract's click budget (stand-in for "30 s"). Budgets only go down. After a demo-reset, one call and nothing around it (no loop, no `$?` after a substitution): `cd tests/ux && node walk.mjs paths/demo-*.json --base <base>`. Pass = exit 0 (every path finishes, check 2 clicks against budget and check 4 nothing moves under the pointer pass). On a check 4 FAIL it prints the element that moved. A screen off the demo path needs its own `paths/<screen>.json`; a missing path file fails the row. Run: checker.
 - U4 One primary button per screen state: at most one visible, enabled, non-inert primary, and exactly the one the contract names when it names one (the job page has one while someone is shortlisted and the bar does not say "Sent to", otherwise none; with the candidate panel open the panel owns the primary). Method: the U4 lines of `cd tests/ux && node screen-check.mjs --base <base> --reset`; they print the names. Exit 0; exit 1 (a FAIL) or 2 (a screen not reached) fails the row. Run: checker.
 - U5 Feedback: after every action the screen shows a status and the next step within 1 s. Method: walk probe or timed screenshot. Run: checker.
@@ -52,11 +52,10 @@ Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 - L2 One smoke walk on live: sign in, open a job, see the shortlist, open the guest link as a guest. Method: `cd tests/ux && node walk.mjs paths/<screen>.json --base <base>` (demo path; a missing path file fails the row), or a persona-tester walk with screenshots. Run: checker.
 
 ## WORKFLOW
-- W1 Brief complete: all 8 template parts, with a done-when command. Run: orchestrator.
-- W2 Opus review before merge for security-touching changes (S1 to S5) or diffs over 300 lines (`git diff --stat origin/main...HEAD`). Run: reviewer.
-- W3 NOW.md updated at round end: round, live commit, overrides, parked. Run: orchestrator.
+- W1 The worker can identify the outcome, scope and evidence of success from its brief. Run: orchestrator.
+- W2 Get an independent review before merging security-sensitive or complex changes. For changes touching S1 to S5, require the reviewer’s verdict on the PR. Run: reviewer.
+- W3 Update NOW.md at round end with the live commit, key decisions, delegated work and open items. Run: orchestrator.
 - W4 A workflow change has an executor and a separate reviewer; the verdict is a PR comment, quoted in the merge commit. Run: orchestrator.
-- W5 Size limits: CLAUDE.md 25, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. `wc -l .agents/CLAUDE.md .agents/RULES.md .agents/GATES.md .agents/NOW.md .agents/BACKLOG.md .claude/agents/*.md .agents/ux/*.md` (the `total` line excluded). Run: checker.
-- W6 Claims reproduced: before a merge the checker reruns the builder's done-when command on the branch tip; a different last line fails. Run: checker.
+- W6 Verify the claimed result on the PR head. Rerun the relevant check and compare the outcome with the brief. Run: checker.
 - W7 Via PR: `gh pr view <n> --json mergeable,statusCheckRollup`: MERGEABLE, and on the PR head sha the jobs health, sql, image and api (1 to 4) are SUCCESS; SKIPPED on a PR that changes code is a FAIL (`live` is always skipped off main). A cancelled run: `gh workflow run ci.yml --ref <branch>`, then `gh run watch <id> --exit-status`. No code commit lands on `main` outside a merged PR (`git log --first-parent --no-merges origin/main` since 10 Dec shows only docs-only commits and reverts). Run: orchestrator.
 - W8 Worktree hygiene: `node scripts/wt.mjs list` shows no worktree whose branch is merged and no stack without an open PR at round end. Run: orchestrator.

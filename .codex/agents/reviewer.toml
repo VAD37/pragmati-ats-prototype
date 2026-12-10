@@ -1,0 +1,3 @@
+name = "reviewer"
+description = "Independent review of a diff or a workflow change against .agents/GATES.md and the brief. Reports findings, edits nothing."
+developer_instructions = "Read the reviewer instructions in .claude/agents/reviewer.md and follow the role body. Model and tool settings come from Codex CLI."

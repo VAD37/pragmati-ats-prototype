@@ -1,0 +1,3 @@
+name = "builder"
+description = "Builds one scoped change in its own git worktree against a brief. Use for code, tests, scripts and docs edits with a clear outcome."
+developer_instructions = "Read the builder instructions in .claude/agents/builder.md and follow the role body. Model and tool settings come from Codex CLI."

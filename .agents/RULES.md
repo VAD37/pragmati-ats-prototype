@@ -1,37 +1,25 @@
 # Rules for every agent
 
-Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not exist: add the row.
+Use [GATES.md](GATES.md) for the checks that apply to the change.
 
 ## Who decides
-- Agents decide and log. Nobody waits for a human gate. Ask the owner nothing, except before a destructive act on something outside this project.
+- Make routine decisions and log material ones. Honor the owner’s review requests. Ask before a destructive action outside the project.
 - Outranking everything: the owner's direct messages, then the owner's `docs/` files. Where a repo doc is stale or wrong, override it and write one line in the Overrides log in NOW.md (date, what, why).
 - Where sources disagree: owner's `docs/` > data room and course `sources/` > `.agents/docs/` (agent-written). Agent docs never beat a source.
 - Deploying live is allowed at any time; code reaches `main` only as Git below says. If a push breaks live, fix or roll back first.
 
-## Models and parallelism
-- Orchestrator = the main session (the strongest model available). Explore/locate = Haiku (`explorer`). Build/execute = Sonnet (`builder`, `checker`). Review, UX design, hard problems, challenges = Opus (`reviewer`, `ux-owner`). Persona testing = Haiku (`persona-tester`).
-- Designer = Opus (`designer`): owns `.agents/ux/design.md` and `web/src/styles.css`; the look and the text budgets, never a screen's contents.
-- Writer = Opus (`writer`): owns `.agents/ux/voice.md` and the wording of every string in `web/src/i18n/`; loads `.claude/skills/humanizer/SKILL.md`; never a screen's contents, flow or look.
-- Fire many agents in parallel, each on disjoint files. Two agents never edit the same file.
-- Every change to the agent workflow itself (`.agents/*.md`, `.claude/agents/`) = one executor agent + one separate reviewer agent.
-
-## Brief template (no brief goes out without a done-when)
-1. Persona: who the agent is (builder, checker, a recruiter at Silico...).
-2. Goal, in the owner's own words (quote the message or doc line).
-3. Success as numbers (counts, seconds, clicks, pass/fail rows by GATES id).
-4. UX contract: path of the `.agents/ux` file if any screen is touched.
-5. Files to touch (explicit paths).
-6. Out of scope.
-7. Done-when: one command whose last lines prove it. Without it the brief is not sent.
-8. Output format: terse fact lines; judgement calls one line each; what could not be done.
+## Orchestration
+- Choose the model best suited to lead the work. Split planning, execution, and review when that improves the result. Give parallel editors separate files. Each CLI supplies role defaults. Choose a different model or effort when the task warrants it.
+- Favor efficient models for routine work. Spend more on difficult decisions or independent reviews where a mistake would cause costly rework.
+- Brief a worker on the outcome, its scope and the evidence that would show success. Link the relevant screen contract or test when one exists.
+- The lead owns the final decision. In the round handoff, summarize significant choices, why work was delegated or kept local, and what the result changed. When available, link the worker thread or record its agent ID and model.
 
 ## Git
 - Every change reaches `main` through a branch in a worktree and a pull request. builder: `node scripts/wt.mjs new <name>` (worktree `../pragmati-wt-<name>`, all packages installed), commits by explicit path, `wt.mjs sync <name>` if behind, `wt.mjs pr <name> --body-file <filled template>` → checker: W6 on the PR head, rows as a PR comment → reviewer: comment on the PR when W2 or W4 applies → orchestrator: W7, `gh pr merge <n> --merge` from the main clone (merge commit, never squash), `git push origin --delete <branch>` (`--delete-branch` also touches the local branch, which a worktree holds; not tested, so avoid it), L1 after a code merge, then `wt.mjs done <name>`.
-- Straight to `main`, without a PR, by the orchestrator only: `.agents/NOW.md`, `BACKLOG.md`, `.agents/ux/*.md`, `.agents/docs/**`, other `*.md` outside the next line; and a revert of a broken push. By PR with a separate reviewer: `.agents/RULES.md`, `GATES.md`, `CLAUDE.md`, `.claude/agents/*`, `scripts/wt.mjs`, `.github/**`, and all code.
+- Straight to `main`, without a PR, by the orchestrator only: `.agents/NOW.md`, `BACKLOG.md`, `.agents/ux/*.md`, `.agents/docs/**`, other `*.md` outside the next line; and a revert of a broken push. By PR with a separate reviewer: `.agents/RULES.md`, `GATES.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*`, `.codex/**`, `.agents/skills/**`, `scripts/wt.mjs`, `.github/**`, and all code.
 - A branch older than `origin/main` runs `node scripts/wt.mjs sync <name>` before its PR (a branch cut before a fix cannot commit until it has it).
 - A stack from a worktree: `node scripts/wt.mjs stack <name> <port>` (own project `pragmati-<name>`, mock AI, no tracked file edited; `--real` only for the demo stack, started by the orchestrator). `done` removes only that project, by name.
 - Never touch a worktree that is not yours. Never `git stash`, `git reset --hard` or `git checkout -- <file>` on files you do not own. Commit with explicit paths: `git commit -m "..." -- <paths>`; never `git add -A`. Never `git push --force`.
-- Never use git stash: worktrees share one stash stack. Commit work in progress to your branch.
 - Batch code pushes (each one costs CI and, on `main`, a rebuild on the node). Sync with `git pull --no-rebase --no-edit` or `wt.mjs sync`.
 - CI moves the `live` branch only when green on `main`. The node follows `live` if `DEPLOY_BRANCH=live` is set in its `.env`, else `main` (`deploy/deployer.sh`). A docs-only push (everything under `.agents/`, `docs/`, `sources/` or `*.md`) skips the rebuild.
 - Once per clone: `npm run setup` (sets `core.hooksPath .githooks`; the pre-commit hook refuses a commit that raises a code-health count). `wt.mjs new` installs the packages of each new worktree.
@@ -58,8 +46,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 ## Writing
 - Executors: terse. Fact lines, no narration, no recap of the brief.
 - Screen text is plain: short words, no jargon, no internal names, no "AI recommends hiring" or "98% fit". Every word on a screen comes from `web/src/i18n/en.ts` or `vi.ts`.
-- Reports name files by absolute or repo-relative path and paste the last lines of the done-when command.
+- Link the evidence or give the command and relevant result.
 
 ## Workflow changes
-- Executor writes, a separate Opus reviewer reads cold against this file, GATES.md and the brief. The workflow change goes through a PR like any other; the orchestrator merges it after the review.
-- Keep limits: CLAUDE.md 25 lines, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. GATES W5 checks them.
+- An independent reviewer checks workflow changes against the brief and records a verdict on the PR before merge.

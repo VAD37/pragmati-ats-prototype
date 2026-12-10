@@ -1,0 +1,3 @@
+name = "checker"
+description = "Runs .agents/GATES.md rows and reports pass or fail with evidence. Fixes nothing."
+developer_instructions = "Read the checker instructions in .claude/agents/checker.md and follow the role body. Model and tool settings come from Codex CLI."

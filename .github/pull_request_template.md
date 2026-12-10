@@ -4,8 +4,8 @@
 ## Files
 <!-- explicit paths -->
 
-## Done-when
-<!-- command, then its last lines -->
+## Evidence
+<!-- How you verified the outcome and what you observed -->
 
 ## GATES rows run
 <!-- id: PASS/FAIL, evidence -->

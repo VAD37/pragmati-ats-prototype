@@ -1,6 +1,6 @@
 # Persona quiz: one screenshot, one question, one right answer
 
-How to run: fresh screenshot at 1366×768, 100% zoom, nothing scrolled. A cold Haiku gets only the screenshot, the persona line and the question, and must answer in two sentences within the 20-second reading budget (no tools). Pass = both parts of the expected answer, in its own words. A fail reopens the build-list item for that screen.
+How to run: fresh screenshot at 1366×768, 100% zoom, nothing scrolled. A fresh persona tester gets only the screenshot, the persona line and the question, and must answer in two sentences within the 20-second reading budget (no tools). Pass = both parts of the expected answer, in its own words. A fail reopens the build-list item for that screen.
 
 Persona line for P1: "You are Huy, a recruiter at Silico. You are not technical. A client wants a DevOps engineer shortlist today." For P3: "You are Olivia, an engineering manager at a client. Someone sent you this link and a password."
 
