@@ -280,8 +280,10 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
         inp = scoring.load(cur, cv_id, job_id)
         res = scoring.score(inp["criteria"], inp["roles"], inp["facts"], inp["tl"], inp["read_tags"], inp["nice_half"])
         cur.execute("select model from cv_reads where cv_id = %s", (cv_id,))
-        rules_mode = str((cur.fetchone() or {}).get("model") or "")
-        rules_mode = rules_mode.split(":", 1)[1] if rules_mode.startswith("rules-only:") else None
+        model = (cur.fetchone() or {}).get("model")
+        rules_mode = None if model else "no_evidence"
+        if model and model.startswith("rules-only:"):
+            rules_mode = model.split(":", 1)[1]
         rules_mode = p.get("rules_only") or rules_mode  # the judge step's fallback rides in the payload
         if (
             rules_mode
@@ -297,17 +299,26 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             )
             return
         app_band, app_rule = res["band"], res["rule_version"]
-        if rules_mode in ("low_confidence", "no_evidence", "needs_person"):
-            app_band, app_rule = None, app_rule + "+needs_person"
-        elif rules_mode:
-            app_rule = app_rule + "+rules_only"
+        order_key = [float(x) for x in res["order_key"] or []]
+        missing_musts = res["missing_musts"]
+        advisory = None
+        ai_status = "completed"
+        if rules_mode:
+            ai_status = "unavailable" if rules_mode.startswith("provider_") else "skipped"
+            if p.get("prior_ai_status"):  # no new judgment was available on a repeat
+                ai_status = p["prior_ai_status"]
+            if rules_mode not in ("low_confidence", "no_evidence", "needs_person", "unsafe_input"):
+                advisory = _keyword_advisory(cur, cv_id, inp)
+            app_rule += "+rules_only" if advisory is not None else "+needs_person"
+            app_band, order_key, missing_musts = None, None, None
         cur.execute(
             """insert into applications (client_id, job_id, cv_id, person_id, status, band, order_key, missing_musts,
-                                         not_checked, rule_version, scored_at)
-               values (%s, %s, %s, %s, 'screened', %s, %s, %s, %s, %s, now())
+                                         not_checked, rule_version, ai_status, ats_advisory, scored_at)
+               values (%s, %s, %s, %s, 'screened', %s, %s, %s, %s, %s, %s, %s::jsonb, now())
                on conflict (job_id, cv_id) do update set band = excluded.band, order_key = excluded.order_key,
                    missing_musts = excluded.missing_musts, not_checked = excluded.not_checked,
                    rule_version = excluded.rule_version, scored_at = excluded.scored_at,
+                   ai_status = excluded.ai_status, ats_advisory = excluded.ats_advisory,
                    person_id = excluded.person_id,
                    status = case when applications.status = 'new' then 'screened' else applications.status end
                returning id""",
@@ -317,15 +328,17 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                 cv_id,
                 cv["person_id"],
                 app_band,
-                [float(x) for x in res["order_key"] or []],
-                res["missing_musts"],
+                order_key,
+                missing_musts,
                 res["not_checked"],
                 app_rule,
+                ai_status,
+                json.dumps(advisory) if advisory is not None else None,
             ),
         )
         app_id = cur.fetchone()["id"]
         cur.execute("delete from verdicts where application_id = %s", (app_id,))
-        for v in res["verdicts"]:
+        for v in res["verdicts"] if not rules_mode or advisory is not None else []:
             if not v.get("id"):
                 continue
             cur.execute(
@@ -346,8 +359,6 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
                     res["rule_version"],
                 ),
             )
-        cur.execute("select model from cv_reads where cv_id = %s", (cv_id,))
-        model = (cur.fetchone() or {}).get("model")
         cur.execute("update cvs set state = 'profiled' where id = %s and state = 'identity_hidden'", (cv_id,))
         item_no = None
         if rid:
@@ -385,11 +396,37 @@ def score_cv(client: str, p: dict, key: str, run_id: str | None) -> None:
             runstate.advance(cur, rid)
 
 
+def _keyword_advisory(cur, cv_id: str, inp: dict):
+    from app.ai import patterns
+    from app.ai.ats_match import match_profile
+    from app.ai.evidence import masked_lines
+
+    cur.execute("""select exists (select 1 from cv_masked_lines where cv_id = %s and held_back)
+                         or exists (select 1 from cv_reads where cv_id = %s and cardinality(instruction_lines) > 0)
+                         as flagged""", (cv_id, cv_id))
+    if cur.fetchone()["flagged"]:
+        return None
+    lines = masked_lines(cur, cv_id)
+    if not lines:
+        return None
+    evidence = [text for _, text in lines]
+    if patterns.layer1_hits("\n".join(evidence), ("email", "phone", "id_number", "link")):
+        return None
+    terms = []
+    for criterion in inp["criteria"]:
+        if criterion["must"]:
+            tag = criterion["tag"]
+            names = (inp["tl"].tags.get(tag) or {}).get("names")
+            terms.append(names[0] if names else tag.removeprefix("new:").replace("-", " "))
+    result = match_profile(terms, evidence)
+    return result if result["coverage_pct"] is not None else None
+
+
 def _fan_out(client: str, job_id: str, rid: str | None) -> None:
     """Reuse completed AI results and retry the missing read or judgment for fallback results."""
     with db.tx("r_jobs", client_id=client) as cur:
         cur.execute(
-            """select a.cv_id, a.rule_version, r.model from applications a
+            """select a.cv_id, a.rule_version, a.ai_status, r.model from applications a
                left join cv_reads r on r.cv_id = a.cv_id where a.job_id = %s order by a.created_at, a.id""", (job_id,)
         )
         cvs = cur.fetchall()
@@ -408,6 +445,7 @@ def _fan_out(client: str, job_id: str, rid: str | None) -> None:
             elif model != "rules-only:no_evidence" and version.endswith(("+rules_only", "+needs_person")):
                 kind = "ai_judge" if model else "ai_read"
                 payload["prior_fallback"] = version.rsplit("+", 1)[-1]
+                payload["prior_ai_status"] = row.get("ai_status") or "unknown"
             else:
                 kind = "score"
                 payload["rescreen"] = True

@@ -71,8 +71,10 @@ def test_stored_cv_query_rejects_whole_file_and_filters_old_rows(monkeypatch):
     with sqlite3.connect(":memory:") as db:
         db.row_factory = sqlite3.Row
         db.create_function("octet_length", 1, lambda s: len(s.encode()))
-        db.execute("create table cv_masked_lines(cv_id, page, line, line_id, text)")
-        db.executemany("insert into cv_masked_lines values('cv',1,?,?,?)",
+        db.execute("create table cv_masked(cv_id, scan_ok)")
+        db.execute("insert into cv_masked values('cv',1)")
+        db.execute("create table cv_masked_lines(cv_id, page, line, line_id, text, ai_visible default 1, held_back default 0)")
+        db.executemany("insert into cv_masked_lines(cv_id,page,line,line_id,text) values('cv',1,?,?,?)",
                        [(1, "p1.01", "SQL"), (2, "p1.02", "unit sentinel")])
 
         class Cursor:
@@ -140,6 +142,8 @@ def test_response_read_has_one_deadline(monkeypatch):
     (200, {"content": [{"type": "text", "text": 4}], "usage": {"input_tokens": 12, "output_tokens": 2}},
      "ai_reply_malformed", False),
     (402, None, "ai_budget_reached", False),
+    (503, None, "ai_unavailable", False),
+    (403, None, "ai_request_refused", False),
 ])
 def test_bad_provider_envelope_settles_original_reservation(http, data, expected_code, estimated, monkeypatch):
     class Cursor:
@@ -168,14 +172,15 @@ def test_bad_provider_envelope_settles_original_reservation(http, data, expected
     monkeypatch.setattr(work.budget, "spend_file", lambda *a: None)
     with pytest.raises(work.Stop) as outcome:
         work.ai_call("client", "read", calls.read_request([], ""))
-    assert outcome.value.code == expected_code
+    assert isinstance(outcome.value, work.Fallback)
+    assert outcome.value.mode.startswith("provider_") and outcome.value.code == expected_code
     assert len(held) == len(settled) == 1 and settled[0][0] == held[0][0]
     row = settled[0][1]
     assert row["status"] == ("refused" if http == 402 else "failed")
     if estimated:
         assert row["cost_usd"] == held[0][1] and row["fail_code"] == "malformed_cost_estimated"
         assert row["cost_basis"] == "reserved_estimate" and row["output_tokens"] == 0
-    elif http == 402:
+    elif http != 200:
         assert row["cost_usd"] == 0
     else:
         assert row["fail_code"] == "malformed" and row["cost_basis"] == "provider_usage"

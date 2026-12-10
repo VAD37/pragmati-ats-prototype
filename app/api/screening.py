@@ -112,7 +112,8 @@ def _told_apart(cur, cv_ids: list) -> dict[str, dict]:
 def _cards(cur, cv_ids: list) -> dict[str, dict]:
     if not cv_ids:
         return {}
-    cur.execute("""select c.id::text as cv_id, c.person_id, p.name, r.card, c.created_at
+    cur.execute("""select c.id::text as cv_id, c.person_id, p.name, r.card, c.created_at,
+                          exists (select 1 from cv_masked_lines l where l.cv_id = c.id and l.held_back) as held
                    from cvs c join persons p on p.id = c.person_id
                    left join cv_reads r on r.cv_id = c.id where c.id = any(%s::uuid[])""", (cv_ids,))
     rows = cur.fetchall()
@@ -121,7 +122,7 @@ def _cards(cur, cv_ids: list) -> dict[str, dict]:
     out = {}
     for r in rows:
         card = r["card"] or {}
-        flag = bool(card.get("flagged"))
+        flag = bool(r["held"] or card.get("flagged"))
         out[r["cv_id"]] = {"cv_id": r["cv_id"], "person_id": r["person_id"], "name": r["name"] or "Name not found",
                            "title": card.get("title"), "years": card.get("years"),
                            "short_line": None if flag else card.get("short_line"),
@@ -205,6 +206,10 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
         out.append({
             "id": a["id"], "card": cards.get(str(a["cv_id"])), "band": a["band"], "person_band": a["person_band"],
             "screened_by": a["screened_by"],
+            "ai_status": a.get("ai_status") or ("completed" if a["screened_by"] == "ai" else
+                                                 "unknown" if a["screened_by"] else "not_screened"),
+            "ai_band": a["band"] if a["screened_by"] == "ai" else None,
+            "ats_advisory": a.get("ats_advisory"),
             "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
             "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
             "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),

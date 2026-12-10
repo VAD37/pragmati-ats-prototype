@@ -91,6 +91,8 @@ test('step 90 ai control', async (check) => {
     const a = await screen(si, fallbackJob, 'silico', 'Trần Văn Bình');
     check(a.run.status === 'done' && a.item.outcome === 'ok', `Silico screens with the AI off (${a.run.status}, ${a.item.outcome} ${a.item.fail_code ?? ''})`);
     check(a.apps.length === 1 && a.apps[0].screened_by === 'rules_only', `its band says rules only (${a.apps.map((/** @type {any} */ x) => `${x.band}/${x.screened_by}`)})`);
+    check(a.apps[0]?.ai_status === 'skipped' && a.apps[0]?.band === null && a.apps[0]?.ai_band === null
+      && a.apps[0]?.ats_advisory?.method === 'ats-screener.exact.v1', 'disabled AI returns keyword coverage without a fit band');
     const calls = await si.ok('GET', `/api/ai/calls?run_id=${a.run.id}`);
     check(calls.totals.calls === 0 && calls.items.length === 0 && calls.totals.cost_usd === 0, `exactly 0 AI calls on this run, $${calls.totals.cost_usd}`);
     const b = await screen(cb, await freshCb(), 'carbon', 'Nguyễn Thị Mai');
@@ -103,6 +105,7 @@ test('step 90 ai control', async (check) => {
     const retried = await si.ok('GET', `/api/jobs/${fallbackJob.id}/applications`);
     const receipts = await si.ok('GET', `/api/ai/calls?run_id=${retry.id}`);
     check(retry.status === 'done' && retried.items[0]?.id === a.apps[0].id && retried.items[0]?.screened_by === 'ai'
+      && retried.items[0].ai_status === 'completed' && retried.items[0].ats_advisory === null
       && receipts.items.some((/** @type {any} */ r) => r.kind === 'read' && ['ok', 'reused'].includes(r.outcome)),
     'the same keyword-screened application becomes AI-screened after a recorded read on recovery');
     const repeatedEvent = await si.ok('GET', `/api/events?run_id=${retry.id}&name=run.repeated`);
