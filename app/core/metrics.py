@@ -4,8 +4,40 @@ With PROMETHEUS_MULTIPROC_DIR set (api runs 2 processes), /metrics sums every pr
 """
 
 import os
+from functools import lru_cache
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, make_asgi_app, multiprocess
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import SpanKind, StatusCode
+
+
+@lru_cache(maxsize=1)
+def _request_tracer():
+    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
+    if not endpoint:
+        return None
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+    provider = TracerProvider(resource=Resource({"service.name": "ats-api"}))
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint, timeout=2)))
+    return provider.get_tracer("ats.http")
+
+
+def request_span(method: str, route: str, status: int, started_ns: int) -> None:
+    """Emit the matched route template, elapsed time and status. Never attach request or exception contents."""
+    tracer = _request_tracer()
+    if tracer is None:
+        return
+    method = method if method in {"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"} else "_OTHER"
+    span = tracer.start_span(
+        f"{method} {route}", kind=SpanKind.SERVER, start_time=started_ns,
+        attributes={"http.request.method": method, "http.route": route, "http.response.status_code": status},
+    )
+    if status >= 500:
+        span.set_status(StatusCode.ERROR)
+    span.end()
 
 REQUESTS = Counter("app_requests_total", "Requests answered", ["part", "stage", "outcome"])
 LATENCY = Histogram(

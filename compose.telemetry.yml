@@ -1,0 +1,40 @@
+# Opt-in, local Aspire viewer for an already running ATS Compose stack (metrics/CLAUDE.md).
+name: pragmati-observe
+
+x-observer: &observer
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: { max-size: "5m", max-file: "2" }
+
+services:
+  aspire:
+    <<: *observer
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+      DASHBOARD__API__ENABLED: "true"
+      DASHBOARD__API__AUTHMODE: Unsecured
+    ports:
+      - "127.0.0.1:${ASPIRE_PORT:-18888}:18888"
+    networks: [viewer]
+    mem_limit: 320m
+  collector:
+    <<: *observer
+    image: otel/opentelemetry-collector-contrib:0.140.0
+    command: [--config=/etc/otelcol-contrib/ats.yml]
+    volumes:
+      - ./metrics/collector.yml:/etc/otelcol-contrib/ats.yml:ro
+    networks:
+      ats:
+        aliases: [ats-otel]
+      viewer: {}
+    mem_limit: 160m
+
+networks:
+  viewer: {}
+  ats:
+    external: true
+    name: ${ATS_NETWORK:-pragmati-dev_internal}

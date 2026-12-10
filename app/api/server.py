@@ -19,7 +19,7 @@ from app.api import settings as settings_api
 from app.api.errors import ApiError, error
 from app.core.errors import NOT_FOUND_TEXT
 from app.core import config, db
-from app.core.metrics import REQUESTS, LATENCY, metrics_app
+from app.core.metrics import REQUESTS, LATENCY, metrics_app, request_span
 
 log = logging.getLogger("api")
 
@@ -57,18 +57,24 @@ async def _limit_threads() -> None:
 @app.middleware("http")
 async def rules(request: Request, call_next):
     t = time.perf_counter()
+    started_ns = time.time_ns()
     path = request.url.path
-    if path.startswith("/api/") and request.method in CHANGES and request.headers.get("x-requested-with") != "app":
-        resp = error(403, "bad_request", "This request is missing the app header. Reload the page and try again.")
-    else:
-        resp = await call_next(request)
-    resp.headers["Cache-Control"] = "no-store"
-    route = request.scope.get("route")
-    stage = getattr(route, "path", "other") if route else "other"
-    outcome = f"{resp.status_code // 100}xx"
-    REQUESTS.labels("api", stage, outcome).inc()
-    LATENCY.labels("api", stage).observe(time.perf_counter() - t)
-    return resp
+    status = 500
+    try:
+        if path.startswith("/api/") and request.method in CHANGES and request.headers.get("x-requested-with") != "app":
+            resp = error(403, "bad_request", "This request is missing the app header. Reload the page and try again.")
+        else:
+            resp = await call_next(request)
+        status = resp.status_code
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+    finally:
+        route = request.scope.get("route")
+        stage = getattr(route, "path", "other") if route else "other"
+        REQUESTS.labels("api", stage, f"{status // 100}xx").inc()
+        LATENCY.labels("api", stage).observe(time.perf_counter() - t)
+        if path.startswith("/api/"):
+            request_span(request.method, stage, status, started_ns)
 
 
 @app.exception_handler(ApiError)

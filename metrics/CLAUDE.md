@@ -1,3 +1,5 @@
 # metrics/ index
 
 - `prometheus.yml`: what the `metrics` part (Prometheus) scrapes: `api:8000`, `jobs:9101`, `ai:9102`, `mocks:8001`, each at `/metrics`. Mounted read-only by `compose.yml`.
+- [compose.telemetry.yml](../compose.telemetry.yml) starts the optional local Aspire viewer and [collector.yml](collector.yml) exports the ATS service metrics. From the repo root, run `docker compose -f compose.telemetry.yml up -d` alongside `pragmati-dev`. For a differently named stack, set `ATS_NETWORK=<compose-project>_internal` first.
+- Start the ATS API with `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://ats-otel:4318/v1/traces docker compose up -d --build api`, retaining your regular project and compose options. Open [Aspire](http://127.0.0.1:18888), perform an ATS action, and open Traces. Spans show API method, matched route template, duration and status. Jobs, AI and mocks report aggregate metrics. The viewer uses in-memory data and binds its anonymous UI to loopback. Stop the separate viewer with `docker compose -f compose.telemetry.yml down`.
