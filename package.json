@@ -7,7 +7,7 @@
     "node": ">=23.6.0"
   },
   "scripts": {
-    "setup": "npm ci && npm ci --prefix web && npm ci --ignore-scripts --prefix fixtures/cvs && npm ci --ignore-scripts --prefix tests/ux && uv sync --frozen && git config core.hooksPath .githooks",
+    "setup": "node scripts/setup.ts",
     "health": "node tests/checks/health.ts",
     "health:fast": "node tests/checks/health.ts --fast",
     "typecheck": "tsc -p tsconfig.json",

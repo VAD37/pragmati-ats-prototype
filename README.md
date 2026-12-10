@@ -22,6 +22,20 @@ docker compose -p pragmati-dev up --build -d
 
 Then open http://localhost:8080. The AI runs as a mock (`AI_MODE=mock`, $0). For real Claude calls, set `AI_MODE=real` and `ANTHROPIC_API_KEY` (see `.env.example`).
 
+## Development setup
+
+Use Git, the Node version in `.nvmrc` (with npm), and uv with Python 3.11. Run these commands from the checkout.
+
+```sh
+npm run setup
+npm run health
+uv run --frozen pytest
+```
+
+Setup installs the locked JavaScript packages and a Python environment in this checkout's `.venv`. It enables the repository's pre-commit hook for this clone when Git has no hooks path configured. The checks above run without Docker.
+
+Use the main checkout for everyday development. For parallel work, `node scripts/wt.mjs new <name>` creates a branch from `origin/main` under `.worktrees/<name>` and runs setup there. If installation is interrupted, run `npm run setup` inside that checkout to resume. `git worktree list` shows every registered checkout, including ones created in sibling directories. Creating a worktree requires write access to the main clone's `.git` as well as the checkout destination.
+
 ## Stack
 
 React + Vite (`web/`), FastAPI (`app/`), PostgreSQL (`db/`), Caddy, Prometheus, Docker Compose. CI on GitHub Actions; a Raspberry Pi follows the `live` branch behind a Cloudflare tunnel (`deploy/`, `docs/deploy.md`).
@@ -56,12 +70,12 @@ Left out on purpose: `app/mocks` and `web/src/fake` (stand-ins for outside syste
 |---|---|---|---|---|---|
 | modules | 10 | 3 (30%) | 5 (50%) | 2 (20%) | 80% |
 | workflows | 21 | 11 (52.4%) | 8 (38.1%) | 2 (9.5%) | 90.5% |
-| services | 49 | 39 (79.6%) | 10 (20.4%) | 0 (0%) | 100% |
-| contracts | 17 | 11 (64.7%) | 6 (35.3%) | 0 (0%) | 100% |
-| ui | 61 | 56 (91.8%) | 5 (8.2%) | 0 (0%) | 100% |
-| **all, each unit once** | 158 | 75.9% | 21.5% | 2.5% | 97.4% |
-| **4 code axes, each unit once (strict)** | 137 | 79.6% | 19% | 1.5% | 98.6% |
-| **all, each axis equal** | | 63.7% | 30.4% | 5.9% | 94.1% |
+| services | 52 | 40 (76.9%) | 12 (23.1%) | 0 (0%) | 100% |
+| contracts | 18 | 12 (66.7%) | 6 (33.3%) | 0 (0%) | 100% |
+| ui | 63 | 58 (92.1%) | 5 (7.9%) | 0 (0%) | 100% |
+| **all, each unit once** | 164 | 75.6% | 22% | 2.4% | 97.6% |
+| **4 code axes, each unit once (strict)** | 143 | 79% | 19.6% | 1.4% | 98.6% |
+| **all, each axis equal** | | 63.6% | 30.5% | 5.9% | 94.1% |
 
 Keys that differ between the two clients (the per-client configuration surface):
 
@@ -83,11 +97,11 @@ settings keys that differ between carbon and silico (11):
 
 Read it this way:
 
-- Each axis counted equally: core 63.7%, config 30.4%, adapter 5.9%.
-- Each unit counted once: core 75.9%, config 21.5%, adapter 2.5%.
-- Strict, only the four axes read from code (no hand-listed workflows), each unit once: core 79.6%, config 19%, adapter 1.5%.
-- "About 95%" is core plus config together (94.1% by axis, 97.4% by unit), not core alone.
-- 1 unit is unresolved and taken for config: `app/core/pageview.py` (it reads all settings rows).
+- Each axis counted equally: core 63.6%, config 30.5%, adapter 5.9%.
+- Each unit counted once: core 75.6%, config 22%, adapter 2.4%.
+- Strict, only the four axes read from code (no hand-listed workflows), each unit once: core 79%, config 19.6%, adapter 1.4%.
+- "About 95%" is core plus config together (94.1% by axis, 97.6% by unit), not core alone.
+- Three units read settings whose keys the check cannot resolve and count toward config (`app/ai/tenant_budget.py`, `app/core/pageview.py` and `app/core/ops/ai_control.py`).
 - The modules axis is the plug-in folder. It holds client code and client settings by design, so it pulls core down (30%) and the equal-axis figure with it.
 
 Judgement calls: each API file and each screen file or folder is one unit; workflows are hand-listed; key reads are found by static scan of literals, so a key reached through a helper in another file is not seen (the helper file is classed on its own); a seeded key named in a file only in a comment would count as read. Rerun after any new module, service, route or screen: the script says which line to add.

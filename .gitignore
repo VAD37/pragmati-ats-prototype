@@ -1,6 +1,9 @@
 # junctions into the course repo (D:\studies\641labs); local only
 /sources/
 
+# Local Git worktrees and their generated Docker contexts
+/.worktrees/
+
 .env
 .env.*
 !.env.example

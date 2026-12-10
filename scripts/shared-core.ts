@@ -24,16 +24,21 @@ const found: { modules: string[]; services: string[]; contracts: string[]; ui: s
 for (const n of list('app/modules')) if (!skip(n) && isDir(`app/modules/${n}`) && existsSync(abs(`app/modules/${n}/__init__.py`))) found.modules.push(`app/modules/${n}`);
 // Left out on purpose: app/mocks (stand-ins for outside systems, like web/src/fake) and web/src/fake.
 const PKGS = ['ai', 'api', 'core', 'jobs', 'init', 'modules', 'mocks', '__pycache__'];
+const UI_ENTRY_DIRS = ['ui', 'screens', 'api'];
+const UI_GROUP_DIRS = ['i18n', 'inspector'];
 for (const n of list('app')) if (isDir(`app/${n}`) && !PKGS.includes(n)) fail(`app/${n}/ is a new package: add it to the measure (scripts/shared-core.ts) and the manifest`);
-for (const n of list('web/src')) if (isDir(`web/src/${n}`) && !['ui', 'screens', 'api', 'i18n', 'fake'].includes(n)) fail(`web/src/${n}/ is a new folder: add it to the measure and the manifest`);
+for (const n of list('web/src')) if (isDir(`web/src/${n}`) && ![...UI_ENTRY_DIRS, ...UI_GROUP_DIRS, 'fake'].includes(n)) fail(`web/src/${n}/ is a new folder: add it to the measure and the manifest`);
 for (const d of ['app/ai', 'app/core', 'app/core/ops', 'app/jobs', 'app/init'])
   for (const n of list(d)) if (!skip(n) && n.endsWith('.py') && !isDir(`${d}/${n}`)) found.services.push(`${d}/${n}`);
 for (const n of list('app/api')) if (!skip(n) && n.endsWith('.py')) found.contracts.push(`app/api/${n}`);
-// ui units: a file under ui/ or api/, an entry (file or folder) under screens/, the top files of web/src, and the i18n folder.
+// UI units: each entry under ui/, screens/ or api/, each top-level web/src file, and one unit per group directory.
 // web/src/fake (the dev stand-in server) is not product code and is left out.
-for (const d of ['web/src/ui', 'web/src/screens', 'web/src/api']) for (const n of list(d)) if (!skip(n)) found.ui.push(`${d}/${n}`);
+for (const n of UI_ENTRY_DIRS) {
+  const d = `web/src/${n}`;
+  for (const entry of list(d)) if (!skip(entry)) found.ui.push(`${d}/${entry}`);
+}
 for (const n of list('web/src')) if (!skip(n) && !isDir(`web/src/${n}`)) found.ui.push(`web/src/${n}`);
-found.ui.push('web/src/i18n');
+for (const n of UI_GROUP_DIRS) found.ui.push(`web/src/${n}`);
 
 // Manifest checks.
 const seen = new Set();
@@ -89,7 +94,7 @@ for (const u of manifest.units.filter((x: Unit) => x.axis === 'modules')) {
 const PAIR = ['carbon', 'silico'];
 const seeded: Record<string, Record<string, string>> = {};
 for (const f of ['db/seed/030_settings.sql', 'db/seed/070_third_client.sql'])
-  for (const m of readFileSync(abs(f), 'utf8').matchAll(/md5\('setting:([a-z_]+):([a-z_]+)'\)::uuid, md5\('client:[a-z_]+'\)::uuid, '[a-z_]+', '(.*)'::jsonb\)/g)) (seeded[m[2] ?? ''] ||= {})[m[1] ?? ''] = m[3] ?? '';
+  for (const m of readFileSync(abs(f), 'utf8').matchAll(/md5\('setting:([a-z_]+):([a-z_.]+)'\)::uuid, md5\('client:[a-z_]+'\)::uuid, '[a-z_.]+', '(.*)'::jsonb\)/g)) (seeded[m[2] ?? ''] ||= {})[m[1] ?? ''] = m[3] ?? '';
 const differs = (key: string): boolean => PAIR.some((c) => seeded[key]?.[c] === undefined) || seeded[key]?.carbon !== seeded[key]?.silico;
 const differing = Object.keys(seeded).filter((k) => seeded[k]?.carbon !== undefined || seeded[k]?.silico !== undefined).filter(differs).sort();
 const READS = /from settings|\bsettings\(cur\)|ops\.settings\(|client_modules|module_settings\(|\.setting\(|ops\.set_value|ops\.values|modules_ops/;
@@ -99,10 +104,10 @@ const derivedOf: Record<string, { cls: string; keys: string[]; unresolved: boole
 for (const u of manifest.units.filter((x: Unit) => x.axis === 'services' || x.axis === 'contracts')) {
   const text = readFileSync(abs(u.path), 'utf8');
   if (!READS.test(text)) { derivedOf[u.path] = { cls: 'core', keys: [], unresolved: false }; continue; }
-  const lits = new Set([...text.matchAll(/["']([a-z_]+)["']/g)].map((m) => m[1] ?? ''));
+  const lits = new Set([...text.matchAll(/["']([a-z_.]+)["']/g)].map((m) => m[1] ?? ''));
   const keys = keyList.filter((k) => lits.has(k)).sort();
   const modules = MODROWS.test(text); // module rows differ between the two clients (075_modules.sql)
-  const named = [...text.matchAll(/key = '([a-z_]+)'/g)].length; // a key no client has a row for: same default for both
+  const named = [...text.matchAll(/key = '([a-z_.]+)'/g)].length; // a key no client has a row for: same default for both
   const unresolved = !keys.length && !named && !modules;
   const cls = unresolved || modules || keys.some(differs) ? 'config' : 'core';
   derivedOf[u.path] = { cls, keys, unresolved };
@@ -159,13 +164,13 @@ const hn = hard.reduce((a: number, r: Row) => a + r.n, 0);
 const hc = (k: 'core' | 'config' | 'adapter'): number => pct(hard.reduce((a: number, r: Row) => a + r[k], 0), hn);
 out.push(`strict, the 4 axes read from code (no hand-listed workflows), each unit once   core ${hc('core')}%  config ${hc('config')}%  adapter ${hc('adapter')}%  (shared code ${Math.round((hc('core') + hc('config')) * 10) / 10}%)`);
 out.push(`leaks (client name in a core or config file): ${leaks.length}`);
-out.push(errors.length ? `FAIL: ${errors.length} problem(s)` : 'PASS');
 const clip = (v: string | undefined): string => (v === undefined ? '(code default)' : v.length > 40 ? v.slice(0, 37) + '...' : v);
 out.push('');
 out.push(`unresolved units (read settings, no key found, taken for config): ${unresolvedUnits.length}${unresolvedUnits.length ? ' ' + unresolvedUnits.join(', ') : ''}`);
 out.push(`settings keys that differ between carbon and silico (${differing.length}):`);
 out.push(`  ${pad('key', 22)}${pad('carbon', 44)}silico`);
 for (const k of differing) out.push(`  ${pad(k, 22)}${pad(clip(seeded[k]?.carbon), 44)}${clip(seeded[k]?.silico)}`);
+out.push(errors.length ? `FAIL: ${errors.length} problem(s)` : 'PASS');
 if (process.argv.includes('--derive')) { console.log(JSON.stringify(derivedOf)); process.exit(0); }
 if (process.argv.includes('--json')) console.log(JSON.stringify({ total, rows, overall, leaks, errors }, null, 1));
 else if (process.argv.includes('--md')) {

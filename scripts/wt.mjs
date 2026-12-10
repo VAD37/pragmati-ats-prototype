@@ -8,7 +8,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const USAGE = `node scripts/wt.mjs <command>
-  new <name>          worktree ../pragmati-wt-<name> on branch <name> from origin/main, installs deps
+  new <name>          worktree <main clone>/.worktrees/<name> on branch <name> from origin/main, installs deps
   sync <name>         merge origin/main into the branch (refuses a dirty tree)
   stack <name> <port> [--real]  compose project pragmati-<name>, proxy on 127.0.0.1:<port>, mock AI (--real: real AI, see below)
   pr <name> [--title t] [--body-file f]   push and open the pull request against main
@@ -34,9 +34,9 @@ const here = dirname(fileURLToPath(import.meta.url)); // this repo, wherever the
 const common = resolve(here, out('git', ['rev-parse', '--git-common-dir'], here));
 const main = dirname(common);
 /** @param {string} name */
-const wtPath = (name) => join(dirname(main), `pragmati-wt-${name}`);
+const wtPath = (name) => join(main, '.worktrees', name);
 /** @param {string} name */
-const ctxPath = (name) => join(dirname(main), `pragmati-ctx-${name}`); // outside the worktree: tsc and health would read a copy inside it
+const ctxPath = (name) => join(main, '.worktrees', `.ctx-${name}`); // beside the worktree, not inside it: tsc and health would read a copy inside it
 /** @param {string} name */
 const project = (name) => `pragmati-${name}`;
 
@@ -53,25 +53,36 @@ function ownStackOnly(name, p) {
   if (up.some((/** @type {any} */ s) => s.Name === project(name)) && !existsSync(join(p, '.agents', 'local', `stack-${name}.yml`)))
     die(`refused: compose project ${project(name)} exists and was not started by wt.mjs`);
 }
+function worktrees() {
+  return out('git', ['worktree', 'list', '--porcelain', '-z'], main).split('\0\0').filter(Boolean).map((record) => {
+    const fields = record.split('\0');
+    return {
+      path: fields.find((field) => field.startsWith('worktree '))?.slice('worktree '.length),
+      branch: fields.find((field) => field.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length),
+    };
+  });
+}
+/** @param {string} name */
+const treeOf = (name) => worktrees().find((tree) => tree.branch === name)?.path;
 /** @param {string} name */
 function needTree(name) {
-  const p = wtPath(name);
-  if (!existsSync(p)) die(`no worktree at ${p}`);
+  const p = treeOf(name);
+  if (!p || !existsSync(p)) die(`no worktree for branch ${name} (expected ${wtPath(name)})`);
+  if (resolve(p) === main) die(`branch ${name} is in the main checkout`);
   return p;
 }
 
 /** @param {string} name */
 function cmdNew(name) {
   const p = wtPath(name);
-  if (existsSync(p)) die(`${p} already exists`);
+  const existing = treeOf(name);
+  if (existing || existsSync(p)) die(`${existing ?? p} already exists`);
   run('git', ['fetch', 'origin'], main);
-  run('git', ['worktree', 'add', p, '-b', name, '--track', 'origin/main'], main);
-  run('npm', ['ci'], p);
-  run('npm', ['--prefix', 'web', 'ci'], p);
-  // The type check row of health also reads fixtures/cvs and tests/ux (as `npm run setup` does).
-  run('npm', ['ci', '--ignore-scripts', '--prefix', 'fixtures/cvs'], p);
-  run('npm', ['ci', '--ignore-scripts', '--prefix', 'tests/ux'], p);
-  run('uv', ['sync', '--frozen'], p);
+  run('git', ['worktree', 'add', p, '-b', name, '--no-track', 'origin/main'], main);
+  console.log(`Installing dependencies in ${p}. To retry, run npm run setup there.`);
+  const env = { UV_PROJECT_ENVIRONMENT: join(p, '.venv') };
+  if (process.platform === 'win32') run('cmd.exe', ['/d', '/c', 'npm run setup'], p, env);
+  else run('npm', ['run', 'setup'], p, env);
   console.log(p);
 }
 
@@ -90,9 +101,9 @@ function cmdSync(name) {
 // A worktree's .git is a file, but both Dockerfiles COPY .git/HEAD and .git/refs. Least risky fix: leave the
 // Dockerfiles alone and build from a generated context (a copy of the tracked and new files plus a real
 // .git/HEAD that holds the commit id). The Dockerfiles read a bare commit id from HEAD (their `*) sha=$h` branch).
-/** @param {string} p */
-function makeContext(p) {
-  const ctx = ctxPath(basename(p).replace(/^pragmati-wt-/, ''));
+/** @param {string} name @param {string} p */
+function makeContext(name, p) {
+  const ctx = ctxPath(name);
   rmSync(ctx, { recursive: true, force: true });
   const files = out('git', ['ls-files', '-co', '--exclude-standard', '-z'], p).split('\0').filter(Boolean);
   for (const f of files) {
@@ -154,7 +165,7 @@ async function cmdStack(name, port, real) {
   const env = real ? realEnv(name, p) : { AI_MODE: 'mock' };
   mkdirSync(dirname(modeFile), { recursive: true });
   writeFileSync(modeFile, want + '\n');
-  const ctx = makeContext(p);
+  const ctx = makeContext(name, p);
   const app = `pragmati-app:${name}`, proxy = `pragmati-proxy:${name}`;
   // Own image tags: the root compose.yml names one shared tag, which two stacks would overwrite.
   /** @param {string} s */
@@ -218,13 +229,15 @@ async function cmdDone(name) {
   const branch = out('git', ['branch', '--show-current'], p) || die('detached HEAD');
   if (['main', 'live'].includes(branch)) die(`refused: ${branch}`);
   if (out('git', ['status', '--porcelain'], p)) die(`refused: uncommitted files in ${p}`);
-  ownStackOnly(name, p);
   run('git', ['fetch', 'origin'], main);
   if (spawnSync('git', ['merge-base', '--is-ancestor', branch, 'origin/main'], { cwd: main }).status !== 0)
     die(`refused: branch ${branch} is not merged into origin/main`);
-  await spentNote(name, p);
-  run('docker', ['compose', '-p', project(name), 'down', '-v'], main);
-  for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
+  const stackFile = join(p, '.agents', 'local', `stack-${name}.yml`);
+  if (existsSync(stackFile)) {
+    await spentNote(name, p);
+    run('docker', ['compose', '-p', project(name), '-f', 'compose.yml', '-f', stackFile, 'down', '-v'], p);
+    for (const img of [`pragmati-app:${name}`, `pragmati-proxy:${name}`]) tryOut('docker', ['image', 'rm', img]);
+  }
   rmSync(ctxPath(name), { recursive: true, force: true });
   run('git', ['worktree', 'remove', p], main);
   run('git', ['branch', '-D', branch], main); // merged into origin/main was proved above
@@ -236,12 +249,9 @@ function cmdList() {
   const prs = JSON.parse(tryOut('gh', ['pr', 'list', '--state', 'open', '--json', 'number,headRefName,statusCheckRollup'], main) ?? '[]');
   /** @type {string[]} */
   const stacks = JSON.parse(tryOut('docker', ['compose', 'ls', '--format', 'json'], main) ?? '[]').map((/** @type {any} */ s) => s.Name);
-  const blocks = out('git', ['worktree', 'list', '--porcelain'], main).split('\n\n');
-  for (const b of blocks) {
-    const path = /^worktree (.*)$/m.exec(b)?.[1];
-    const branch = /^branch refs\/heads\/(.*)$/m.exec(b)?.[1] ?? '(detached)';
+  for (const { path, branch } of worktrees()) {
     if (!path) continue;
-    const ab = tryOut('git', ['rev-list', '--left-right', '--count', `origin/main...${branch === '(detached)' ? 'HEAD' : branch}`], path);
+    const ab = tryOut('git', ['rev-list', '--left-right', '--count', `origin/main...${branch ?? 'HEAD'}`], path);
     const [behind, ahead] = ab ? ab.split(/\s+/) : ['?', '?'];
     const pr = prs.find((x) => x.headRefName === branch);
     let ci = '-';
@@ -254,9 +264,8 @@ function cmdList() {
       const ran = heavy.every((h) => c.some((x) => String(x.name).startsWith(h) && st(x) === 'SUCCESS'));
       ci = !c.length ? 'none' : bad ? 'FAIL' : ran ? 'green' : c.every((x) => ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(st(x))) ? 'skipped' : 'running';
     }
-    const name = basename(path).replace(/^pragmati-wt-/, '');
-    const stack = path === main ? '-' : stacks.includes(project(name)) ? 'up' : 'no';
-    console.log(`${basename(path)}  ${branch}  ahead ${ahead} behind ${behind}  pr ${pr ? '#' + pr.number : '-'}  ci ${ci}  stack ${stack}`);
+    const stack = path === main ? '-' : branch && stacks.includes(project(branch)) ? 'up' : 'no';
+    console.log(`${basename(path)}  ${branch ?? '(detached)'}  ahead ${ahead} behind ${behind}  pr ${pr ? '#' + pr.number : '-'}  ci ${ci}  stack ${stack}`);
   }
 }
 

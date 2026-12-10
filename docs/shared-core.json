@@ -1,5 +1,5 @@
 {
- "note": "Shared-core manifest. Run `node scripts/shared-core.mjs`; it fails when code and this file disagree. class: core = shared unchanged; config = shared code driven by per-client settings, brand or module switches; adapter = tenant-specific code or integration.",
+ "note": "Shared-core manifest. Run `node --no-warnings scripts/shared-core.ts`; it fails when code and this file disagree. class: core = shared unchanged; config = shared code driven by per-client settings, brand or module switches; adapter = tenant-specific code or integration.",
  "weighting": "equal per axis",
  "units": [
   {"name": "linkedin", "axis": "modules", "class": "core", "tenants": ["carbon", "silico"], "path": "app/modules/linkedin", "reason": "Same code, same settings row for both clients."},
@@ -40,6 +40,7 @@
   {"name": "patterns", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/patterns.py", "reason": "Reads no client settings or module rows."},
   {"name": "queue", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/queue.py", "reason": "Reads no client settings or module rows."},
   {"name": "runstate", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/runstate.py", "reason": "Reads no client settings or module rows."},
+  {"name": "telemetry_registry", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/telemetry_registry.py", "reason": "Shared event registry, validation and metric lookup. Tenant flow data lives in the flow catalog."},
   {"name": "words", "axis": "services", "class": "config", "tenants": ["carbon", "silico"], "path": "app/core/words.py", "reason": "Reads unit_kinds from the client rows; the seeded values or modules differ between the clients."},
   {"name": "zips", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/zips.py", "reason": "Reads no client settings or module rows."},
   {"name": "ops/admin", "axis": "services", "class": "core", "tenants": ["carbon", "silico"], "path": "app/core/ops/admin.py", "reason": "Reads no client settings or module rows."},
@@ -80,6 +81,7 @@
   {"name": "api/settings", "axis": "contracts", "class": "config", "tenants": ["carbon", "silico"], "path": "app/api/settings.py", "routes": 21, "reason": "Reads level_hides from the client rows; the seeded values or modules differ between the clients."},
   {"name": "api/share", "axis": "contracts", "class": "config", "tenants": ["carbon", "silico"], "path": "app/api/share.py", "routes": 17, "reason": "Reads next_stage_label from the client rows; the seeded values or modules differ between the clients."},
   {"name": "api/skeleton", "axis": "contracts", "class": "core", "tenants": ["carbon", "silico"], "path": "app/api/skeleton.py", "routes": 0, "reason": "Reads no client settings or module rows."},
+  {"name": "api/telemetry", "axis": "contracts", "class": "core", "tenants": ["carbon", "silico"], "path": "app/api/telemetry.py", "routes": 3, "reason": "Shared event intake, registry and signed-in tenant stream endpoints."},
   {"name": "ui/AiMode.tsx", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/ui/AiMode.tsx", "reason": "Same component for every client."},
   {"name": "ui/Bell.tsx", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/ui/Bell.tsx", "reason": "Same component for every client."},
   {"name": "ui/Boundary.tsx", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/ui/Boundary.tsx", "reason": "Same component for every client."},
@@ -140,7 +142,9 @@
   {"name": "session.tsx", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/session.tsx", "reason": "Same component for every client."},
   {"name": "shell.tsx", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/shell.tsx", "reason": "Same component for every client."},
   {"name": "styles.css", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/styles.css", "reason": "Same component for every client."},
+  {"name": "telemetry.ts", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/telemetry.ts", "reason": "Shared browser event queue and batch sender."},
   {"name": "i18n", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/i18n", "reason": "Same component for every client."},
+  {"name": "inspector", "axis": "ui", "class": "core", "tenants": ["carbon", "silico"], "path": "web/src/inspector", "reason": "Shared admin drawer and styles for the signed-in tenant's event stream."},
   {"name": "sign in and session", "axis": "workflows", "class": "config", "tenants": ["carbon", "silico"], "path": "app/api/session.py", "anchor": "def sign_in", "reason": "Reads brand, connectors, job_ref, link_levels_offered, next_stage_label, session_idle_minutes, unit_kinds, upload_limits from the client rows; the seeded values or modules differ between the clients."},
   {"name": "make a job and its criteria", "axis": "workflows", "class": "config", "tenants": ["carbon", "silico"], "path": "app/core/ops/jobs.py", "anchor": "def make_job", "reason": "Reads job_ref, nice_half, upload_limits from the client rows; the seeded values or modules differ between the clients."},
   {"name": "upload and read CVs", "axis": "workflows", "class": "core", "tenants": ["carbon", "silico"], "path": "app/jobs/intake.py", "anchor": "def unpack", "reason": "Reads upload_limits; the seeded values are the same for both clients."},

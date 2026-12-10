@@ -1,7 +1,7 @@
 # CI on every push: code health (every row) and Python unit tests, SQL tests (with the third-client test), both images built
 # (the back-end image also makes the sample CV pool), and the API tests against the whole stack (mock AI, seeded through
 # the product's own routes).
-# A push that changes only docs (the rule of docs_only in deploy/deployer.sh) skips the heavy jobs; `live` still moves.
+# A docs-only push skips the heavy jobs; `live` still moves.
 # The API tests run as 4 shards (files dealt out by seconds, see WEIGHT in tests/api/run-all.mjs), each on its own stack, on images built once with a layer cache.
 # When all pass on main, the last job moves the `live` branch to this commit. The deploy node follows `live`
 # once DEPLOY_BRANCH=live is set in its .env (deploy/CLAUDE.md); until then it still follows main.
@@ -19,9 +19,9 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Is this push docs only? Same rule as docs_only in deploy/deployer.sh: every changed path under .agents/, docs/ or
-  # sources/ or ending .md, and none under evals/prompts/. On a branch other than main the range is merge-base with origin/main to this commit
-  # (a pull request is judged as a whole, never by its last push); on main it is the pushed range. Unknown range (manual run): not docs only.
+  # Use the deployer's docs rule and also run CI when docs/shared-core.json changes, since health validates it.
+  # Compare feature branches to their merge base with origin/main and main pushes to the previous SHA.
+  # Run all jobs when the range is unknown, including manual runs.
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -33,17 +33,15 @@ jobs:
       - id: rule
         run: |
           docs_only=false
+          changed=''
           before='${{ github.event.before }}'
           if [ "${{ github.event_name }}" = push ] && [ "$GITHUB_REF" != refs/heads/main ] && git rev-parse -q --verify origin/main >/dev/null; then
-            # A branch (pull request): docs only is decided against where it left main, never from the previous push.
             changed=$(git diff --name-only "$(git merge-base origin/main "$GITHUB_SHA")" "$GITHUB_SHA")
-            if [ -n "$changed" ] && ! echo "$changed" | grep -q '^evals/prompts/' && ! echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
-            echo "$changed"
           elif [ "${{ github.event_name }}" = push ] && [ -n "$before" ] && ! echo "$before" | grep -qE '^0+$' && git cat-file -e "$before^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only "$before" "$GITHUB_SHA")
-            if [ -n "$changed" ] && ! echo "$changed" | grep -q '^evals/prompts/' && ! echo "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
-            echo "$changed"
           fi
+          if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qE '^(evals/prompts/|docs/shared-core\.json$)' && ! printf '%s\n' "$changed" | grep -qvE '^(\.agents|docs|sources)/|\.md$'; then docs_only=true; fi
+          printf '%s\n' "$changed"
           echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
 
   health:
@@ -59,12 +57,12 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { version: "0.13.10" }
       - name: Install the packages of the root, web, CV generator, ux walks and the Python env
-        run: |
-          npm ci --no-audit --no-fund
-          npm ci --no-audit --no-fund --prefix web
-          npm ci --no-audit --no-fund --ignore-scripts --prefix fixtures/cvs
-          npm ci --no-audit --no-fund --ignore-scripts --prefix tests/ux
-          uv sync --frozen
+        env:
+          npm_config_audit: 'false'
+          npm_config_fund: 'false'
+        run: npm run setup
+      - name: Linked worktree lifecycle with a local remote
+        run: node --test tests/checks/worktree.test.ts
       - name: Code health, every row, on a clean checkout (tests/checks/health.ts)
         env:
           # Row 14 compares the baseline with the one before this push.
