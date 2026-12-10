@@ -1,0 +1,203 @@
+{
+  "uid": "ats-public",
+  "title": "Pragmati ATS operations",
+  "description": "Service-wide operational aggregates from the live ATS.",
+  "tags": [],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "API traffic",
+      "description": "Requests answered per second, averaged over five minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ats-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "sum(rate(app_requests_total{part=\"api\"}[5m]))",
+          "legendFormat": "All responses",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "sum(rate(app_requests_total{part=\"api\",outcome=\"5xx\"}[5m])) or (0 * sum(up{job=\"api\"} == 1))",
+          "legendFormat": "Server errors",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "API response time",
+      "description": "Estimated response time for the median and 95th percentile of requests over five minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ats-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(app_request_seconds_bucket{part=\"api\"}[5m])))",
+          "legendFormat": "Median",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(app_request_seconds_bucket{part=\"api\"}[5m])))",
+          "legendFormat": "95th percentile",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Screening work",
+      "description": "Completed scoring tasks and failed scoring attempts per minute, averaged over five minutes. Retries are separate attempts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ats-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "60 * sum(rate(app_work_total{part=\"jobs\",stage=\"score\",outcome=\"ok\"}[5m])) or (0 * sum(up{job=\"jobs\"} == 1))",
+          "legendFormat": "Completed",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "60 * sum(rate(app_work_total{part=\"jobs\",stage=\"score\",outcome=~\"failed|crash\"}[5m])) or (0 * sum(up{job=\"jobs\"} == 1))",
+          "legendFormat": "Failed or interrupted",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Worker throughput",
+      "description": "Queue work completed per minute across each worker group, averaged over five minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ats-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "60 * sum(rate(app_work_total{part=\"jobs\",outcome=\"ok\"}[5m])) or (0 * sum(up{job=\"jobs\"} == 1))",
+          "legendFormat": "File and scoring workers",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ats-metrics"
+          },
+          "expr": "60 * sum(rate(ai_work_total{part=\"ai\",outcome=\"ok\"}[5m])) or (0 * sum(up{job=\"ai\"} == 1))",
+          "legendFormat": "AI workers",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 How it all fits together: [../docs/deploy.md](../docs/deploy.md). The app stack itself is the root `compose.yml`.
 
 - `compose.yml`: the node's stack. Includes the root `compose.yml` with `compose.node.yml` on top, and adds the tunnel (cloudflared) and the deployer.
+- [telemetry.compose.yml](telemetry.compose.yml) enables the read-only Grafana viewer at `/telemetry/`. [grafana/](grafana/CLAUDE.md) holds its dashboard and provisioning. Plain local stacks expose `{"available":false}` at `/telemetry/availability.json` until this overlay is enabled.
 - `compose.node.yml`: node-only changes to the root stack: no local port, `PUBLIC_HOST` required.
 - `Caddyfile`: hostname routing behind the Cloudflare tunnel: `/deploy-version`, `/api/*` to api, `GET /mock/messages` to mocks, the front end. Baked into the proxy image, so a change goes live on the next push.
 - `proxy.Dockerfile`, `proxy.Dockerfile.dockerignore`: the proxy image: builds `web/` when it is there (else `placeholder.html`), adds Caddy, the Caddyfile and the commit id, served at `/deploy-version`.

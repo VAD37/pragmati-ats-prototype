@@ -69,6 +69,7 @@
     "db/tests/*.sh": "row 7 (called by test check 10 and CI job sql)",
     "db/tools/*.mjs": "row 2 (checkJs, ceiling)",
     "db/tools/*.ts": "row 2 (0 errors)",
+    "deploy/grafana/*.json": "row 11 (public dashboard and sharing configuration); checked against the local Grafana viewer",
     "deploy/*.Dockerfile": "row 8 (FROM tags)",
     "deploy/*.yml": "row 8 (image tags)",
     "deploy/*.sh": "exempt: deployer loop on the node; no shell linter installed yet",
