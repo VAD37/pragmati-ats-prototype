@@ -4,7 +4,7 @@ Updated 10 Dec 2026 after the browser and security verification round. [Prototyp
 
 Carbon reached 160 ranked candidates across three sources. Silico screened 49 and completed an anonymous reviewer handoff that persisted after reload. Both used mock AI.
 
-The older planning round below records historical state. The public reviewer site still served adf4d59 at the last check. The guided Inspector and real-provider fallback policy await owner approval.
+The owner approved local ATS advisory fallback, human-controlled review and retry, Docker OpenTelemetry, and public read-only telemetry. Start with the [Saturday steering transcript and verified handoff](docs/validation/saturday-handoff.md). The public reviewer site last served adf4d59. The planning round below is historical.
 
 ## Live
 - URL: https://pragmati-demo.vad37.com serves `adf4d59` (before #23). **main `62e8fc7` is red** (CI health row 6 `ts.as-casts 55 > 54`, from #23), so `live` did not move. Fix first (handoff P0a).
