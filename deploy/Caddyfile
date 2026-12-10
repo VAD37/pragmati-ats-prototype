@@ -24,9 +24,85 @@
 	}
 }
 
+(telemetry-disabled) {
+	handle /telemetry/availability.json {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"available":false}`
+	}
+	handle /telemetry/* {
+		respond 404
+	}
+}
+
+(public-grafana) {
+	reverse_proxy grafana:3000 {
+		header_up -Cookie
+		header_up -Authorization
+		header_down -Set-Cookie
+	}
+}
+
+(telemetry-enabled) {
+	@telemetryPaths path /telemetry /telemetry/*
+	handle @telemetryPaths {
+		route {
+			@telemetryReady {
+				method GET HEAD
+				path /telemetry/availability.json
+			}
+			handle @telemetryReady {
+				header Content-Type application/json
+				header Cache-Control no-store
+				rewrite * /telemetry/api/public/dashboards/707261676d6174692d7075626c696301
+				reverse_proxy grafana:3000 {
+					header_up -Cookie
+					header_up -Authorization
+					@ready status 200
+					handle_response @ready {
+						respond `{"available":true}`
+					}
+					handle_response {
+						respond `{"available":false}`
+					}
+				}
+			}
+			@telemetryHome {
+				method GET HEAD
+				path /telemetry /telemetry/
+			}
+			handle @telemetryHome {
+				redir * /telemetry/public-dashboards/707261676d6174692d7075626c696301 302
+			}
+			@telemetryRead {
+				method GET HEAD
+				path /telemetry/public-dashboards/707261676d6174692d7075626c696301 /telemetry/api/public/dashboards/707261676d6174692d7075626c696301 /telemetry/public/build/* /telemetry/public/img/* /telemetry/public/fonts/* /telemetry/public/locales/*
+			}
+			handle @telemetryRead {
+				import public-grafana
+			}
+			# Grafana's public-panel POST runs the saved panel expression server-side.
+			@telemetryPanel {
+				method POST
+				path_regexp publicPanel ^/telemetry/api/public/dashboards/707261676d6174692d7075626c696301/panels/[1-4]/query$
+			}
+			handle @telemetryPanel {
+				request_body {
+					max_size 16KB
+				}
+				import public-grafana
+			}
+			handle /telemetry/* {
+				respond 404
+			}
+		}
+	}
+}
+
 # The live host, plus localhost for the local start (compose.yml publishes 127.0.0.1:8080 there only).
 http://{$PUBLIC_HOST}, http://localhost, http://127.0.0.1 {
 	import common
+	import telemetry-{$PUBLIC_TELEMETRY:disabled}
 	# The commit this proxy image was built from. scripts/deploy-check.mjs polls it after a push. Keep this block.
 	handle /deploy-version {
 		header Cache-Control "no-store"

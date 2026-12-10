@@ -1,0 +1,46 @@
+# Merge after the root compose file. Only Caddy has an edge listener.
+services:
+  proxy:
+    environment:
+      PUBLIC_TELEMETRY: enabled
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 288m
+    memswap_limit: 288m
+    oom_score_adj: 500
+    networks: [internal]
+    environment:
+      GF_SERVER_DOMAIN: ${PUBLIC_HOST:-localhost}
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/telemetry/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_LOG_LEVEL: warn
+      GOMEMLIMIT: 155MiB
+    tmpfs:
+      - /tmp
+      - /var/lib/grafana:uid=472,gid=0,mode=0700,size=64m
+      - /var/log/grafana:uid=472,gid=0,mode=0700,size=8m
+    volumes:
+      - ./deploy/grafana/start.sh:/etc/ats/start.sh:ro
+      - ./deploy/grafana/share.json:/etc/ats/share.json:ro
+      - ./deploy/grafana/dashboard.json:/etc/ats/dashboards/dashboard.json:ro
+      - ./deploy/grafana/provider.yml:/etc/grafana/provisioning/dashboards/ats.yml:ro
+      - ./deploy/grafana/datasource.yml:/etc/grafana/provisioning/datasources/ats.yml:ro
+    entrypoint: [/bin/sh, /etc/ats/start.sh]
+    healthcheck:
+      test: [CMD, curl, -fsSo, /dev/null, http://127.0.0.1:3000/telemetry/api/public/dashboards/707261676d6174692d7075626c696301]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3

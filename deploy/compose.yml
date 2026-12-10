@@ -18,7 +18,7 @@
 name: pragmati
 
 include:
-  - path: [../compose.yml, ./compose.node.yml]
+  - path: [../compose.yml, ./compose.node.yml, ./telemetry.compose.yml]
     env_file: ../.env
 
 x-base: &base
