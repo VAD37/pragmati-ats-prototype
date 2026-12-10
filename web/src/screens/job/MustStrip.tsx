@@ -38,7 +38,7 @@ export function CandidateFit({ row }: { row: ApplicationRow }) {
       ) : (
         <span className="hint">
           {t(row.ai_status === 'unavailable' ? 'scr.aiIncomplete' : row.ai_status === 'unknown' ? 'scr.unknownReview'
-            : row.screened_by === 'needs_person' ? 'scr.checkByHand' : 'scr.noAiReview')}
+            : row.screened_by === 'needs_person' ? (row.person_band ? 'scr.manualReview' : 'scr.checkByHand') : 'scr.noAiReview')}
         </span>
       )}
     </>

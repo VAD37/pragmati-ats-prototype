@@ -6,7 +6,7 @@ import { Dialog, Empty, Failed, KIND_LABEL, Loading, Pager, RunDot, Show, Track,
 import { EntryButton } from '../ui/Entry';
 import { consentText } from '../ui/consent';
 import { AiMode } from '../ui/AiMode';
-import { onRules, troubleKey, useAiTrouble } from '../ui/aiTrouble';
+import { onRules, troubleKey, useAiStatus } from '../ui/aiTrouble';
 import { ReadingLine, readingCounts } from '../ui/Progress';
 import { useMe } from '../session';
 import { aiRun } from '../api/aicalls';
@@ -41,7 +41,7 @@ export function RunPage() {
   const run = useLoad(() => api.run(id), [id]);
   const items = useLoad(() => api.runItems(id, { outcome: unread ? 'unread' : undefined, limit: 50, offset }), [id, unread, offset]);
   const running = run.data?.status === 'running';
-  const trouble = useAiTrouble(running, id);
+  const { trouble, available } = useAiStatus(running, id);
   usePoll(running, 4000, () => {
     run.reload();
     items.reload();
@@ -81,7 +81,8 @@ export function RunPage() {
           <p className="muted">
             {admin
               ? t('run.subtitle', { kind: KIND_LABEL[r.kind], from: r.source ? t('run.from', { source: r.source.name }) : '', who: r.by.name, ago: ago(r.started_at), when: when(r.started_at) })
-              : t('read.sub', { files: tn('runs.files', r.total), ago: ago(r.started_at) })}
+              : t('read.sub', { files: tn('runs.files', r.total), ago: ago(r.started_at) })}{' · '}
+            <Link to={`/activity?run=${r.id}`}>{t('scr.batchActivity')}</Link>
           </p>
         </div>
         {admin && <RunDot status={r.status} />}
@@ -182,7 +183,8 @@ export function RunPage() {
                       <td className="r num">{it.bytes_size ? mb(it.bytes_size) : '0 KB'}</td>
                       <td className="r num">{it.pages ?? ''}</td>
                       <td className="nowrap">
-                        {admin ? stageText(it) : <span className={it.outcome === 'failed' || it.outcome === 'refused' ? 'miss' : it.outcome === 'ok' || it.stage === 'done' ? '' : 'muted'}>{plainWord(it)}</span>}
+                        {admin ? stageText(it) : <span className={it.outcome === 'failed' || it.outcome === 'refused' ? 'miss' : it.outcome === 'ok' || it.stage === 'done' ? '' : 'muted'}>{running && available && r.kind === 'upload' && it.outcome == null && it.stage === 'identity_hidden'
+                          ? t('scr.awaitingReview') : plainWord(it)}</span>}
                       </td>
                       <td className="muted">
                         {it.outcome === 'failed' || it.outcome === 'refused'

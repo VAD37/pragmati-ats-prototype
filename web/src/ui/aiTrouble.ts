@@ -33,7 +33,3 @@ export function useAiStatus(active: boolean, runId: string) {
   usePoll(active, 5000, check);
   return state;
 }
-
-export function useAiTrouble(active: boolean, runId: string): AiTrouble {
-  return useAiStatus(active, runId).trouble;
-}
