@@ -5,11 +5,12 @@ import { api, HttpError } from '../../api/client';
 import type { ApplicationRow, Criterion, Job, QuickLook } from '../../api/types';
 import { lowWhy, whyHead, whyLine } from './why';
 import { BAND_LABEL, DECISION_LABEL, Failed, Loading, Mark, day } from '../../ui/kit';
-import { CvReader } from './CvReader';
+import { CvReader, TextReader } from './CvReader';
 import { givenName } from '../../ui/givenName';
 import { consentText } from '../../ui/consent';
 import { t, tn } from '../../i18n';
 import { Icon } from '../../ui/Icon';
+import { track } from '../../telemetry';
 import { CandidateFit, MustStrip } from './MustStrip';
 
 // The quick look may stay in memory for the session (api.md, caching rule).
@@ -45,6 +46,12 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
   const [tab, setTab] = useState<'sum' | 'cv'>('sum');
   // The quoted lines, marked in the CV text.
   const marked = new Set(row.results.map((r) => r.quote?.line_id).filter((x): x is string => !!x));
+  const needsReview = row.screened_by !== 'ai' || row.card.instruction_flag;
+  const advisory = row.ats_advisory;
+  const openActions = (button: HTMLButtonElement) => {
+    const bounds = button.getBoundingClientRect();
+    onMenu(Math.max(8, bounds.right - 230), bounds.bottom + 4);
+  };
   const order = [...row.results].sort((a, b) => {
     const ca = crit.get(a.criterion_id);
     const cb = crit.get(b.criterion_id);
@@ -74,10 +81,7 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
           aria-haspopup="menu"
           aria-label={t('act.for', { name: row.card.name })}
           title={t('act.actions')}
-          onClick={(e) => {
-            const b = e.currentTarget.getBoundingClientRect();
-            onMenu(b.right - 230, b.bottom + 4);
-          }}
+          onClick={(e) => openActions(e.currentTarget)}
         >
           <Icon name="more" size={18} />
         </button>
@@ -95,20 +99,37 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
       </div>
       {tab === 'cv' ? (
         <div className="ql-body">
-          <CvReader cvId={row.card.cv_id} marked={marked} />
+          {row.card.instruction_flag ? (
+            <TextReader cvId={row.card.cv_id} marked={marked} />
+          ) : <CvReader cvId={row.card.cv_id} marked={marked} />}
         </div>
       ) : (
       <div className="ql-body">
         {row.shortlisted && <ContactPanel q={ql.data} name={row.card.name} jobTitle={job.title} onSend={onSend} />}
         <div className="row wrap" style={{ gap: 8 }}>
-          <MustStrip results={row.results} crit={crit} big />
+          {row.screened_by === 'ai' && <MustStrip results={row.results} crit={crit} big />}
           <CandidateFit row={row} />
           {row.decision && <span className={`dec ${row.decision}`}>{DECISION_LABEL[row.decision]}</span>}
-          <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit, job.nice_half)}</span>
+          {row.screened_by === 'ai' && <span className="hint">{row.band === 'low' && lowWhy(row, crit) ? whyHead(row, crit) : whyLine(row, crit, job.nice_half)}</span>}
         </div>
-        {row.screened_by === 'rules_only' && <p className="ql-line">{t('scr.keywordsWhy')}</p>}
-        {row.screened_by === 'needs_person' && !row.person_band && <p className="ql-line">{t('scr.manualWhy')}</p>}
-        {row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
+        {needsReview && (
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="linkbtn" onClick={() => setTab('cv')}>{t('scr.openCv')}</button>
+            <button className="linkbtn" aria-haspopup="menu" onClick={(e) => openActions(e.currentTarget)}>{t('scr.manualDecision')}</button>
+          </div>
+        )}
+        {row.screened_by !== 'ai' && <p className="ql-line">{t('scr.humanNext')}</p>}
+        {advisory && (
+          <div className="ql-line">
+            <strong>{advisory.coverage_pct == null ? t('scr.atsUnavailable') : t('scr.atsPercent', { n: advisory.coverage_pct })}</strong>
+            {advisory.coverage_pct != null && <>
+              <p className="hint">{t('scr.atsMeaning')}</p>
+              {advisory.matched.length > 0 && <p>{t('scr.termsFound', { terms: advisory.matched.join(', ') })}</p>}
+              {advisory.missing.length > 0 && <p>{t('scr.termsMissing', { terms: advisory.missing.join(', ') })}</p>}
+            </>}
+          </div>
+        )}
+        {row.screened_by === 'ai' && row.band === 'low' && lowWhy(row, crit) && <p className="ql-line" data-testid="low-why">{lowWhy(row, crit)}</p>}
         {row.card.instruction_flag ? (
           <div className="notice warn" style={{ marginTop: 8 }}>
             {t('ql.flag')}
@@ -117,11 +138,14 @@ export function QuickLookPanel({ row, job, crit, apart, onMenu, onClose, onShort
           row.card.short_line && <p className="ql-line">{row.card.short_line}</p>
         )}
 
-        <h3 className="ql-sub">{t('ql.criteria')}</h3>
+        <h3 className="ql-sub">{t(row.screened_by === 'ai' ? 'ql.criteria' : 'scr.cvEvidence')}</h3>
+        {row.screened_by !== 'ai' && !order.some((result) => result.quote) && <p className="hint">{t('scr.noExtractedEvidence')}</p>}
         <ul className="ev">
-          {order.map((r) => {
+          {order.filter((result) => row.screened_by === 'ai' || result.quote).map((r) => {
             const c = crit.get(r.criterion_id);
-            return <Evidence key={r.criterion_id} c={c} r={r} />;
+            return <Evidence key={r.criterion_id} c={c} r={r} evaluated={row.screened_by === 'ai'} onExpand={() => track('reason.opened', {
+              job_id: job.id, band: row.person_band || row.ai_band || (row.screened_by === 'ai' && row.band) || 'none',
+            })} />;
           })}
         </ul>
 
@@ -216,20 +240,20 @@ function ContactPanel({ q, name, jobTitle, onSend }: { q: QuickLook | null; name
   );
 }
 
-function Evidence({ c, r }: { c?: Criterion; r: ApplicationRow['results'][number] }) {
+function Evidence({ c, r, evaluated, onExpand }: { c?: Criterion; r: ApplicationRow['results'][number]; evaluated: boolean; onExpand: () => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className={`ev-item ${r.result}`}>
-      <Mark r={r.result} />
+    <li className={`ev-item ${evaluated ? r.result : ''}`}>
+      {evaluated && <Mark r={r.result} />}
       <div className="grow">
         <div className="ev-c">
           <span>{c?.text}</span>
           <span className="hint nowrap">{c?.must ? t('ql.must') : t('ql.nice')}</span>
         </div>
-        {r.years && <div className="ev-years"><b>{r.years.cv != null ? t('scr.why.years', { need: r.years.need, cv: r.years.cv }) : t('ql.needYears', { need: r.years.need })}</b></div>}
-        {r.result === 'likely' && <div className="ev-none part">{r.likely ? t('ql.likely', { c: c?.text || '', via: r.likely.name, n: r.likely.years }) : `${c?.text || ''}: ${t('result.likely')}`}</div>}
+        {evaluated && r.years && <div className="ev-years"><b>{r.years.cv != null ? t('scr.why.years', { need: r.years.need, cv: r.years.cv }) : t('ql.needYears', { need: r.years.need })}</b></div>}
+        {evaluated && r.result === 'likely' && <div className="ev-none part">{r.likely ? t('ql.likely', { c: c?.text || '', via: r.likely.name, n: r.likely.years }) : `${c?.text || ''}: ${t('result.likely')}`}</div>}
         {r.quote && !(r.years && r.years.cv == null) ? (
-          <button className={`ev-q${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} title={open ? t('ql.less') : t('ql.whole')}>
+          <button className={`ev-q${open ? ' open' : ''}`} onClick={() => { if (!open) onExpand(); setOpen(!open); }} aria-expanded={open} title={open ? t('ql.less') : t('ql.whole')}>
             <span className={open ? '' : 'clip'}>“{r.quote.text}”</span>
             <span className="pg">{t('ql.pg', { n: r.quote.page })}</span>
           </button>

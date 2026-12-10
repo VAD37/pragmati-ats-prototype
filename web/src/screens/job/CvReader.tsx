@@ -83,7 +83,7 @@ export function CvReader({ cvId, marked }: { cvId: string; marked?: Set<string> 
   );
 }
 
-function TextReader({ cvId, marked }: { cvId: string; marked?: Set<string> }) {
+export function TextReader({ cvId, marked }: { cvId: string; marked?: Set<string> }) {
   const [data, setData] = useState<CvText | null>(texts.get(cvId) || null);
   const [error, setError] = useState<HttpError | null>(null);
   const [n, setN] = useState(0);

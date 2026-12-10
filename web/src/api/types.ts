@@ -197,6 +197,9 @@ export interface Quote {
 export type ScreeningMethod = 'ai' | 'rules_only' | 'needs_person';
 export interface ApplicationRow {
   screened_by: ScreeningMethod | null;
+  ai_status?: 'completed' | 'unavailable' | 'skipped' | 'not_screened' | 'unknown';
+  ai_band?: Band | null;
+  ats_advisory?: { method: string; matched: string[]; missing: string[]; coverage_pct: number | null } | null;
   id: string;
   card: Card;
   band: Band | null;

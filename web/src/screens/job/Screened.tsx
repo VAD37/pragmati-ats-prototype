@@ -19,6 +19,7 @@ import { ShareBar } from '../share';
 import { setShortlist } from '../share/toggle';
 import { msg } from '../share/words';
 import { Icon } from '../../ui/Icon';
+import { track } from '../../telemetry';
 import { CandidateFit, MustStrip } from './MustStrip';
 
 const LIMIT = 50;
@@ -32,6 +33,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
   const [filterOpen, setFilterOpen] = useState(false);
   const [critOpen, setCritOpen] = useState(false);
   const [sendReq, setSendReq] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const [rows, setRows] = useState<ApplicationRow[] | null>(null);
   const [meta, setMeta] = useState<Pick<ApplicationList, 'total' | 'by_screened' | 'bands'> | null>(null);
   const [error, setError] = useState<HttpError | null>(null);
@@ -44,7 +46,11 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
   const finished = latest.data?.items[0];
   const keywordCount = meta?.by_screened.rules_only ?? 0;
   const manualCount = meta?.by_screened.needs_person ?? 0;
-  const hasFallback = keywordCount + manualCount > 0;
+  const screenedCount = meta ? Object.values(meta.by_screened).reduce((sum, count) => sum + count, 0) : 0;
+  const filtered = !!(f.band || f.screened_by || f.decision || f.source_id || f.tag || f.q);
+  const totalCvs = Math.max(job.counts.cvs, screenedCount, filtered ? 0 : meta?.total ?? 0);
+  const neverCount = Math.max(0, totalCvs - screenedCount);
+  const hasFallback = keywordCount + manualCount + neverCount > 0;
   const { trouble, available } = useAiStatus(!!liveRun || hasFallback, liveRun?.id ?? '');
   const troubleText = trouble === 'budget_blocked' ? t('scr.aiStopped') : trouble === 'off' || trouble === 'budget_off' ? t('scr.aiPaused')
     : trouble === 'fault_low_conf' ? t('scr.aiUnsure') : trouble ? t('scr.aiUnanswered') : '';
@@ -107,18 +113,23 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
     setSendReq((k) => k + 1);
   };
   const selected = rows?.find((r) => r.id === sel) || null;
-  const totalCvs = meta ? Object.values(meta.by_screened).reduce((sum, count) => sum + count, 0) : 0;
   const starting = !running.data && !!expect;
-  const filtered = !!(f.band || f.screened_by || f.decision || f.source_id || f.tag || f.q);
+
   const apart = useMemo(() => tellApart((rows || []).map((r) => ({ card: r.card, extra: { sources: r.sources } }))), [rows]);
 
   const rescreen = async () => {
+    if (submitting || liveRun) return;
+    setSubmitting(true);
     try {
       const r = await api.rescreen(job.id);
-      toast(tn('scr.again', r.ai_calls));
+      running.set({ items: [r], total: 1 });
+      latest.set({ items: [r], total: 1 });
+      toast(t('scr.reviewQueued'));
       setN((x) => x + 1);
     } catch (e) {
       toast(msg(e));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -147,10 +158,10 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
               <Icon name="upload" />
               {t('scr.upload')}
             </Link>
-            {totalCvs > 0 && <ExportList jobId={job.id} count={totalCvs} still={liveRun ? readingCounts(liveRun).still : 0} />}
+            {screenedCount > 0 && <ExportList jobId={job.id} count={screenedCount} still={liveRun ? readingCounts(liveRun).still : 0} />}
           </div>
         )}
-        {job.status === 'closed' && totalCvs > 0 && <ExportList jobId={job.id} count={totalCvs} still={0} />}
+        {job.status === 'closed' && screenedCount > 0 && <ExportList jobId={job.id} count={screenedCount} still={0} />}
       </JobHead>
       {critOpen && (
         <section id="job-criteria" className="stack" aria-label={t('scr.criteria')} style={{ marginBottom: 10 }}>
@@ -183,7 +194,11 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
           {keywordCount > 0 && t('scr.keywordCount', { n: keywordCount })}{' '}
           {manualCount > 0 && t('scr.manualCount', { n: manualCount })}{' '}
           {troubleText || (available && t('scr.aiAvailable'))}{' '}
-          {t('scr.canReview')}
+          {neverCount > 0 && t('scr.neverCount', { n: neverCount })}{' '}
+          {t('scr.canReview')}{' '}
+          {job.status === 'confirmed' && <button className="linkbtn" disabled={submitting || !available} onClick={rescreen}>
+            {t('scr.retryAi')}
+          </button>}
         </p>
       )}
       {!liveRun && !starting && finished && finished.status !== 'running' && finished.failed > 0 && (
@@ -193,6 +208,9 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
         </p>
       )}
 
+      {(liveRun || finished) && (
+        <p className="hint"><Link to={`/activity?run=${(liveRun || finished)?.id}`}>{t('scr.batchActivity')}</Link></p>
+      )}
       {error ? (
         <Failed error={error} retry={() => setN((x) => x + 1)} />
       ) : !rows || !meta ? (
@@ -256,7 +274,7 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
                 {t('scr.missingFirst')}
               </button>
             </div>
-            {job.status === 'confirmed' && <button className="btn small ghost" onClick={rescreen}>
+            {job.status === 'confirmed' && <button className="btn small ghost" disabled={submitting || !!liveRun} onClick={rescreen}>
               {t('scr.screenAgain')}
             </button>}
           </div>
@@ -279,14 +297,19 @@ export function Screened({ job, onChange, expect }: { job: Job; onChange: (j: Jo
                   {rows.map((r, i) => (
                     <CvRow
                       niceHalf={job.nice_half}
-                      rank={!filtered && f.sort === 'best_first' ? offset + i + 1 : undefined}
+                      rank={!filtered && f.sort === 'best_first' && (r.person_band || (r.screened_by === 'ai' && r.band)) ? offset + i + 1 : undefined}
                       key={r.id}
                       i={i}
                       r={r}
                       crit={crit}
                       apart={apart.get(r.card.cv_id)}
                       on={r.id === sel}
-                      onOpen={() => setSel(r.id)}
+                      onOpen={() => {
+                        if (sel !== r.id) track('band.viewed', {
+                          job_id: job.id, band: r.person_band || r.ai_band || (r.screened_by === 'ai' && r.band) || 'none', position: offset + i + 1,
+                        });
+                        setSel(r.id);
+                      }}
                       onMenu={(x, y) => actions.open(r, x, y)}
                       onShortlist={() => toggleShortlist(r)}
                     />
@@ -351,7 +374,7 @@ function CvRow({ r, i, rank, niceHalf, crit, apart, on, onOpen, onMenu, onShortl
       }}
     >
       <span className="cv-strip" onClick={onOpen}>
-        <MustStrip results={r.results} crit={crit} />
+        {r.screened_by === 'ai' && <MustStrip results={r.results} crit={crit} />}
       </span>
       <button
         className="cvrow-main"
@@ -377,7 +400,8 @@ function CvRow({ r, i, rank, niceHalf, crit, apart, on, onOpen, onMenu, onShortl
         {r.card.instruction_flag ? (
           <span className="cv-l2 clip part">{t('scr.flag')}</span>
         ) : (
-          <span className="cv-l2">{whyLine(r, crit, niceHalf, false)}</span>
+          <span className="cv-l2">{r.screened_by === 'ai' ? whyLine(r, crit, niceHalf, false) :
+            r.ats_advisory?.coverage_pct != null ? t('scr.atsPercent', { n: r.ats_advisory.coverage_pct }) : t('scr.readManually')}</span>
         )}
       </button>
       <span className="cv-right">

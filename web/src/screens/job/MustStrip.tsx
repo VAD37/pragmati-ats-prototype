@@ -24,21 +24,21 @@ export function MustStrip({ results, crit, big = false }: { results: Application
   );
 }
 
-/** Keep an initial fit and a recruiter's later call distinct in both views. */
+/** Human decisions, AI fit and term coverage are distinct assessments. */
 export function CandidateFit({ row }: { row: ApplicationRow }) {
-  const manual = row.screened_by === 'needs_person';
-  const source = row.screened_by === 'rules_only' ? t('scr.keywords') : row.screened_by === 'ai' ? t('scr.aiAssisted') : null;
+  const completed = row.ai_status === 'completed' || (!row.ai_status && row.screened_by === 'ai');
+  const aiBand = row.ai_band === undefined ? row.band : row.ai_band;
   return (
     <>
       {row.person_band && (
         <span className="who-band"><span className="hint">{t('scr.you')}</span><BandChip band={row.person_band} person /></span>
       )}
-      {manual ? (
-        <span className="hint">{t(row.person_band ? 'scr.manualReview' : 'scr.checkByHand')}</span>
+      {completed ? (
+        <span className="who-band"><span className="hint">{t('scr.aiAssisted')}</span><BandChip band={aiBand} /></span>
       ) : (
-        <span className="who-band">
-          {source && <span className="hint">{source}</span>}
-          <BandChip band={row.band} />
+        <span className="hint">
+          {t(row.ai_status === 'unavailable' ? 'scr.aiIncomplete' : row.ai_status === 'unknown' ? 'scr.unknownReview'
+            : row.screened_by === 'needs_person' ? 'scr.checkByHand' : 'scr.noAiReview')}
         </span>
       )}
     </>
