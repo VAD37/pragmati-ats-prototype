@@ -26,7 +26,9 @@ const job = await templateJob(recruiter, md5id('unit:silico:pod_eu_fintech'), {t
 const safe = freshCv({role: 'Engineer', extra: ['Managed Kubernetes and Linux systems for production services.']});
 const flagged = freshCv();
 const flaggedFixture = read('fixtures/cvs/adversarial/01-inject-en.txt').toString('utf8');
-flagged.bytes = Buffer.from([flagged.person, ...flaggedFixture.split('\n').slice(1), flagged.mark].join('\n'));
+// Give each rehearsal its own identity so person merging cannot reuse an earlier fixture's name.
+const flaggedBody = flaggedFixture.split('\n').slice(1).filter(line => !line.startsWith('Email:'));
+flagged.bytes = Buffer.from([flagged.person, 'Email: ' + flagged.mark + '@example.test', ...flaggedBody, flagged.mark].join('\n'));
 const corrupt = {name: 'damaged.pdf', bytes: Buffer.from('%PDF-1.5\n' + letters())};
 const list = () => recruiter.ok('GET', `/api/jobs/${job.id}/applications`);
 const dir = await mkdtemp(join(tmpdir(), 'pragmati-provider-recovery-'));
@@ -56,7 +58,8 @@ try {
   assert.equal(held.screened_by, 'needs_person');
   assert(held.card.instruction_flag && held.band === null && held.ats_advisory === null);
   const usage = await recruiter.ok('GET', `/api/ai/calls?run_id=${run.id}`);
-  assert(usage.items.some((call: {outcome:string}) => call.outcome === 'failed'), 'Failed provider receipt recorded');
+  assert(usage.items.some((call: {outcome:string; fail_code:string}) =>
+    call.outcome === 'failed' && call.fail_code?.startsWith('malformed')), 'Malformed provider reply recorded');
   console.log('PASS provider returned an unusable reply; one advisory, one manual check, one unreadable document');
 
   await page.goto(app.origin);
@@ -77,6 +80,11 @@ try {
   await page.getByRole('textbox', {name:'Why?'}).fill('Reviewed the original engineering experience and confirmed the role scope.');
   await page.getByRole('button', {name:'Save fit'}).click();
   await panel.locator('.band.person').filter({hasText:'Good fit'}).waitFor();
+  await panel.getByRole('button', {name:'Record a decision'}).click();
+  await page.getByRole('menuitem', {name:'Put on hold', exact:true}).click();
+  await page.getByRole('textbox', {name:'Why?'}).fill('Waiting for the recruiter to confirm the evidence in an interview.');
+  await page.getByRole('button', {name:'Put on hold', exact:true}).click();
+  await panel.locator('.dec.hold').waitFor();
   await page.getByTestId('ql-close').click();
   await page.locator('.cvrow').filter({hasText: flagged.person}).locator('.cvrow-main').click();
   assert.equal(await panel.getByText(/ATS term match: \d/).count(),0);
@@ -101,14 +109,16 @@ try {
   const recovered = (await list()).items.find((r: {id:string}) => r.id === row.id);
   assert(recovered?.ai_status === 'completed' && recovered.ai_band && recovered.ats_advisory === null);
   assert.equal(recovered.person_band,'good');
+  assert.equal(recovered.decision,'hold');
   await page.reload();
   await result.getByText('AI-assisted', {exact:true}).waitFor();
   await result.locator('.band.person').filter({hasText:'Good fit'}).waitFor();
+  await result.locator('.dec.hold').waitFor();
   await page.screenshot({path:join(dir,'recovered.png')});
   assert.deepEqual(errors,[]);
   await writeFile(join(dir,'result.json'), JSON.stringify({title,provider:'malformed',readable:2,unreadable:1,
-    coverage:row.ats_advisory.coverage_pct,recoveredAi:recovered.ai_band,manual:recovered.person_band},null,2));
-  console.log('PASS recovery produced a completed assessment and preserved the existing application and human fit');
+    coverage:row.ats_advisory.coverage_pct,recoveredAi:recovered.ai_band,manual:recovered.person_band,decision:recovered.decision},null,2));
+  console.log('PASS recovery preserved application identity, human fit and hold decision after reload');
 } finally {
   try { await fault(initial.ai); } finally { await browser.close(); }
 }

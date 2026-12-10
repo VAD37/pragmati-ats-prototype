@@ -3,6 +3,7 @@
 Headless Chromium walks run by the `checker` agent for GATES rows U3 to U7 (`.agents/GATES.md`). Playwright drives the page over CDP, so clicks are real input events at 1366 by 768, zoom 100%.
 
 - [hiring-workflow.ts](hiring-workflow.ts): `node tests/ux/hiring-workflow.ts http://localhost:8080 [--full-batch]` runs the recruiter-to-guest workflow on a seeded local stack, checks the saved decision after reload, and prints its evidence directory. The default uploads three fixture CVs. The full batch uploads every valid Silico fixture.
+- [provider-recovery.ts](provider-recovery.ts): `node tests/ux/provider-recovery.ts <local-app> <local-mocks>` checks a malformed provider reply, local term coverage, manual review, a damaged upload and recovery through the recruiter UI. Use a private mock stack with its control port bound to loopback.
 - [walk.mjs](walk.mjs): runs one or more path files and prints each walk check as pass, FAIL or n/a. Exit 0 all pass, 1 a check failed, 2 a walk did not finish.
 - [screen-check.mjs](screen-check.mjs) + [screens.json](screens.json): one command for GATES U1, U4, U6, U7, U10 on the 12 demo-path screen states. Facts per screen (tier 1, primary, never-shown words, click budget) come from `.agents/ux/*.md`; change a contract, change `screens.json`.
 - [probe.js](probe.js): loaded into every page. Counts clicks, dead clicks, keys, mouse travel, long jumps, scrolls, screens, back and forward, layout shift, pop-ups, new tabs. Also works pasted by hand into a real Chrome.
