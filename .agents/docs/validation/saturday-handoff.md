@@ -59,3 +59,6 @@ The isolated local app runs at http://127.0.0.1:18874. In http://127.0.0.1:18888
 
 The read path also suppresses stale ATS advice on historical CVs with currently held instruction lines (`1dab889`). Historical records remain intact. The run page exposes queued screening and batch activity (`6c52914`). The browser acceptance with persisted human decisions is `fb636d5`.
 
+Carbon also verified its ATS advisory on two uploaded synthetic PDFs, a text-only manual review for the flagged document, and retained the recruiter's Good fit after AI recovery. [Silico advisory](saturday-evidence/silico-advisory.png) · [Silico after recovery](saturday-evidence/silico-recovered.png) · [Carbon manual review](saturday-evidence/carbon-flagged-text.png).
+
+The private Aspire UI stores traces in memory. Rehearse again after reboot to repopulate it. Use the [Docker configuration and startup instructions](../../../metrics/CLAUDE.md). The code and screenshots are saved off the Mac on GitHub under `checkpoints/saturday-recovery-20261210`. Work was committed on local main. This checkpoint reference is separate from production promotion.
