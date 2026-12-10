@@ -27,7 +27,10 @@ BEST_FIRST_SQL = f"{RANK} nulls last, a.missing_musts nulls last, a.order_key de
 SCREENED_APPLICATIONS_SQL = """with scored as (
     select a.*, case
         when right(rule_version, length('+needs_person')) = '+needs_person' then 'needs_person'
-        when right(rule_version, length('+rules_only')) = '+rules_only' then 'rules_only'
+        when right(rule_version, length('+rules_only')) = '+rules_only' then
+          case when exists (select 1 from cv_masked_lines l where l.cv_id = a.cv_id and l.held_back)
+                 or exists (select 1 from cv_reads r where r.cv_id = a.cv_id and cardinality(r.instruction_lines) > 0)
+               then 'needs_person' else 'rules_only' end
         when scored_at is not null or rule_version is not null or band is not null then 'ai'
         end as screened_by
     from applications a
@@ -179,6 +182,9 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
     out = []
     for a in apps:
         aid, vs = str(a["id"]), verdicts.get(str(a["id"]), [])
+        card = cards.get(str(a["cv_id"]))
+        if a["screened_by"] == "needs_person":
+            vs = []
         quotes = {}
         if vs:
             wanted = [ln for v in vs for ln in (v["lines"] or [])[: None if all_quotes or _is_years(v) else 1]]
@@ -204,12 +210,13 @@ def _rows(cur, facts: dict, apps: list[dict], all_quotes: bool = False) -> list[
                 row["quotes"] = q
             results.append(row)
         out.append({
-            "id": a["id"], "card": cards.get(str(a["cv_id"])), "band": a["band"], "person_band": a["person_band"],
+            "id": a["id"], "card": card, "band": a["band"], "person_band": a["person_band"],
             "screened_by": a["screened_by"],
             "ai_status": a.get("ai_status") or ("completed" if a["screened_by"] == "ai" else
                                                  "unknown" if a["screened_by"] else "not_screened"),
             "ai_band": a["band"] if a["screened_by"] == "ai" else None,
-            "ats_advisory": a.get("ats_advisory"),
+            "ats_advisory": a.get("ats_advisory") if a["screened_by"] == "rules_only" and card
+                            and not card["instruction_flag"] else None,
             "decision": a["decision"], "status": a["status"], "shortlisted": a["shortlisted"],
             "missing_musts": a["missing_musts"] or 0, "not_checked": a["not_checked"] or 0, "results": results,
             "sources": sources.get(aid, []), "note_count": notes.get(aid, 0), "reused": bool(a.get("reused")),
