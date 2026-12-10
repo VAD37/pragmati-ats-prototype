@@ -32,9 +32,26 @@ services:
         aliases: [ats-otel]
       viewer: {}
     mem_limit: 160m
+  additional-traces:
+    <<: *observer
+    profiles: [second-stack]
+    image: otel/opentelemetry-collector-contrib:0.140.0
+    command: [--config=/etc/otelcol-contrib/trace-source.yml]
+    environment:
+      ATS_TRACE_NAME: ${ATS_TRACE_NAME:-ats-recovery-api}
+    volumes:
+      - ./metrics/trace-source.yml:/etc/otelcol-contrib/trace-source.yml:ro
+    networks:
+      second:
+        aliases: [ats-otel-secondary]
+      viewer: {}
+    mem_limit: 128m
 
 networks:
   viewer: {}
   ats:
     external: true
     name: ${ATS_NETWORK:-pragmati-dev_internal}
+  second:
+    external: true
+    name: ${ATS_SECOND_NETWORK:-pragmati-dev_internal}

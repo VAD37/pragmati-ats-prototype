@@ -1,0 +1,20 @@
+# Route another ATS stack's request spans into the same viewer under their own resource.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  resource:
+    attributes:
+      - key: service.name
+        value: ${env:ATS_TRACE_NAME}
+        action: upsert
+  batch: {}
+exporters:
+  otlp:
+    endpoint: aspire:18889
+    tls: {insecure: true}
+service:
+  pipelines:
+    traces: {receivers: [otlp], processors: [resource, batch], exporters: [otlp]}
