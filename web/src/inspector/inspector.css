@@ -1,0 +1,18 @@
+.insp-btn[hidden] { display: none; }
+.insp-btn { position: fixed; right: 14px; bottom: 14px; z-index: 58; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line, #ccc); background: var(--surface, #fff); color: inherit; font: 600 15px/1 ui-monospace, monospace; cursor: pointer; }
+.insp { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 59; display: flex; flex-direction: column;
+  background: var(--surface, #fff); border-left: 1px solid var(--line, #ccc); box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
+.insp-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line, #ccc); }
+.insp-head b { flex: 1; }
+.insp-tabs { display: flex; gap: 4px; padding: 6px 12px 0; }
+.insp-tabs button { border: 0; background: none; padding: 6px 10px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+.insp-tabs button[aria-selected='true'] { border-bottom-color: currentColor; font-weight: 600; }
+.insp-list { flex: 1; overflow: auto; padding: 8px 12px; display: grid; gap: 8px; align-content: start; }
+.insp-row { border: 1px solid var(--line, #ddd); border-radius: 6px; padding: 6px 8px; }
+.insp-row header { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+.insp-row header b { font-size: 13px; }
+.insp-row pre { margin: 6px 0 0; font: 11px/1.4 ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+.insp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.insp-chips span { font: 11px ui-monospace, monospace; padding: 1px 6px; border-radius: 10px; background: rgba(120, 120, 120, .15); }
+.insp-empty { opacity: .6; padding: 12px; }

@@ -163,6 +163,12 @@ def ai_call(client_id: str, kind: str, req: dict, *, person_id=None, cv_id=None,
             if sent.status == "refused":
                 event(cur, "ai.call_refused", {"reason": "budget", "purpose": purpose}, job_id=job_id,
                       run_id=run_id, subject_key=subject_key)
+            elif sent.status == "malformed":  # telemetry: a code and the purpose only, never the reply
+                event(cur, "ai.schema_rejected", {"purpose": purpose}, job_id=job_id, run_id=run_id,
+                      subject_key=subject_key)
+            elif sent.status in ("down", "timeout"):
+                event(cur, "ai.fallback", {"reason": sent.status, "purpose": purpose}, job_id=job_id,
+                      run_id=run_id, subject_key=subject_key)
         budget.spend_file({**use, "status": status})
         if sent.status == "refused":
             raise Stop("ai_budget_reached")

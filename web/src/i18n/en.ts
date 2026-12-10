@@ -7,6 +7,7 @@ import { shareEn } from './share.en';
 import { namesEn } from './names.en';
 import { aiCallsEn } from './aicalls.en';
 import { notesEn } from './notes.en';
+import { inspectorEn } from './inspector.en';
 import { pageviewEn } from './pageview.en';
 
 export const en = {
@@ -463,6 +464,7 @@ export const en = {
   ...namesEn,
   ...aiCallsEn,
   ...notesEn,
+  ...inspectorEn,
   ...pageviewEn,
 } as const;
 
