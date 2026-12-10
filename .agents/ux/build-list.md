@@ -15,6 +15,9 @@ Ranked by what blocks the persona on the demo path (flow.md). Size: S ≤2 h, M 
 10. **Guest: Yes / Maybe / No and auto-next** (S). Guest-only label "Maybe" for hold; after "Send answer" scroll to the next unanswered person; header "from Silico · answer by <date>". No API. Group G6.
 11. **Words sweep** (S). Banned words per contract out of `en.ts`/`vi.ts` for recruiter screens ("run", "screened", "identity hidden", "AI cost", "Delete" → "Remove" for reviewers). Each group does its own keys.
 12. **Persona quiz after each group** (S, no code). Fresh screenshots + [persona-quiz.md](persona-quiz.md) with a cold Haiku; a wrong answer reopens the item.
+13. **Rules-only visible** (S–M). Row and panel marks by screened-by value (`ai` / `rules_only` / `needs_person`, already in the list reply): "Keyword check" tag, "Check by hand" in the fit's place, "AI" vs "Keywords" on a changed fit, the AI line in the job's status slot with 3 plain reasons and "Read the 12 again", "Set fit" for no fit. Contracts: [job.md](job.md), [candidate.md](candidate.md). **API** (additive: `by_screened` counts in the list reply). Group G7.
+14. **Export list** (S). Quiet "Export list (49)" in the job header, CSV columns, BOM, formula guard as [job.md](job.md) Export. **API** (new `GET /api/jobs/{id}/export.csv`, `app/api/export.py`). Group G8.
+15. **Inspector Controls + What the AI saw** (M). Two tabs, no primary, ≥14 px ([inspector.md](inspector.md)). **API** (additive: `faults_allowed` in `GET /api/admin/ai-control`). Needs G7's `data-cv-id` on the candidate panel. Group G9.
 
 ## Parallel groups (disjoint files)
 | Group | Items | Files it owns |
@@ -25,6 +28,10 @@ Ranked by what blocks the persona on the demo path (flow.md). Size: S ≤2 h, M 
 | G4 Scoring | 5 | `app/ai/scoring.py`, `app/api/screening.py`, `web/src/api/types.ts` (`results[].years`), `evals/`, scoring tests |
 | G5 Shell, home, new job | 6, 7, 9 | `web/src/shell.tsx`, `screens/Home.tsx`, `screens/share/NeedsYou.tsx`, `screens/share/index.tsx` (`AnswersPanel`), `screens/NewJob.tsx`, `screens/upload/ImportPanel.tsx` |
 | G6 Share and guest | 7 (ShareBar), 8, 10 | `screens/share/ShareBar.tsx`, `share/SendDialog.tsx`, `share/Shortlists.tsx`, `screens/guest/Guest.tsx`, `i18n/share.*.ts` |
+| G7 AI state on list and panel | 13 | `screens/job/Screened.tsx` (status slot, strip), `job/CvRow.tsx`, `job/QuickLook.tsx`, `job/actions.tsx`, `ui/aiTrouble.ts`, `app/api/screening.py` (`by_screened`) |
+| G8 Export | 14 | `app/api/export.py` (new), `app/api/server.py` (1 line), `web/src/api/*` (one call); the header button goes in through G7's `Screened.tsx` edit or after it |
+| G9 Inspector tabs | 15 | `web/src/inspector/*`, `web/src/api/admin.ts`, `app/api/ai.py` (`faults_allowed`) |
 
 - Shared files: `i18n/en.ts` and `vi.ts`. Each group edits only its own key prefix (`run.*`/`stage*` G1, `scr.*` G2, `ql.*` G3, `home.*`/`nav.*` G5) and adds the Vietnamese key in the same commit.
+- 10 Dec: G7, G8 (API), G9 in parallel; G8's button lands after G7 merges (one owner of `Screened.tsx`). Keys: `scr.*`/`ql.*` G7, `insp.*` G9.
 - Order for tonight's demo: G1, G2, G6, G5 can start now; G4 needs a golden-set rerun before it ships; G3 waits for the contact builder, then adds the years line from G4.

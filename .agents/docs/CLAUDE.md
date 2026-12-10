@@ -9,4 +9,5 @@ Docs written by agents. They rank with the rest of `.agents/`: below the owner's
 - [telemetry/CLAUDE.md](telemetry/CLAUDE.md): the trace table: each Impact Statement number to its step, events, formula, route and value, measured or projected; the cost per evaluation.
 - [validation/CLAUDE.md](validation/CLAUDE.md): the validation plan, the two clinic sheets, the Clinic Change Log.
 - [demo/CLAUDE.md](demo/CLAUDE.md): the demo sheet.
+- [handoff-2026-12-10.md](handoff-2026-12-10.md): planning orchestrator → build orchestrator, 10 Dec: owner decisions, state, P0 and waves with briefs, risks.
 - [delivery/CLAUDE.md](delivery/CLAUDE.md): the Week 3 delivery: the ledger of every part asked for, and the one page (Overview, 10, 11, 12, Source) with its builder.
