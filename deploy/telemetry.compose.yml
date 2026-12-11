@@ -9,8 +9,9 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 288m
-    memswap_limit: 288m
+    # The Pi needs headroom for Grafana's SQLite migrations during a cold start.
+    mem_limit: 512m
+    memswap_limit: 512m
     oom_score_adj: 500
     networks: [internal]
     environment:
