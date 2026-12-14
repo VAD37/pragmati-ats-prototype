@@ -14,7 +14,7 @@ This file is an index only. Detail lives in subfolders; each has its own `CLAUDE
 - [evals/CLAUDE.md](evals/CLAUDE.md): AI prompts, spike, recorded replies, the AI spend ledger.
 - [scripts/CLAUDE.md](scripts/CLAUDE.md): helper scripts. `link-sources.ps1` recreates `sources/`.
 - [deploy/CLAUDE.md](deploy/CLAUDE.md): Docker stack behind a Cloudflare tunnel; push to `main` deploys to https://pragmati-demo.vad37.com. Secrets: `.env` (node), `.env.cloudflare` (VADPC only), both gitignored.
-- `sources/`: read-only links into the course repo (`D:\studies\641labs` on Windows, `/Users/vad/projects/641labs` on the Mac): the course workspace with plan and gates, the data room, the Session 6 notes, the Week 2 design, plus all session slides and notes, every previous assignment, the published site, reports, research notes and class notes. Gitignored. **Search it with `rg -L`**: the links are symlinks or junctions, and a plain `rg` or Grep skips them and finds nothing. Current week (Session 7, the Wed 9 Dec demo, the User Validation Package): `sources/sessions/s07-2026-12-07/` and `sources/assignments/06-week4-validate-and-pitch/`. See [docs/sources.md](docs/sources.md).
+- [Course sources and import workflow](docs/sources.md) lists verified local copies, original URLs and missing resources. Search local course links with `rg -L`. Start with Session 8 and assignment 07 for the final showcase.
 
 
 

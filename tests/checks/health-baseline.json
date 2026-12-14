@@ -109,6 +109,9 @@
     "web/*.html": "exempt: the Vite entry page",
     "web/public/*.svg": "exempt: made-up client logos",
     "web/scripts/*.mjs": "row 2 (checkJs, ceiling)",
-    "docs/*": "exempt: the owner's own docs and notes (prose; .md files there also get rows 9 and 11)"
+    "docs/*": "exempt: the owner's own docs and notes (prose; .md files there also get rows 9 and 11)",
+    ".agents/skills/*LICENSE": "exempt: upstream licence text of vendored agent skills",
+    ".codex/agents/*.toml": "exempt: Codex CLI agent role settings, no code",
+    "fixtures/*.doc": "exempt: legacy Word upload fixtures for screening integrity tests"
   }
 }

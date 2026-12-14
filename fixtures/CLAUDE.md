@@ -5,6 +5,8 @@ Test data for the prototype. Everything is made up and made by one command. Writ
 **Make or remake it:** `cd fixtures/cvs && npm install && node generate.mjs` (about 75 seconds). Fixed seed, so the output is byte-equal on every run (`node check-determinism.mjs` proves it). `node generate.mjs --only-variants --variants 1000` makes the volume sets in 100 s: 1,000 Silico variants for step P4, 250 more Silico and 300 Carbon Bank for the volume runs (not in git, like the pool). `node generate.mjs --only-pool` makes the pool of the mock import module (650 PDFs, 1 minute, not in git). `node verify.mjs` checks every file against the manifest.
 
 - [scenarios.md](scenarios.md): per must step (1 to 18, P1 to P5), one normal and one failure scenario per client: data in, steps, expected result. Made by the generator from the manifest.
+- [Screening integrity fixtures](screening-integrity/CLAUDE.md): 20 upload files covering published synthetic positives, matched English and Vietnamese CVs, and unreadable inputs.
+- [CV screening regression suite](screening-integrity-100/CLAUDE.md): 100 uploads with a fixed backend engineer rubric, matched bilingual controls, image-only PDFs and file-handling checks.
 - [cvs/CLAUDE.md](cvs/CLAUDE.md): the generator, the 100 CVs, `manifest.json`, the variants switch.
 - [jobs/CLAUDE.md](jobs/CLAUDE.md): 12 job texts (6 per client; txt, md, PDF, Word) and `jobs.json` with the criteria a careful recruiter confirms.
 - [expected/CLAUDE.md](expected/CLAUDE.md): expected band for 60 CV-and-job pairs, with a verdict and quote per criterion. Written from the manifest and the rule in `DONE@d995f05` default 36, never from a product.

@@ -2,7 +2,7 @@
 
 A working prototype of three redesigned hiring flows for Pragmati's AI applicant tracking system (ATS), built for two pilot clients, Carbon Bank and Silico. Made for the sixonefour labs FDE course, Week 3. Pragmati, Carbon Bank and Silico come from the course's case study.
 
-Live demo: https://pragmati-demo.vad37.com
+[Live demo](https://pragmati-demo.vad37.com) · [Course resources, local copies and showcase requirements](docs/sources.md)
 
 ## What it does
 

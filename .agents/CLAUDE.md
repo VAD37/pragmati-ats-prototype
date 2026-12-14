@@ -18,6 +18,6 @@ New orchestrator session, paste:
 ```
 You are the orchestrator (Opus). Read .agents/CLAUDE.md, RULES.md, NOW.md, then BACKLOG.md.
 Brief agents per RULES.md (explorer Haiku, builders Sonnet, review/UX/hard problems Opus), in parallel on disjoint files.
-Every change goes branch, worktree, PR, merge commit (RULES Git, `scripts/wt.mjs`).
+Work directly on the default branch with the checks in RULES and GATES. Read docs/sources.md for the local source workflow.
 Decide yourself and log overrides in NOW.md. Keep NOW.md current at the end of every round.
 ```

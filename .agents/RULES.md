@@ -26,9 +26,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 8. Output format: terse fact lines; judgement calls one line each; what could not be done.
 
 ## Git
-- Every change reaches `main` through a branch in a worktree and a pull request. builder: `node scripts/wt.mjs new <name>` (worktree `../pragmati-wt-<name>`, all packages installed), commits by explicit path, `wt.mjs sync <name>` if behind, `wt.mjs pr <name> --body-file <filled template>` → checker: W6 on the PR head, rows as a PR comment → reviewer: comment on the PR when W2 or W4 applies → orchestrator: W7, `gh pr merge <n> --merge` from the main clone (merge commit, never squash), `git push origin --delete <branch>` (`--delete-branch` also touches the local branch, which a worktree holds; not tested, so avoid it), L1 after a code merge, then `wt.mjs done <name>`.
-- Straight to `main`, without a PR, by the orchestrator only: `.agents/NOW.md`, `BACKLOG.md`, `.agents/ux/*.md`, `.agents/docs/**`, other `*.md` outside the next line; and a revert of a broken push. By PR with a separate reviewer: `.agents/RULES.md`, `GATES.md`, `CLAUDE.md`, `.claude/agents/*`, `scripts/wt.mjs`, `.github/**`, and all code.
-- A branch older than `origin/main` runs `node scripts/wt.mjs sync <name>` before its PR (a branch cut before a fix cannot commit until it has it).
+- Work directly on the default branch (`main` here, `master` in the course repository). Stage only owned paths. Record required review and check results against the change on that branch.
 - A stack from a worktree: `node scripts/wt.mjs stack <name> <port>` (own project `pragmati-<name>`, mock AI, no tracked file edited; `--real` only for the demo stack, started by the orchestrator). `done` removes only that project, by name.
 - Never touch a worktree that is not yours. Never `git stash`, `git reset --hard` or `git checkout -- <file>` on files you do not own. Commit with explicit paths: `git commit -m "..." -- <paths>`; never `git add -A`. Never `git push --force`.
 - Never use git stash: worktrees share one stash stack. Commit work in progress to your branch.
@@ -38,7 +36,7 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 - Never commit a secret. `.env` files stay out of git.
 - Never bypass the pre-commit hook (no `--no-verify`). If it refuses on rows that also fail on untouched `main`, leave the files uncommitted and report; the orchestrator commits.
 - Kill only your own PIDs, never `pkill` by pattern (on 9 Dec a pattern kill ended another agent's test run).
-- After a code push to `main` (a merged code PR or a revert): `node scripts/deploy-check.ts` (exit 0 = live). On failure `node scripts/deploy-node.ts`.
+- After a code push to `main`: `node scripts/deploy-check.ts` (exit 0 = live). On failure `node scripts/deploy-node.ts`.
 - The live database may be wiped and its schema replaced at any time. No migration effort; a schema change needs a reseed note (GATES SC3).
 
 ## Machines
@@ -61,5 +59,5 @@ Short on purpose. A lesson that is not a row in [GATES.md](GATES.md) does not ex
 - Reports name files by absolute or repo-relative path and paste the last lines of the done-when command.
 
 ## Workflow changes
-- Executor writes, a separate Opus reviewer reads cold against this file, GATES.md and the brief. The workflow change goes through a PR like any other; the orchestrator merges it after the review.
+- Executor writes, a separate Opus reviewer reads cold against this file, GATES.md and the brief. Record the review with the direct commit.
 - Keep limits: CLAUDE.md 25 lines, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. GATES W5 checks them.

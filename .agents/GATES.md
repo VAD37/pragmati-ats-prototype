@@ -53,10 +53,10 @@ Screen change: U1 to U11, C1, C3, C7. API or DB change: C1 to C5, S1 to S5, SC1 
 
 ## WORKFLOW
 - W1 Brief complete: all 8 template parts, with a done-when command. Run: orchestrator.
-- W2 Opus review before merge for security-touching changes (S1 to S5) or diffs over 300 lines (`git diff --stat origin/main...HEAD`). Run: reviewer.
+- W2 Opus reviews security-touching changes (S1 to S5) and diffs over 300 lines before they land. Inspect the staged diff for direct commits. Run: reviewer.
 - W3 NOW.md updated at round end: round, live commit, overrides, parked. Run: orchestrator.
-- W4 A workflow change has an executor and a separate reviewer; the verdict is a PR comment, quoted in the merge commit. Run: orchestrator.
+- W4 A workflow change has an executor and a separate reviewer. Record the verdict with the change. Run: orchestrator.
 - W5 Size limits: CLAUDE.md 25, RULES.md 90, GATES.md 100, NOW.md 45, BACKLOG.md 60, each `.claude/agents/*.md` 35, each `.agents/ux/*.md` 45. `wc -l .agents/CLAUDE.md .agents/RULES.md .agents/GATES.md .agents/NOW.md .agents/BACKLOG.md .claude/agents/*.md .agents/ux/*.md` (the `total` line excluded). Run: checker.
-- W6 Claims reproduced: before a merge the checker reruns the builder's done-when command on the branch tip; a different last line fails. Run: checker.
-- W7 Via PR: `gh pr view <n> --json mergeable,statusCheckRollup`: MERGEABLE, and on the PR head sha the jobs health, sql, image and api (1 to 4) are SUCCESS; SKIPPED on a PR that changes code is a FAIL (`live` is always skipped off main). A cancelled run: `gh workflow run ci.yml --ref <branch>`, then `gh run watch <id> --exit-status`. No code commit lands on `main` outside a merged PR (`git log --first-parent --no-merges origin/main` since 10 Dec shows only docs-only commits and reverts). Run: orchestrator.
-- W8 Worktree hygiene: `node scripts/wt.mjs list` shows no worktree whose branch is merged and no stack without an open PR at round end. Run: orchestrator.
+- W6 The checker reproduces the builder’s done-when command against the change before it lands and records the result. Run: checker.
+- W7 Verify CI on the pushed default-branch commit. For a code change, health, sql, image and api must all succeed on that SHA. Run: orchestrator.
+- W8 At round end check any worktrees or stacks created by the round and clean up only those it owns. Run: orchestrator.

@@ -29,7 +29,7 @@ The owner approved local ATS advisory fallback, human-controlled review and retr
 
 ## Overrides log (date, what, why)
 - 9 Dec, owner: human gates removed; agents decide and log. Real AI on live and the demo stack; tests keep the mock.
-- 9 Dec, owner: every code change goes worktree, pull request, merge (`scripts/wt.mjs`).
+- 10 Dec, owner: work directly on the default branch (`main` in the prototype, `master` in the course repo). This supersedes the 9 Dec PR workflow.
 - 9 Dec, orchestrator: `db/schema.sql` comments cite old paths on purpose (editing it rebuilds the live DB).
 - 9 Dec, orchestrator: `masked` level hides email and links; name and home address still show (owner to confirm for Carbon).
 - 9 Dec, orchestrator: years rule threshold is half the need; text budgets per UX contract.
