@@ -114,7 +114,12 @@ Source: `~/projects/pragmati-ats/reports/adversarial-models.md` (commit d9c0772)
 - **Showcase: no change.** Haiku checklist, as frozen. The provider key hit its account limit at 17:45 on 14 Dec, so no new cache can be recorded anyway. The fixes above are code only and cost $0.
 - **Pilot, under the $0.10 per-run limit: Haiku v2 fit, if it fits the limit.** On hard cases it ranks far better than the checklist (.81 vs .07) and is much harder to stuff (+0.5 vs +10.3 mean). At $0.123 per 150 CVs it is 23% over the limit, mostly from about 1,100 output tokens. Trim the reply (shorter reasons) and re-measure. Switch only if (a) 150 cold CVs cost under $0.10 and (b) Vietnamese band agreement is at least .80; it failed that once at .73.
 - **Sonnet v2 is the quality pick, not the default.** It passes all three gate conditions when fairness is judged against each model's own noise floor; I adopt that reading. But it costs 15 times more and fits only about 8 cold CVs inside $0.10. Offer it as a per-tenant setting if the owner relaxes the per-run limit to about $2 (Silico about $55 a month with the cache).
-- **Owner decision, 14 Dec late: Sonnet 5.5 Low with the holistic prompt (`assess_v2`) is the scorer**, accepted at about $0.012 per new CV. The per-run limit is raised to fit it. Haiku stays the fallback when the budget runs low. Final runs and the demo come later; the work now is building.
+- **Owner decision, 14 Dec late (final): two passes.**
+  - **First pass:** Haiku 5.5 on every CV, as shipped (checklist), inside the Deal Desk gate of $0.12 per run.
+  - **Second check:** Sonnet 5.5 Low with `assess_v2` runs by default on every shortlisted CV before a link can be sent, at about $0.012 per CV (5 shortlisted ≈ $0.06).
+  - **On request:** a recruiter or operator can also run the second check on one CV or a selected batch ("super screening").
+  - **Integrity gate:** if a shortlisted CV shows possible manipulation, the shortlist check fails and names the reason. A person reviews the CV before the link goes out.
+  - **No mixing:** the two scores are shown side by side, never merged into one ranking.
 - **Unchanged:** no second AI judge, no mixed-model scores inside one ranking, OpenAI not now, and people decide.
 
 ## Limits
