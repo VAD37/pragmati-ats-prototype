@@ -31,6 +31,18 @@ The AI gives scores and evidence; people decide. No verdicts ("hire", "reject", 
 6. **Stability:** re-running the same CVs moved the judgement score by 1.7 points on average. One-call sorts with the CVs shuffled agreed at 0.95–0.97.
 7. **Short CVs lose under "evidence from real work" rules.** Public profiles that are mostly skills lists fell 1.2 ranks on average. Vietnamese CVs rose 0.4.
 
+## Hard constraint for the pilot: no reruns, cache everything
+Owner, 14 Dec: AI screening must never be rerun just to re-sort, and every AI result is cached, so cost cannot overflow. Under that rule:
+- **One call per CV per job.**
+  - Cache key: masked CV text + job criteria + prompt version + model.
+  - A new applicant costs one call per job.
+  - Re-sorting, reweighting, filters and labels relative to the pool are computed in code from cached results, at $0.
+- **The one-call sort of a whole batch does not fit.** Its result depends on who else is in the batch, so each new applicant would mean sorting the batch again. Keep it as a research result only.
+- **Per-CV scoring is still slightly open to keyword stuffing** (the judgement score rose 2–11 points). Defend in the same call at no extra cost:
+  - mark each skill as shown in real work or only listed;
+  - flag hidden instructions;
+  - flag a mismatch between claimed years and the dated history.
+
 ## Options seen, not decided
 - **Order the list by a holistic fit judgement:** per CV, or a sort per batch. Keep the checklist, gaps and ramp-up time as information in the CV pane, not as score maths.
 - **Keep the checks for hidden instructions and timeline mismatch.**
