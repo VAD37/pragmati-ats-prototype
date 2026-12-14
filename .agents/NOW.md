@@ -1,6 +1,6 @@
 # Now
 
-Updated 10 Dec 2026 after the browser and security verification round. [Prototype readiness and open decisions](docs/validation/prototype-readiness.md).
+Updated 14 Dec 2026: submission due Tue 15 Dec 23:59 GMT+7. The 12 Dec clinic files (Clean Data Room v2.0, Pragmati DS v2.0, Silico DS) override all old case context: `sources/sessions/clinic-2026-12-12/`. Live served `6834e35` (branch `live`) until main `a3080c9` was pushed 14 Dec with all 24 local commits. [Prototype readiness and open decisions](docs/validation/prototype-readiness.md).
 
 Carbon reached 160 ranked candidates across three sources. Silico screened 49 and completed an anonymous reviewer handoff that persisted after reload. Both used mock AI.
 
