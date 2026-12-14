@@ -27,8 +27,8 @@ Missing dates alone are not a contradiction. Do not add explanations.
 """
 
 
-def call(name, prompt):
-    model, effort = MODELS[name]
+def call(name, prompt, *, models=MODELS):
+    model, effort = models[name]
     env = {k: v for k, v in os.environ.items() if not k.endswith(("API_KEY", "AUTH_TOKEN", "BASE_URL"))}
     with tempfile.TemporaryDirectory(dir="/private/tmp") as cwd:
         if model.startswith("gpt"):
