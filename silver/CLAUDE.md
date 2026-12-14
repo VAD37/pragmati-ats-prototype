@@ -10,3 +10,5 @@
 - [exp/README.md](exp/README.md): 50-CV screening experiment (v2 recruiter-style scoring, listwise sort, gaming copies). Results: [exp/report.md](exp/report.md).
 - [OpenAI subscription probe](exp/openai.md) compares the masked blind cases and manipulation checks across model tiers.
 - [Budget and manipulation benchmark](exp/crosscheck.md) compares Luna Low and Haiku Low against Astra High on synthetic cases and rechecks cached silver scores offline.
+
+- [Judge and effort tests](exp/judge-results.md) compare provider bias, order effects and attack resistance on synthetic profiles.

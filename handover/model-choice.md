@@ -99,3 +99,5 @@ Defence does not depend on the model choice. A switch neither gains nor loses ma
 - **Every reference is an AI.** Silver labels come from Fable's checklist; the blind order comes from Opus.
 - **No human ranking exists yet.** Before the pilot contract, collect a blind ranking from a Silico and a Carbon recruiter on the same 12 CVs, then re-score all candidates on it.
 - **No production test of hiring quality or fairness.** People decide; the AI gives scores and evidence.
+
+[Follow-up judge and effort tests](../silver/exp/judge-results.md) compare model families and effort levels on synthetic profiles. These results do not change the screening budget or production provider.
