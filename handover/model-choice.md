@@ -1,6 +1,8 @@
 # Screening model choice: Haiku, Sonnet or OpenAI (14 Dec 2026)
 
-**Decision:**
+**Updated decision under the strict $0.10 screening limit.** Keep Haiku 5.5 Low as the measured baseline. Sonnet exceeds the limit for 150 cold scores. Luna Low detected all isolated synthetic instruction attacks, but its product cost is unmeasured. Flagged scores need review before ranking. See the [cross-provider benchmark](../silver/exp/crosscheck.md) for results and outstanding enforcement gaps.
+
+**Earlier decision under the monthly budget only**
 - **Showcase:** Haiku 5.5 stays the scorer. It is frozen at 15 Dec 20:00.
 - **Pilot:** move to Sonnet 5.5, with Haiku as its budget and outage fallback, if one same-prompt test (about $2) confirms the gain. Sonnet costs $18 to $55 a month per pilot client, under 0.5% of revenue.
 - **OpenAI:** not now.
@@ -59,7 +61,7 @@ Defence does not depend on the model choice. A switch neither gains nor loses ma
 - **The danger is a run without the cache.** Silico re-screening every run cold on Sonnet would cost $1,938 a month, a 54% margin, below the floor. The cache key (masked CV + criteria + prompt + model) and the tenant cap (4% of MRR, $450 for Silico) already prevent it.
 - **Haiku keeps its role as the cheap fallback.**
 
-## 4. Final solution and reasoning
+## 4. Earlier proposal under the monthly budget
 1. **Showcase (19 Dec): Haiku 5.5, checklist score, as shipped.**
    - It is the only engine measured end to end in the product: 810 held-out pairs, Spearman .762, band agreement .833.
    - Live replays recorded Haiku results at $0.
