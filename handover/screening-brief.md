@@ -2,6 +2,8 @@
 
 Screening policy, 14 December 2026. Keep the core API on Anthropic `claude-haiku-5-5`, Low effort. Keep AI screening **below $0.10 per run**. The product's $0.12 Deal Desk target and monthly tenant allowance still apply. Neither relaxes the owner's limit. This supersedes the earlier proposal to promote Sonnet after a ranking test.
 
+See the [screening research note](../.agents/docs/ai/screening-research.md) for the model comparison, adversarial results and checks before a change.
+
 ## What runs
 
 1. Parse the CV, inspect hidden text and metadata, then mask personal data. Flag instructions and remove those lines from the evidence available to both the model and keyword rules.
