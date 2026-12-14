@@ -55,7 +55,7 @@ Silico recruiters never see a cost prompt. Carbon shows the Pragmati DS blocking
 - Aha path: the one end-to-end demo flow that proves the impact statement in requirements.md.
 - HEART, E-E-S: UX metric frameworks from the course (Happiness, Engagement, Adoption, Retention, Task success; Effectiveness, Efficiency, Satisfaction).
 - Cost ladder: the data room's AI cost targets per run, listed under Cost above.
-- Cold batch: a first screening run with no cached results. It always passes the $0.25 line, so Carbon sees the modal on purpose.
+- Cold batch: a first screening run with no cached results. The data room example exceeds $0.25. Use the actual estimate for the modal and follow the [screening brief](screening-brief.md) for the stricter spending limit.
 - Pragmati DS v2.0, Silico DS v1.0: the two design systems. Pragmati's is required; Silico's themes the Silico URL.
 - FDE Inspector: the drawer that shows live events, metrics, cost, the kill switch and fault injection.
 - Shared-core five axes: functional modules, core workflows, backend and AI services, API contracts, base UI components.

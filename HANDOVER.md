@@ -34,7 +34,8 @@ You own all engineering: code, tests, CI, deploy, server setup, telemetry, guard
 3. [handover/scoring.md](handover/scoring.md): the 0 to 100 scorer, bands, benchmark.
 4. [handover/design-system.md](handover/design-system.md): Pragmati DS v2.0 and Silico DS v1.0 in code.
 5. [handover/lessons.md](handover/lessons.md): what to keep and avoid from the old build.
-6. [silver/README.md](silver/README.md): the labelled CV benchmark and its scripts.
+6. [handover/screening-brief.md](handover/screening-brief.md) sets the stricter screening budget and the Anthropic workflow.
+7. [silver/README.md](silver/README.md): the labelled CV benchmark and its scripts.
 
 ## Metrics the events must feed
 

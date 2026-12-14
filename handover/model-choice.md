@@ -1,6 +1,8 @@
 # Screening model choice: Haiku, Sonnet or OpenAI (14 Dec 2026)
 
-**Updated decision under the strict $0.10 screening limit.** Keep Haiku 5.5 Low as the measured baseline. Sonnet exceeds the limit for 150 cold scores. Luna Low detected all isolated synthetic instruction attacks, but its product cost is unmeasured. Flagged scores need review before ranking. See the [cross-provider benchmark](../silver/exp/crosscheck.md) for results and outstanding enforcement gaps.
+Follow the [current screening brief](screening-brief.md) for the Anthropic workflow and strict per-run limit.
+
+**Updated decision under the strict $0.10 screening limit.** Keep Haiku 5.5 Low as the measured baseline. Sonnet exceeds the limit for 150 cold scores. Luna Low detected all isolated synthetic instruction attacks, but its product cost is unmeasured. Score remaining evidence normally and review alerts before shortlisting. See the [cross-provider benchmark](../silver/exp/crosscheck.md) for results and outstanding enforcement gaps.
 
 **Earlier decision under the monthly budget only**
 - **Showcase:** Haiku 5.5 stays the scorer. It is frozen at 15 Dec 20:00.

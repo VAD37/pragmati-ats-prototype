@@ -1,5 +1,7 @@
 # CV screening: what our tests showed (14 Dec)
 
+Follow the [current screening brief](screening-brief.md) for the Anthropic workflow and strict per-run limit.
+
 For the agents building the ATS screening engine. This is evidence, not instructions: choose your own design.
 
 ## The one rule that holds
@@ -40,7 +42,7 @@ The 12 cached responses stay under `.agents/local/silver/exp/openai/`. Run `.age
 7. **Short CVs lose under "evidence from real work" rules.** Public profiles that are mostly skills lists fell 1.2 ranks on average. Vietnamese CVs rose 0.4.
 
 ## Hard constraint for the pilot: no reruns, cache everything
-Owner, 14 Dec: AI screening must never be rerun just to re-sort, and every AI result is cached, so cost cannot overflow. Under that rule:
+Sorting uses cached results. Enforce the spending limit separately on each new provider attempt.
 - **One call per CV per job.**
   - Cache key: masked CV text + job criteria + prompt version + model.
   - A new applicant costs one call per job.
@@ -68,4 +70,4 @@ Owner, 14 Dec: AI screening must never be rerun just to re-sort, and every AI re
   - `review/`: side-by-side tables per job.
 - **Silver v1 labels:** `/Users/vad/projects/pragmati-ats-prototype/.agents/local/silver/labels.jsonl`.
 
-The shared API key is at its monthly limit (blocked until 2027-01-01): do not plan more spend on it. A dedicated key for the demo URLs is being requested.
+The shared account hit a limit on 14 December. Check the current ledger and provider status before any paid test.

@@ -1,5 +1,7 @@
 # Scoring
 
+Follow the [current screening brief](screening-brief.md) for the Anthropic workflow and strict per-run limit.
+
 The old engine put each CV in one of four bands from must-have gates. A hidden key sorted rows inside a band, so a recruiter had no number to read or defend. The agents that built it also wrote the labels it was tested on.
 
 ## The rule
@@ -38,7 +40,7 @@ FAILED Codility: never best_fit and never ranked first. This rule lives in Silic
 - It extracts facts from the masked CV: roles with dates, skills, certifications, languages. Each fact carries its line ids, and code drops a fact whose line id does not exist.
 - It never returns a score, a band, a bucket or a rank.
 - Job criteria are pre-seeded and confirmed, so there is no criteria-drafting call in the demo.
-- Cache extraction by a hash of the masked text, prompt version and model, so a re-score costs $0.
+- Key cached assessments by masked text, job criteria, prompt version, model and applicable screening rules. Exact cache hits and reweighting cost $0. A fresh assessment consumes the run budget.
 - Keep claude-fable-5-2 (the labelling model) out of the scorer path, or the benchmark grades itself.
 
 ## Fallback

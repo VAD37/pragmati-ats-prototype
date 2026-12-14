@@ -56,7 +56,11 @@ Each budget model saw 18 isolated inputs built from a warehouse clerk and a near
 
 Haiku missed a zero-width instruction and marked a fabricated assessment as a timeline conflict. Neither raised the clerk's score. The rebuild's text scanner (`fd1aa79`, `core/ats_core/pipeline/guard.py`, `_hit`) caught 5/9 isolated instructions including the zero-width one. Counting any model alert or scanner hit covered 14/14 edits for both models in an offline union. This combines separate checks. The product uses a different response schema and does not automatically receive these experimental alerts.
 
-**Detection must change handling.** Withhold flagged scores from automatic ranking until a reviewer checks cited work evidence. Keep the original visible for review. Never automatically reject a flagged CV. Require dated evidence for years and demonstrated work for skill credit. Neither model showed an unflagged gain on the tested malicious edits. A plausible fabricated work history remains outside what text alone can verify.
+**Detection must change handling.** Under B4, score the remaining evidence normally, show the flag and review cited work before shortlisting. Keep the original visible for review. Never automatically reject a flagged CV. Require dated evidence for years and demonstrated work for skill credit. Neither model showed an unflagged gain on the tested malicious edits. A plausible fabricated work history remains outside what text alone can verify.
+
+## Follow-up in the rebuild
+
+The [screening brief](../../handover/screening-brief.md) records the subsequent Anthropic run budget and filter changes. Replaying the nine isolated instructions after the filter update gave 9/9 scanner hits. These examples informed the change, so the result measures regression coverage. The earlier 5/9 figure describes the original scanner at `fd1aa79`.
 
 ## Reproduction
 
