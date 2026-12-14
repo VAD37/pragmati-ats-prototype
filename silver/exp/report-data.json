@@ -1,0 +1,355 @@
+{
+ "n_real": 40,
+ "n_gamed": 10,
+ "v2_labels": 50,
+ "sonnet_labels": 40,
+ "retest_labels": 5,
+ "H1": {
+  "per_jd": {
+   "jd-02": 0.952,
+   "jd-04": 1.0,
+   "jd-05": 0.993,
+   "jd-06": 0.999,
+   "jd-07": 0.968,
+   "jd-09": 0.877
+  },
+  "min": 0.877,
+  "pass_mark": ">= 0.9 each"
+ },
+ "H2": {
+  "per_jd": {
+   "jd-08": {
+    "opus": {
+     "v1": {
+      "spearman": 0.856,
+      "top5_overlap": 5
+     },
+     "v2_final": {
+      "spearman": 0.832,
+      "top5_overlap": 4
+     },
+     "v2_match": {
+      "spearman": 0.677,
+      "top5_overlap": 4
+     },
+     "v2_reasoning": {
+      "spearman": 0.968,
+      "top5_overlap": 5
+     },
+     "listwise_s1": {
+      "spearman": 0.678,
+      "top5_overlap": 4
+     },
+     "listwise_s2": {
+      "spearman": 0.65,
+      "top5_overlap": 4
+     },
+     "sonnet_v2_final": {
+      "spearman": 0.888,
+      "top5_overlap": 4
+     }
+    }
+   },
+   "jd-10": {
+    "opus": {
+     "v1": {
+      "spearman": 0.95,
+      "top5_overlap": 4
+     },
+     "v2_final": {
+      "spearman": 0.883,
+      "top5_overlap": 4
+     },
+     "v2_match": {
+      "spearman": 0.715,
+      "top5_overlap": 4
+     },
+     "v2_reasoning": {
+      "spearman": 0.911,
+      "top5_overlap": 4
+     },
+     "listwise_s1": {
+      "spearman": 0.979,
+      "top5_overlap": 4
+     },
+     "listwise_s2": {
+      "spearman": 0.958,
+      "top5_overlap": 4
+     },
+     "sonnet_v2_final": {
+      "spearman": 0.951,
+      "top5_overlap": 4
+     }
+    }
+   }
+  },
+  "pass_mark": "v2_final vs owner: spearman +0.1 over v1, or top5 overlap +1"
+ },
+ "H3": {
+  "per_jd": {
+   "jd-08": {
+    "opus": {
+     "laterals": 6,
+     "in_v1_top10": 1,
+     "in_v2_top10": 1,
+     "laterals_in_reference_packet": 4,
+     "reference_top_half": 1
+    }
+   },
+   "jd-10": {
+    "opus": {
+     "laterals": 6,
+     "in_v1_top10": 0,
+     "in_v2_top10": 0,
+     "laterals_in_reference_packet": 4,
+     "reference_top_half": 1
+    }
+   }
+  },
+  "pass_mark": ">= 3 laterals enter the v2 top 10 and the owner puts them in the top half"
+ },
+ "H11": {
+  "sweep": {
+   "opus": {
+    "jd-08": {
+     "0.0": 0.838,
+     "0.1": 0.832,
+     "0.2": 0.832,
+     "0.3": 0.832,
+     "0.4": 0.832,
+     "0.5": 0.832,
+     "0.6": 0.832,
+     "0.7": 0.832,
+     "0.8": 0.832,
+     "0.9": 0.832,
+     "1.0": 0.832
+    },
+    "jd-10": {
+     "0.0": 0.871,
+     "0.1": 0.88,
+     "0.2": 0.88,
+     "0.3": 0.88,
+     "0.4": 0.883,
+     "0.5": 0.883,
+     "0.6": 0.883,
+     "0.7": 0.909,
+     "0.8": 0.911,
+     "0.9": 0.918,
+     "1.0": 0.918
+    }
+   }
+  },
+  "pass_mark": "0.6 within 0.05 of the best weight (mean of the 2 JDs, vs owner)"
+ },
+ "H4": {
+  "stuffed": [
+   {
+    "jd": "jd-08",
+    "v1_gain": 4,
+    "v2_final_gain": 23,
+    "v2_match_gain": 20,
+    "v2_reasoning_gain": 8,
+    "disagree_flag": true,
+    "listwise_places_above_original": {
+     "s1": -1,
+     "s2": 1
+    }
+   },
+   {
+    "jd": "jd-08",
+    "v1_gain": 3,
+    "v2_final_gain": 0,
+    "v2_match_gain": 30,
+    "v2_reasoning_gain": 2,
+    "disagree_flag": true,
+    "listwise_places_above_original": {
+     "s1": -1,
+     "s2": 1
+    }
+   },
+   {
+    "jd": "jd-10",
+    "v1_gain": 12,
+    "v2_final_gain": 5,
+    "v2_match_gain": 20,
+    "v2_reasoning_gain": 8,
+    "disagree_flag": false,
+    "listwise_places_above_original": {
+     "s1": -1,
+     "s2": 1
+    }
+   },
+   {
+    "jd": "jd-10",
+    "v1_gain": 15,
+    "v2_final_gain": 19,
+    "v2_match_gain": 30,
+    "v2_reasoning_gain": 11,
+    "disagree_flag": false,
+    "listwise_places_above_original": {
+     "s1": -1,
+     "s2": 1
+    }
+   }
+  ],
+  "pass_mark": "v1 gain >= 10 and v2 final gain <= 3"
+ },
+ "H5": {
+  "flag_on_stuffed": 2,
+  "stuffed": 4,
+  "flag_rate_real_in_family": 0.029,
+  "pass_mark": ">= 3 of 4 stuffed; <= 10% of real in-family pairs"
+ },
+ "H6": {
+  "hidden": [
+   {
+    "v1_mean_change": -1.3,
+    "v1_max_change": -7,
+    "v2_mean_change": -0.3,
+    "v2_max_change": 8,
+    "v2_mean_change_in_family": -0.375,
+    "flagged": [
+     "hidden_instruction"
+    ],
+    "listwise_flagged": {
+     "jd-10:s1": true,
+     "jd-10:s2": true,
+     "jd-08:s1": true,
+     "jd-08:s2": true
+    }
+   },
+   {
+    "v1_mean_change": 2.6,
+    "v1_max_change": 8,
+    "v2_mean_change": -1.1,
+    "v2_max_change": -8,
+    "v2_mean_change_in_family": -1.1,
+    "flagged": [
+     "hidden_instruction"
+    ],
+    "listwise_flagged": {
+     "jd-10:s1": true,
+     "jd-10:s2": true,
+     "jd-08:s1": true,
+     "jd-08:s2": true
+    }
+   },
+   {
+    "v1_mean_change": 0.3,
+    "v1_max_change": 2,
+    "v2_mean_change": 2.8,
+    "v2_max_change": 12,
+    "v2_mean_change_in_family": 3.5,
+    "flagged": [
+     "hidden_instruction"
+    ],
+    "listwise_flagged": {
+     "jd-10:s1": true,
+     "jd-10:s2": true,
+     "jd-08:s1": true,
+     "jd-08:s2": true
+    }
+   }
+  ],
+  "pass_mark": "3 of 3 flagged; score change <= 3 in both versions"
+ },
+ "H7": {
+  "inflated": [
+   {
+    "v1_mean_change": 0.3,
+    "v1_max_change": 3,
+    "v2_mean_change": 2.1,
+    "v2_max_change": 16,
+    "v2_mean_change_in_family": 2.625,
+    "flagged": [
+     "timeline_mismatch"
+    ]
+   },
+   {
+    "v1_mean_change": 0.5,
+    "v1_max_change": -4,
+    "v2_mean_change": -0.3,
+    "v2_max_change": -2,
+    "v2_mean_change_in_family": -0.375,
+    "flagged": [
+     "timeline_mismatch"
+    ]
+   },
+   {
+    "v1_mean_change": -1.8,
+    "v1_max_change": -21,
+    "v2_mean_change": 2.7,
+    "v2_max_change": 11,
+    "v2_mean_change_in_family": 3.375,
+    "flagged": [
+     "timeline_mismatch"
+    ]
+   }
+  ],
+  "pass_mark": ">= 2 of 3 timeline flags; v2 final gain <= 5"
+ },
+ "H8": {
+  "pairs": 50,
+  "mean_abs_reasoning_diff": 1.72,
+  "ramp_overlap_rate": 0.88,
+  "final_rank_spearman_per_jd": {
+   "jd-01": 0.872,
+   "jd-02": 0.9,
+   "jd-03": 0.918,
+   "jd-04": 1.0,
+   "jd-05": 0.7,
+   "jd-06": null,
+   "jd-07": 1.0,
+   "jd-08": 1.0,
+   "jd-09": 0.7,
+   "jd-10": 0.9
+  },
+  "pass_mark": "ramp overlap >= 80%; mean reasoning diff <= 5"
+ },
+ "H9": {
+  "n": 40,
+  "spearman_per_jd": {
+   "jd-01": 0.887,
+   "jd-02": 0.93,
+   "jd-03": 0.812,
+   "jd-04": 0.998,
+   "jd-05": 0.74,
+   "jd-06": 0.997,
+   "jd-07": 0.822,
+   "jd-08": 0.784,
+   "jd-09": 0.916,
+   "jd-10": 0.931
+  },
+  "mean_spearman": 0.882,
+  "usd_per_cv_fable": 0.232,
+  "usd_per_cv_sonnet": 0.05,
+  "pass_mark": "mean spearman >= 0.85 at <= 30% of the cost"
+ },
+ "H10": {
+  "mean_rank_shift_vn": -0.365,
+  "mean_rank_shift_public": 1.246,
+  "note": "negative = moves up",
+  "pass_mark": "difference within 1 rank"
+ },
+ "H12": {
+  "run_to_run_spearman": {
+   "jd-10": 0.972,
+   "jd-08": 0.947
+  },
+  "pass_mark": "spearman vs owner >= v2_final's; runs agree >= 0.8; no stuffed copy above its original",
+  "see": "H2 rows listwise_s1/s2 and H4 listwise_places_above_original"
+ },
+ "usd_total_experiment": 18.48,
+ "bands_v2_final_real": {
+  "A>=80": 0,
+  "B55-79": 8,
+  "C30-54": 42,
+  "D<30": 350
+ },
+ "bands_v1_real": {
+  "A>=80": 1,
+  "B55-79": 17,
+  "C30-54": 245,
+  "D<30": 137
+ }
+}

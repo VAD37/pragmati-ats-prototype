@@ -7,3 +7,4 @@
 - [report.md](report.md): results, agreement and cost.
 - [report-data.json](report-data.json): the aggregate numbers behind the report.
 - `pool.py`, `score.py`, `common.py`, `analyze.py`, `export_review.py`, `batch.py`, `test_silver.py`: the scripts.
+- [exp/README.md](exp/README.md): 50-CV screening experiment (v2 recruiter-style scoring, listwise sort, gaming copies). Results: [exp/report.md](exp/report.md).

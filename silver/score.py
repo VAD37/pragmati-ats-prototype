@@ -121,9 +121,26 @@ def load_jds(full_dir, spec_dir):
     return ids, "\n".join(parts), nm
 
 
-def system_text(jds_text):
-    rubric = open(os.path.join(HERE, "prompt.md"), encoding="utf-8").read()
-    return rubric + "\n\n# JOB DESCRIPTIONS\n\n" + jds_text
+def v2_module():
+    import importlib
+    sys.path.insert(0, os.path.join(HERE, "exp"))
+    return importlib.import_module("v2score")
+
+
+def v2_context():
+    """Role briefs and learning-time table, appended to the v2 rubric."""
+    v2 = v2_module()
+    ramp = json.load(open(os.path.join(HERE, "exp", "ramp_table.json"), encoding="utf-8"))["rows"]
+    rows = "".join(f"- {a} -> {b}: {lo}-{hi} months\n" for a, b, (lo, hi) in ramp)
+    return ("\n\n# ROLE BRIEFS (set by the hiring manager; m = must-have number)\n"
+            + json.dumps(v2.load_briefs(), ensure_ascii=False, indent=1)
+            + "\n\n# TYPICAL LEARNING TIMES (guide only)\n" + rows)
+
+
+def system_text(jds_text, prompt_path=None, variant="v1"):
+    rubric = open(prompt_path or os.path.join(HERE, "prompt.md"), encoding="utf-8").read()
+    extra = v2_context() if variant == "v2" else ""
+    return rubric + extra + "\n\n# JOB DESCRIPTIONS\n\n" + jds_text
 
 
 def get_key():
@@ -157,6 +174,7 @@ class Scorer:
     def __init__(self, a, jd_ids, jd_nm, sys_text):
         import anthropic
         self.a, self.jd_ids, self.jd_nm, self.sys_text = a, jd_ids, jd_nm, sys_text
+        self.validate = v2_module().validate if a.variant == "v2" else validate
         self.sha = hashlib.sha256(sys_text.encode()).hexdigest()[:12]
         self.client = anthropic.Anthropic(api_key=get_key(), max_retries=3, timeout=900)
         self.lock = threading.Lock()
@@ -191,7 +209,7 @@ class Scorer:
                 label = parse_json(text)
                 label["cv_id"] = cid
                 label.update(model=self.a.model, effort=self.a.effort, prompt_sha=self.sha)
-                validate(label, self.jd_ids, self.jd_nm)
+                self.validate(label, self.jd_ids, self.jd_nm)
                 err = None
                 break
             except Exception as e:  # invalid JSON or schema -> one retry
@@ -217,14 +235,14 @@ def est_tokens(s):
     return len(s) // 4
 
 
-def dry_run(pool, sys_text, model):
+def dry_run(pool, sys_text, model, est_out=EST_OUT_TOKENS):
     pi, po, pcr, pcw = PRICES.get(model, PRICES[DEFAULT_MODEL])
     sysq = est_tokens(sys_text)
     cvq = sum(est_tokens(r["text"]) + 30 for r in pool)
     n = len(pool)
-    total = (sysq * pcw + max(0, n - 1) * sysq * pcr + cvq * pi + n * EST_OUT_TOKENS * po) / 1e6
+    total = (sysq * pcw + max(0, n - 1) * sysq * pcr + cvq * pi + n * est_out * po) / 1e6
     print(f"DRY RUN model={model} cvs={n}")
-    print(f"  system prompt ~{sysq} tok (cached); CV text ~{cvq // max(n, 1)} tok avg; output assumed {EST_OUT_TOKENS} tok/CV")
+    print(f"  system prompt ~{sysq} tok (cached); CV text ~{cvq // max(n, 1)} tok avg; output assumed {est_out} tok/CV")
     print(f"  prices $/M: in {pi} out {po} cache-read {pcr} cache-write {pcw}")
     print(f"  ESTIMATED TOTAL ~${total:.2f}  (~${total / max(n, 1):.3f}/CV)")
 
@@ -271,20 +289,27 @@ def main():
     ap.add_argument("--ids")
     ap.add_argument("--rescore", type=int)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--variant", default="v1", choices=["v1", "v2"], help="v2 = silver/exp screening evidence")
+    ap.add_argument("--prompt", help="rubric file (default silver/prompt.md, or silver/exp/prompt_v2.md for v2)")
     a = ap.parse_args()
+    if a.variant == "v2" and not a.prompt:
+        a.prompt = os.path.join(HERE, "exp", "prompt_v2.md")
 
     jd_ids, jds_text, jd_nm = load_jds(a.jds_full, a.jds_spec)
     if a.check:
+        if a.variant == "v2":
+            sys.exit("--check is for v1 buckets")
         sys.exit(check(a, jd_ids, jd_nm))
     pool = read_jsonl(a.pool)
     if not pool:
         sys.exit(f"empty pool: {a.pool}")
     by_id = {r["id"]: r for r in pool}
-    sys_text = system_text(jds_text)
+    sys_text = system_text(jds_text, a.prompt, a.variant)
     out_path = a.labels
     if a.rescore:
         done = [l["cv_id"] for l in read_jsonl(a.labels)]
         already = {l["cv_id"] for l in read_jsonl(a.retest)}
+        done = [i for i in done if not i.startswith("gm-")]  # retest real CVs only
         pick = random.Random(20261214).sample(sorted(done), min(a.rescore, len(done)))
         todo = [by_id[i] for i in pick if i in by_id and i not in already]
         out_path = a.retest
@@ -297,7 +322,7 @@ def main():
     if a.limit:
         todo = todo[: a.limit]
     if a.dry_run:
-        dry_run(todo or pool, sys_text, a.model); print(f"  cap --max-usd {a.max_usd}"); return
+        dry_run(todo or pool, sys_text, a.model, 5000 if a.variant == "v2" else EST_OUT_TOKENS); print(f"  cap --max-usd {a.max_usd}"); return
     if not todo:
         print("nothing to score"); return
     clean = []

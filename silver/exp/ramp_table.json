@@ -1,0 +1,26 @@
+{
+  "_note": "Typical months for an engineer who already does the 'from' skill in production to be productive in the 'to' skill. Guidance for the model, not a rule. Ranges.",
+  "rows": [
+    ["Kotlin or Scala", "Java", [0.5, 1]],
+    ["Go, C# or Python backend", "Java + Spring Boot", [1, 3]],
+    ["Java", "C# / ASP.NET Core", [1, 2]],
+    ["C# / .NET", "Java + Spring Boot", [1, 2]],
+    ["PHP or Ruby backend", "Node.js + TypeScript", [1, 2]],
+    ["Python or Java backend", "Node.js + TypeScript", [1, 2]],
+    ["JavaScript", "TypeScript", [0.5, 1]],
+    ["Vue or Angular", "React", [0.5, 1.5]],
+    ["React", "Vue", [0.5, 1]],
+    ["MySQL", "PostgreSQL", [0.25, 0.5]],
+    ["PostgreSQL or MySQL", "Oracle SQL / PL/SQL", [0.5, 1.5]],
+    ["RabbitMQ or other queue", "Kafka", [0.5, 1]],
+    ["no message broker", "Kafka", [1, 2]],
+    ["Docker", "Kubernetes (as a user)", [0.5, 1.5]],
+    ["AWS", "GCP or Azure", [0.5, 1]],
+    ["REST APIs", "SOAP integration", [0.25, 1]],
+    ["payments or banking integration", "ISO 8583", [1, 2]],
+    ["batch ETL / SQL warehouse", "Flink streaming", [3, 6]],
+    ["backend, no mobile", "native Android", [6, 12]],
+    ["web frontend, no backend", "production backend", [6, 12]],
+    ["no professional coding", "any developer role", [12, 24]]
+  ]
+}

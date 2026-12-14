@@ -1,0 +1,13 @@
+{
+  "_note": "Stand-in for the hiring manager, written by the agent from the JD text and v1 met-rates (silver set, 14 Dec). The owner may edit. m numbers refer to the must-have list in silver/jds/jd-XX.md. excluded = not scored (fantasy or not provable on a CV); dealbreakers = flagged when missing, never auto-rejected; wait_months = how long the hire may take to get up to speed.",
+  "jd-01": {"wait_months": 2, "dealbreakers": [1], "excluded": {}, "notes": "m5: one cloud plus Kubernetes."},
+  "jd-02": {"wait_months": 2, "dealbreakers": [1], "excluded": {"4": "not provable on a CV (written communication)"}, "notes": "m2 is core to container tooling: keep it."},
+  "jd-03": {"wait_months": 2, "dealbreakers": [1], "excluded": {}, "notes": "m6 is a years line: judge through seniority."},
+  "jd-04": {"wait_months": 2, "dealbreakers": [1], "excluded": {"6": "met by 0% of in-family applicants (English and Chinese)"}, "notes": ""},
+  "jd-05": {"wait_months": 2, "dealbreakers": [1], "excluded": {"5": "met by 0% (daily AI coding tools; not provable on a CV)"}, "notes": "m2: any two of MySQL, Redis, Kafka count as met."},
+  "jd-06": {"wait_months": 2, "dealbreakers": [1], "excluded": {"2": "not provable on a CV (product ownership)", "3": "met by 0% (analytics, A/B tests, feature flags)", "4": "met by 0% (AI coding assistants)"}, "notes": ""},
+  "jd-07": {"wait_months": 2, "dealbreakers": [], "excluded": {"5": "met by 0% (English and Chinese)"}, "notes": "m1 is a bundle: any two of the listed tools count as met."},
+  "jd-08": {"wait_months": 1, "dealbreakers": [4], "excluded": {}, "notes": "Client pod: the hire bills from month one, so the wait is short. m5: one of the databases plus Docker or Kubernetes."},
+  "jd-09": {"wait_months": 2, "dealbreakers": [1], "excluded": {"4": "not provable on a CV (security awareness)"}, "notes": "m2 ISO 8583 is rare but trainable for an integration developer."},
+  "jd-10": {"wait_months": 3, "dealbreakers": [], "excluded": {}, "notes": "Junior-friendly: strong 1.5-year candidates are fine."}
+}
