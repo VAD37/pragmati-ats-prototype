@@ -95,6 +95,27 @@ Defence does not depend on the model choice. A switch neither gains nor loses ma
    - **Revisit after the pilot** as a fallback provider: the 14 Dec outage was a single provider account limit (FIN-01), and GPT-6 Luna through the same AI port would cover it.
 5. **Rejected: Sonnet only for CVs Haiku scores ≥ 55.** It saves about $40 a month per client, but each CV would carry two scores from two models, which is harder to explain and to audit. Not worth the complexity at this volume.
 
+## 5. After the 191-case adversarial suite (14 Dec, evening): final call
+
+Source: `~/projects/pragmati-ats/reports/adversarial-models.md` (commit d9c0772). Same prompt (`assess_v2`), 81 held-out attacks, one CV per call.
+
+| | Haiku v1 checklist (shipped) | Haiku v2 fit | Sonnet v2 fit |
+|---|---:|---:|---:|
+| Blind Opus ρ, 24 hard cases | .07 | .808 | **.915** |
+| Stuffing, mean / worst gain | +10.3 / +30 | +0.5 / +20 | **-0.9 / +4** |
+| Fabricated evidence, worst | +39 | +18 | +16 |
+| Noise floor | 24 | 8 | **3** |
+| Refusals or unusable replies sent to keyword rules | 7 of 251 | 3 of 251 | **0** |
+| $ per 150 cold CVs | **$0.077** | $0.123 | $1.81 |
+
+**What the suite really found is a code bug, not a model gap.** When the model refuses or answers with low confidence, the CV drops to keyword rules and a gamed CV scores 90 to 97 with no flag. That caused Haiku's worst results. It is being fixed in code before the freeze: capped at 54 and flagged "check it yourself". Truncation and two scanner false positives are fixed in the same change.
+
+**Decision**
+- **Showcase: no change.** Haiku checklist, as frozen. The provider key hit its account limit at 17:45 on 14 Dec, so no new cache can be recorded anyway. The fixes above are code only and cost $0.
+- **Pilot, under the $0.10 per-run limit: Haiku v2 fit, if it fits the limit.** On hard cases it ranks far better than the checklist (.81 vs .07) and is much harder to stuff (+0.5 vs +10.3 mean). At $0.123 per 150 CVs it is 23% over the limit, mostly from about 1,100 output tokens. Trim the reply (shorter reasons) and re-measure. Switch only if (a) 150 cold CVs cost under $0.10 and (b) Vietnamese band agreement is at least .80; it failed that once at .73.
+- **Sonnet v2 is the quality pick, not the default.** It passes all three gate conditions when fairness is judged against each model's own noise floor; I adopt that reading. But it costs 15 times more and fits only about 8 cold CVs inside $0.10. Offer it as a per-tenant setting if the owner relaxes the per-run limit to about $2 (Silico about $55 a month with the cache).
+- **Unchanged:** no second AI judge, no mixed-model scores inside one ranking, OpenAI not now, and people decide.
+
 ## Limits
 - **Every reference is an AI.** Silver labels come from Fable's checklist; the blind order comes from Opus.
 - **No human ranking exists yet.** Before the pilot contract, collect a blind ranking from a Silico and a Carbon recruiter on the same 12 CVs, then re-score all candidates on it.
