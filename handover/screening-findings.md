@@ -18,6 +18,14 @@ The AI gives scores and evidence; people decide. No verdicts ("hire", "reject", 
 | Sonnet, same hybrid prompt | 0.89 / 0.95 | $0.005 |
 | One call sorts all 50 CVs against the JD text only (no checklist) | 0.67 / **0.98** | $0.008 |
 
+## OpenAI follow-up for reporting, 14 December 2026
+
+The [subscription probe](../silver/exp/openai.md) covered six models in 12 packets at $0 additional API spend. Use the [aggregate JSON](../silver/exp/openai-report-data.json) for tables and charts. Mean Spearman agreement with Opus across the two jobs was 0.871 for GPT-6 Sol, 0.827 for GPT-6 Luna and 0.949 for the earlier Sonnet judgement score alone. Sol caught all three inflated timelines and gained zero points from stuffing. Luna caught one and gained up to 11 points.
+
+These are provisional comparisons. OpenAI saw several CVs together, including edited copies beside originals. Sonnet used a different prompt. No paired Haiku result or human ranking was available. Keep the API cost estimates separate from measured spend. The next comparison should isolate each CV–job pair under one rubric and use blind human rankings.
+
+The 12 cached responses stay under `.agents/local/silver/exp/openai/`. Run `.agents/local/silver/tools/.venv/bin/python -I silver/exp/openai_probe.py` without flags to check the numbers offline.
+
 ## What we learned
 1. **Simple AI judgement ranks about as well as anything more elaborate.** The differences between methods are within the noise of this reference. Extra formulas did not pay off.
 2. **Checklist maths ranks worst, and penalties distort the order.** The model put even small gaps (Kafka, Kubernetes) at 2–4 months to learn. A penalty per month beyond the allowed wait ended up deciding the order.

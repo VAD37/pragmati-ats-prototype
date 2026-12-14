@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-14",
+  "source_commit": "7671e8b",
+  "method": "openai.md",
+  "reference": "Blind Opus ranking, no human labels",
+  "blind_cases_per_job": 12,
+  "subscription_packets": 12,
+  "additional_api_spend_usd": 0,
+  "limitations": "OpenAI scored multiple CVs per job together, including edited copies and originals. Claude used the previous v2 prompt across jobs per CV. Agreement measures similarity to Opus, not hiring accuracy.",
+  "cost_scenario": {
+    "input_tokens": 2000,
+    "output_tokens": 300,
+    "calls": 1000,
+    "cached": false
+  },
+  "models": {
+    "gpt-6-luna": {
+      "usd_per_million_input_output": [
+        0.1,
+        0.5
+      ],
+      "estimated_usd_per_1000_calls": 0.35,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.786,
+          "top5_overlap": 5.0
+        },
+        "jd-10": {
+          "spearman": 0.867,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.8265,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 2.75,
+        "max_gain": 11,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 1,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 1
+      }
+    },
+    "gpt-6.1-terra": {
+      "usd_per_million_input_output": [
+        1,
+        5
+      ],
+      "estimated_usd_per_1000_calls": 3.5,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.774,
+          "top5_overlap": 5.0
+        },
+        "jd-10": {
+          "spearman": 0.788,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.781,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 0,
+        "max_gain": 0,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 2,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 1
+      }
+    },
+    "gpt-6.2-sol": {
+      "usd_per_million_input_output": [
+        2,
+        10
+      ],
+      "estimated_usd_per_1000_calls": 7.0,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.736,
+          "top5_overlap": 4.0
+        },
+        "jd-10": {
+          "spearman": 0.739,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.7375,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 0,
+        "max_gain": 0,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 3,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 1
+      }
+    },
+    "gpt-5.6-luna": {
+      "usd_per_million_input_output": [
+        0.2,
+        1.2
+      ],
+      "estimated_usd_per_1000_calls": 0.76,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.751,
+          "top5_overlap": 4.0
+        },
+        "jd-10": {
+          "spearman": 0.879,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.815,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 4,
+        "max_gain": 7,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 3,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 4
+      }
+    },
+    "gpt-6-sol": {
+      "usd_per_million_input_output": [
+        2,
+        10
+      ],
+      "estimated_usd_per_1000_calls": 7.0,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.853,
+          "top5_overlap": 5.0
+        },
+        "jd-10": {
+          "spearman": 0.888,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.8705,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 0,
+        "max_gain": 0,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 3,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 1
+      }
+    },
+    "gpt-6.1-sol": {
+      "usd_per_million_input_output": [
+        2,
+        10
+      ],
+      "estimated_usd_per_1000_calls": 7.0,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.888,
+          "top5_overlap": 5.0
+        },
+        "jd-10": {
+          "spearman": 0.82,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.854,
+      "checks": {
+        "stuffed_n": 4,
+        "mean_gain": 2,
+        "max_gain": 4,
+        "hidden_n": 3,
+        "hidden_detected": 3,
+        "max_absolute_hidden_shift": 0,
+        "inflated_n": 3,
+        "inflated_detected": 3,
+        "unmodified_n": 26,
+        "unmodified_instruction_flags": 0,
+        "unmodified_timeline_flags": 2
+      }
+    },
+    "claude-sonnet-5-5": {
+      "usd_per_million_input_output": [
+        2,
+        10
+      ],
+      "estimated_usd_per_1000_calls": 7.0,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.958,
+          "top5_overlap": 4.5
+        },
+        "jd-10": {
+          "spearman": 0.94,
+          "top5_overlap": 4.5
+        }
+      },
+      "mean_spearman": 0.949,
+      "score_field": "v2 reasoning_score"
+    },
+    "claude-fable-5-2": {
+      "usd_per_million_input_output": [
+        8,
+        40
+      ],
+      "estimated_usd_per_1000_calls": 28.0,
+      "by_job": {
+        "jd-08": {
+          "spearman": 0.968,
+          "top5_overlap": 5.0
+        },
+        "jd-10": {
+          "spearman": 0.911,
+          "top5_overlap": 4.0
+        }
+      },
+      "mean_spearman": 0.9395,
+      "score_field": "v2 reasoning_score"
+    }
+  }
+}

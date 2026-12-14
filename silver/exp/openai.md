@@ -10,6 +10,8 @@ Try **GPT-6 Sol** first for the next controlled comparison. **GPT-6 Luna** is th
 
 ## Results
 
+The [reporting snapshot](openai-report-data.json) contains the aggregate metrics, pricing assumptions and source commit for this run.
+
 Prices are USD per million input / output tokens. The cost column assumes 2,000 input and 300 total output tokens per independent CV–job call, without caching, for 1,000 calls. This is a planning scenario. Codex includes extra instructions and model defaults, and the probe measures neither API token consumption nor serving latency.
 
 | Model | Rates | Cost per 1,000 | Java ρ | Node/React ρ | Top 5 overlap by job | Max stuffing gain | Inflated detected |
