@@ -112,6 +112,7 @@
     "docs/*": "exempt: the owner's own docs and notes (prose; .md files there also get rows 9 and 11)",
     ".agents/skills/*LICENSE": "exempt: upstream licence text of vendored agent skills",
     ".codex/agents/*.toml": "exempt: Codex CLI agent role settings, no code",
-    "fixtures/*.doc": "exempt: legacy Word upload fixtures for screening integrity tests"
+    "fixtures/*.doc": "exempt: legacy Word upload fixtures for screening integrity tests",
+    "silver/*.py": "exempt: offline benchmark scripts run by hand (silver/test_silver.py covers masking and label validation)"
   }
 }

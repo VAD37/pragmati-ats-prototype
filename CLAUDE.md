@@ -6,6 +6,8 @@ Project is in development phase. Deployment commit linked to test server.
 
 This file is an index only. Detail lives in subfolders; each has its own `CLAUDE.md`.
 
+- [HANDOVER.md](HANDOVER.md): paste-in prompt for the new orchestration that rebuilds and owns the ATS prototype (new repo, fresh server). Detail in [handover/CLAUDE.md](handover/CLAUDE.md).
+- [silver/CLAUDE.md](silver/CLAUDE.md): silver CV-scoring benchmark (250 CVs × 10 JDs, Fable labels). Real CV text and labels stay in `.agents/local/silver/`, never in git.
 - [docs/working-agreements.md](docs/working-agreements.md): rules for working here. **Read it before any change.**
 - [.agents/CLAUDE.md](.agents/CLAUDE.md): the agents' workspace: RULES, GATES, BACKLOG, UX contracts, reference docs. The owner reads `.agents/NOW.md`. The old setup is at git d995f05.
 - [docs/CLAUDE.md](docs/CLAUDE.md): dedicated hand written docs that rarely drift, if agents need generated docs (document that can drift), prefer `.agents/docs/`.
