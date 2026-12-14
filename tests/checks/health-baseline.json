@@ -113,6 +113,7 @@
     ".agents/skills/*LICENSE": "exempt: upstream licence text of vendored agent skills",
     ".codex/agents/*.toml": "exempt: Codex CLI agent role settings, no code",
     "fixtures/*.doc": "exempt: legacy Word upload fixtures for screening integrity tests",
-    "silver/*.py": "exempt: offline benchmark scripts run by hand (silver/test_silver.py covers masking and label validation)"
+    "silver/*.py": "exempt: offline benchmark scripts run by hand (silver/test_silver.py covers masking and label validation)",
+    "silver/*.json": "exempt: aggregate numbers written by silver/analyze.py (no CV text, no ids)"
   }
 }

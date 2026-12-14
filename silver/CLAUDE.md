@@ -5,4 +5,5 @@
 - [jds/README.md](jds/README.md): the 10 job descriptions and where they came from.
 - [prompt.md](prompt.md): the Fable scoring rubric.
 - [report.md](report.md): results, agreement and cost.
-- `pool.py`, `score.py`, `common.py`, `test_silver.py`: the scripts.
+- [report-data.json](report-data.json): the aggregate numbers behind the report.
+- `pool.py`, `score.py`, `common.py`, `analyze.py`, `export_review.py`, `batch.py`, `test_silver.py`: the scripts.
